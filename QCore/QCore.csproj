@@ -5,7 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-	  <AssemblyVersion>0.0.1</AssemblyVersion>
+    <AssemblyVersion>0.0.1</AssemblyVersion>
+	  <InformationalVersion>0.0.1-alpha</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

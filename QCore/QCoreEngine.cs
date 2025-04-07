@@ -2,8 +2,13 @@
 
 namespace QCore
 {
-    public class QCore
+    public class QCoreEngine
     {
+        public QCoreEngine()
+        {
+            // Constructor logic here
+        }
+
         public bool Init()
         {
             Console.WriteLine("Test");

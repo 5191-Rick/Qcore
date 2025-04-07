@@ -7,5 +7,5 @@ public partial class Queue
 {
     public int Id { get; set; }
 
-    public string? QueueNumber { get; set; }
+    public string QueueNumber { get; set; } = null!;
 }
