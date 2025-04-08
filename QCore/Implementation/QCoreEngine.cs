@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using QCore.Database;
 using QCore.Interface;
 using System.Reflection;
+using System.Threading.Tasks;
 
 namespace QCore.Implementation
 {
