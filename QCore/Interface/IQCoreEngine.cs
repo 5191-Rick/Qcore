@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using QCore.Database;
+using QCore.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +25,14 @@ namespace QCore.Interface
 
             return "Unknown";
         }
-        public bool Init(IServiceCollection service, IConfiguration Configuration);
+        public static void Init(IServiceCollection service, IConfiguration Configuration)
+        {
+            service.AddDbContext<QcoreContext>(options =>
+                options.UseSqlServer(Configuration.GetConnectionString("QCore")));
+
+            service.AddScoped<IQCoreEngine, QCoreEngine>();
+
+        }
 
         //Functionalities
         public Task<List<QCore.Database.Queue>> GetQueues();
