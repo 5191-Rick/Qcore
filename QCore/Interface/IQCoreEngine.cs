@@ -1,9 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using QCore.Database;
-using QCore.Implementation;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -24,15 +19,6 @@ namespace QCore.Interface
             }
 
             return "Unknown";
-        }
-        public static IServiceCollection Init(IServiceCollection service, string qEngineConnectionString)
-        {
-            service.AddDbContext<QcoreContext>(options =>
-                options.UseSqlServer(qEngineConnectionString));
-
-            service.AddScoped<IQCoreEngine, QCoreEngine>();
-
-            return service;
         }
 
         //Functionalities
