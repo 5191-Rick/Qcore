@@ -20,17 +20,6 @@ namespace QCore.Implementation
             _logger = logger;   
         }
 
-        public bool Init(IServiceCollection service, IConfiguration Configuration)
-        {
-            _logger.LogInformation("Initing QCore...")
-
-            service.AddDbContext<QcoreContext>(options =>
-                options.UseSqlServer(Configuration.GetConnectionString("QCore")));
-
-            _logger.LogInformation("QCore done initializing");
-            return true;
-        }
-
         public async Task<List<QCore.Database.Queue>> GetQueues()
         {
             _logger.LogTrace("Getting queues...");
