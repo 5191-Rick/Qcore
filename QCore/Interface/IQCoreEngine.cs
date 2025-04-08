@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace QCore.Interface
 {
-    internal interface IQCoreEngine
+    public interface IQCoreEngine
     {
         //System stuff
         public static string Version()
