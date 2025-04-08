@@ -25,13 +25,14 @@ namespace QCore.Interface
 
             return "Unknown";
         }
-        public static void Init(IServiceCollection service, IConfiguration Configuration)
+        public static IServiceCollection Init(IServiceCollection service, string qEngineConnectionString)
         {
             service.AddDbContext<QcoreContext>(options =>
-                options.UseSqlServer(Configuration.GetConnectionString("QCore")));
+                options.UseSqlServer(qEngineConnectionString));
 
             service.AddScoped<IQCoreEngine, QCoreEngine>();
 
+            return service;
         }
 
         //Functionalities
