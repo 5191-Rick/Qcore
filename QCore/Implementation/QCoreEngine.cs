@@ -6,6 +6,7 @@ using QCore.Database;
 using QCore.Interface;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace QCore.Implementation
 {
