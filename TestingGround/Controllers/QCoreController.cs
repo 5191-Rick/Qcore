@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using QCore;
 using QCore.QM.DAL.Interface;
-using QCore.Database;
+using QCore.QM.Database;
 
 namespace Q_Template.Controllers
 {

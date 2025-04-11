@@ -22,6 +22,6 @@ namespace QCore.QM.DAL.Interface
         }
 
         //Functionalities
-        public Task<List<QCore.Database.Queue>> GetQueues();
+        public Task<List<QCore.QM.Database.Queue>> GetQueues();
     }
 }

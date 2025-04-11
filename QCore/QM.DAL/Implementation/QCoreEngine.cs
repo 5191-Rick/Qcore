@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using QCore.Database;
+using QCore.QM.Database;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace QCore.QM.DAL.Implementation
             _logger = logger;
         }
 
-        public async Task<List<QCore.Database.Queue>> GetQueues()
+        public async Task<List<QCore.QM.Database.Queue>> GetQueues()
         {
             _logger.LogTrace("Getting queues...");
 

@@ -8,5 +8,16 @@ namespace QM.DTO
 {
     public class QueueDto
     {
+        public long Id { get; set; }
+
+        public string QueueNumber { get; set; } = null!;
+
+        public DateTime CreateTime { get; set; }
+
+        public DateTime? ServingTime { get; set; }
+
+        public DateTime? EndTime { get; set; }
+        public int StatusId { get; set; }
+        public string StatusName { get; set; }
     }
 }

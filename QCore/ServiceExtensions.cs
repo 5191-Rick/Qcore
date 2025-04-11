@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using QCore.QM.DAL.Implementation;
 using QCore.QM.DAL.Interface;
-using QCore.Database;
+using QCore.QM.Database;
 using System;
 using System.Collections.Generic;
 using System.Linq;
