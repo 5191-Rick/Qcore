@@ -4,9 +4,9 @@ using QCore.Database;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using QCore.DAL.Interface;
+using QCore.QM.DAL.Interface;
 
-namespace QCore.DAL.Implementation
+namespace QCore.QM.DAL.Implementation
 {
     public class QCoreEngine : IQCoreEngine
     {
