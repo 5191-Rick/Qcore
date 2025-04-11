@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QCore.Interface
+namespace QCore.DAL.Interface
 {
     public interface IQCoreEngine
     {

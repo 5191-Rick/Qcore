@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using QCore.Database;
-using QCore.Interface;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using QCore.DAL.Interface;
 
-namespace QCore.Implementation
+namespace QCore.DAL.Implementation
 {
     public class QCoreEngine : IQCoreEngine
     {
@@ -17,7 +17,7 @@ namespace QCore.Implementation
         public QCoreEngine(QcoreContext context, ILogger<QCoreEngine> logger)
         {
             _context = context;
-            _logger = logger;   
+            _logger = logger;
         }
 
         public async Task<List<QCore.Database.Queue>> GetQueues()

@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
+using QCore.DAL.Interface;
 using QCore.Database;
-using QCore.Implementation;
-using QCore.Interface;
 
 namespace Q_Template.Controllers
 {

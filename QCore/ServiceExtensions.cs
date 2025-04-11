@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using QCore.DAL.Implementation;
+using QCore.DAL.Interface;
 using QCore.Database;
-using QCore.Implementation;
-using QCore.Interface;
 using System;
 using System.Collections.Generic;
 using System.Linq;
