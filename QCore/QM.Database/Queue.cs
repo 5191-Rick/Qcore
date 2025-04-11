@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace QCore.Database;
+namespace QCore.QM.Database;
 
 public partial class Queue
 {

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
-namespace QCore.Database;
+namespace QCore.QM.Database;
 
 public partial class QcoreContext : DbContext
 {
