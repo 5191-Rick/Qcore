@@ -1,6 +1,6 @@
 @TestingGround_HostAddress = http://localhost:5299
 
-###GET {{TestingGround_HostAddress}}/weatherforecast/
-###Accept: application/json
+GET {{TestingGround_HostAddress}}/api/qcore/GetVersion
+Accept: application/json
 
 ###

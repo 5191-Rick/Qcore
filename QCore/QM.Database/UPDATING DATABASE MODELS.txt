@@ -10,10 +10,10 @@ To update the models to a new database design,
 	1) Set Uob_Paging_System.Models as startup project
 	2) Open Package Manager Console
 	3) Set default project in Package Manager Console to 'Uob_Paging_System.Models'
-	4) Run "Scaffold-DbContext 'Data Source=DESKTOP-H6JMT8Q\SQLEXPRESS;Initial Catalog=QCore;User Id=sa;Password=<password>;Integrated Security=True;TrustServerCertificate=True;' Microsoft.EntityFrameworkCore.SqlServer -OutputDir Database -f -NoOnConfiguring"
+	4) Run "Scaffold-DbContext 'Data Source=DESKTOP-H6JMT8Q\SQLEXPRESS;Initial Catalog=QCore;User Id=sa;Password=<password>;Integrated Security=True;TrustServerCertificate=True;' Microsoft.EntityFrameworkCore.SqlServer -OutputDir QM.Database -f -NoOnConfiguring"
 
 For copy and paste purpose:
-Scaffold-DbContext 'Data Source=DESKTOP-H6JMT8Q\SQLEXPRESS;Initial Catalog=QCore;User Id=sa;Password=<password>;Integrated Security=True;TrustServerCertificate=True;' Microsoft.EntityFrameworkCore.SqlServer -OutputDir Database -f -NoOnConfiguring
+Scaffold-DbContext 'Data Source=DESKTOP-H6JMT8Q\SQLEXPRESS;Initial Catalog=QCore;User Id=sa;Password=<password>;Integrated Security=True;TrustServerCertificate=True;' Microsoft.EntityFrameworkCore.SqlServer -OutputDir QM.Database -f -NoOnConfiguring
 
-For Microsoft SQL
+For Mariadb
 	4b) Run 'Scaffold-DbContext "server=127.0.0.1;port=3306;database=QCore;uid=root;pwd=password" Pomelo.EntityFrameworkCore.MySql -OutputDir Models -f -NoOnConfiguring'

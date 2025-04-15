@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using QCore.Database;
-using QCore.Implementation;
-using QCore.Interface;
+using QCore.QM.DAL.Implementation;
+using QCore.QM.DAL.Interface;
+using QCore.QM.Database;
+using QCore.QM.Mapper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,10 @@ namespace QCore
                 options.UseSqlServer(qEngineConnectionString));
 
             services.AddScoped<IQCoreEngine, QCoreEngine>();
+            services.AddScoped<IRegisterQueue, RegisterQueue>();
+            services.AddScoped<ICallQueue, CallQueue>();
+
+            services.AddAutoMapper(typeof(QueueProfile));
         }
     }
 }

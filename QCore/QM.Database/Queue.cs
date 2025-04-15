@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace QCore.Database;
+namespace QCore.QM.Database;
 
 public partial class Queue
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
 
     public string QueueNumber { get; set; } = null!;
 
@@ -17,7 +17,11 @@ public partial class Queue
 
     public long? PrevQueueId { get; set; }
 
-    public int? StatusId { get; set; }
+    public int StatusId { get; set; }
 
-    public virtual QueueStatus? Status { get; set; }
+    public virtual ICollection<Queue> InversePrevQueue { get; set; } = new List<Queue>();
+
+    public virtual Queue? PrevQueue { get; set; }
+
+    public virtual QueueStatus Status { get; set; } = null!;
 }

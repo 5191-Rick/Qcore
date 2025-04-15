@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QCore.Interface
+namespace QCore.QM.DAL.Interface
 {
     public interface IQCoreEngine
     {
@@ -22,6 +22,6 @@ namespace QCore.Interface
         }
 
         //Functionalities
-        public Task<List<QCore.Database.Queue>> GetQueues();
+        public Task<List<QCore.QM.Database.Queue>> GetQueues();
     }
 }
