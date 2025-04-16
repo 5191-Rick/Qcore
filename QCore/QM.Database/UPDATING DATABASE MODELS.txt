@@ -1,8 +1,8 @@
 ﻿To Run Code first approach for data Migration 
 
 For tracking new database changes:
-1)dotnet ef migrations add <Name>
+1) dotnet ef migrations add <Name of migration>
 
 For initiazing database, or updating to the latest changes:
-&)dotnet ef database update 
+2) dotnet ef database update 
 
