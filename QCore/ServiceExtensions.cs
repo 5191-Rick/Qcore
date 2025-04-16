@@ -20,9 +20,8 @@ namespace QCore
             services.AddDbContext<QcoreContext>(options =>
                 options.UseSqlServer(qEngineConnectionString));
 
-            services.AddScoped<IQCoreEngine, QCoreEngine>();
-            services.AddScoped<IRegisterQueue, RegisterQueue>();
-            services.AddScoped<ICallQueue, CallQueue>();
+                
+            services.AddScoped<IQueueMgr, QueueMgr>();
 
             services.AddAutoMapper(typeof(QueueProfile));
         }

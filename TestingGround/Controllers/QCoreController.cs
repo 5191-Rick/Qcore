@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using QCore;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
+using QM.DTO;
 
 namespace Q_Template.Controllers
 {
@@ -11,12 +12,15 @@ namespace Q_Template.Controllers
     public class QCoreController : ControllerBase
     {
         private readonly QcoreContext _context;
-        private readonly IQCoreEngine _coreEngine;
 
-        public QCoreController(QcoreContext context, IQCoreEngine coreEngine)
+        private readonly IQueueMgr _queueMgr;
+
+
+        public QCoreController(QcoreContext context, IQueueMgr queueMgr)
         {
             _context = context;
-            _coreEngine = coreEngine;
+            _queueMgr = queueMgr;
+
         }
 
         [HttpGet("GetVersion")]
@@ -26,10 +30,26 @@ namespace Q_Template.Controllers
         }
 
         [HttpGet("GetQueues")]
-        public async Task<List<Queue>> GetQueues()
+        public async Task<List<QueueDto>> GetQueues()
         {
-            return await _coreEngine.GetQueues();
-            //return _context.Queues.ToList();
+            return await _queueMgr.GetQueues();
+            // return _context.Queues.ToList();
+        }
+
+        [HttpPost("Register")]
+        public async Task<ActionResult<QueueDto>> Register()
+        {
+            var result = await _queueMgr.AddQueue();
+            return Ok(result);
+
+        }
+
+        [HttpPost("CallNext")]
+        public async Task<ActionResult<QueueDto?>> CallNext()
+        {
+            var result = await _queueMgr.CallNextAsync();
+
+            return Ok(result);
         }
     }
 }

@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using QM.DTO;
+using QCore.QM.DTO;
 
 using System;
 using System.Collections.Generic;

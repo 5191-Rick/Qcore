@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QM.DTO
+namespace QCore.QM.DTO
 {
     public class QueueDto
     {
@@ -18,6 +18,6 @@ namespace QM.DTO
 
         public DateTime? EndTime { get; set; }
         public int StatusId { get; set; }
-        public string StatusName { get; set; }
+        public string StatusName { get; set; } = null!;
     }
 }

@@ -20,8 +20,5 @@ namespace QCore.QM.DAL.Interface
 
             return "Unknown";
         }
-
-        //Functionalities
-        public Task<List<QCore.QM.Database.Queue>> GetQueues();
     }
 }
