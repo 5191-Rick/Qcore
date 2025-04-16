@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using QCore;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
-using QM.DTO;
+using QCore.QM.DTO;
 
-namespace Q_Template.Controllers
+namespace TestingGround.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
