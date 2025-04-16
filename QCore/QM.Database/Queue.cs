@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NodaTime;
+using System;
 using System.Collections.Generic;
 
 namespace QCore.QM.Database;
@@ -9,11 +10,11 @@ public partial class Queue
 
     public string QueueNumber { get; set; } = null!;
 
-    public DateTime CreateTime { get; set; }
+    public Instant CreateTimeUTC { get; set; }
 
-    public DateTime? ServingTime { get; set; }
+    public Instant? ServingTimeUTC { get; set; }
 
-    public DateTime? EndTime { get; set; }
+    public Instant? EndTimeUTC { get; set; }
 
     public long? PrevQueueId { get; set; }
 

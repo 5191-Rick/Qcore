@@ -8,6 +8,8 @@ using QCore.QM.Database;
 using QCore.QM.DTO;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Helper;
+using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
+using NodaTime;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -16,12 +18,15 @@ namespace QCore.QM.DAL.Implementation
         private readonly QcoreContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<QueueMgr> _logger;
+        private readonly INodaClock _clock;
 
-        public QueueMgr(QcoreContext context, ILogger<QueueMgr> logger, IMapper mapper)
+
+        public QueueMgr(QcoreContext context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock)
         {
             _context = context;
             _logger = logger;
             _mapper = mapper;
+            _clock = clock;
         }
 
         // CallNextAsync method from CallQueue class
@@ -29,7 +34,7 @@ namespace QCore.QM.DAL.Implementation
         {
             var nextQueue = await _context.Queues
                 .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
-                .OrderBy(q => q.CreateTime)
+                .OrderBy(q => q.CreateTimeUTC)
                 .FirstOrDefaultAsync();
 
             if (nextQueue == null)
@@ -38,7 +43,7 @@ namespace QCore.QM.DAL.Implementation
             }
 
             nextQueue.StatusId = (int)QueueStatusEnum.Serving;
-            nextQueue.ServingTime = DateTime.Now;
+            nextQueue.ServingTimeUTC = _clock.Now;
 
             await _context.SaveChangesAsync();
 
@@ -55,13 +60,13 @@ namespace QCore.QM.DAL.Implementation
                 throw new Exception("Default status 'Waiting' not found.");
             }
 
-            var queueNumber = $"Q{DateTime.Now:yyyyMMddHHmmss}";
+            var queueNumber = $"Q{_clock.Now.ToDateTimeUtc():yyyyMMddHHmmss}";
             _logger.LogTrace("Datetime generated ");
 
             var newQueue = new QCore.QM.Database.Queue
             {
                 QueueNumber = queueNumber,
-                CreateTime = DateTime.UtcNow,
+                CreateTimeUTC = _clock.Now,
                 StatusId = defaultStatus.Id
             };
 

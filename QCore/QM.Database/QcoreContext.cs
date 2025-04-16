@@ -21,10 +21,10 @@ public partial class QcoreContext : DbContext
         {
             entity.ToTable("Queue");
 
-            entity.Property(e => e.CreateTime).HasColumnType("datetime");
-            entity.Property(e => e.EndTime).HasColumnType("datetime");
+            entity.Property(e => e.CreateTimeUTC).HasColumnType("datetime");
+            entity.Property(e => e.EndTimeUTC).HasColumnType("datetime");
             entity.Property(e => e.QueueNumber).HasMaxLength(20);
-            entity.Property(e => e.ServingTime).HasColumnType("datetime");
+            entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime");
 
             entity.HasOne(d => d.PrevQueue).WithMany(p => p.InversePrevQueue)
                 .HasForeignKey(d => d.PrevQueueId)
