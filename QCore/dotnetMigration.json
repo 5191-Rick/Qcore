@@ -1,0 +1,3 @@
+{
+    "ConnectionString": "Server=MSI;Database=QCore;Trusted_Connection=True;User Id=sa;Password=password;TrustServerCertificate=True;"
+}

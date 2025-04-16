@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.Migrations
 {
     [DbContext(typeof(QcoreContext))]
-    [Migration("20250416045205_CreateNewMigration")]
+    [Migration("20250416062624_CreateNewMigration")]
     partial class CreateNewMigration
     {
         /// <inheritdoc />

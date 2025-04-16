@@ -5,7 +5,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using QCore.QM.Database;
-using QM.DTO;
+using QCore.QM.DTO;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Helper;
 

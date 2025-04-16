@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QM.DTO
+namespace QCore.QM.DTO
 {
     public class QueueDto
     {

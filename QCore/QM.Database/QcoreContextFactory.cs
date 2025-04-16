@@ -1,14 +1,24 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace QCore.QM.Database
 {
     public class QcoreContextFactory : IDesignTimeDbContextFactory<QcoreContext>
     {
+    
+
         public QcoreContext CreateDbContext(string[] args)
         {
+             IConfigurationRoot configuration = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("dotnetMigration.json")
+                .Build();
+            var connectionString = configuration.GetConnectionString("ConnectionString");
+
+
             var optionsBuilder = new DbContextOptionsBuilder<QcoreContext>();
-            optionsBuilder.UseSqlServer("Server=MSI;Database=QCore;Trusted_Connection=True;User Id=sa;Password=password;TrustServerCertificate=True;");
+            optionsBuilder.UseSqlServer(connectionString);
 
             return new QcoreContext(optionsBuilder.Options);
 
