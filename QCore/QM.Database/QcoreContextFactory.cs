@@ -14,7 +14,7 @@ namespace QCore.QM.Database
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("dotnetMigration.json")
                 .Build();
-            var connectionString = configuration.GetConnectionString("ConnectionString");
+            var connectionString = configuration.GetConnectionString("QCore");
 
 
             var optionsBuilder = new DbContextOptionsBuilder<QcoreContext>();
