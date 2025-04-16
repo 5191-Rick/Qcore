@@ -30,10 +30,10 @@ namespace QCore.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateTime>("CreateTime")
+                    b.Property<DateTime>("CreateTimeUTC")
                         .HasColumnType("datetime");
 
-                    b.Property<DateTime?>("EndTime")
+                    b.Property<DateTime?>("EndTimeUTC")
                         .HasColumnType("datetime");
 
                     b.Property<long?>("PrevQueueId")
@@ -44,7 +44,7 @@ namespace QCore.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<DateTime?>("ServingTime")
+                    b.Property<DateTime?>("ServingTimeUTC")
                         .HasColumnType("datetime");
 
                     b.Property<int>("StatusId")

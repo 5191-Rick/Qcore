@@ -18,10 +18,11 @@ namespace QCore
         {
             // register your services here
             services.AddDbContext<QcoreContext>(options =>
-                options.UseSqlServer(qEngineConnectionString));
+                options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
                 
             services.AddScoped<IQueueMgr, QueueMgr>();
+            services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
         }
