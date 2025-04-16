@@ -17,3 +17,9 @@ Scaffold-DbContext 'Data Source=DESKTOP-H6JMT8Q\SQLEXPRESS;Initial Catalog=QCore
 
 For Mariadb
 	4b) Run 'Scaffold-DbContext "server=127.0.0.1;port=3306;database=QCore;uid=root;pwd=password" Pomelo.EntityFrameworkCore.MySql -OutputDir Models -f -NoOnConfiguring'
+
+
+To Run Code first approach for data Migration 
+1)dotnet ef migrations add <Name>
+2)dotnet ef database update OR dotnet ef database update<Name>
+

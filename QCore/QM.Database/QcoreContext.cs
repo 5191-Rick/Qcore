@@ -44,7 +44,14 @@ public partial class QcoreContext : DbContext
 
             entity.Property(e => e.Description).HasMaxLength(1024);
             entity.Property(e => e.Name).HasMaxLength(256);
+
+            entity.HasData(
+             new QueueStatus { Id = 1, Name = "Waiting", Description = "Customer is waiting" },
+             new QueueStatus { Id = 2, Name = "Serving", Description = "Customer is being served" },
+             new QueueStatus { Id = 3, Name = "Done", Description = "Service is completed" }
+);
         });
+
 
         OnModelCreatingPartial(modelBuilder);
     }
