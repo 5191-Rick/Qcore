@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NodaTime;
 
 namespace QCore.QM.Database;
 
@@ -12,19 +14,23 @@ public partial class QcoreContext : DbContext
     }
 
     public virtual DbSet<Queue> Queues { get; set; }
-
     public virtual DbSet<QueueStatus> QueueStatuses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Instant to DateTime converter (UTC)
+        var instantConverter = new ValueConverter<Instant, DateTime>(
+            v => v.ToDateTimeUtc(),
+            v => Instant.FromDateTimeUtc(DateTime.SpecifyKind(v, DateTimeKind.Utc)));
+    
         modelBuilder.Entity<Queue>(entity =>
         {
             entity.ToTable("Queue");
 
-            entity.Property(e => e.CreateTimeUTC).HasColumnType("datetime");
-            entity.Property(e => e.EndTimeUTC).HasColumnType("datetime");
+            entity.Property(e => e.CreateTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
+            entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
             entity.Property(e => e.QueueNumber).HasMaxLength(20);
-            entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime");
+            entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
 
             entity.HasOne(d => d.PrevQueue).WithMany(p => p.InversePrevQueue)
                 .HasForeignKey(d => d.PrevQueueId)
@@ -49,7 +55,7 @@ public partial class QcoreContext : DbContext
              new QueueStatus { Id = 1, Name = "Waiting", Description = "Customer is waiting" },
              new QueueStatus { Id = 2, Name = "Serving", Description = "Customer is being served" },
              new QueueStatus { Id = 3, Name = "Done", Description = "Service is completed" }
-);
+            );
         });
 
 
