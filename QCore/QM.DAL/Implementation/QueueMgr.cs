@@ -54,7 +54,10 @@ namespace QCore.QM.DAL.Implementation
         // AddQueue method from RegisterQueue class
         public async Task<QueueDto> AddQueue()
         {
+            Console.WriteLine("AddQueueAsync: started");
             var defaultStatus = await GetDefaultStatusAsync("Waiting");
+            Console.WriteLine("defaultStatus is null? " + (defaultStatus == null));
+
             if (defaultStatus == null)
             {
                 throw new Exception("Default status 'Waiting' not found.");
