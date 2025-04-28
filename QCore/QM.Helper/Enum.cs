@@ -10,6 +10,9 @@ namespace QCore.QM.Helper
     {
         Waiting = 1,
         Serving = 2,
-        Completed = 3
+        Completed = 3,
+
+
+        Not_Implemented,  //This should always be last in the list
     }
 }
