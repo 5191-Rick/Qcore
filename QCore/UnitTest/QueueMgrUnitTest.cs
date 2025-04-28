@@ -1,86 +1,184 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using NUnit.Framework;
-using QCore.QM.Database;
-using QCore.QM.DTO;
+﻿using Xunit;
 using QCore.QM.DAL.Implementation;
+using QCore.QM.Database;
+using NodaTime;
+using System.Threading.Tasks;
+using QCore.UnitTest.UnitTestHelpers;
+using QCore.QM.DTO;
 using QCore.QM.Helper;
-using Moq;
-using AutoMapper;
-using QCore.QM.DAL.Interface;
-using Microsoft.Extensions.Logging;
-using NUnit.Framework.Legacy;
+using System;
+using Xunit.Abstractions;
+using Microsoft.VisualStudio.TestPlatform.Utilities;
 
 namespace QCore.Tests
 {
-    public class QueueMgrTests
+    public class QueueMgrTests : IDisposable
     {
-        private QcoreContext? _context;
-        private QueueMgr? _queueMgr;
-
-
-        //[TearDown]
-        //public void CleanUp()
-        //{
-        //    _context.Database.EnsureDeleted();
-        //    _context.Dispose();
-        //}
-
-        [SetUp]
-        public void Setup()
-        {
-            var options = new DbContextOptionsBuilder<QcoreContext>()
-                .UseInMemoryDatabase(databaseName: "TestDb_Queue")
-                .Options;
-
+        private readonly QcoreContext _context;
+        private readonly QueueMgr _queueMgr;
+        private readonly string _expectedQueueNumber;
+        private readonly ITestOutputHelper _output;
             
+        public QueueMgrTests()
+        {
 
-            // Initialize the context with the in-memory database
-            _context = new QcoreContext(options);
-            Console.WriteLine("Queues in DB: " + _context.Queues.Count());
+            // Setup
+            _context = QueueTestHelper.CreateInMemoryDbContext();
+            QueueTestHelper.SeedDefaultStatuses(_context);
 
-            // Dynamically add status data to simulate the "Waiting" status
-            _context.QueueStatuses.Add(new QueueStatus { Id = 1, Name = "Waiting", Description = "Customer is waiting" });
-             _context.SaveChanges();
+            var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
+            var mapper = QueueTestHelper.CreateMockMapper(_context).Object;
+            var logger = QueueTestHelper.CreateMockLogger().Object;
+            var clock = QueueTestHelper.CreateMockClock(fixedInstant).Object;
 
-            Console.WriteLine("Current data in DB");
-            foreach (var status in _context.QueueStatuses.ToList())
-            {
-                Console.WriteLine($"Id: {status.Id}, Name: {status.Name}, Description: {status.Description}");
-            }
+            _queueMgr = new QueueMgr(_context, logger, mapper, clock);
 
-            //Uses mockImapper to highlight this is just to do unit test, not intergration test
-            var mockMapper = new Mock<IMapper>();
-            mockMapper.Setup(m => m.Map<QueueDto>(It.IsAny<Queue>()))
-                .Returns((Queue q) => new QueueDto
-                {
-                    QueueNumber = q.QueueNumber,
-                    StatusId = q.StatusId,
-                    StatusName = _context.QueueStatuses.FirstOrDefault(s => s.Id == q.StatusId)?.Name!
-                });
-
-            //Initialize QueueMgr with the in-memory context _context is passing all the data saved above to _queueMgr
-            _queueMgr = new QueueMgr(_context,
-                new Mock<ILogger<QueueMgr>>().
-                Object, mockMapper.Object, 
-                new Mock<INodaClock>().Object);
+            _expectedQueueNumber = $"Q{fixedInstant.ToDateTimeUtc():yyyyMMddHHmmss}";
         }
 
-        [Test]
+        private QueueMgrTests(ITestOutputHelper output)
+        {
+            _output = output;
+        }
+
+
+        private Queue BuildNewQueue()
+        {
+            return new Queue
+            {
+                Id = 1,
+                QueueNumber = "Q20250424110000",
+                StatusId = (int)QueueStatusEnum.Waiting,
+                CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                ServingTimeUTC = null,
+                EndTimeUTC = null,
+                PrevQueueId = null
+            };
+        }
+
+
+        private Queue BuildNewServingQueue()
+        {
+            return new Queue
+            {
+                Id = 1,
+                QueueNumber = "Q20250424110000",
+                StatusId = (int)QueueStatusEnum.Serving,
+                CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                ServingTimeUTC = Instant.FromUtc(2025, 4, 24, 13, 0),
+                EndTimeUTC = null,
+                PrevQueueId = null
+            };
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_WaitingStatus_ThrowsInvalidOperationException()
+        {
+            // Arrange
+            var queue = BuildNewQueue();
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Waiting));
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_ServingStatus_SetsServingState()
+        {
+            // Arrange
+            var queue = BuildNewQueue();
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
+
+            // Assert
+            Assert.Equal((int)QueueStatusEnum.Serving, queue.StatusId);
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_ServingStatus_SetsServingTime()
+        {
+
+            // Arrange
+            var queue = BuildNewQueue();
+
+            Assert.Null(queue.ServingTimeUTC);
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
+
+            // Assert
+            Assert.NotNull(queue.ServingTimeUTC);
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_CompletedFromServing_ServingTimeUnchanged()
+        {
+            // Arrange
+            var queue = BuildNewServingQueue();
+            var servingTime = queue.ServingTimeUTC;
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+
+            // Assert
+            Assert.Equal(servingTime, queue.ServingTimeUTC);
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_CompletedFromServing_StatusSet()
+        {
+            // Arrange
+            var queue = BuildNewServingQueue();
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+
+            // Assert
+            Assert.Equal((int)QueueStatusEnum.Completed, queue.StatusId);
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_CompletedFromServing_EndTimeSet()
+        {
+            // Arrange
+            var queue = BuildNewServingQueue();
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+
+            // Assert
+            Assert.NotNull(queue.EndTimeUTC);
+        }
+
+        [Fact]
+        public void ChangeQueueStatus_CompletedFromWaiting_EndTimeSet()
+        {
+            // Arrange
+            var queue = BuildNewQueue();
+
+            // Act
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+
+            // Assert
+            Assert.NotNull(queue.EndTimeUTC);
+        }
+
+        [Fact]
         public async Task AddQueue_ShouldAddQueueWithDefaultStatus()
         {
-          //Call AddQueue method to simulate adding a new queue
-            var result = await _queueMgr!.AddQueue();
+            // Act
+            var result = await _queueMgr.AddQueue();
+            Console.WriteLine("This is the " + result.QueueNumber);
 
-            ClassicAssert.NotNull(result);  
-            ClassicAssert.AreEqual("Q", result.QueueNumber.Substring(0, 1)); 
-            ClassicAssert.AreEqual("Waiting", result.StatusName);  
-            ClassicAssert.AreEqual(1, result.StatusId);
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("Waiting", result.StatusName);
+            Assert.Equal(1, result.StatusId);
+            Assert.StartsWith("Q", result.QueueNumber);
+            Assert.Equal(_expectedQueueNumber, result.QueueNumber);
         }
 
-        [TearDown]
-        public void TearDown()
+        public void Dispose()
         {
             _context.Database.EnsureDeleted();
             _context.Dispose();
