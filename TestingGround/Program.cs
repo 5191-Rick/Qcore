@@ -20,8 +20,17 @@ builder.Services.AddControllers();
 // Add QCore init
 builder.Services.QCoreInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found");
 
+builder.Services.AddIdentityApiEndpoints<IdentityUser>(opt =>
+                                                        {
+                                                            opt.SignIn.RequireConfirmedEmail = false; 
 
-builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+                                                            //Temporarily set password requirements as weak for dev purposes, change for actual
+                                                            opt.Password.RequiredLength = 6;
+                                                            opt.User.RequireUniqueEmail = true; 
+                                                            opt.Password.RequireNonAlphanumeric = false;
+                                                            opt.Password.RequireDigit = false;
+                                                            opt.Password.RequireUppercase = false;
+                                                        })
     .AddEntityFrameworkStores<QcoreContext >()
     .AddDefaultTokenProviders();
 
@@ -30,6 +39,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
+/*
 builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 {
     options.Host_Address = "cloudmail105.zonecybersite.com";
@@ -39,8 +49,10 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
     options.Sender_EMail = "no-reply@evantek.com";
     options.Sender_Name = "My Sender Name";
 });
+*/
 
 //Add JWT authentication
+//!This is no longer needed due to use of Identity framework
 /*
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
