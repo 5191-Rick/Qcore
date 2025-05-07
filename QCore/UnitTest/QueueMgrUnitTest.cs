@@ -18,7 +18,7 @@ namespace QCore.Tests
         private readonly QueueMgr _queueMgr;
         private readonly string _expectedQueueNumber;
         private readonly ITestOutputHelper _output;
-            
+
         public QueueMgrTests()
         {
 

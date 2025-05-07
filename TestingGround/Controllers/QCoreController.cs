@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
 using QCore.QM.DAL.Interface;
@@ -24,15 +25,20 @@ namespace TestingGround.Controllers
         }
 
         [HttpGet("GetVersion")]
+        [AllowAnonymous]
         public string GetVersion()
         {
             return IQCoreEngine.Version();
         }
 
+        
         [HttpGet("GetQueues")]
+        //[Authorize]
         public async Task<List<QueueDto>> GetQueues()
         {
-            return await _queueMgr.GetQueues();
+            Console.WriteLine("GetQueues called");
+            var queues = await _queueMgr.GetQueues();
+            return queues;
             // return _context.Queues.ToList();
         }
 
@@ -51,5 +57,7 @@ namespace TestingGround.Controllers
 
             return Ok(result);
         }
+
+        }
     }
-}
+
