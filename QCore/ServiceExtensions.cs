@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QCore.QM.DAL.Implementation;
 using QCore.QM.DAL.Interface;
@@ -16,11 +17,17 @@ namespace QCore
     {
         public static void QCoreInit(this IServiceCollection services, string qEngineConnectionString)
         {
-            // register your services here
+            //register your services here
             services.AddDbContext<QcoreContext>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
-                
+            //services.AddDbContext<ApplicationDbContext>(
+            //options => options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
+
+            //services.AddIdentityApiEndpoints<IdentityUser>()
+            //    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+
             services.AddScoped<IQueueMgr, QueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 

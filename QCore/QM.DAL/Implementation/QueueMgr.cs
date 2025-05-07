@@ -29,54 +29,113 @@ namespace QCore.QM.DAL.Implementation
             _clock = clock;
         }
 
+        /*
+        private Queue? GetNextQueue(IEnumerable<Queue> queues)
+        {
+            return queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
+                 .OrderBy(q => q.CreateTimeUTC)
+                 .FirstOrDefault();
+        }
+        */
+
+        public Queue ChangeQueueStatus(Queue queue, QueueStatusEnum status)
+        {
+            var now = _clock.Now;
+
+            switch (status)
+            {
+                case QueueStatusEnum.Waiting:
+                    throw new InvalidOperationException("Should not change to a starting queue status");
+                case QueueStatusEnum.Serving:
+                    queue.ServingTimeUTC = now;
+                    queue.StatusId = (int)status;
+                    return queue;
+                case QueueStatusEnum.Completed:
+                    queue.ServingTimeUTC = queue.ServingTimeUTC ?? now;
+                    queue.EndTimeUTC = now;
+                    queue.StatusId = (int)status;
+                    return queue;
+            }
+
+            throw new NotImplementedException("Unknown status type used");
+        }
+
+        public async Task<Queue> ChangeQueueStatusAndSaveAsync(Queue queue, QueueStatusEnum status)
+        {
+            ChangeQueueStatus(queue, status);
+
+            _context.Queues.Update(queue);
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         // CallNextAsync method from CallQueue class
         public async Task<QueueDto?> CallNextAsync()
         {
-            var nextQueue = await _context.Queues
-                .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
-                .OrderBy(q => q.CreateTimeUTC)
-                .FirstOrDefaultAsync();
+            /*
+            var queues = _context.Queues.ToList();
+
+            var nextQueue = GetNextQueue(queues);
+            */
+            var nextQueue = await GetNextQueueAsync();
 
             if (nextQueue == null)
             {
                 return null;
             }
 
-            nextQueue.StatusId = (int)QueueStatusEnum.Serving;
-            nextQueue.ServingTimeUTC = _clock.Now;
-
-            await _context.SaveChangesAsync();
+            nextQueue = await ChangeQueueStatusAndSaveAsync(nextQueue, QueueStatusEnum.Serving);
 
             // write to DTO to db
             return _mapper.Map<QueueDto>(nextQueue);
         }
 
-        // AddQueue method from RegisterQueue class
-        public async Task<QueueDto> AddQueue()
+
+        public async Task<Queue?> GetNextQueueAsync()
         {
-            var defaultStatus = await GetDefaultStatusAsync("Waiting");
-            if (defaultStatus == null)
-            {
-                throw new Exception("Default status 'Waiting' not found.");
-            }
-
-            var queueNumber = $"Q{_clock.Now.ToDateTimeUtc():yyyyMMddHHmmss}";
-            _logger.LogTrace("Datetime generated ");
-
-            var newQueue = new QCore.QM.Database.Queue
-            {
-                QueueNumber = queueNumber,
-                CreateTimeUTC = _clock.Now,
-                StatusId = defaultStatus.Id
-            };
-
-            await _context.Queues.AddAsync(newQueue);
-            await _context.SaveChangesAsync();
-
-            return _mapper.Map<QueueDto>(newQueue);
+            return await _context.Queues
+              .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
+              .OrderBy(q => q.CreateTimeUTC)
+              .FirstOrDefaultAsync();
         }
 
-        public async Task<List<QueueDto>> GetQueues() //this is a read function 
+        public async Task<QueueDto> AddQueue()
+        {   
+            var defaultStatus = await GetDefaultStatus("Waiting");
+            _logger.LogDebug("defaultStatus is null? " + (defaultStatus == null));
+
+            var queue = NewBasicQueue(defaultStatus!.Id);
+
+            await _context.Queues.AddAsync(queue);
+            await _context.SaveChangesAsync();
+
+            return _mapper.Map<QueueDto>(queue);
+        }
+
+        // Extracted method for unit testing
+        public QCore.QM.Database.Queue NewBasicQueue(int statusId)
+        {
+            var now = _clock.Now;
+            var queueNumber = GenerateQueueNumber(now);
+
+            return new QCore.QM.Database.Queue
+            {
+                QueueNumber = queueNumber,
+                CreateTimeUTC = now,
+                StatusId = statusId
+            };
+        }
+
+        public string GenerateQueueNumber(Instant now)
+        {
+            return $"Q{now.ToDateTimeUtc():yyyyMMddHHmmss}";
+        }
+
+
+
+
+        public async Task<List<QueueDto>>GetQueues() //this is a read function 
         {
             _logger.LogTrace("Getting queues...");
 
@@ -92,7 +151,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
         // Helper method to get default status from the database
-        private async Task<QueueStatus?> GetDefaultStatusAsync(string statusName)
+        private async Task<QueueStatus?> GetDefaultStatus(string statusName)
         {
             return await _context.QueueStatuses.FirstOrDefaultAsync(s => s.Name == statusName);
         }

@@ -30,6 +30,3 @@ namespace QCore.QM.Database
 
 
 //This code is needed to create a Migration script and also update the database 
-//else will have this error. Unable to create a 'DbContext' of type 'RuntimeType'. The exception 'Unable to resolve service for type
-//'Microsoft.EntityFrameworkCore.DbContextOptions`1[QCore.QM.Database.QcoreContext]' while attempting to activate 'QCore.QM.Database.QcoreContext'.'
-//was thrown while attempting to create an instance. For the different patterns supported at design time, see https://go.microsoft.com/fwlink/?linkid=851728
