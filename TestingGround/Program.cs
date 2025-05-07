@@ -41,6 +41,7 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 });
 
 //Add JWT authentication
+/*
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -57,6 +58,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
         };
     });
+*/
 
 //For vite react frontend
 builder.Services.AddCors(options =>
