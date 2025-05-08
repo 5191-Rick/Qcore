@@ -33,7 +33,7 @@ namespace TestingGround.Controllers
 
         
         [HttpGet("GetQueues")]
-        //[Authorize]
+        [Authorize]
         public async Task<List<QueueDto>> GetQueues()
         {
             Console.WriteLine("GetQueues called");
@@ -42,7 +42,8 @@ namespace TestingGround.Controllers
             // return _context.Queues.ToList();
         }
 
-        [HttpPost("Register")]
+        [HttpPost("CreateQueue")]
+        [Authorize]
         public async Task<ActionResult<QueueDto>> Register()
         {
             var result = await _queueMgr.AddQueue();
@@ -51,6 +52,7 @@ namespace TestingGround.Controllers
         }
 
         [HttpPost("CallNext")]
+        [Authorize]
         public async Task<ActionResult<QueueDto?>> CallNext()
         {
             var result = await _queueMgr.CallNextAsync();
@@ -58,6 +60,6 @@ namespace TestingGround.Controllers
             return Ok(result);
         }
 
-        }
     }
+}
 
