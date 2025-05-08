@@ -17,19 +17,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
-// Add QCore init
-builder.Services.QCoreInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found");
+// Setup for QCore init
+IdentityOptions identityOptions = new();
+{
+    identityOptions.SignIn.RequireConfirmedEmail = false;
+    //Temporarily set password requirements as weak for dev purposes, change for actual
+    identityOptions.Password.RequiredLength = 6;
+    identityOptions.User.RequireUniqueEmail = true;
+    identityOptions.Password.RequireNonAlphanumeric = false;
+    identityOptions.Password.RequireDigit = false;
+    identityOptions.Password.RequireUppercase = false;
+}
 
-
-builder.Services.AddIdentityApiEndpoints<IdentityUser>()
-    .AddEntityFrameworkStores<QcoreContext >()
-    .AddDefaultTokenProviders();
+builder.Services.QCoreServicesInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found",
+                           identityOptions);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
+/*
 builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 {
     options.Host_Address = "cloudmail105.zonecybersite.com";
@@ -39,8 +47,11 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
     options.Sender_EMail = "no-reply@evantek.com";
     options.Sender_Name = "My Sender Name";
 });
+*/
 
 //Add JWT authentication
+//!This is no longer needed due to use of Identity framework
+/*
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -57,6 +68,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
         };
     });
+*/
 
 //For vite react frontend
 builder.Services.AddCors(options =>
@@ -114,9 +126,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.MapIdentityApi<IdentityUser>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("AllowFrontend");
 app.MapControllers();
+
+app.QCoreAppInit();
+
 app.Run();
