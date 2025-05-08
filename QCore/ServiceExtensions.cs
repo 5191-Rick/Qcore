@@ -23,6 +23,7 @@ namespace QCore
             services.AddDbContext<QcoreContext>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
+
             //services.AddDbContext<ApplicationDbContext>(
             //options => options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
@@ -42,7 +43,6 @@ namespace QCore
         public static void QCoreAppInit(this WebApplication app)
         {
             app.MapIdentityApi<IdentityUser>();
-
         }
     }
 }
