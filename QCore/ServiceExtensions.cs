@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QCore.QM.DAL.Implementation;
@@ -15,7 +17,7 @@ namespace QCore
 {
     public static class ServicesExtensions
     {
-        public static void QCoreInit(this IServiceCollection services, string qEngineConnectionString)
+        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString, IdentityOptions identityOptions)
         {
             //register your services here
             services.AddDbContext<QcoreContext>(options =>
@@ -26,12 +28,21 @@ namespace QCore
 
             //services.AddIdentityApiEndpoints<IdentityUser>()
             //    .AddEntityFrameworkStores<ApplicationDbContext>();
+            services.AddIdentityApiEndpoints<IdentityUser>(opt => opt = identityOptions)
+                .AddEntityFrameworkStores<QcoreContext>()
+                .AddDefaultTokenProviders();
 
 
             services.AddScoped<IQueueMgr, QueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
+        }
+
+        public static void QCoreAppInit(this WebApplication app)
+        {
+            app.MapIdentityApi<IdentityUser>();
+
         }
     }
 }

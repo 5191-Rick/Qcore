@@ -17,22 +17,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
-// Add QCore init
-builder.Services.QCoreInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found");
+// Setup for QCore init
+IdentityOptions identityOptions = new();
+{
+    identityOptions.SignIn.RequireConfirmedEmail = false;
+    //Temporarily set password requirements as weak for dev purposes, change for actual
+    identityOptions.Password.RequiredLength = 6;
+    identityOptions.User.RequireUniqueEmail = true;
+    identityOptions.Password.RequireNonAlphanumeric = false;
+    identityOptions.Password.RequireDigit = false;
+    identityOptions.Password.RequireUppercase = false;
+}
 
-builder.Services.AddIdentityApiEndpoints<IdentityUser>(opt =>
-                                                        {
-                                                            opt.SignIn.RequireConfirmedEmail = false; 
-
-                                                            //Temporarily set password requirements as weak for dev purposes, change for actual
-                                                            opt.Password.RequiredLength = 6;
-                                                            opt.User.RequireUniqueEmail = true; 
-                                                            opt.Password.RequireNonAlphanumeric = false;
-                                                            opt.Password.RequireDigit = false;
-                                                            opt.Password.RequireUppercase = false;
-                                                        })
-    .AddEntityFrameworkStores<QcoreContext >()
-    .AddDefaultTokenProviders();
+builder.Services.QCoreServicesInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found",
+                           identityOptions);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -128,9 +126,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.MapIdentityApi<IdentityUser>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("AllowFrontend");
 app.MapControllers();
+
+app.QCoreAppInit();
+
 app.Run();
