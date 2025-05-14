@@ -11,12 +11,21 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using TestingGround.Database;
 using Microsoft.Extensions.Configuration;
 using TestingGrounds.DAL.Identity;
+using Microsoft.Identity.Client;
+using TestingGround.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(
+    options =>
+    {
+        //Add claims policies here
+        options.AddPolicy("Teller.view", policy =>
+            policy.RequireClaim("Teller.View"));
+    }
+);
 builder.Services.AddControllers();
 
 
@@ -143,6 +152,6 @@ app.UseAuthorization();
 app.UseCors("AllowFrontend");
 app.MapControllers();
 
-app.MapIdentityApi<User>();
+app.MapCustomIdentityApi<User>();
 
 app.Run();
