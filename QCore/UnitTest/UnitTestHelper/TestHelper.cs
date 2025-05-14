@@ -13,18 +13,18 @@ namespace QCore.UnitTest.UnitTestHelpers
     public static class QueueTestHelper
     {
         // DB Context helper
-        public static QcoreContext CreateInMemoryDbContext(string? dbName = null)
+        public static QCoreContextBase CreateInMemoryDbContext(string? dbName = null)
         {
-            var options = new DbContextOptionsBuilder<QcoreContext>()
+            var options = new DbContextOptionsBuilder<QCoreContextBase>()
                 .UseInMemoryDatabase(databaseName: "TestDb_Queue")
                 .Options;
 
-            return new QcoreContext(options);
+            return new QCoreContextBase(options);
         }
 
-        public static void SeedDefaultStatuses(QcoreContext context)
+        public static void SeedDefaultStatuses(QCoreContextBase context)
         {
-            context.QueueStatuses.Add(new QueueStatus
+            context.QueueStatuses.Add(new QCoreQueueStatus
             {
             
                 Name = "Waiting",
@@ -34,11 +34,11 @@ namespace QCore.UnitTest.UnitTestHelpers
         }
 
         // Mock helpers
-        public static Mock<IMapper> CreateMockMapper(QcoreContext context)
+        public static Mock<IMapper> CreateMockMapper(QCoreContextBase context)
         {
             var mockMapper = new Mock<IMapper>();
-            mockMapper.Setup(m => m.Map<QueueDto>(It.IsAny<Queue>()))
-                .Returns((Queue q) => new QueueDto
+            mockMapper.Setup(m => m.Map<QueueDto>(It.IsAny<QCoreQueue>()))
+                .Returns((QCoreQueue q) => new QueueDto
                 {
                     QueueNumber = q.QueueNumber,
                     StatusId = q.StatusId,

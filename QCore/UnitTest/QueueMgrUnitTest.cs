@@ -14,7 +14,7 @@ namespace QCore.Tests
 {
     public class QueueMgrTests : IDisposable
     {
-        private readonly QcoreContext _context;
+        private readonly QCoreContextBase _context;
         private readonly QueueMgr _queueMgr;
         private readonly string _expectedQueueNumber;
         private readonly ITestOutputHelper _output;
@@ -42,9 +42,9 @@ namespace QCore.Tests
         }
 
 
-        private Queue BuildNewQueue()
+        private QCoreQueue BuildNewQueue()
         {
-            return new Queue
+            return new QCoreQueue
             {
                 Id = 1,
                 QueueNumber = "Q20250424110000",
@@ -57,9 +57,9 @@ namespace QCore.Tests
         }
 
 
-        private Queue BuildNewServingQueue()
+        private QCoreQueue BuildNewServingQueue()
         {
-            return new Queue
+            return new QCoreQueue
             {
                 Id = 1,
                 QueueNumber = "Q20250424110000",

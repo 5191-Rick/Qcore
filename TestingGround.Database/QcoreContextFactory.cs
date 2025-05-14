@@ -3,15 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using QCore.QM.Database;
 using QCore.QM.Helper;
 using System.Globalization;
 using System.Reflection.Metadata.Ecma335;
+using TestingGround.Database;
 
-namespace QCore.QM.Database
+namespace TestingGround.Database
 {
-    public class QcoreContextFactory : IDesignTimeDbContextFactory<QcoreContext>
+    public class QcoreContextFactory : IDesignTimeDbContextFactory<QCoreContext>
     {
-        public QcoreContext CreateDbContext(string[] args)
+        public QCoreContext CreateDbContext(string[] args)
         {
             IConfigurationRoot configuration = new ConfigurationBuilder()
                .SetBasePath(Directory.GetCurrentDirectory())
@@ -19,16 +21,22 @@ namespace QCore.QM.Database
                .Build();
             var connectionString = configuration.GetConnectionString("QCore");
 
-            var optionsBuilder = new DbContextOptionsBuilder<QcoreContext>();
-            optionsBuilder.UseSqlServer(connectionString)
-                          .UseSeeding(SeedFunc)
-                          .UseAsyncSeeding(SeedFuncAsync);
+            var optionsBuilder = new DbContextOptionsBuilder<QCoreContextBase>();
+            optionsBuilder.UseSqlServer(connectionString,
+                                         x => x.UseNodaTime()
+                                       );
+                          //.UseSeeding(SeedFunc)
+                          //.UseAsyncSeeding(SeedFuncAsync);
 
-            QcoreContext ctx = new QcoreContext(optionsBuilder.Options);
+            QCoreContext ctx = new QCoreContext(optionsBuilder.Options);
 
             return ctx;
         }
 
+        #region UseSeeding UseSeedingAsync implementation
+        //Disabled due to use of UseData, but use this for seeding data that
+        //requires database checks etc
+        /*
         private void SeedFunc(QcoreContext ctx, bool storeManagementPerformed)
         {
             SeedQueueStatus(ctx, storeManagementPerformed);
@@ -112,6 +120,8 @@ namespace QCore.QM.Database
 
             await ctx.QueueStatuses.AddAsync(queueStatus);
         }
+        */
+        #endregion
     }
 }
 

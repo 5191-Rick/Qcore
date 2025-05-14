@@ -21,7 +21,7 @@ namespace QCore.QM.Mapper
 
         public QueueProfile(INodaClock clock)
         {
-            CreateMap<QCore.QM.Database.Queue, QueueDto>()// read from db to queueDTO
+            CreateMap<QCore.QM.Database.QCoreQueue, QueueDto>()// read from db to queueDTO
                 .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name))
                 .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => ToLocalTime(src.CreateTimeUTC, clock)))
                 .ForMember(dest => dest.ServingTime, opt => opt.MapFrom(src => ToLocalTime(src.ServingTimeUTC, clock)))

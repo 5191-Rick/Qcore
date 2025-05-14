@@ -5,6 +5,7 @@ using QCore;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO;
+using TestingGround.Database;
 
 namespace TestingGround.Controllers
 {
@@ -12,12 +13,12 @@ namespace TestingGround.Controllers
     [ApiController]
     public class QCoreController : ControllerBase
     {
-        private readonly QcoreContext _context;
+        private readonly QCoreContext _context;
 
         private readonly IQueueMgr _queueMgr;
 
 
-        public QCoreController(QcoreContext context, IQueueMgr queueMgr)
+        public QCoreController(QCoreContext context, IQueueMgr queueMgr)
         {
             _context = context;
             _queueMgr = queueMgr;
@@ -33,10 +34,8 @@ namespace TestingGround.Controllers
 
         
         [HttpGet("GetQueues")]
-        [Authorize]
         public async Task<List<QueueDto>> GetQueues()
         {
-            Console.WriteLine("GetQueues called");
             var queues = await _queueMgr.GetQueues();
             return queues;
             // return _context.Queues.ToList();

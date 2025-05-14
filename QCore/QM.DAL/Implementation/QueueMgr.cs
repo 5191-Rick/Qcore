@@ -15,13 +15,13 @@ namespace QCore.QM.DAL.Implementation
 {
     public class QueueMgr : IQueueMgr
     {
-        private readonly QcoreContext _context;
+        private readonly QCoreContextBase _context;
         private readonly IMapper _mapper;
         private readonly ILogger<QueueMgr> _logger;
         private readonly INodaClock _clock;
 
 
-        public QueueMgr(QcoreContext context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock)
+        public QueueMgr(QCoreContextBase context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock)
         {
             _context = context;
             _logger = logger;
@@ -38,7 +38,7 @@ namespace QCore.QM.DAL.Implementation
         }
         */
 
-        public Queue ChangeQueueStatus(Queue queue, QueueStatusEnum status)
+        public QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status)
         {
             var now = _clock.Now;
 
@@ -60,7 +60,7 @@ namespace QCore.QM.DAL.Implementation
             throw new NotImplementedException("Unknown status type used");
         }
 
-        public async Task<Queue> ChangeQueueStatusAndSaveAsync(Queue queue, QueueStatusEnum status)
+        public async Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status)
         {
             ChangeQueueStatus(queue, status);
 
@@ -92,7 +92,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        public async Task<Queue?> GetNextQueueAsync()
+        public async Task<QCoreQueue?> GetNextQueueAsync()
         {
             return await _context.Queues
               .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
@@ -114,12 +114,12 @@ namespace QCore.QM.DAL.Implementation
         }
 
         // Extracted method for unit testing
-        public QCore.QM.Database.Queue NewBasicQueue(int statusId)
+        public QCore.QM.Database.QCoreQueue NewBasicQueue(int statusId)
         {
             var now = _clock.Now;
             var queueNumber = GenerateQueueNumber(now);
 
-            return new QCore.QM.Database.Queue
+            return new QCore.QM.Database.QCoreQueue
             {
                 QueueNumber = queueNumber,
                 CreateTimeUTC = now,
@@ -151,7 +151,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
         // Helper method to get default status from the database
-        private async Task<QueueStatus?> GetDefaultStatus(string statusName)
+        private async Task<QCoreQueueStatus?> GetDefaultStatus(string statusName)
         {
             return await _context.QueueStatuses.FirstOrDefaultAsync(s => s.Name == statusName);
         }

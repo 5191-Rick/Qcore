@@ -16,13 +16,13 @@ namespace QCore.QM.DAL.Interface
         Task<QueueDto> AddQueue();
         public Task<List<QueueDto>> GetQueues();
 
-        Task<Queue?> GetNextQueueAsync();
+        Task<QCoreQueue?> GetNextQueueAsync();
 
-        Queue ChangeQueueStatus(Queue queue, QueueStatusEnum status);
-        Task<Queue> ChangeQueueStatusAndSaveAsync(Queue queue, QueueStatusEnum status);
+        QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status);
+        Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status);
 
 
-        public QCore.QM.Database.Queue NewBasicQueue(int statusId);
+        public QCore.QM.Database.QCoreQueue NewBasicQueue(int statusId);
         public string GenerateQueueNumber(Instant now);
     }
 }

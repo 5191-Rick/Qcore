@@ -1,14 +1,16 @@
 using QCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using QCore.QM.Database;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using QCore.Infrastructure.Email;
 using Microsoft.AspNetCore.Identity.UI.Services;
-
+using TestingGround.Database;
+using Microsoft.Extensions.Configuration;
+using TestingGrounds.DAL.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +19,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
-// Setup for QCore init
+
+var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
+builder.Services.QCoreServicesInit(qCoreConnectionString);
+
+builder.Services.AddDbContext<QCoreContext>(options =>
+    options.UseSqlServer(qCoreConnectionString, 
+                         x => x.UseNodaTime()));
+
 IdentityOptions identityOptions = new();
 {
     identityOptions.SignIn.RequireConfirmedEmail = false;
@@ -28,9 +37,13 @@ IdentityOptions identityOptions = new();
     identityOptions.Password.RequireDigit = false;
     identityOptions.Password.RequireUppercase = false;
 }
+builder.Services
+    .AddIdentityApiEndpoints<User>(opt => opt = identityOptions)
+    .AddRoles<Role>()
+    .AddUserStore<CustomUserStore>()
+    .AddRoleStore<CustomRoleStore>()
+    .AddDefaultTokenProviders();
 
-builder.Services.QCoreServicesInit(builder.Configuration.GetConnectionString("QCore") ?? "No connection string found",
-                           identityOptions);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -48,6 +61,7 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
     options.Sender_Name = "My Sender Name";
 });
 */
+
 
 //Add JWT authentication
 //!This is no longer needed due to use of Identity framework
@@ -84,8 +98,6 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddSwaggerGen(c =>
 {
-
-
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = @"Input Bearer token",
@@ -131,6 +143,6 @@ app.UseAuthorization();
 app.UseCors("AllowFrontend");
 app.MapControllers();
 
-app.QCoreAppInit();
+app.MapIdentityApi<User>();
 
 app.Run();
