@@ -12,8 +12,8 @@ using TestingGround.Database;
 namespace TestingGround.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20250514091306_RenameQueueCore")]
-    partial class RenameQueueCore
+    [Migration("20250514101406_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

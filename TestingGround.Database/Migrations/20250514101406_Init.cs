@@ -29,7 +29,7 @@ namespace TestingGround.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "QueueStatus",
+                name: "QCoreQueueStatus",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -81,7 +81,7 @@ namespace TestingGround.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Queue",
+                name: "QCoreQueue",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -96,17 +96,17 @@ namespace TestingGround.Database.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Queue", x => x.Id);
-                    table.UniqueConstraint("AK_Queue_Guid", x => x.Guid);
+                    table.PrimaryKey("PK_QCoreQueue", x => x.Id);
+                    table.UniqueConstraint("AK_QCoreQueue_Guid", x => x.Guid);
                     table.ForeignKey(
                         name: "FK_Queue_PrevQueue",
                         column: x => x.PrevQueueId,
-                        principalTable: "Queue",
+                        principalTable: "QCoreQueue",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Queue_Status",
                         column: x => x.StatusId,
-                        principalTable: "QueueStatus",
+                        principalTable: "QCoreQueueStatus",
                         principalColumn: "Id");
                 });
 
@@ -241,7 +241,7 @@ namespace TestingGround.Database.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "QueueStatus",
+                table: "QCoreQueueStatus",
                 columns: new[] { "Id", "Description", "Name" },
                 values: new object[,]
                 {
@@ -254,13 +254,13 @@ namespace TestingGround.Database.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Queue_PrevQueueId",
-                table: "Queue",
+                name: "IX_QCoreQueue_PrevQueueId",
+                table: "QCoreQueue",
                 column: "PrevQueueId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Queue_StatusId",
-                table: "Queue",
+                name: "IX_QCoreQueue_StatusId",
+                table: "QCoreQueue",
                 column: "StatusId");
 
             migrationBuilder.CreateIndex(
@@ -313,7 +313,7 @@ namespace TestingGround.Database.Migrations
                 name: "Display");
 
             migrationBuilder.DropTable(
-                name: "Queue");
+                name: "QCoreQueue");
 
             migrationBuilder.DropTable(
                 name: "RoleClaims");
@@ -334,7 +334,7 @@ namespace TestingGround.Database.Migrations
                 name: "UserTokens");
 
             migrationBuilder.DropTable(
-                name: "QueueStatus");
+                name: "QCoreQueueStatus");
 
             migrationBuilder.DropTable(
                 name: "Roles");
