@@ -15,8 +15,8 @@ namespace QCore.QM.Database
             //Database.EnsureCreated();
         }
 
-        public virtual DbSet<QCoreQueue> Queues { get; set; }
-        public virtual DbSet<QCoreQueueStatus> QueueStatuses { get; set; }
+        public virtual DbSet<QCoreQueue> QCoreQueues { get; set; }
+        public virtual DbSet<QCoreQueueStatus> QCoreQueueStatuses { get; set; }
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder)
         {

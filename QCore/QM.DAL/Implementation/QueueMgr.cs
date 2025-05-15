@@ -64,7 +64,7 @@ namespace QCore.QM.DAL.Implementation
         {
             ChangeQueueStatus(queue, status);
 
-            _context.Queues.Update(queue);
+            _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
             return queue;
@@ -94,7 +94,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QCoreQueue?> GetNextQueueAsync()
         {
-            return await _context.Queues
+            return await _context.QCoreQueues
               .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
               .OrderBy(q => q.CreateTimeUTC)
               .FirstOrDefaultAsync();
@@ -107,7 +107,7 @@ namespace QCore.QM.DAL.Implementation
 
             var queue = NewBasicQueue(defaultStatus!.Id);
 
-            await _context.Queues.AddAsync(queue);
+            await _context.QCoreQueues.AddAsync(queue);
             await _context.SaveChangesAsync();
 
             return _mapper.Map<QueueDto>(queue);
@@ -139,7 +139,7 @@ namespace QCore.QM.DAL.Implementation
         {
             _logger.LogTrace("Getting queues...");
 
-            var list = await _context.Queues
+            var list = await _context.QCoreQueues
                                     .Include(x => x.Status) /// public virtual
                                     .ToListAsync();
 
@@ -153,7 +153,7 @@ namespace QCore.QM.DAL.Implementation
         // Helper method to get default status from the database
         private async Task<QCoreQueueStatus?> GetDefaultStatus(string statusName)
         {
-            return await _context.QueueStatuses.FirstOrDefaultAsync(s => s.Name == statusName);
+            return await _context.QCoreQueueStatuses.FirstOrDefaultAsync(s => s.Name == statusName);
         }
     }
 }

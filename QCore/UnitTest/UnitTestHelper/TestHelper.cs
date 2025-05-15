@@ -24,7 +24,7 @@ namespace QCore.UnitTest.UnitTestHelpers
 
         public static void SeedDefaultStatuses(QCoreContextBase context)
         {
-            context.QueueStatuses.Add(new QCoreQueueStatus
+            context.QCoreQueueStatuses.Add(new QCoreQueueStatus
             {
             
                 Name = "Waiting",
@@ -42,7 +42,7 @@ namespace QCore.UnitTest.UnitTestHelpers
                 {
                     QueueNumber = q.QueueNumber,
                     StatusId = q.StatusId,
-                    StatusName = context.QueueStatuses.First(s => s.Id == q.StatusId).Name
+                    StatusName = context.QCoreQueueStatuses.First(s => s.Id == q.StatusId).Name
                 });
 
             return mockMapper;
