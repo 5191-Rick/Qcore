@@ -12,8 +12,8 @@ using TestingGround.Database;
 namespace TestingGround.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20250515041256_QueueAppend")]
-    partial class QueueAppend
+    [Migration("20250515063849_Queue")]
+    partial class Queue
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -129,11 +129,6 @@ namespace TestingGround.Database.Migrations
                     b.Property<DateTime>("CreateTimeUTC")
                         .HasColumnType("datetime");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("nvarchar(13)");
-
                     b.Property<DateTime?>("EndTimeUTC")
                         .HasColumnType("datetime");
 
@@ -165,10 +160,6 @@ namespace TestingGround.Database.Migrations
                     b.HasIndex("StatusId");
 
                     b.ToTable("QCoreQueue", (string)null);
-
-                    b.HasDiscriminator().HasValue("QCoreQueue");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueueStatus", b =>
@@ -245,6 +236,29 @@ namespace TestingGround.Database.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("RoleUser");
+                });
+
+            modelBuilder.Entity("TestingGround.Database.Queue", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("AttendantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("QCoreQueueId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttendantId");
+
+                    b.HasIndex("QCoreQueueId");
+
+                    b.ToTable("Queues", (string)null);
                 });
 
             modelBuilder.Entity("TestingGround.Database.Role", b =>
@@ -385,25 +399,6 @@ namespace TestingGround.Database.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("TestingGround.Database.Queue", b =>
-                {
-                    b.HasBaseType("QCore.QM.Database.QCoreQueue");
-
-                    b.Property<int?>("AttendantId")
-                        .HasColumnType("int");
-
-                    b.Property<long?>("QueueDataId")
-                        .HasColumnType("bigint");
-
-                    b.HasIndex("AttendantId");
-
-                    b.HasIndex("QueueDataId");
-
-                    b.ToTable("QCoreQueue", (string)null);
-
-                    b.HasDiscriminator().HasValue("Queue");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
                     b.HasOne("TestingGround.Database.User", null)
@@ -464,6 +459,24 @@ namespace TestingGround.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TestingGround.Database.Queue", b =>
+                {
+                    b.HasOne("TestingGround.Database.User", "Attendant")
+                        .WithMany("Queues")
+                        .HasForeignKey("AttendantId")
+                        .HasConstraintName("FK_Queue_Attendant");
+
+                    b.HasOne("QCore.QM.Database.QCoreQueue", "QCoreQueue")
+                        .WithMany()
+                        .HasForeignKey("QCoreQueueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendant");
+
+                    b.Navigation("QCoreQueue");
+                });
+
             modelBuilder.Entity("TestingGround.Database.RoleClaim", b =>
                 {
                     b.HasOne("TestingGround.Database.Role", "Role")
@@ -488,22 +501,6 @@ namespace TestingGround.Database.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("TestingGround.Database.Queue", b =>
-                {
-                    b.HasOne("TestingGround.Database.User", "Attendant")
-                        .WithMany("Queues")
-                        .HasForeignKey("AttendantId")
-                        .HasConstraintName("FK_Queue_Attendant");
-
-                    b.HasOne("QCore.QM.Database.QCoreQueue", "QueueData")
-                        .WithMany()
-                        .HasForeignKey("QueueDataId");
-
-                    b.Navigation("Attendant");
-
-                    b.Navigation("QueueData");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueue", b =>

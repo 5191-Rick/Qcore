@@ -31,7 +31,7 @@ namespace TestingGround.Database
 
             modelBuilder.Entity<Queue>(entity =>
             {
-                entity.ToTable("QCoreQueue");
+                entity.ToTable("Queues");
 
                 entity.HasOne(d => d.Attendant)
                       .WithMany(p => p.Queues)

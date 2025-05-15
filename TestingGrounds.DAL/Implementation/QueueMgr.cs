@@ -33,13 +33,16 @@ namespace QCore.QM.DAL.Implementation
 
         public override async Task<QCoreQueueDto> AddQueue()
         {   
-            var queue = NewBasicQueue((int)QueueStatusEnum.CustomStatus1);
-            queue.QueueNumber = "CustomQueueNumber";
+            var qCoreQueue = NewBasicQueue((int)QueueStatusEnum.CustomStatus1);
+            qCoreQueue.QueueNumber = "CustomQueueNumber";
 
-            await _context.QCoreQueues.AddAsync(queue);
+            Queue newQueue = new Queue();
+            newQueue.QCoreQueue = qCoreQueue;
+
+            await _context.Queues.AddAsync(newQueue);
             await _context.SaveChangesAsync();
 
-            return _mapper.Map<QCoreQueueDto>(queue);
+            return _mapper.Map<QCoreQueueDto>(qCoreQueue);
         }
     }
 }
