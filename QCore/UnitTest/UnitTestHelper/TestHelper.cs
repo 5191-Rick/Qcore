@@ -37,8 +37,8 @@ namespace QCore.UnitTest.UnitTestHelpers
         public static Mock<IMapper> CreateMockMapper(QCoreContextBase context)
         {
             var mockMapper = new Mock<IMapper>();
-            mockMapper.Setup(m => m.Map<QueueDto>(It.IsAny<QCoreQueue>()))
-                .Returns((QCoreQueue q) => new QueueDto
+            mockMapper.Setup(m => m.Map<QCoreQueueDto>(It.IsAny<QCoreQueue>()))
+                .Returns((QCoreQueue q) => new QCoreQueueDto
                 {
                     QueueNumber = q.QueueNumber,
                     StatusId = q.StatusId,
@@ -48,9 +48,9 @@ namespace QCore.UnitTest.UnitTestHelpers
             return mockMapper;
         }
 
-        public static Mock<ILogger<QueueMgr>> CreateMockLogger()
+        public static Mock<ILogger<QCoreQueueMgr>> CreateMockLogger()
         {
-            return new Mock<ILogger<QueueMgr>>();
+            return new Mock<ILogger<QCoreQueueMgr>>();
         }
 
         public static Mock<INodaClock> CreateMockClock(Instant fixedInstant)

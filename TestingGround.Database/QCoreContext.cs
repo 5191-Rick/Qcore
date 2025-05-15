@@ -24,9 +24,21 @@ namespace TestingGround.Database
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
+        public virtual DbSet<Queue> Queues { get; set; }
 
         protected override void OnModelCreatingExtended(ModelBuilder modelBuilder) {
             base.OnModelCreatingExtended(modelBuilder);
+
+            modelBuilder.Entity<Queue>(entity =>
+            {
+                entity.ToTable("QCoreQueue");
+
+                entity.HasOne(d => d.Attendant)
+                      .WithMany(p => p.Queues)
+                      .HasForeignKey(d => d.AttendantId)
+                      .HasConstraintName("FK_Queue_Attendant");
+            });
+
 
             modelBuilder.Entity<Display>(entity =>
             {
@@ -55,8 +67,8 @@ namespace TestingGround.Database
                 b.HasKey(u => u.Id);
 
                 // Indexes for "normalized" username and email, to allow efficient lookups
-                b.HasIndex(u => u.NormalizedUserName).HasName("UserNameIndex").IsUnique();
-                b.HasIndex(u => u.NormalizedEmail).HasName("EmailIndex");
+                b.HasIndex(u => u.NormalizedUserName).HasDatabaseName("UserNameIndex").IsUnique();
+                b.HasIndex(u => u.NormalizedEmail).HasDatabaseName("EmailIndex");
 
                 // Maps to the Users table
                 b.ToTable("Users");
@@ -102,7 +114,7 @@ namespace TestingGround.Database
                     .HasDefaultValueSql("NEWID()");
 
                 // Index for "normalized" role name to allow efficient lookups
-                b.HasIndex(r => r.NormalizedName).HasName("RoleNameIndex").IsUnique();
+                b.HasIndex(r => r.NormalizedName).HasDatabaseName("RoleNameIndex").IsUnique();
 
                 // Maps to the table
                 b.ToTable("Roles");
@@ -154,6 +166,7 @@ namespace TestingGround.Database
                 // Limit the size of the composite key columns due to common DB restrictions
                 b.Property(t => t.LoginProvider).HasMaxLength(maxKeyLength);
                 b.Property(t => t.Name).HasMaxLength(maxKeyLength);
+
 
                 b.ToTable("UserTokens");
             });

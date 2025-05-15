@@ -15,7 +15,7 @@ namespace QCore.Tests
     public class QueueMgrTests : IDisposable
     {
         private readonly QCoreContextBase _context;
-        private readonly QueueMgr _queueMgr;
+        private readonly QCoreQueueMgr _queueMgr;
         private readonly string _expectedQueueNumber;
         private readonly ITestOutputHelper _output;
 
@@ -31,7 +31,7 @@ namespace QCore.Tests
             var logger = QueueTestHelper.CreateMockLogger().Object;
             var clock = QueueTestHelper.CreateMockClock(fixedInstant).Object;
 
-            _queueMgr = new QueueMgr(_context, logger, mapper, clock);
+            _queueMgr = new QCoreQueueMgr(_context, logger, mapper, clock);
 
             _expectedQueueNumber = $"Q{fixedInstant.ToDateTimeUtc():yyyyMMddHHmmss}";
         }

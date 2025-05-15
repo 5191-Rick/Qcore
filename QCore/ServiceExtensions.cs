@@ -14,16 +14,22 @@ namespace QCore
 {
     public static class ServicesExtensions
     {
-        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
+        public static void QCoreServicesInit<TQueueMgr>(this IServiceCollection services, string qEngineConnectionString)
+            where TQueueMgr : QCoreQueueMgr
         {
             //register your services here
             services.AddDbContext<QCoreContextBase>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
-            services.AddScoped<IQueueMgr, QueueMgr>();
+            services.AddScoped<IQueueMgr, TQueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
+        }
+
+        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
+        {
+            QCoreServicesInit<QCoreQueueMgr>(services, qEngineConnectionString);
         }
 
         /*

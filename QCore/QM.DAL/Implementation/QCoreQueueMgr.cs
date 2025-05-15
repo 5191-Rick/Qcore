@@ -13,15 +13,15 @@ using NodaTime;
 
 namespace QCore.QM.DAL.Implementation
 {
-    public class QueueMgr : IQueueMgr
+    public class QCoreQueueMgr : IQueueMgr
     {
         private readonly QCoreContextBase _context;
         private readonly IMapper _mapper;
-        private readonly ILogger<QueueMgr> _logger;
+        private readonly ILogger<QCoreQueueMgr> _logger;
         private readonly INodaClock _clock;
 
 
-        public QueueMgr(QCoreContextBase context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock)
+        public QCoreQueueMgr(QCoreContextBase context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock)
         {
             _context = context;
             _logger = logger;
@@ -38,7 +38,7 @@ namespace QCore.QM.DAL.Implementation
         }
         */
 
-        public QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status)
+        public virtual QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status)
         {
             var now = _clock.Now;
 
@@ -60,7 +60,7 @@ namespace QCore.QM.DAL.Implementation
             throw new NotImplementedException("Unknown status type used");
         }
 
-        public async Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status)
+        public virtual async Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status)
         {
             ChangeQueueStatus(queue, status);
 
@@ -71,7 +71,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
         // CallNextAsync method from CallQueue class
-        public async Task<QueueDto?> CallNextAsync()
+        public virtual async Task<QCoreQueueDto?> CallNextAsync()
         {
             /*
             var queues = _context.Queues.ToList();
@@ -88,11 +88,11 @@ namespace QCore.QM.DAL.Implementation
             nextQueue = await ChangeQueueStatusAndSaveAsync(nextQueue, QueueStatusEnum.Serving);
 
             // write to DTO to db
-            return _mapper.Map<QueueDto>(nextQueue);
+            return _mapper.Map<QCoreQueueDto>(nextQueue);
         }
 
 
-        public async Task<QCoreQueue?> GetNextQueueAsync()
+        public virtual async Task<QCoreQueue?> GetNextQueueAsync()
         {
             return await _context.QCoreQueues
               .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
@@ -100,7 +100,7 @@ namespace QCore.QM.DAL.Implementation
               .FirstOrDefaultAsync();
         }
 
-        public async Task<QueueDto> AddQueue()
+        public virtual async Task<QCoreQueueDto> AddQueue()
         {   
             var defaultStatus = await GetDefaultStatus("Waiting");
             _logger.LogDebug("defaultStatus is null? " + (defaultStatus == null));
@@ -110,11 +110,27 @@ namespace QCore.QM.DAL.Implementation
             await _context.QCoreQueues.AddAsync(queue);
             await _context.SaveChangesAsync();
 
-            return _mapper.Map<QueueDto>(queue);
+            return _mapper.Map<QCoreQueueDto>(queue);
+        }
+
+
+        public async Task<List<QCoreQueueDto>>GetQueues() //this is a read function 
+        {
+            _logger.LogTrace("Getting queues...");
+
+            var list = await _context.QCoreQueues
+                                    .Include(x => x.Status) /// public virtual
+                                    .ToListAsync();
+
+            _logger.LogTrace("Done with getting queues...");
+
+            var mappedList = _mapper.Map<List<QCoreQueueDto>>(list);
+
+            return mappedList;
         }
 
         // Extracted method for unit testing
-        public QCore.QM.Database.QCoreQueue NewBasicQueue(int statusId)
+        protected virtual QCore.QM.Database.QCoreQueue NewBasicQueue(int statusId)
         {
             var now = _clock.Now;
             var queueNumber = GenerateQueueNumber(now);
@@ -127,27 +143,9 @@ namespace QCore.QM.DAL.Implementation
             };
         }
 
-        public string GenerateQueueNumber(Instant now)
+        protected virtual string GenerateQueueNumber(Instant now)
         {
             return $"Q{now.ToDateTimeUtc():yyyyMMddHHmmss}";
-        }
-
-
-
-
-        public async Task<List<QueueDto>>GetQueues() //this is a read function 
-        {
-            _logger.LogTrace("Getting queues...");
-
-            var list = await _context.QCoreQueues
-                                    .Include(x => x.Status) /// public virtual
-                                    .ToListAsync();
-
-            _logger.LogTrace("Done with getting queues...");
-
-            var mappedList = _mapper.Map<List<QueueDto>>(list);
-
-            return mappedList;
         }
 
         // Helper method to get default status from the database

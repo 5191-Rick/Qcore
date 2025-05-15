@@ -13,6 +13,7 @@ using Microsoft.Extensions.Configuration;
 using TestingGrounds.DAL.Identity;
 using Microsoft.Identity.Client;
 using TestingGround.Infrastructure;
+using QCore.QM.DAL.Implementation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +31,7 @@ builder.Services.AddControllers();
 
 
 var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
-builder.Services.QCoreServicesInit(qCoreConnectionString);
+builder.Services.QCoreServicesInit<QueueMgr>(qCoreConnectionString);
 
 builder.Services.AddDbContext<QCoreContext>(options =>
     options.UseSqlServer(qCoreConnectionString, 

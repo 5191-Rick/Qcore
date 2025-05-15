@@ -34,7 +34,7 @@ namespace TestingGround.Controllers
 
         
         [HttpGet("GetQueues")]
-        public async Task<List<QueueDto>> GetQueues()
+        public async Task<List<QCoreQueueDto>> GetQueues()
         {
             var queues = await _queueMgr.GetQueues();
             return queues;
@@ -43,7 +43,7 @@ namespace TestingGround.Controllers
 
         [HttpPost("CreateQueue")]
         [Authorize]
-        public async Task<ActionResult<QueueDto>> Register()
+        public async Task<ActionResult<QCoreQueueDto>> Register()
         {
             var result = await _queueMgr.AddQueue();
             return Ok(result);
@@ -52,7 +52,7 @@ namespace TestingGround.Controllers
 
         [HttpPost("CallNext")]
         [Authorize]
-        public async Task<ActionResult<QueueDto?>> CallNext()
+        public async Task<ActionResult<QCoreQueueDto?>> CallNext()
         {
             var result = await _queueMgr.CallNextAsync();
 

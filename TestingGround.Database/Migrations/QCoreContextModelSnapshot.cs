@@ -126,6 +126,11 @@ namespace TestingGround.Database.Migrations
                     b.Property<DateTime>("CreateTimeUTC")
                         .HasColumnType("datetime");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
                     b.Property<DateTime?>("EndTimeUTC")
                         .HasColumnType("datetime");
 
@@ -157,6 +162,10 @@ namespace TestingGround.Database.Migrations
                     b.HasIndex("StatusId");
 
                     b.ToTable("QCoreQueue", (string)null);
+
+                    b.HasDiscriminator().HasValue("QCoreQueue");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueueStatus", b =>
@@ -373,6 +382,25 @@ namespace TestingGround.Database.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("TestingGround.Database.Queue", b =>
+                {
+                    b.HasBaseType("QCore.QM.Database.QCoreQueue");
+
+                    b.Property<int?>("AttendantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("QueueDataId")
+                        .HasColumnType("bigint");
+
+                    b.HasIndex("AttendantId");
+
+                    b.HasIndex("QueueDataId");
+
+                    b.ToTable("QCoreQueue", (string)null);
+
+                    b.HasDiscriminator().HasValue("Queue");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
                     b.HasOne("TestingGround.Database.User", null)
@@ -459,12 +487,33 @@ namespace TestingGround.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TestingGround.Database.Queue", b =>
+                {
+                    b.HasOne("TestingGround.Database.User", "Attendant")
+                        .WithMany("Queues")
+                        .HasForeignKey("AttendantId")
+                        .HasConstraintName("FK_Queue_Attendant");
+
+                    b.HasOne("QCore.QM.Database.QCoreQueue", "QueueData")
+                        .WithMany()
+                        .HasForeignKey("QueueDataId");
+
+                    b.Navigation("Attendant");
+
+                    b.Navigation("QueueData");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.QCoreQueue", b =>
                 {
                     b.Navigation("InversePrevQueue");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueueStatus", b =>
+                {
+                    b.Navigation("Queues");
+                });
+
+            modelBuilder.Entity("TestingGround.Database.User", b =>
                 {
                     b.Navigation("Queues");
                 });
