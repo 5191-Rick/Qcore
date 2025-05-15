@@ -1,8 +1,36 @@
-﻿To Run Code first approach for data Migration 
+﻿# QM.Database
 
-For tracking new database changes:
-1) dotnet ef migrations add <Name of migration>
+QM.Database contains a QcoreContextBase class, as well as database entity used by QCore functions
 
-For initiazing database, or updating to the latest changes:
-2) dotnet ef database update 
+QcoreContextBase acts as a normal DBContext, which is used by the managers under QCore.
+
+## Add Migration
+
+If any changes are made to the context/entities, as part of the code first infrastruture, a migration file must be made. 
+
+Entity framework will perform this for you when you run 'Add-Migration <migration name> -Context QCoreContextBase' in the package manager. 
+Before running that, make sure the following are true:
+1. The default project set in package manager is QCore
+2. QCore is your startup project, otherwise, right click QCore and Set as Startup Project
+3. There is a file named dotnetMigration.json in the top level folder of the QCore Project, and it contains a json formated ConnectionString for QCore, with a valid connection string.
+
+## Database Update
+
+When you pull from github, and a new migration file is added. The changes to the database is not applied automatically.
+
+To apply the changes made, run 'Update-Database -Context QcoreContextBase'
+Before running that, make sure the following are true:
+1. The default project set in package manager is QCore
+2. QCore is your startup project, otherwise, right click QCore and Set as Startup Project
+3. There is a file named dotnetMigration.json in the top level folder of the QCore Project, and it contains a json formated ConnectionString for QCore, with a valid connection string.
+
+# Extended QCoreContexts in External Projects
+
+QCoreContextBase only contains the necessary data for the purpose of QCore. However, most projects will require more than that, with individual needs depending on project requirements.
+
+To facilitate that, each project should create a database context that inherits from QCoreContextBase. Within the database context, they should add their own set of data, and add any foreign keys as needed. 
+
+In this scenario, the steps for Add Migration and Database Update still applies, with the change that the DbContext, folder, startup project and default project must now follow the appropriate values relative to the new project. 
+
+
 

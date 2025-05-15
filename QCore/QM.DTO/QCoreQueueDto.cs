@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace QCore.QM.DTO
 {
-    public class QueueDto
+    public class QCoreQueueDto
     {
         public long Id { get; set; }
 

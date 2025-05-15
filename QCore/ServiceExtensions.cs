@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QCore.QM.DAL.Implementation;
 using QCore.QM.DAL.Interface;
@@ -17,32 +14,29 @@ namespace QCore
 {
     public static class ServicesExtensions
     {
-        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString, IdentityOptions identityOptions)
+        public static void QCoreServicesInit<TQueueMgr>(this IServiceCollection services, string qEngineConnectionString)
+            where TQueueMgr : QCoreQueueMgr
         {
             //register your services here
-            services.AddDbContext<QcoreContext>(options =>
+            services.AddDbContext<QCoreContextBase>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
-            //services.AddDbContext<ApplicationDbContext>(
-            //options => options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
-
-            //services.AddIdentityApiEndpoints<IdentityUser>()
-            //    .AddEntityFrameworkStores<ApplicationDbContext>();
-            services.AddIdentityApiEndpoints<IdentityUser>(opt => opt = identityOptions)
-                .AddEntityFrameworkStores<QcoreContext>()
-                .AddDefaultTokenProviders();
-
-
-            services.AddScoped<IQueueMgr, QueueMgr>();
+            services.AddScoped<IQueueMgr, TQueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
         }
 
+        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
+        {
+            QCoreServicesInit<QCoreQueueMgr>(services, qEngineConnectionString);
+        }
+
+        /*
         public static void QCoreAppInit(this WebApplication app)
         {
-            app.MapIdentityApi<IdentityUser>();
-
+            //app.MapIdentityApi<IdentityUser>();
         }
+        */
     }
 }

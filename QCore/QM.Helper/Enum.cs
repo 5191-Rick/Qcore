@@ -12,7 +12,9 @@ namespace QCore.QM.Helper
         Serving = 2,
         Completed = 3,
 
-
-        Not_Implemented,  //This should always be last in the list
+        //Reserved enums for customizable statuses in the future
+        CustomStatus1 = 101,
+        CustomStatus2 = 102,
+        CustomStatus3 = 103,
     }
 }
