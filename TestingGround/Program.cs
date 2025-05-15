@@ -14,6 +14,7 @@ using TestingGrounds.DAL.Identity;
 using Microsoft.Identity.Client;
 using TestingGround.Infrastructure;
 using QCore.QM.DAL.Implementation;
+using EMS.API.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,8 @@ builder.Services.AddAuthorization(
 );
 builder.Services.AddControllers();
 
+
+builder.Services.AddSignalR();
 
 var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
 builder.Services.QCoreServicesInit<QueueMgr>(qCoreConnectionString);
@@ -100,6 +103,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy.WithOrigins("http://localhost:3000")
+        .AllowCredentials()
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -152,6 +156,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("AllowFrontend");
 app.MapControllers();
+
+app.MapHub<DisplayHub>("/displayHub");
 
 app.MapCustomIdentityApi<User>();
 

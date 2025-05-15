@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using EMS.API.Hubs.IHubs;
+using EMS.API.Hubs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using QCore;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -16,12 +19,14 @@ namespace TestingGround.Controllers
         private readonly QCoreContext _context;
 
         private readonly IQueueMgr _queueMgr;
+        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
 
 
-        public QCoreController(QCoreContext context, IQueueMgr queueMgr)
+        public QCoreController(QCoreContext context, IQueueMgr queueMgr, IHubContext<DisplayHub, IDisplayHub> displayHub )
         {
             _context = context;
             _queueMgr = queueMgr;
+            _displayHub = displayHub;
 
         }
 
@@ -41,20 +46,27 @@ namespace TestingGround.Controllers
             // return _context.Queues.ToList();
         }
 
+
+
         [HttpPost("CreateQueue")]
-        [Authorize]
+        //[Authorize]
         public async Task<ActionResult<QCoreQueueDto>> Register()
         {
             var result = await _queueMgr.AddQueue();
+
+            await _displayHub.Clients.All.QueueCreated(result.QueueNumber);
+
             return Ok(result);
 
         }
 
         [HttpPost("CallNext")]
-        [Authorize]
+        //[Authorize]
         public async Task<ActionResult<QCoreQueueDto?>> CallNext()
         {
             var result = await _queueMgr.CallNextAsync();
+
+            await _displayHub.Clients.All.QueueStatusChanged();
 
             return Ok(result);
         }
