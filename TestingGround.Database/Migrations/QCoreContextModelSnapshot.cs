@@ -90,13 +90,13 @@ namespace TestingGround.Database.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("QCore.QM.Database.Display", b =>
+            modelBuilder.Entity("QCore.QM.Database.QCoreDisplay", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -105,14 +105,39 @@ namespace TestingGround.Database.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Guid");
 
-                    b.ToTable("Display", (string)null);
+                    b.ToTable("QCoreDisplay", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreKiosk", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.ToTable("QCoreKiosk", (string)null);
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueue", b =>
@@ -142,6 +167,9 @@ namespace TestingGround.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ServingTimeUTC")
                         .HasColumnType("datetime");
 
@@ -153,6 +181,8 @@ namespace TestingGround.Database.Migrations
                     b.HasAlternateKey("Guid");
 
                     b.HasIndex("PrevQueueId");
+
+                    b.HasIndex("ServiceId");
 
                     b.HasIndex("StatusId");
 
@@ -176,8 +206,7 @@ namespace TestingGround.Database.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.HasKey("Id")
-                        .HasName("PK__QueueSta__9F3A410635C824A2");
+                    b.HasKey("Id");
 
                     b.ToTable("QCoreQueueStatus", (string)null);
 
@@ -218,6 +247,124 @@ namespace TestingGround.Database.Migrations
                             Description = "Custom Service Description 3",
                             Name = "Custom Service 3"
                         });
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("QueueEndRange")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("QueuePrefix")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("QueueStartRange")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.ToTable("QCoreService", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreServicePoint", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("ServingQueueId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ServingQueueId1")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("ServingQueueId1");
+
+                    b.ToTable("QCoreServicePoint", (string)null);
+                });
+
+            modelBuilder.Entity("QCoreDisplayQCoreService", b =>
+                {
+                    b.Property<int>("DisplaysId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("DisplaysId", "ServicesId");
+
+                    b.HasIndex("ServicesId");
+
+                    b.ToTable("QCoreDisplayServiceMapping", (string)null);
+                });
+
+            modelBuilder.Entity("QCoreKioskQCoreService", b =>
+                {
+                    b.Property<int>("KiosksId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("KiosksId", "ServicesId");
+
+                    b.HasIndex("ServicesId");
+
+                    b.ToTable("QCoreKioskServiceMapping", (string)null);
+                });
+
+            modelBuilder.Entity("QCoreServiceQCoreServicePoint", b =>
+                {
+                    b.Property<int>("ServicePointsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ServicePointsId", "ServicesId");
+
+                    b.HasIndex("ServicesId");
+
+                    b.ToTable("QCoreServicePointServiceMapping", (string)null);
                 });
 
             modelBuilder.Entity("RoleUser", b =>
@@ -430,6 +577,12 @@ namespace TestingGround.Database.Migrations
                         .HasForeignKey("PrevQueueId")
                         .HasConstraintName("FK_Queue_PrevQueue");
 
+                    b.HasOne("QCore.QM.Database.QCoreService", "Service")
+                        .WithMany("Queues")
+                        .HasForeignKey("ServiceId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Queue_Service");
+
                     b.HasOne("QCore.QM.Database.QCoreQueueStatus", "Status")
                         .WithMany("Queues")
                         .HasForeignKey("StatusId")
@@ -438,7 +591,63 @@ namespace TestingGround.Database.Migrations
 
                     b.Navigation("PrevQueue");
 
+                    b.Navigation("Service");
+
                     b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreServicePoint", b =>
+                {
+                    b.HasOne("QCore.QM.Database.QCoreQueue", "ServingQueue")
+                        .WithMany()
+                        .HasForeignKey("ServingQueueId1");
+
+                    b.Navigation("ServingQueue");
+                });
+
+            modelBuilder.Entity("QCoreDisplayQCoreService", b =>
+                {
+                    b.HasOne("QCore.QM.Database.QCoreDisplay", null)
+                        .WithMany()
+                        .HasForeignKey("DisplaysId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.QCoreService", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QCoreKioskQCoreService", b =>
+                {
+                    b.HasOne("QCore.QM.Database.QCoreKiosk", null)
+                        .WithMany()
+                        .HasForeignKey("KiosksId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.QCoreService", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QCoreServiceQCoreServicePoint", b =>
+                {
+                    b.HasOne("QCore.QM.Database.QCoreServicePoint", null)
+                        .WithMany()
+                        .HasForeignKey("ServicePointsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.QCoreService", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RoleUser", b =>
@@ -506,6 +715,11 @@ namespace TestingGround.Database.Migrations
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueueStatus", b =>
+                {
+                    b.Navigation("Queues");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreService", b =>
                 {
                     b.Navigation("Queues");
                 });

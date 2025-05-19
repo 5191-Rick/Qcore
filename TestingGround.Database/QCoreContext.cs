@@ -19,7 +19,6 @@ namespace TestingGround.Database
         }
 
 
-        public virtual DbSet<Display> Displays { get; set; }
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
@@ -40,6 +39,7 @@ namespace TestingGround.Database
             });
 
 
+            /*
             modelBuilder.Entity<Display>(entity =>
             {
                 entity.ToTable("Display");
@@ -49,6 +49,7 @@ namespace TestingGround.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("NEWID()");
             });
+            */
 
             BuildIdentityTables(modelBuilder);
 
