@@ -11,6 +11,18 @@ namespace QCore.QM.DTO
         public Guid Guid { get; set; }
 
         public string Name { get; set; } = null!;
-        public List<QCoreServiceDto> MappedServices { get; set; } = null!;
+        public List<QCoreServiceCompactDto> MappedServices { get; set; } = null!;
+    }
+
+    public class QCoreKioskCreateDto
+    {
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
+    }
+    public class QCoreKioskEditDto
+    {
+        public Guid Guid { get; set; }
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
     }
 }

@@ -13,4 +13,16 @@ namespace QCore.QM.DTO
         public string Name { get; set; } = null!;
         public List<QCoreServiceCompactDto> MappedServices { get; set; } = null!;
     }
+
+    public class QCoreServicePointCreateDto
+    {
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
+    }
+    public class QCoreServicePointEditDto
+    {
+        public Guid Guid { get; set; }
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
+    }
 }

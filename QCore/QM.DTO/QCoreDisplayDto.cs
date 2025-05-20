@@ -10,7 +10,18 @@ namespace QCore.QM.DTO
     {
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
-        public List<QCoreQueueDto> DisplayQueues { get; set; } = null!;
         public List<QCoreServiceCompactDto> MappedServices { get; set; } = null!;
+    }
+
+    public class QCoreDisplayCreateDto
+    {
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
+    }
+    public class QCoreDisplayEditDto
+    {
+        public Guid Guid { get; set; }
+        public string Name { get; set; } = null!;
+        public List<Guid> MappedServicesList { get; set; } = null!;
     }
 }
