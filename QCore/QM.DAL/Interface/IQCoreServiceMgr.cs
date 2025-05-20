@@ -12,9 +12,14 @@ namespace QCore.QM.DAL.Interface
 {
     public interface IQCoreServiceMgr
     {
-        public Task<QCoreServiceDto> Get(Guid guid);
-        public Task<QCoreServiceDto> Create(QCoreServiceCreateDto data);
-        public Task<QCoreServiceDto> Edit(QCoreServiceEditDto data);
-        public Task<bool> Delete(Guid guid);
+        public Task<List<QCoreService>> GetListAsync();
+        public Task<QCoreService> GetAsync(Guid guid);
+        public Task<QCoreService> CreateAsync(QCoreServiceCreateDto data);
+        public Task<QCoreService> EditAsync(QCoreServiceEditDto data);
+        public Task<bool> DeleteAsync(Guid guid);
+
+
+        public Task<string> GenerateNextQueueNumber(Guid guid);
+        public Task<string> GenerateNextQueueNumberAndSaveAsync(Guid guid);
     }
 }

@@ -37,29 +37,8 @@ namespace TestingGround.Controllers
             return IQCoreEngine.Version();
         }
 
-        
-        [HttpGet("GetQueues")]
-        public async Task<List<QCoreQueueDto>> GetQueues()
-        {
-            var queues = await _queueMgr.GetQueues();
-            return queues;
-            // return _context.Queues.ToList();
-        }
 
-
-
-        [HttpPost("CreateQueue")]
-        //[Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> Register()
-        {
-            var result = await _queueMgr.AddQueue();
-
-            await _displayHub.Clients.All.QueueCreated(result.QueueNumber);
-
-            return Ok(result);
-
-        }
-
+        /*
         [HttpPost("CallNext")]
         //[Authorize]
         public async Task<ActionResult<QCoreQueueDto?>> CallNext()
@@ -70,6 +49,7 @@ namespace TestingGround.Controllers
 
             return Ok(result);
         }
+        */
 
     }
 }

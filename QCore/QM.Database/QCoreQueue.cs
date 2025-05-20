@@ -25,6 +25,7 @@ public partial class QCoreQueue
     public int StatusId { get; set; }
 
     public int ServiceId { get; set; }
+    public int? ServicePointId { get; set; }
 
     public virtual ICollection<QCoreQueue> InversePrevQueue { get; set; } = new List<QCoreQueue>();
 
@@ -32,4 +33,7 @@ public partial class QCoreQueue
 
     public virtual QCoreQueueStatus Status { get; set; } = null!;
     public virtual QCoreService Service { get; set; } = null!;
+    public virtual QCoreServicePoint? ServicePoint { get; set; } = null!;
+
+    public virtual ICollection<QCoreDisplay> Displays { get; set; } = new List<QCoreDisplay>();
 }

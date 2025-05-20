@@ -10,7 +10,10 @@ namespace QCore.QM.Helper
     {
         Waiting = 1,
         Serving = 2,
-        Completed = 3,
+        Ended = 3,
+        Missed = 4,
+        Stored = 5,
+        Transferred = 6,
 
         //Reserved enums for customizable statuses in the future
         CustomStatus1 = 101,

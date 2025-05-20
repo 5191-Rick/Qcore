@@ -16,5 +16,5 @@ public partial class QCoreDisplay
 
     public bool IsDeleted { get; set; } 
 
-    public virtual ICollection<QCoreService> Services { get; set; } = new List<QCoreService>();
+    public virtual ICollection<QCoreServicePoint> ServicePoints { get; set; } = new List<QCoreServicePoint>();
 }

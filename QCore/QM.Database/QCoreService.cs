@@ -14,11 +14,14 @@ public partial class QCoreService
 
     public string Name { get; set; } = null!;
 
-    public string? QueuePrefix { get; set; } = null!;
+    public string QueuePrefix { get; set; } = null!;
 
-    public string? QueueStartRange { get; set; } = null!;
+    public string QueueStartRange { get; set; } = null!;
 
-    public string? QueueEndRange { get; set; } = null!;
+    public string QueueEndRange { get; set; } = null!;
+
+
+    public string? GeneratedQueueNumber { get; set; } = null!;
 
     public bool IsDeleted { get; set; } 
 

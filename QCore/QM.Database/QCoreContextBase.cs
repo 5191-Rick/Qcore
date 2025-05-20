@@ -47,6 +47,11 @@ namespace QCore.QM.Database
                 entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
 
+                entity.HasOne(d => d.ServicePoint)
+                      .WithMany(p => p.Queues)
+                      .HasForeignKey(d => d.ServicePointId)
+                      .HasConstraintName("FK_Queue_ServicePoint");
+
                 entity.HasOne(d => d.PrevQueue)
                       .WithMany(p => p.InversePrevQueue)
                       .HasForeignKey(d => d.PrevQueueId)
@@ -55,13 +60,13 @@ namespace QCore.QM.Database
                 entity.HasOne(d => d.Status)
                       .WithMany(p => p.Queues)
                       .HasForeignKey(d => d.StatusId)
-                      .OnDelete(DeleteBehavior.ClientSetNull)
+                      .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Status");
 
                 entity.HasOne(d => d.Service)
                       .WithMany(p => p.Queues)
                       .HasForeignKey(d => d.ServiceId)
-                      .OnDelete(DeleteBehavior.ClientSetNull)
+                      .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Service");
             });
 
@@ -77,7 +82,10 @@ namespace QCore.QM.Database
                 entity.HasData(
                     new QCoreQueueStatus { Id = (int)QueueStatusEnum.Waiting, Name = "Waiting", Description = "Customer is waiting" },
                     new QCoreQueueStatus { Id = (int)QueueStatusEnum.Serving, Name = "Serving", Description = "Customer is being served" },
-                    new QCoreQueueStatus { Id = (int)QueueStatusEnum.Completed, Name = "Done", Description = "Service is completed" },
+                    new QCoreQueueStatus { Id = (int)QueueStatusEnum.Ended, Name = "Ended", Description = "Queue is completed" },
+                    new QCoreQueueStatus { Id = (int)QueueStatusEnum.Missed, Name = "Missed", Description = "Queue is missed" },
+                    new QCoreQueueStatus { Id = (int)QueueStatusEnum.Stored, Name = "Stored", Description = "Queue is stored to be called again later" },
+                    new QCoreQueueStatus { Id = (int)QueueStatusEnum.Transferred, Name = "Transferred", Description = "Service is transferred to another service" },
 
                     new QCoreQueueStatus { Id = (int)QueueStatusEnum.CustomStatus1, Name = "Custom Service 1", Description = "Custom Service Description 1" },
                     new QCoreQueueStatus { Id = (int)QueueStatusEnum.CustomStatus2, Name = "Custom Service 2", Description = "Custom Service Description 2" },
@@ -106,6 +114,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueStartRange).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueEndRange).IsRequired().HasMaxLength(4);
+                entity.Property(e => e.GeneratedQueueNumber).HasMaxLength(4);
             });
 
             modelBuilder.Entity<QCoreDisplay>(entity =>
@@ -120,10 +129,10 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
 
-                entity.HasMany(d => d.Services)
-                      .WithMany(p => p.Displays)
-                      .UsingEntity(e => e.ToTable("QCoreDisplayServiceMapping"));
 
+                entity.HasMany(d => d.ServicePoints)
+                      .WithMany(p => p.Displays)
+                      .UsingEntity(e => e.ToTable("QCoreDisplayServicePointMapping"));
             });
 
             modelBuilder.Entity<QCoreServicePoint>(entity =>

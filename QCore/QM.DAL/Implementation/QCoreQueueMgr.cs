@@ -20,6 +20,8 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreQueueMgr> _logger;
         private readonly INodaClock _clock;
 
+        private readonly IQCoreServiceMgr _serviceMgr;
+
 
         public QCoreQueueMgr(QCoreContextBase context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock)
         {
@@ -29,14 +31,37 @@ namespace QCore.QM.DAL.Implementation
             _clock = clock;
         }
 
-        /*
-        private Queue? GetNextQueue(IEnumerable<Queue> queues)
+        public virtual async Task<List<QCoreQueue>> GetListAsync()
         {
-            return queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
-                 .OrderBy(q => q.CreateTimeUTC)
-                 .FirstOrDefault();
+            return await _context.QCoreQueues.ToListAsync();
         }
-        */
+
+        public virtual async Task<QCoreQueue> GetAsync(Guid guid)
+        {
+            var queue = await RetrieveQueueAsync(guid);
+
+            return queue;
+        }
+
+        public virtual async Task<QCoreQueue> CreateQueueAsync(QCoreService service, string queueNumber, QCoreQueue? prevQueue)
+        {   
+            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber}");
+
+            var now = _clock.Now;
+            var queue = new QCoreQueue
+            {
+                ServiceId = service.Id,
+                QueueNumber = queueNumber,
+                CreateTimeUTC = now,
+                StatusId = (int)QueueStatusEnum.Waiting,
+                PrevQueue = prevQueue
+            };
+
+            var entity = await _context.QCoreQueues.AddAsync(queue);
+            await _context.SaveChangesAsync();
+
+            return entity.Entity;
+        }
 
         public virtual QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status)
         {
@@ -50,7 +75,7 @@ namespace QCore.QM.DAL.Implementation
                     queue.ServingTimeUTC = now;
                     queue.StatusId = (int)status;
                     return queue;
-                case QueueStatusEnum.Completed:
+                case QueueStatusEnum.Ended:
                     queue.ServingTimeUTC = queue.ServingTimeUTC ?? now;
                     queue.EndTimeUTC = now;
                     queue.StatusId = (int)status;
@@ -62,22 +87,42 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status)
         {
-            ChangeQueueStatus(queue, status);
+            var changedQueue = ChangeQueueStatus(queue, status);
 
-            _context.QCoreQueues.Update(queue);
+            _context.QCoreQueues.Update(changedQueue);
             await _context.SaveChangesAsync();
+
+            return changedQueue;
+        }
+
+        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(Guid guid)
+        {
+            var queue = await _context.QCoreQueues
+                                            .SingleOrDefaultAsync(s => s.Guid == guid);
+
+            if(queue == null)
+            {
+                var errorMsg = $"Unable to find queue with guid of {guid}";
+                throw new ArgumentException(errorMsg, nameof(guid));
+            }
 
             return queue;
         }
 
+
+        /*
+        private Queue? GetNextQueue(IEnumerable<Queue> queues)
+        {
+            return queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
+                 .OrderBy(q => q.CreateTimeUTC)
+                 .FirstOrDefault();
+        }
+        */
+
         // CallNextAsync method from CallQueue class
+        /*
         public virtual async Task<QCoreQueueDto?> CallNextAsync()
         {
-            /*
-            var queues = _context.Queues.ToList();
-
-            var nextQueue = GetNextQueue(queues);
-            */
             var nextQueue = await GetNextQueueAsync();
 
             if (nextQueue == null)
@@ -92,66 +137,13 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        public virtual async Task<QCoreQueue?> GetNextQueueAsync()
+        public virtual async Task<QCoreQueue?> GenerateNextQueueNumberAndSaveAsync()
         {
             return await _context.QCoreQueues
               .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
               .OrderBy(q => q.CreateTimeUTC)
               .FirstOrDefaultAsync();
         }
-
-        public virtual async Task<QCoreQueueDto> AddQueue()
-        {   
-            var defaultStatus = await GetDefaultStatus("Waiting");
-            _logger.LogDebug("defaultStatus is null? " + (defaultStatus == null));
-
-            var queue = NewBasicQueue(defaultStatus!.Id);
-
-            await _context.QCoreQueues.AddAsync(queue);
-            await _context.SaveChangesAsync();
-
-            return _mapper.Map<QCoreQueueDto>(queue);
-        }
-
-
-        public async Task<List<QCoreQueueDto>>GetQueues() //this is a read function 
-        {
-            _logger.LogTrace("Getting queues...");
-
-            var list = await _context.QCoreQueues
-                                    .Include(x => x.Status) /// public virtual
-                                    .ToListAsync();
-
-            _logger.LogTrace("Done with getting queues...");
-
-            var mappedList = _mapper.Map<List<QCoreQueueDto>>(list);
-
-            return mappedList;
-        }
-
-        // Extracted method for unit testing
-        protected virtual QCore.QM.Database.QCoreQueue NewBasicQueue(int statusId)
-        {
-            var now = _clock.Now;
-            var queueNumber = GenerateQueueNumber(now);
-
-            return new QCore.QM.Database.QCoreQueue
-            {
-                QueueNumber = queueNumber,
-                CreateTimeUTC = now,
-                StatusId = statusId
-            };
-        }
-
-        protected virtual string GenerateQueueNumber(Instant now)
-        {
-            return $"Q{now.ToDateTimeUtc():yyyyMMddHHmmss}";
-        }
-
-        // Helper method to get default status from the database
-        private async Task<QCoreQueueStatus?> GetDefaultStatus(string statusName)
-        {
-            return await _context.QCoreQueueStatuses.FirstOrDefaultAsync(s => s.Name == statusName);
-        }
+        */
     }
 }

@@ -17,7 +17,7 @@ namespace QCore.QM.Mapper
         public DisplayProfile()
         {
             CreateMap<QCore.QM.Database.QCoreDisplay, QCoreDisplayDto>()
-                .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.Services));
+                .ForMember(dest => dest.MappedServicePoints, opt => opt.MapFrom(src => src.ServicePoints));
         }
     }
 }

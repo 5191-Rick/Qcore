@@ -12,8 +12,8 @@ using TestingGround.Database;
 namespace TestingGround.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20250519082748_Init")]
-    partial class Init
+    [Migration("20250520183031_ServicePointQueues")]
+    partial class ServicePointQueues
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -106,14 +106,27 @@ namespace TestingGround.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<long?>("QCoreQueueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("QCoreServiceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Guid");
+
+                    b.HasIndex("QCoreQueueId");
+
+                    b.HasIndex("QCoreServiceId");
 
                     b.ToTable("QCoreDisplay", (string)null);
                 });
@@ -130,6 +143,9 @@ namespace TestingGround.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -173,6 +189,9 @@ namespace TestingGround.Database.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ServicePointId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ServingTimeUTC")
                         .HasColumnType("datetime");
 
@@ -186,6 +205,8 @@ namespace TestingGround.Database.Migrations
                     b.HasIndex("PrevQueueId");
 
                     b.HasIndex("ServiceId");
+
+                    b.HasIndex("ServicePointId");
 
                     b.HasIndex("StatusId");
 
@@ -204,6 +225,9 @@ namespace TestingGround.Database.Migrations
                         .HasMaxLength(1024)
                         .HasColumnType("nvarchar(1024)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -218,36 +242,63 @@ namespace TestingGround.Database.Migrations
                         {
                             Id = 1,
                             Description = "Customer is waiting",
+                            IsDeleted = false,
                             Name = "Waiting"
                         },
                         new
                         {
                             Id = 2,
                             Description = "Customer is being served",
+                            IsDeleted = false,
                             Name = "Serving"
                         },
                         new
                         {
                             Id = 3,
-                            Description = "Service is completed",
-                            Name = "Done"
+                            Description = "Queue is completed",
+                            IsDeleted = false,
+                            Name = "Ended"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Queue is missed",
+                            IsDeleted = false,
+                            Name = "Missed"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Queue is stored to be called again later",
+                            IsDeleted = false,
+                            Name = "Stored"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Service is transferred to another service",
+                            IsDeleted = false,
+                            Name = "Transferred"
                         },
                         new
                         {
                             Id = 101,
                             Description = "Custom Service Description 1",
+                            IsDeleted = false,
                             Name = "Custom Service 1"
                         },
                         new
                         {
                             Id = 102,
                             Description = "Custom Service Description 2",
+                            IsDeleted = false,
                             Name = "Custom Service 2"
                         },
                         new
                         {
                             Id = 103,
                             Description = "Custom Service Description 3",
+                            IsDeleted = false,
                             Name = "Custom Service 3"
                         });
                 });
@@ -260,10 +311,17 @@ namespace TestingGround.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("GeneratedQueueNumber")
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -305,39 +363,34 @@ namespace TestingGround.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<int?>("ServingQueueId")
-                        .HasColumnType("int");
-
-                    b.Property<long?>("ServingQueueId1")
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Guid");
 
-                    b.HasIndex("ServingQueueId1");
-
                     b.ToTable("QCoreServicePoint", (string)null);
                 });
 
-            modelBuilder.Entity("QCoreDisplayQCoreService", b =>
+            modelBuilder.Entity("QCoreDisplayQCoreServicePoint", b =>
                 {
                     b.Property<int>("DisplaysId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ServicesId")
+                    b.Property<int>("ServicePointsId")
                         .HasColumnType("int");
 
-                    b.HasKey("DisplaysId", "ServicesId");
+                    b.HasKey("DisplaysId", "ServicePointsId");
 
-                    b.HasIndex("ServicesId");
+                    b.HasIndex("ServicePointsId");
 
-                    b.ToTable("QCoreDisplayServiceMapping", (string)null);
+                    b.ToTable("QCoreDisplayServicePointMapping", (string)null);
                 });
 
             modelBuilder.Entity("QCoreKioskQCoreService", b =>
@@ -573,6 +626,17 @@ namespace TestingGround.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.QCoreDisplay", b =>
+                {
+                    b.HasOne("QCore.QM.Database.QCoreQueue", null)
+                        .WithMany("Displays")
+                        .HasForeignKey("QCoreQueueId");
+
+                    b.HasOne("QCore.QM.Database.QCoreService", null)
+                        .WithMany("Displays")
+                        .HasForeignKey("QCoreServiceId");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.QCoreQueue", b =>
                 {
                     b.HasOne("QCore.QM.Database.QCoreQueue", "PrevQueue")
@@ -583,12 +647,19 @@ namespace TestingGround.Database.Migrations
                     b.HasOne("QCore.QM.Database.QCoreService", "Service")
                         .WithMany("Queues")
                         .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Service");
+
+                    b.HasOne("QCore.QM.Database.QCoreServicePoint", "ServicePoint")
+                        .WithMany("Queues")
+                        .HasForeignKey("ServicePointId")
+                        .HasConstraintName("FK_Queue_ServicePoint");
 
                     b.HasOne("QCore.QM.Database.QCoreQueueStatus", "Status")
                         .WithMany("Queues")
                         .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Status");
 
@@ -596,19 +667,12 @@ namespace TestingGround.Database.Migrations
 
                     b.Navigation("Service");
 
+                    b.Navigation("ServicePoint");
+
                     b.Navigation("Status");
                 });
 
-            modelBuilder.Entity("QCore.QM.Database.QCoreServicePoint", b =>
-                {
-                    b.HasOne("QCore.QM.Database.QCoreQueue", "ServingQueue")
-                        .WithMany()
-                        .HasForeignKey("ServingQueueId1");
-
-                    b.Navigation("ServingQueue");
-                });
-
-            modelBuilder.Entity("QCoreDisplayQCoreService", b =>
+            modelBuilder.Entity("QCoreDisplayQCoreServicePoint", b =>
                 {
                     b.HasOne("QCore.QM.Database.QCoreDisplay", null)
                         .WithMany()
@@ -616,9 +680,9 @@ namespace TestingGround.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("QCore.QM.Database.QCoreService", null)
+                    b.HasOne("QCore.QM.Database.QCoreServicePoint", null)
                         .WithMany()
-                        .HasForeignKey("ServicesId")
+                        .HasForeignKey("ServicePointsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -714,6 +778,8 @@ namespace TestingGround.Database.Migrations
 
             modelBuilder.Entity("QCore.QM.Database.QCoreQueue", b =>
                 {
+                    b.Navigation("Displays");
+
                     b.Navigation("InversePrevQueue");
                 });
 
@@ -723,6 +789,13 @@ namespace TestingGround.Database.Migrations
                 });
 
             modelBuilder.Entity("QCore.QM.Database.QCoreService", b =>
+                {
+                    b.Navigation("Displays");
+
+                    b.Navigation("Queues");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.QCoreServicePoint", b =>
                 {
                     b.Navigation("Queues");
                 });

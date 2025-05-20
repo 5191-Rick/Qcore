@@ -15,10 +15,9 @@ public partial class QCoreServicePoint
 
     public string Name { get; set; } = null!;
 
-    public int? ServingQueueId { get; set; }
-
     public bool IsDeleted { get; set; } 
 
-    public virtual QCoreQueue? ServingQueue { get; set; }
     public virtual ICollection<QCoreService> Services { get; set; } = new List<QCoreService>();
+    public virtual ICollection<QCoreDisplay> Displays { get; set; } = new List<QCoreDisplay>();
+    public virtual ICollection<QCoreQueue> Queues { get; set; } = new List<QCoreQueue>();
 }

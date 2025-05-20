@@ -12,11 +12,12 @@ namespace QCore.QM.DAL.Interface
 {
     public interface IQCoreDisplayMgr
     {
-        public Task<QCoreDisplayDto> Get(Guid guid);
-        public Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data);
-        public Task<QCoreDisplayDto> Edit(QCoreDisplayEditDto data);
-        public Task<bool> Delete(Guid guid);
+        public Task<List<QCoreDisplay>> GetListAsync();
+        public Task<QCoreDisplay> GetAsync(Guid guid);
+        public Task<QCoreDisplay> CreateAsync(QCoreDisplayCreateDto data);
+        public Task<QCoreDisplay> EditAsync(QCoreDisplayEditDto data);
+        public Task<bool> DeleteAsync(Guid guid);
 
-        public Task<List<QCoreQueueDto>> GetQueues(Guid displayGuid);
+        public Task<List<QCoreQueue>> GetQueuesAsync(Guid displayGuid);
     }
 }

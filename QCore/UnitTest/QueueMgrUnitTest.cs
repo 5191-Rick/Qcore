@@ -118,7 +118,7 @@ namespace QCore.Tests
             var servingTime = queue.ServingTimeUTC;
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.Equal(servingTime, queue.ServingTimeUTC);
@@ -131,10 +131,10 @@ namespace QCore.Tests
             var queue = BuildNewServingQueue();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
             // Assert
-            Assert.Equal((int)QueueStatusEnum.Completed, queue.StatusId);
+            Assert.Equal((int)QueueStatusEnum.Ended, queue.StatusId);
         }
 
         [Fact]
@@ -144,7 +144,7 @@ namespace QCore.Tests
             var queue = BuildNewServingQueue();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.NotNull(queue.EndTimeUTC);
@@ -157,25 +157,10 @@ namespace QCore.Tests
             var queue = BuildNewQueue();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Completed);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.NotNull(queue.EndTimeUTC);
-        }
-
-        [Fact]
-        public async Task AddQueue_ShouldAddQueueWithDefaultStatus()
-        {
-            // Act
-            var result = await _queueMgr.AddQueue();
-            Console.WriteLine("This is the " + result.QueueNumber);
-
-            // Assert
-            Assert.NotNull(result);
-            Assert.Equal("Waiting", result.StatusName);
-            Assert.Equal(1, result.StatusId);
-            Assert.StartsWith("Q", result.QueueNumber);
-            Assert.Equal(_expectedQueueNumber, result.QueueNumber);
         }
 
         public void Dispose()

@@ -14,28 +14,14 @@ namespace TestingGround.Database.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "QCoreDisplay",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
-                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_QCoreDisplay", x => x.Id);
-                    table.UniqueConstraint("AK_QCoreDisplay_Guid", x => x.Guid);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "QCoreKiosk",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
-                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false)
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -50,7 +36,8 @@ namespace TestingGround.Database.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: true)
+                    Description = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -67,7 +54,9 @@ namespace TestingGround.Database.Migrations
                     Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     QueuePrefix = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: false),
                     QueueStartRange = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: false),
-                    QueueEndRange = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: false)
+                    QueueEndRange = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: false),
+                    GeneratedQueueNumber = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -111,30 +100,6 @@ namespace TestingGround.Database.Migrations
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
                     table.UniqueConstraint("AK_Users_Guid", x => x.Guid);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "QCoreDisplayServiceMapping",
-                columns: table => new
-                {
-                    DisplaysId = table.Column<int>(type: "int", nullable: false),
-                    ServicesId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_QCoreDisplayServiceMapping", x => new { x.DisplaysId, x.ServicesId });
-                    table.ForeignKey(
-                        name: "FK_QCoreDisplayServiceMapping_QCoreDisplay_DisplaysId",
-                        column: x => x.DisplaysId,
-                        principalTable: "QCoreDisplay",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_QCoreDisplayServiceMapping_QCoreService_ServicesId",
-                        column: x => x.ServicesId,
-                        principalTable: "QCoreService",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -189,12 +154,14 @@ namespace TestingGround.Database.Migrations
                         name: "FK_Queue_Service",
                         column: x => x.ServiceId,
                         principalTable: "QCoreService",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Queue_Status",
                         column: x => x.StatusId,
                         principalTable: "QCoreQueueStatus",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -328,6 +295,34 @@ namespace TestingGround.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "QCoreDisplay",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    QCoreQueueId = table.Column<long>(type: "bigint", nullable: true),
+                    QCoreServiceId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QCoreDisplay", x => x.Id);
+                    table.UniqueConstraint("AK_QCoreDisplay_Guid", x => x.Guid);
+                    table.ForeignKey(
+                        name: "FK_QCoreDisplay_QCoreQueue_QCoreQueueId",
+                        column: x => x.QCoreQueueId,
+                        principalTable: "QCoreQueue",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_QCoreDisplay_QCoreService_QCoreServiceId",
+                        column: x => x.QCoreServiceId,
+                        principalTable: "QCoreService",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "QCoreServicePoint",
                 columns: table => new
                 {
@@ -335,18 +330,19 @@ namespace TestingGround.Database.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
                     Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    ServingQueueId = table.Column<int>(type: "int", nullable: true),
-                    ServingQueueId1 = table.Column<long>(type: "bigint", nullable: true)
+                    ServingQueueId = table.Column<long>(type: "bigint", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_QCoreServicePoint", x => x.Id);
                     table.UniqueConstraint("AK_QCoreServicePoint_Guid", x => x.Guid);
                     table.ForeignKey(
-                        name: "FK_QCoreServicePoint_QCoreQueue_ServingQueueId1",
-                        column: x => x.ServingQueueId1,
+                        name: "FK_ServicePoint_ServingQueue",
+                        column: x => x.ServingQueueId,
                         principalTable: "QCoreQueue",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -370,6 +366,30 @@ namespace TestingGround.Database.Migrations
                         name: "FK_Queues_QCoreQueue_QCoreQueueId",
                         column: x => x.QCoreQueueId,
                         principalTable: "QCoreQueue",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "QCoreDisplayServicePointMapping",
+                columns: table => new
+                {
+                    DisplaysId = table.Column<int>(type: "int", nullable: false),
+                    ServicePointsId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QCoreDisplayServicePointMapping", x => new { x.DisplaysId, x.ServicePointsId });
+                    table.ForeignKey(
+                        name: "FK_QCoreDisplayServicePointMapping_QCoreDisplay_DisplaysId",
+                        column: x => x.DisplaysId,
+                        principalTable: "QCoreDisplay",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_QCoreDisplayServicePointMapping_QCoreServicePoint_ServicePointsId",
+                        column: x => x.ServicePointsId,
+                        principalTable: "QCoreServicePoint",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -400,21 +420,31 @@ namespace TestingGround.Database.Migrations
 
             migrationBuilder.InsertData(
                 table: "QCoreQueueStatus",
-                columns: new[] { "Id", "Description", "Name" },
+                columns: new[] { "Id", "Description", "IsDeleted", "Name" },
                 values: new object[,]
                 {
-                    { 1, "Customer is waiting", "Waiting" },
-                    { 2, "Customer is being served", "Serving" },
-                    { 3, "Service is completed", "Done" },
-                    { 101, "Custom Service Description 1", "Custom Service 1" },
-                    { 102, "Custom Service Description 2", "Custom Service 2" },
-                    { 103, "Custom Service Description 3", "Custom Service 3" }
+                    { 1, "Customer is waiting", false, "Waiting" },
+                    { 2, "Customer is being served", false, "Serving" },
+                    { 3, "Service is completed", false, "Done" },
+                    { 101, "Custom Service Description 1", false, "Custom Service 1" },
+                    { 102, "Custom Service Description 2", false, "Custom Service 2" },
+                    { 103, "Custom Service Description 3", false, "Custom Service 3" }
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_QCoreDisplayServiceMapping_ServicesId",
-                table: "QCoreDisplayServiceMapping",
-                column: "ServicesId");
+                name: "IX_QCoreDisplay_QCoreQueueId",
+                table: "QCoreDisplay",
+                column: "QCoreQueueId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QCoreDisplay_QCoreServiceId",
+                table: "QCoreDisplay",
+                column: "QCoreServiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QCoreDisplayServicePointMapping_ServicePointsId",
+                table: "QCoreDisplayServicePointMapping",
+                column: "ServicePointsId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QCoreKioskServiceMapping_ServicesId",
@@ -437,9 +467,9 @@ namespace TestingGround.Database.Migrations
                 column: "StatusId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_QCoreServicePoint_ServingQueueId1",
+                name: "IX_QCoreServicePoint_ServingQueueId",
                 table: "QCoreServicePoint",
-                column: "ServingQueueId1");
+                column: "ServingQueueId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QCoreServicePointServiceMapping_ServicesId",
@@ -503,7 +533,7 @@ namespace TestingGround.Database.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "QCoreDisplayServiceMapping");
+                name: "QCoreDisplayServicePointMapping");
 
             migrationBuilder.DropTable(
                 name: "QCoreKioskServiceMapping");

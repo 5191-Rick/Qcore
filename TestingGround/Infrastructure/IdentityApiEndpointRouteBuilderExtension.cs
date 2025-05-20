@@ -127,6 +127,17 @@ namespace TestingGround.Infrastructure
                 return TypedResults.Empty;
             });
 
+            routeGroup.MapPost("/logout", async Task<Results<Ok<AccessTokenResponse>, EmptyHttpResult, ProblemHttpResult>>
+                ([FromServices] IServiceProvider sp) =>
+            {
+                var signInManager = sp.GetRequiredService<SignInManager<TUser>>();
+
+                await signInManager.SignOutAsync();
+
+                // The signInManager already produced the needed response in the form of a cookie or bearer token.
+                return TypedResults.Empty;
+            });
+
             routeGroup.MapPost("/forgotPassword", async Task<Results<Ok, ValidationProblem>>
                 ([FromBody] ForgotPasswordRequest resetRequest, [FromServices] IServiceProvider sp) =>
             {
