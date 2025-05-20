@@ -21,7 +21,7 @@ namespace QCore
             services.AddDbContext<QCoreContextBase>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
-            services.AddScoped<IQueueMgr, TQueueMgr>();
+            services.AddScoped<IQCoreQueueMgr, TQueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
