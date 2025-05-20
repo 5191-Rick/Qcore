@@ -21,10 +21,14 @@ namespace QCore
             services.AddDbContext<QCoreContextBase>(options =>
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
-            services.AddScoped<IQCoreQueueMgr, TQueueMgr>();
+            services.AddScoped<IQueueMgr, TQueueMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
+            services.AddAutoMapper(typeof(DisplayProfile));
+            services.AddAutoMapper(typeof(KioskProfile));
+            services.AddAutoMapper(typeof(ServiceProfile));
+            services.AddAutoMapper(typeof(ServicePointProfile));
         }
 
         public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
