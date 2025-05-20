@@ -20,6 +20,8 @@ public partial class QCoreService
 
     public string? QueueEndRange { get; set; } = null!;
 
+    public bool IsDeleted { get; set; } 
+
     public virtual ICollection<QCoreQueue> Queues { get; set; } = new List<QCoreQueue>();
     public virtual ICollection<QCoreDisplay> Displays { get; set; } = new List<QCoreDisplay>();
     public virtual ICollection<QCoreKiosk> Kiosks { get; set; } = new List<QCoreKiosk>();

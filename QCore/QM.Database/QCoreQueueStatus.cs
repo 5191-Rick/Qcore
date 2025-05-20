@@ -12,5 +12,7 @@ public partial class QCoreQueueStatus
 
     public string? Description { get; set; }
 
+    public bool IsDeleted { get; set; } 
+
     public virtual ICollection<QCoreQueue> Queues { get; set; } = new List<QCoreQueue>();
 }
