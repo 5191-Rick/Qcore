@@ -15,10 +15,10 @@ namespace TestingGround.Controllers
     {
         private readonly QCoreContext _context;
 
-        private readonly IQueueMgr _queueMgr;
+        private readonly IQCoreQueueMgr _queueMgr;
 
 
-        public DisplayController(QCoreContext context, IQueueMgr queueMgr)
+        public DisplayController(QCoreContext context, IQCoreQueueMgr queueMgr)
         {
             _context = context;
             _queueMgr = queueMgr;

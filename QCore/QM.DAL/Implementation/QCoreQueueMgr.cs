@@ -13,7 +13,7 @@ using NodaTime;
 
 namespace QCore.QM.DAL.Implementation
 {
-    public class QCoreQueueMgr : IQueueMgr
+    public class QCoreQueueMgr : IQCoreQueueMgr
     {
         private readonly QCoreContextBase _context;
         private readonly IMapper _mapper;

@@ -10,7 +10,7 @@ using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Interface
 {
-    public interface IQueueMgr
+    public interface IQCoreQueueMgr
     {
         Task<QCoreQueueDto?> CallNextAsync();  //Should only be temp, move this to counter mgr
         Task<QCoreQueueDto> AddQueue();
