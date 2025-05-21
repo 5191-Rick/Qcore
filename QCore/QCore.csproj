@@ -47,6 +47,7 @@
 
 	<ItemGroup>
 	  <Folder Include="Migrations\" />
+	  <Folder Include="QM.DAL\Stores\" />
 	</ItemGroup>
 
 </Project>

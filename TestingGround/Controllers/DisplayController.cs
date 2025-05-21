@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
@@ -15,24 +16,71 @@ namespace TestingGround.Controllers
     {
         private readonly QCoreContext _context;
 
-        private readonly IQueueMgr _queueMgr;
+        private readonly IQCoreDisplayMgr _displayMgr;
+        private readonly IMapper _mapper;
 
 
-        public DisplayController(QCoreContext context, IQueueMgr queueMgr)
+        public DisplayController(QCoreContext context, IQCoreDisplayMgr displayMgr, IMapper mapper)
         {
             _context = context;
-            _queueMgr = queueMgr;
-
+            _displayMgr = displayMgr;
+            _mapper = mapper;
         }
 
-        
-        [HttpGet("GetQueues")]
-        [AllowAnonymous]
-        public async Task<List<QCoreQueueDto>> GetQueues()
+        [HttpGet("Get/{guid}")]
+        [Authorize]
+        public async Task<QCoreDisplayDto> Get(Guid guid)
         {
-            var queues = await _queueMgr.GetQueues();
-            return queues;
-            // return _context.Queues.ToList();
+            QCoreDisplay display = await _displayMgr.GetAsync(guid);
+            var dto = _mapper.Map<QCoreDisplayDto>(display);
+
+            return dto;
+        }
+
+        [HttpGet("GetList")]
+        [Authorize]
+        public async Task<List<QCoreDisplayDto>> GetList()
+        {
+            List<QCoreDisplay> displays = await _displayMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreDisplayDto>>(displays);
+
+            return dtoList;
+        }
+
+        [HttpPost("Create")]
+        [Authorize]
+        public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)
+        {
+            QCoreDisplay display = await _displayMgr.CreateAsync(data);
+            var dto = _mapper.Map<QCoreDisplayDto>(display);
+
+            return dto;
+        }
+
+        [HttpPut("Edit")]
+        [Authorize]
+        public async Task<QCoreDisplayDto> Edit([FromBody] QCoreDisplayEditDto data)
+        {
+            QCoreDisplay display = await _displayMgr.EditAsync(data);
+            var dto = _mapper.Map<QCoreDisplayDto>(display);
+
+            return dto;
+        }
+
+        [HttpDelete("Delete/{guid}")]
+        [Authorize]
+        public async Task<bool> Delete(Guid guid)
+        {
+            return await _displayMgr.DeleteAsync(guid);
+        }
+
+        [HttpGet("GetQueues")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetQueues(Guid guid)
+        {
+            var queues = await _displayMgr.GetQueuesAsync(guid);
+
+            return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
     }
 }

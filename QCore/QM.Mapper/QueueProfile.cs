@@ -25,7 +25,9 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name))
                 .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => ToLocalTime(src.CreateTimeUTC, clock)))
                 .ForMember(dest => dest.ServingTime, opt => opt.MapFrom(src => ToLocalTime(src.ServingTimeUTC, clock)))
-                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => ToLocalTime(src.EndTimeUTC, clock)));
+                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => ToLocalTime(src.EndTimeUTC, clock)))
+                .ForMember(dest => dest.ServicePointName, opt => opt.MapFrom(src => src.ServicePoint != null ? src.ServicePoint.Name : null))
+                .ForMember(dest => dest.ServicePointGuid, opt => opt.MapFrom(src => src.ServicePoint != null ? src.ServicePoint.Guid.ToString() : null));
             //CreateMap<QCore.QM.Database.Queue, QueueDto>()// read from db to queueDTO
             //    .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name));
 

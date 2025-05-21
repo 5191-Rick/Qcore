@@ -10,13 +10,12 @@ using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Interface
 {
-    public interface IQueueMgr
+    public interface IQCoreQueueMgr
     {
-        Task<QCoreQueueDto?> CallNextAsync();  //Should only be temp, move this to counter mgr
-        Task<QCoreQueueDto> AddQueue();
-        public Task<List<QCoreQueueDto>> GetQueues();
+        public Task<List<QCoreQueue>> GetListAsync();
+        public Task<QCoreQueue> GetAsync(Guid guid);
 
-        Task<QCoreQueue?> GetNextQueueAsync();
+        Task<QCoreQueue> CreateQueueAsync(QCoreService service, string queueNumber, QCoreQueue? prevQueue = null);
 
         QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status);
         Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status);
