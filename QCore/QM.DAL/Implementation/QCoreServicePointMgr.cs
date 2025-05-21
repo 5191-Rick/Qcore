@@ -94,6 +94,11 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<QCoreServicePoint>> GetListAsync()
         {
             return await _context.QCoreServicePoints
+                                            .Include(s => s.Services)
+                                                .ThenInclude(s => s.Queues)
+                                                    .ThenInclude(q => q.ServicePoint)
+                                            .Include(s => s.Services)
+                                                .ThenInclude(s => s.ServicePoints)
                                             .Where(s => !s.IsDeleted)
                                             .ToListAsync();
         }
@@ -306,6 +311,9 @@ namespace QCore.QM.DAL.Implementation
             );
             foreach (var service in servicePoint.Services)
             {
+                if (service.IsDeleted)
+                    continue;
+
                 //Combine all relevant queues under mapped services
                 queueSet.UnionWith(
                     service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting));
@@ -316,7 +324,8 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
         {
-            return await _context.QCoreQueues.SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id);
+            return await _context.QCoreQueues.SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
+                                                                        && q.StatusId == (int)QueueStatusEnum.Serving);
 
         }
 
@@ -338,6 +347,11 @@ namespace QCore.QM.DAL.Implementation
                                             .Include(s => s.Services)
                                                 .ThenInclude(s => s.Queues)
                                                     .ThenInclude(q => q.ServicePoint)
+                                            .Include(s => s.Services)
+                                                .ThenInclude(s => s.ServicePoints)
+                                            .Include(s => s.Services)
+                                                .ThenInclude(s => s.Queues)
+                                                    .ThenInclude(s => s.Status)
                                             .SingleOrDefaultAsync(s => s.Guid == guid);
 
             if(servicePoint == null)

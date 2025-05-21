@@ -37,6 +37,16 @@ namespace TestingGround.Controllers
             return dto;
         }
 
+        [HttpGet("GetList")]
+        [Authorize]
+        public async Task<List<QCoreDisplayDto>> GetList()
+        {
+            List<QCoreDisplay> displays = await _displayMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreDisplayDto>>(displays);
+
+            return dtoList;
+        }
+
         [HttpPost("Create")]
         [Authorize]
         public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)

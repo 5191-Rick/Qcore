@@ -154,7 +154,8 @@ namespace QCore.QM.DAL.Implementation
             }
 
             //Try to find duplicate names in the system
-            bool duplicateNameFound = await _context.QCoreServices.AnyAsync(s => s.Name == service.Name && 
+            bool duplicateNameFound = await _context.QCoreServices.AnyAsync(s => s.Name == service.Name &&
+                                                                                !s.IsDeleted &&
                                                                                 s.Guid != service.Guid);
             if (duplicateNameFound)
             {

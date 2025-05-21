@@ -5,9 +5,11 @@ using MimeKit.Text;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO;
+using QCore.QM.Helper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -34,6 +36,8 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<QCoreDisplay>> GetListAsync()
         {
             return await _context.QCoreDisplays
+                                            .Include(d => d.ServicePoints)
+                                                .ThenInclude(s => s.Services)
                                             .Where(s => !s.IsDeleted)
                                             .ToListAsync();
         }
@@ -77,9 +81,10 @@ namespace QCore.QM.DAL.Implementation
         {
             var display = await RetrieveDisplay(displayGuid);
 
-            //display.ServicePoints.Serv
+            var mappedServices = await GetMappedServiceSet(display);
+            var mappedNonWaitingQueues = await GetMappedQueusSet(mappedServices);
 
-            return  new List<QCoreQueue>();
+            return mappedNonWaitingQueues;
         }
 
 
@@ -104,8 +109,9 @@ namespace QCore.QM.DAL.Implementation
             }
 
             //Try to find duplicate names in the system
-            bool duplicateNameFound = await _context.QCoreDisplays.AnyAsync(s => s.Name == display.Name && 
-                                                                                s.Guid != display.Guid);
+            bool duplicateNameFound = await _context.QCoreDisplays.AnyAsync(d => d.Name == display.Name &&
+                                                                                !d.IsDeleted &&
+                                                                                d.Guid != display.Guid);
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for display: {display.Name}!";
@@ -117,6 +123,8 @@ namespace QCore.QM.DAL.Implementation
         {
             var display = await _context.QCoreDisplays
                                     .Include(d => d.ServicePoints)
+                                        .ThenInclude(s => s.Services)
+                                            .ThenInclude(s => s.Queues)
                                     .SingleOrDefaultAsync(s => s.Guid == guid);
 
             if(display == null)
@@ -132,6 +140,44 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return display;
+        }
+
+        protected virtual async Task<HashSet<QCoreService>> GetMappedServiceSet(QCoreDisplay display)
+        {
+            //Sort queues by creation time
+            HashSet<QCoreService> serviceSet = new HashSet<QCoreService>();
+            foreach (var servicePoint in display.ServicePoints)
+            {
+                if (servicePoint.IsDeleted)
+                    continue;
+
+                //Combine all relevant queues under mapped services
+                serviceSet.UnionWith(
+                    servicePoint.Services.Where(s => !s.IsDeleted));
+            }
+
+            return serviceSet;
+        }
+
+        protected virtual async Task<List<QCoreQueue>> GetMappedQueusSet(HashSet<QCoreService> services)
+        {
+            //Sort queues by creation time
+            SortedSet<QCoreQueue> queueSet = new SortedSet<QCoreQueue>(
+                Comparer<QCoreQueue>.Create(
+                    (lhs, rhs) => -Nullable.Compare(lhs.ServingTimeUTC, rhs.ServingTimeUTC)
+                )
+            );
+            foreach (var service in services)
+            {
+                if (service.IsDeleted)
+                    continue;
+
+                //Combine all relevant queues under mapped services
+                queueSet.UnionWith(
+                    service.Queues.Where(q => q.StatusId != (int)QueueStatusEnum.Waiting));
+            }
+
+            return queueSet.ToList();
         }
 
     }

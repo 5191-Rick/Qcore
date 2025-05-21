@@ -19,6 +19,9 @@ namespace QCore.QM.DTO
         public DateTime? EndTime { get; set; }
         public int StatusId { get; set; }
         public string StatusName { get; set; } = null!;
+        public string? ServicePointGuid { get; set; }
+
+        public string? ServicePointName { get; set; } = null!;
         public QCoreServiceCompactDto Service { get; set; } = null!;
     }
 }

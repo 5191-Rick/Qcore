@@ -150,11 +150,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.MapSwagger().RequireAuthorization();
 }
-
+app.UseCors("AllowFrontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseCors("AllowFrontend");
+
 app.MapControllers();
 
 app.MapHub<DisplayHub>("/displayHub");
