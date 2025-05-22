@@ -57,9 +57,20 @@ builder.Services
     .AddRoleStore<CustomRoleStore>()
     .AddDefaultTokenProviders();
 
-
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "QCoreAuthCookie";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS required for SameSite=None
+    options.Cookie.SameSite = SameSiteMode.None; // allow diff port to get cookie
+    options.LoginPath = "/account/login";
+    options.SlidingExpiration = true;
+});
+
+
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
@@ -79,7 +90,7 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 //Add JWT authentication
 //!This is no longer needed due to use of Identity framework
 /*
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.   (JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -105,7 +116,8 @@ builder.Services.AddCors(options =>
         policy.WithOrigins("http://localhost:3000")
         .AllowCredentials()
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
 
@@ -139,6 +151,8 @@ builder.Services.AddSwaggerGen(c =>
           }
         });
 });
+
+
 
 
 var app = builder.Build();
