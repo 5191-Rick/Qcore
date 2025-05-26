@@ -35,6 +35,14 @@ namespace QCore.QM.DAL.Implementation
             return service;
         }
 
+
+        public virtual async Task<QCoreService> GetAsync(int id)
+        {
+            var service = await RetrieveService(id);
+
+            return service;
+        }
+
         public async Task<List<QCoreService>> GetListAsync()
         {
             return await _context.QCoreServices
@@ -199,6 +207,26 @@ namespace QCore.QM.DAL.Implementation
             {
                 var errorMsg = $"Attempting to access a deleted service of {guid}!";
                 throw new ArgumentException(errorMsg, nameof(guid));
+            }
+
+            return service;
+        }
+
+        protected virtual async Task<QCoreService> RetrieveService(int id, bool throwIfDeleted = true)
+        {
+            var service = await _context.QCoreServices
+                                            .SingleOrDefaultAsync(s => s.Id == id);
+
+            if(service == null)
+            {
+                var errorMsg = $"Unable to find service with id of {id}";
+                throw new ArgumentException(errorMsg, nameof(id));
+            }
+
+            if(throwIfDeleted && service.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted service of id {id}!";
+                throw new ArgumentException(errorMsg, nameof(id));
             }
 
             return service;

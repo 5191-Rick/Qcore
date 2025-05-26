@@ -54,7 +54,7 @@ namespace QCore.QM.DAL.Implementation
                 QueueNumber = queueNumber,
                 CreateTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
-                PrevQueue = prevQueue
+                PrevQueueId = prevQueue?.Id
             };
 
             var entity = await _context.QCoreQueues.AddAsync(queue);

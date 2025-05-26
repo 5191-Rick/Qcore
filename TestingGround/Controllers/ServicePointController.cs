@@ -11,6 +11,7 @@ using QCore.QM.Database;
 using QCore.QM.DTO;
 using QCore.QM.Helper;
 using TestingGround.Database;
+using TestingGround.Dto;
 
 namespace TestingGround.Controllers
 {
@@ -56,6 +57,16 @@ namespace TestingGround.Controllers
             return dto;
         }
 
+        [HttpGet("GetStoredQueueList/{guid}")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetStoredQueueList(Guid guid)
+        {
+            List<QCoreQueue> queueList = await _servicePointMgr.GetStoredQueueListAsync(guid);
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
+
+            return dto;
+        }
+
         [HttpGet("GetList")]
         [Authorize]
         public async Task<List<QCoreServicePointDto>> GetList()
@@ -96,9 +107,9 @@ namespace TestingGround.Controllers
 
         [HttpPost("CreateQueue")]
         [Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> CreateQueue(Guid guid, Guid serviceGuid)
+        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]ServicePointCreateQueueDto input)
         {
-            var queue = await _servicePointMgr.CreateQueueAsync(guid, serviceGuid);
+            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid);
 
             if (queue == null)
             {
@@ -129,9 +140,9 @@ namespace TestingGround.Controllers
 
         [HttpPost("CallQueue")]
         [Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> EndQueue([FromBody]Guid guid, Guid queueGuid)
+        public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody]ServicePointCallQueueDto input)
         {
-            var queue = await _servicePointMgr.CallQueueAsync(guid, queueGuid);
+            var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid);
 
             await _displayHub.Clients.All.QueueStatusChanged();
 
@@ -156,6 +167,42 @@ namespace TestingGround.Controllers
         public async Task<ActionResult<QCoreQueueDto>> MissQueue([FromBody]Guid guid)
         {
             var queue = await _servicePointMgr.MissQueueAsync(guid);
+
+            await _displayHub.Clients.All.QueueStatusChanged();
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+            return Ok(dto);
+        }
+
+        [HttpPost("StoreQueue")]
+        [Authorize]
+        public async Task<ActionResult<QCoreQueueDto>> StoreQueue([FromBody]Guid guid)
+        {
+            var queue = await _servicePointMgr.StoreQueueAsync(guid);
+
+            await _displayHub.Clients.All.QueueStatusChanged();
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+            return Ok(dto);
+        }
+
+        [HttpPost("ReactivateQueue")]
+        [Authorize]
+        public async Task<ActionResult<QCoreQueueDto>> ReactivateQueue([FromBody]ServicePointReactivateQueueDto input)
+        {
+            var queue = await _servicePointMgr.ReactivateQueueAsync(input.ServicePointGuid, input.QueueGuid);
+
+            await _displayHub.Clients.All.QueueStatusChanged();
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+            return Ok(dto);
+        }
+
+        [HttpPost("TransferQueue")]
+        [Authorize]
+        public async Task<ActionResult<QCoreQueueDto>> TransferQueue([FromBody]ServicePointTransferQueueDto input)
+        {
+            var queue = await _servicePointMgr.TransferQueueAsync(input.ServicePointGuid, input.ServiceGuid);
 
             await _displayHub.Clients.All.QueueStatusChanged();
 

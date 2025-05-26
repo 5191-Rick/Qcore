@@ -116,6 +116,14 @@ namespace QCore.QM.DAL.Implementation
             return queueList;
         }
 
+        public virtual async Task<List<QCoreQueue>> GetStoredQueueListAsync(Guid guid)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queueList = await GetSortedStoredQueueList(servicePoint);
+
+            return queueList;
+        }
+
         public virtual async Task<List<QCoreService>> GetServiceList(Guid guid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
@@ -204,6 +212,28 @@ namespace QCore.QM.DAL.Implementation
             return entity.Entity;
         }
 
+        public virtual async Task<QCoreQueue> ReactivateQueueAsync(Guid guid, Guid queueGuid)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queue = await _queueMgr.GetAsync(queueGuid);
+
+            if (queue.StatusId != (int)QueueStatusEnum.Stored)
+            {
+                throw new ArgumentException($"Attempting to reactivate a queue that's not stored", nameof(queueGuid));
+            }
+
+            var reactivatedQueueExists = _context.QCoreQueues.Any(q => q.PrevQueueId == queue.Id);
+            if (reactivatedQueueExists)
+            {
+                throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to reactivate a queue when it has already been reactivated!");
+            }
+
+            var service = await _serviceMgr.GetAsync(queue.ServiceId);
+            var reactivatedQueue = await _queueMgr.CreateQueueAsync(service, queue.QueueNumber, queue);
+
+            return reactivatedQueue;
+        }
+
         public virtual async Task<QCoreQueue> EndQueueAsync(Guid guid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
@@ -241,10 +271,10 @@ namespace QCore.QM.DAL.Implementation
 
                 _context.QCoreQueues.Update(queue);
 
-                await _context.SaveChangesAsync();
-
                 //Create new transferred queue
                 var newQueue = await _queueMgr.CreateQueueAsync(newService, queue.QueueNumber, queue);
+
+                await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
@@ -306,6 +336,28 @@ namespace QCore.QM.DAL.Implementation
 
             return queueSet.ToList();
         }
+
+        protected virtual async Task<List<QCoreQueue>> GetSortedStoredQueueList(QCoreServicePoint servicePoint)
+        {
+            //Sort queues by creation time
+            SortedSet<QCoreQueue> queueSet = new SortedSet<QCoreQueue>(
+                Comparer<QCoreQueue>.Create(
+                    (lhs, rhs) => -Nullable.Compare(lhs.EndTimeUTC, rhs.EndTimeUTC)
+                )
+            );
+            foreach (var service in servicePoint.Services)
+            {
+                if (service.IsDeleted)
+                    continue;
+
+                //Combine all relevant queues under mapped services
+                queueSet.UnionWith(
+                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Stored));
+            }
+
+            return queueSet.ToList();
+        }
+
 
         protected virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
         {
