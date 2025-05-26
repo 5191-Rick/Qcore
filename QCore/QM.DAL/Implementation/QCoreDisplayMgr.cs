@@ -36,6 +36,13 @@ namespace QCore.QM.DAL.Implementation
             return display;
         }
 
+        public async Task<QCoreDisplay> GetAsync(int id)
+        {
+            var display = await RetrieveDisplay(id);
+
+            return display;
+        }
+
         public async Task<List<QCoreDisplay>> GetListAsync()
         {
             return await _context.QCoreDisplays
@@ -150,26 +157,43 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<QCoreDisplay> RetrieveDisplay(Guid guid, bool throwIfDeleted = true)
         {
+            return await RetrieveDisplayHelper(guid, null, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreDisplay> RetrieveDisplay(int id, bool throwIfDeleted = true)
+        {
+            return await RetrieveDisplayHelper(null, id, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreDisplay> RetrieveDisplayHelper(Guid? guid, int? id, bool throwIfDeleted = true)
+        {
+            if (guid == null && id == null)
+            {
+                throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
+            }
+
             var display = await _context.QCoreDisplays
                                     .Include(d => d.ServicePoints)
                                         .ThenInclude(s => s.Services)
                                             .ThenInclude(s => s.Queues)
-                                    .SingleOrDefaultAsync(s => s.Guid == guid);
+                                    .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(display == null)
             {
-                var errorMsg = $"Unable to find display with guid of {guid}";
-                throw new ArgumentException(errorMsg, nameof(guid));
+                var errorMsg = $"Unable to find display with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
             if(throwIfDeleted && display.IsDeleted)
             {
-                var errorMsg = $"Attempting to access a deleted display of {guid}!";
+                var errorMsg = $"Attempting to access a deleted display of {(id.HasValue ? "id " + id : "guid " + guid)}";
                 throw new InvalidOperationException(errorMsg);
             }
 
             return display;
+
         }
+
 
         protected virtual async Task<HashSet<QCoreService>> GetMappedServiceSet(QCoreDisplay display)
         {

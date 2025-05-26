@@ -13,8 +13,8 @@ namespace QCore.QM.DAL.Interface
     public interface IQCoreQueueMgr
     {
         public Task<List<QCoreQueue>> GetListAsync();
+        public Task<QCoreQueue> GetAsync(int id);
         public Task<QCoreQueue> GetAsync(Guid guid);
-
         Task<QCoreQueue> CreateQueueAsync(QCoreService service, string queueNumber, QCoreQueue? prevQueue = null);
 
         QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status);

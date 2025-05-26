@@ -43,6 +43,13 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public virtual async Task<QCoreQueue> GetAsync(int id)
+        {
+            var queue = await RetrieveQueueAsync(id);
+
+            return queue;
+        }
+
         public virtual async Task<QCoreQueue> CreateQueueAsync(QCoreService service, string queueNumber, QCoreQueue? prevQueue)
         {   
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber}");
@@ -100,13 +107,28 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<QCoreQueue> RetrieveQueueAsync(Guid guid)
         {
+            return await RetrieveQueueHelper(guid, null);
+        }
+
+        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(int id)
+        {
+            return await RetrieveQueueHelper(null, id);
+        }
+
+        protected virtual async Task<QCoreQueue> RetrieveQueueHelper(Guid? guid, int? id)
+        {
+            if (guid == null && id == null)
+            {
+                throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
+            }
+
             var queue = await _context.QCoreQueues
-                                            .SingleOrDefaultAsync(s => s.Guid == guid);
+                                            .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(queue == null)
             {
-                var errorMsg = $"Unable to find queue with guid of {guid}";
-                throw new ArgumentException(errorMsg, nameof(guid));
+                var errorMsg = $"Unable to find queue with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
             return queue;

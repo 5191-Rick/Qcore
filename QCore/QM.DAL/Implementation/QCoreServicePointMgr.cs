@@ -88,6 +88,13 @@ namespace QCore.QM.DAL.Implementation
             return servicePoint;
         }
 
+        public virtual async Task<QCoreServicePoint> GetAsync(int id)
+        {
+            var servicePoint = await RetrieveServicePointAsync(id);
+
+            return servicePoint;
+        }
+
         public async Task<List<QCoreServicePoint>> GetListAsync()
         {
             return await _context.QCoreServicePoints
@@ -377,8 +384,17 @@ namespace QCore.QM.DAL.Implementation
             return servingQueue;
         }
 
-
         protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(Guid guid, bool throwIfDeleted = true)
+        {
+            return await RetrieveServicePointHelper(guid, null, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(int id, bool throwIfDeleted = true)
+        {
+            return await RetrieveServicePointHelper(null, id, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true)
         {
             var servicePoint = await _context.QCoreServicePoints
                                             .Include(s => s.Services)
@@ -389,18 +405,18 @@ namespace QCore.QM.DAL.Implementation
                                             .Include(s => s.Services)
                                                 .ThenInclude(s => s.Queues)
                                                     .ThenInclude(s => s.Status)
-                                            .SingleOrDefaultAsync(s => s.Guid == guid);
+                                            .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(servicePoint == null)
             {
-                var errorMsg = $"Unable to find service point with guid of {guid}";
-                throw new ArgumentException(errorMsg, nameof(guid));
+                var errorMsg = $"Unable to find service point with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
             if (throwIfDeleted && servicePoint.IsDeleted)
             {
-                var errorMsg = $"Attempting to access a deleted service point of {guid}!";
-                throw new ArgumentException(errorMsg, nameof(guid));
+                var errorMsg = $"Attempting to access a deleted service point of {(id.HasValue ? "id " + id : "guid " + guid)}";
+                throw new InvalidOperationException(errorMsg);
             }
 
             return servicePoint;
