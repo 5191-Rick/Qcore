@@ -76,6 +76,9 @@ namespace QCore.QM.DAL.Implementation
                     queue.StatusId = (int)status;
                     return queue;
                 case QueueStatusEnum.Ended:
+                case QueueStatusEnum.Missed:
+                case QueueStatusEnum.Transferred:
+                case QueueStatusEnum.Stored:
                     queue.ServingTimeUTC = queue.ServingTimeUTC ?? now;
                     queue.EndTimeUTC = now;
                     queue.StatusId = (int)status;

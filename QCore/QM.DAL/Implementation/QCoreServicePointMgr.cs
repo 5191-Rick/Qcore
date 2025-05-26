@@ -21,20 +21,17 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreServicePointMgr> _logger;
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueMgr _queueMgr;
-        private readonly INodaClock _clock;
 
         public QCoreServicePointMgr(QCoreContextBase context, 
                                     ILogger<QCoreServicePointMgr> logger, 
                                     IQCoreServiceMgr serviceMgr, 
                                     IQCoreQueueMgr queueMgr,
-                                    INodaClock clock
                                     )
         {
             _context = context;
             _logger = logger;
             _serviceMgr = serviceMgr;
             _queueMgr = queueMgr;
-            _clock = clock;
         }
 
         public virtual async Task<QCoreServicePoint> CreateAsync(QCoreServicePointCreateDto data)
@@ -141,11 +138,9 @@ namespace QCore.QM.DAL.Implementation
 
             if (nextQueue != null)
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(nextQueue, QueueStatusEnum.Serving);
 
                 nextQueue.ServicePointId = servicePoint.Id;
-                nextQueue.ServingTimeUTC = now;
                 _context.QCoreQueues.Update(nextQueue);
             }
 
@@ -163,11 +158,9 @@ namespace QCore.QM.DAL.Implementation
 
             if (queue != null)
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
 
                 queue.ServicePointId = servicePoint.Id;
-                queue.ServingTimeUTC = now;
             }
 
             return queue;
@@ -184,10 +177,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to miss a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
             _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Missed);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
@@ -205,10 +196,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
             _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Stored);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
@@ -226,10 +215,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to end a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
             _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
@@ -250,10 +237,8 @@ namespace QCore.QM.DAL.Implementation
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Transferred);
 
-                queue.EndTimeUTC = now;
                 _context.QCoreQueues.Update(queue);
 
                 await _context.SaveChangesAsync();
