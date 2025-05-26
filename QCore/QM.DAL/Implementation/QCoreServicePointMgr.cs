@@ -368,7 +368,9 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
         {
-            return await _context.QCoreQueues.SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
+            return await _context.QCoreQueues
+                                            .Include(x => x.Status)    
+                                            .SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
                                                                         && q.StatusId == (int)QueueStatusEnum.Serving);
 
         }
