@@ -185,7 +185,7 @@ namespace QCore.QM.DAL.Implementation
             }
 
             var now = _clock.Now;
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Missed);
 
             queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
