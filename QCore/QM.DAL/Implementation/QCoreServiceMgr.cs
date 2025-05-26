@@ -35,6 +35,14 @@ namespace QCore.QM.DAL.Implementation
             return service;
         }
 
+
+        public virtual async Task<QCoreService> GetAsync(int id)
+        {
+            var service = await RetrieveService(id);
+
+            return service;
+        }
+
         public async Task<List<QCoreService>> GetListAsync()
         {
             return await _context.QCoreServices
@@ -150,7 +158,7 @@ namespace QCore.QM.DAL.Implementation
             if(service.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service of {service.Guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(service));
             }
 
             //Try to find duplicate names in the system
@@ -160,7 +168,7 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for service: {service.Name}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(service));
             }
 
             //Ensure the QueueStartRange and QueueEndRange are valid
@@ -198,7 +206,52 @@ namespace QCore.QM.DAL.Implementation
             if(throwIfDeleted && service.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service of {guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(guid));
+            }
+
+            return service;
+        }
+
+        protected virtual async Task<QCoreService> RetrieveService(int id, bool throwIfDeleted = true)
+        {
+            var service = await _context.QCoreServices
+                                            .SingleOrDefaultAsync(s => s.Id == id);
+
+            if(service == null)
+            {
+                var errorMsg = $"Unable to find service with id of {id}";
+                throw new ArgumentException(errorMsg, nameof(id));
+            }
+
+            if(throwIfDeleted && service.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted service of id {id}!";
+                throw new ArgumentException(errorMsg, nameof(id));
+            }
+
+            return service;
+        }
+
+        protected virtual async Task<QCoreService> RetrieveServiceHelper(Guid? guid, int? id, bool throwIfDeleted = true)
+        {
+            if (guid == null && id == null)
+            {
+                throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
+            }
+
+            var service = await _context.QCoreServices
+                                            .SingleOrDefaultAsync(s => s.Id == id || s.Guid == guid);
+
+            if(service == null)
+            {
+                var errorMsg = $"Unable to find service with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
+            }
+
+            if(throwIfDeleted && service.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted service of {(id.HasValue ? "id " + id : "guid " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
             return service;

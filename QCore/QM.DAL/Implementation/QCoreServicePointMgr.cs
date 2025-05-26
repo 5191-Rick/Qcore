@@ -21,20 +21,17 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreServicePointMgr> _logger;
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueMgr _queueMgr;
-        private readonly INodaClock _clock;
 
         public QCoreServicePointMgr(QCoreContextBase context, 
                                     ILogger<QCoreServicePointMgr> logger, 
                                     IQCoreServiceMgr serviceMgr, 
-                                    IQCoreQueueMgr queueMgr,
-                                    INodaClock clock
+                                    IQCoreQueueMgr queueMgr
                                     )
         {
             _context = context;
             _logger = logger;
             _serviceMgr = serviceMgr;
             _queueMgr = queueMgr;
-            _clock = clock;
         }
 
         public virtual async Task<QCoreServicePoint> CreateAsync(QCoreServicePointCreateDto data)
@@ -91,6 +88,13 @@ namespace QCore.QM.DAL.Implementation
             return servicePoint;
         }
 
+        public virtual async Task<QCoreServicePoint> GetAsync(int id)
+        {
+            var servicePoint = await RetrieveServicePointAsync(id);
+
+            return servicePoint;
+        }
+
         public async Task<List<QCoreServicePoint>> GetListAsync()
         {
             return await _context.QCoreServicePoints
@@ -119,6 +123,14 @@ namespace QCore.QM.DAL.Implementation
             return queueList;
         }
 
+        public virtual async Task<List<QCoreQueue>> GetStoredQueueListAsync(Guid guid)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queueList = await GetSortedStoredQueueList(servicePoint);
+
+            return queueList;
+        }
+
         public virtual async Task<List<QCoreService>> GetServiceList(Guid guid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
@@ -141,11 +153,9 @@ namespace QCore.QM.DAL.Implementation
 
             if (nextQueue != null)
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(nextQueue, QueueStatusEnum.Serving);
 
                 nextQueue.ServicePointId = servicePoint.Id;
-                nextQueue.ServingTimeUTC = now;
                 _context.QCoreQueues.Update(nextQueue);
             }
 
@@ -163,11 +173,9 @@ namespace QCore.QM.DAL.Implementation
 
             if (queue != null)
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
 
                 queue.ServicePointId = servicePoint.Id;
-                queue.ServingTimeUTC = now;
             }
 
             return queue;
@@ -184,10 +192,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to miss a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Missed);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
@@ -205,14 +211,34 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
             _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Stored);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
             return entity.Entity;
+        }
+
+        public virtual async Task<QCoreQueue> ReactivateQueueAsync(Guid guid, Guid queueGuid)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queue = await _queueMgr.GetAsync(queueGuid);
+
+            if (queue.StatusId != (int)QueueStatusEnum.Stored)
+            {
+                throw new ArgumentException($"Attempting to reactivate a queue that's not stored", nameof(queueGuid));
+            }
+
+            var reactivatedQueueExists = _context.QCoreQueues.Any(q => q.PrevQueueId == queue.Id);
+            if (reactivatedQueueExists)
+            {
+                throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to reactivate a queue when it has already been reactivated!");
+            }
+
+            var service = await _serviceMgr.GetAsync(queue.ServiceId);
+            var reactivatedQueue = await _queueMgr.CreateQueueAsync(service, queue.QueueNumber, queue);
+
+            return reactivatedQueue;
         }
 
         public virtual async Task<QCoreQueue> EndQueueAsync(Guid guid)
@@ -226,10 +252,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to end a queue when it's not serving any queue");
             }
 
-            var now = _clock.Now;
             _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
 
-            queue.EndTimeUTC = now;
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
 
@@ -250,16 +274,14 @@ namespace QCore.QM.DAL.Implementation
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var now = _clock.Now;
                 _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Transferred);
 
-                queue.EndTimeUTC = now;
                 _context.QCoreQueues.Update(queue);
-
-                await _context.SaveChangesAsync();
 
                 //Create new transferred queue
                 var newQueue = await _queueMgr.CreateQueueAsync(newService, queue.QueueNumber, queue);
+
+                await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
@@ -288,7 +310,7 @@ namespace QCore.QM.DAL.Implementation
             if(servicePoint.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service point of {servicePoint.Guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(servicePoint));
             }
 
             //Try to find duplicate names in the system
@@ -297,7 +319,7 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for service point: {servicePoint.Name}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(servicePoint));
             }
         }
 
@@ -322,9 +344,33 @@ namespace QCore.QM.DAL.Implementation
             return queueSet.ToList();
         }
 
+        protected virtual async Task<List<QCoreQueue>> GetSortedStoredQueueList(QCoreServicePoint servicePoint)
+        {
+            //Sort queues by creation time
+            SortedSet<QCoreQueue> queueSet = new SortedSet<QCoreQueue>(
+                Comparer<QCoreQueue>.Create(
+                    (lhs, rhs) => -Nullable.Compare(lhs.EndTimeUTC, rhs.EndTimeUTC)
+                )
+            );
+            foreach (var service in servicePoint.Services)
+            {
+                if (service.IsDeleted)
+                    continue;
+
+                //Combine all relevant queues under mapped services
+                queueSet.UnionWith(
+                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Stored));
+            }
+
+            return queueSet.ToList();
+        }
+
+
         protected virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
         {
-            return await _context.QCoreQueues.SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
+            return await _context.QCoreQueues
+                                            .Include(x => x.Status)    
+                                            .SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
                                                                         && q.StatusId == (int)QueueStatusEnum.Serving);
 
         }
@@ -340,8 +386,17 @@ namespace QCore.QM.DAL.Implementation
             return servingQueue;
         }
 
-
         protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(Guid guid, bool throwIfDeleted = true)
+        {
+            return await RetrieveServicePointHelper(guid, null, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(int id, bool throwIfDeleted = true)
+        {
+            return await RetrieveServicePointHelper(null, id, throwIfDeleted);
+        }
+
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true)
         {
             var servicePoint = await _context.QCoreServicePoints
                                             .Include(s => s.Services)
@@ -352,17 +407,17 @@ namespace QCore.QM.DAL.Implementation
                                             .Include(s => s.Services)
                                                 .ThenInclude(s => s.Queues)
                                                     .ThenInclude(s => s.Status)
-                                            .SingleOrDefaultAsync(s => s.Guid == guid);
+                                            .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(servicePoint == null)
             {
-                var errorMsg = $"Unable to find service point with guid of {guid}";
-                throw new ArgumentException(errorMsg, nameof(guid));
+                var errorMsg = $"Unable to find service point with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
-            if(throwIfDeleted && servicePoint.IsDeleted)
+            if (throwIfDeleted && servicePoint.IsDeleted)
             {
-                var errorMsg = $"Attempting to access a deleted service point of {guid}!";
+                var errorMsg = $"Attempting to access a deleted service point of {(id.HasValue ? "id " + id : "guid " + guid)}";
                 throw new InvalidOperationException(errorMsg);
             }
 

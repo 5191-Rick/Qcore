@@ -13,6 +13,7 @@ namespace QCore.QM.DAL.Interface
     public interface IQCoreServiceMgr
     {
         public Task<List<QCoreService>> GetListAsync();
+        public Task<QCoreService> GetAsync(int id);
         public Task<QCoreService> GetAsync(Guid guid);
         public Task<QCoreService> CreateAsync(QCoreServiceCreateDto data);
         public Task<QCoreService> EditAsync(QCoreServiceEditDto data);

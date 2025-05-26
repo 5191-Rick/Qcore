@@ -13,6 +13,7 @@ namespace QCore.QM.DAL.Interface
     public interface IQCoreKioskMgr
     {
         public Task<List<QCoreKiosk>> GetListAsync();
+        public Task<QCoreKiosk> GetAsync(int id);
         public Task<QCoreKiosk> GetAsync(Guid guid);
         public Task<QCoreKiosk> CreateAsync(QCoreKioskCreateDto data);
         public Task<QCoreKiosk> EditAsync(QCoreKioskEditDto data);
