@@ -69,7 +69,7 @@ namespace TestingGrounds.DAL.Identity
 
             //_db.Remove(user);
             if (user.IsDeleted)
-                throw new InvalidOperationException("User is already deleted");
+                throw new ArgumentException("User is already deleted", nameof(user));
 
             user.IsDeleted = true;
             _db.Update(user);

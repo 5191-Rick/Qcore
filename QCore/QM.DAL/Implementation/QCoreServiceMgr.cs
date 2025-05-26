@@ -150,7 +150,7 @@ namespace QCore.QM.DAL.Implementation
             if(service.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service of {service.Guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(service));
             }
 
             //Try to find duplicate names in the system
@@ -160,7 +160,7 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for service: {service.Name}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(service));
             }
 
             //Ensure the QueueStartRange and QueueEndRange are valid
@@ -198,7 +198,7 @@ namespace QCore.QM.DAL.Implementation
             if(throwIfDeleted && service.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service of {guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(guid));
             }
 
             return service;

@@ -20,6 +20,9 @@ namespace QCore.QM.DAL.Implementation
         private readonly QCoreContextBase _context;
         private readonly ILogger<QCoreDisplayMgr> _logger;
 
+        private readonly int _queueNumToRetrieve = 50;
+        private readonly int _missedQueueNumToRetrieve = 30;
+
         public QCoreDisplayMgr(QCoreContextBase context, ILogger<QCoreDisplayMgr> logger)
         {
             _context = context;
@@ -44,7 +47,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<QCoreDisplay> CreateAsync(QCoreDisplayCreateDto data)
         {
-            var servicePointList = await _context.QCoreServicePoints.Where(s => data.MappedServicePointsList.Contains(s.Guid)).ToListAsync();
+            var servicePointList = await RetrieveMappedServicePoints(data.MappedServicePointsList);
 
             var newDisplay = new QCoreDisplay
             {
@@ -66,7 +69,7 @@ namespace QCore.QM.DAL.Implementation
 
             display.Name = data.Name.Trim();
 
-            display.ServicePoints = await _context.QCoreServicePoints.Where(s => data.MappedServicePointsList.Contains(s.Guid)).ToListAsync();
+            display.ServicePoints = await RetrieveMappedServicePoints(data.MappedServicePointsList);
 
             await ValidateDisplayBeforeUpdateInsert(display);
 
@@ -82,10 +85,21 @@ namespace QCore.QM.DAL.Implementation
             var display = await RetrieveDisplay(displayGuid);
 
             var mappedServices = await GetMappedServiceSet(display);
-            var mappedNonWaitingQueues = await GetMappedQueusSet(mappedServices);
+            var mappedNonWaitingQueues = await GetMappedQueuesSet(mappedServices);
 
             return mappedNonWaitingQueues;
         }
+
+        public virtual async Task<List<QCoreQueue>> GetMissedQueuesAsync(Guid displayGuid)
+        {
+            var display = await RetrieveDisplay(displayGuid);
+
+            var mappedServices = await GetMappedServiceSet(display);
+            var mappedMissedQueues = await GetMappedMissedQueuesSet(mappedServices);
+
+            return mappedMissedQueues;
+        }
+
 
 
         public virtual async Task<bool> DeleteAsync(Guid guid)
@@ -100,12 +114,27 @@ namespace QCore.QM.DAL.Implementation
             return changedRowCount > 0;
         }
 
+
+        protected virtual async Task<List<QCoreServicePoint>> RetrieveMappedServicePoints(List<Guid> mappedServicePointsGuidList)
+        {
+            List<QCoreServicePoint> servicePointList = await _context.QCoreServicePoints.Where(s => mappedServicePointsGuidList.Contains(s.Guid)).ToListAsync();
+
+            if (servicePointList.Count != mappedServicePointsGuidList.Count)
+            {
+                var differenceSet = mappedServicePointsGuidList.ExceptBy(servicePointList.Select(sp => sp.Guid), (guid) => guid);
+
+                throw new ArgumentException($"Unable to find mapped service points with GUIDs {{{String.Join(",", differenceSet)}}}");
+            }
+
+            return servicePointList;
+        }
+
         protected virtual async Task ValidateDisplayBeforeUpdateInsert(QCoreDisplay display)
         {
             if(display.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted display of {display.Guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(display));
             }
 
             //Try to find duplicate names in the system
@@ -115,7 +144,7 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for display: {display.Name}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(display));
             }
         }
 
@@ -159,7 +188,7 @@ namespace QCore.QM.DAL.Implementation
             return serviceSet;
         }
 
-        protected virtual async Task<List<QCoreQueue>> GetMappedQueusSet(HashSet<QCoreService> services)
+        protected virtual async Task<List<QCoreQueue>> GetMappedQueuesSet(HashSet<QCoreService> services)
         {
             //Sort queues by creation time
             SortedSet<QCoreQueue> queueSet = new SortedSet<QCoreQueue>(
@@ -173,11 +202,38 @@ namespace QCore.QM.DAL.Implementation
                     continue;
 
                 //Combine all relevant queues under mapped services
+                int[] releventQueueStatusArr =[(int)QueueStatusEnum.Serving,
+                                                 (int)QueueStatusEnum.Missed,
+                                                 (int)QueueStatusEnum.Transferred,
+                                                 (int)QueueStatusEnum.Ended
+                                              ];
+
                 queueSet.UnionWith(
-                    service.Queues.Where(q => q.StatusId != (int)QueueStatusEnum.Waiting));
+                    service.Queues.Where(q => releventQueueStatusArr.Contains(q.StatusId)));
             }
 
-            return queueSet.ToList();
+            return queueSet.Take(_queueNumToRetrieve).ToList();
+        }
+
+        protected virtual async Task<List<QCoreQueue>> GetMappedMissedQueuesSet(HashSet<QCoreService> services)
+        {
+            //Sort queues by creation time
+            SortedSet<QCoreQueue> missQueueSet = new SortedSet<QCoreQueue>(
+                Comparer<QCoreQueue>.Create(
+                    (lhs, rhs) => -Nullable.Compare(lhs.EndTimeUTC, rhs.EndTimeUTC)
+                )
+            );
+            foreach (var service in services)
+            {
+                if (service.IsDeleted)
+                    continue;
+
+                //Combine all relevant queues under mapped services
+                missQueueSet.UnionWith(
+                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Missed));
+            }
+
+            return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
         }
 
     }

@@ -82,6 +82,15 @@ namespace TestingGround.Controllers
 
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
+
+        [HttpGet("GetMissedQueues")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetMissedQueues(Guid guid)
+        {
+            var queues = await _displayMgr.GetMissedQueuesAsync(guid);
+
+            return _mapper.Map<List<QCoreQueueDto>>(queues);
+        }
     }
 }
 

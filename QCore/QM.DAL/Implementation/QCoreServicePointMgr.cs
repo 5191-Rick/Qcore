@@ -288,7 +288,7 @@ namespace QCore.QM.DAL.Implementation
             if(servicePoint.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service point of {servicePoint.Guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(servicePoint));
             }
 
             //Try to find duplicate names in the system
@@ -297,7 +297,7 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for service point: {servicePoint.Name}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(servicePoint));
             }
         }
 
@@ -360,10 +360,10 @@ namespace QCore.QM.DAL.Implementation
                 throw new ArgumentException(errorMsg, nameof(guid));
             }
 
-            if(throwIfDeleted && servicePoint.IsDeleted)
+            if (throwIfDeleted && servicePoint.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted service point of {guid}!";
-                throw new InvalidOperationException(errorMsg);
+                throw new ArgumentException(errorMsg, nameof(guid));
             }
 
             return servicePoint;

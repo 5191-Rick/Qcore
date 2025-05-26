@@ -19,5 +19,6 @@ namespace QCore.QM.DAL.Interface
         public Task<bool> DeleteAsync(Guid guid);
 
         public Task<List<QCoreQueue>> GetQueuesAsync(Guid displayGuid);
+        public Task<List<QCoreQueue>> GetMissedQueuesAsync(Guid displayGuid);
     }
 }
