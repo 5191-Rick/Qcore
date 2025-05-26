@@ -25,7 +25,7 @@ namespace QCore.QM.DAL.Implementation
         public QCoreServicePointMgr(QCoreContextBase context, 
                                     ILogger<QCoreServicePointMgr> logger, 
                                     IQCoreServiceMgr serviceMgr, 
-                                    IQCoreQueueMgr queueMgr,
+                                    IQCoreQueueMgr queueMgr
                                     )
         {
             _context = context;
