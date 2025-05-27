@@ -123,6 +123,7 @@ namespace QCore.QM.DAL.Implementation
             }
 
             var queue = await _context.QCoreQueues
+                                            .Include(x => x.Status)    
                                             .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(queue == null)
