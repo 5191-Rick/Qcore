@@ -72,7 +72,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<bool> DeleteAsync(Guid guid)
         {
-            var service = await RetrieveService(guid);
+            var service = await RetrieveService(guid, asTracking:true);
 
             service.IsDeleted = true;
 
@@ -87,7 +87,7 @@ namespace QCore.QM.DAL.Implementation
             //Use locks to prevent concurrency issues with generated queue number
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var service = await RetrieveService(data.Guid);
+                var service = await RetrieveService(data.Guid, asTracking:true);
 
                 service.Name = data.Name.Trim();
                 service.QueuePrefix = data.QueuePrefix.Trim();
@@ -108,29 +108,29 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
-        public async virtual Task<string> GenerateNextQueueNumber(Guid guid)
+        public async virtual Task<string> GenerateNextQueueNumber(QCoreService service)
         {
-            var service = await RetrieveService(guid);
-
             int startRange = int.Parse(service.QueueStartRange);
             int endRange = int.Parse(service.QueueEndRange);
 
             if (service.GeneratedQueueNumber != null)
             {
-                int latestNumber = int.Parse(service.GeneratedQueueNumber);
+                var serviceEntity = _context.Entry(service).Entity;
+
+                int latestNumber = int.Parse(serviceEntity.GeneratedQueueNumber);
                 int newNumber = latestNumber + 1;
 
                 if (newNumber > endRange)
                 {
-                    var errorMsg = $"Queue number exceeds end range for service of guid {guid}!";
+                    var errorMsg = $"Queue number exceeds end range for service of guid {serviceEntity.Guid}!";
                     throw new InvalidOperationException(errorMsg);
                 }
 
-                service.GeneratedQueueNumber = newNumber.ToString().PadLeft(_queueNumberLength, '0');
+                serviceEntity.GeneratedQueueNumber = newNumber.ToString().PadLeft(_queueNumberLength, '0');
 
-                _context.QCoreServices.Update(service);
+                _context.QCoreServices.Update(serviceEntity);
 
-                return (service.QueuePrefix ?? "") + (service.GeneratedQueueNumber);
+                return (service.QueuePrefix ?? "") + (serviceEntity.GeneratedQueueNumber);
             }
             else
             {
@@ -142,11 +142,11 @@ namespace QCore.QM.DAL.Implementation
             }
         }
 
-        public async virtual Task<string> GenerateNextQueueNumberAndSaveAsync(Guid guid)
+        public async virtual Task<string> GenerateNextQueueNumberAndSaveAsync(QCoreService service)
         {
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var queueNumber = await GenerateNextQueueNumber(guid);
+                var queueNumber = await GenerateNextQueueNumber(service);
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
@@ -192,55 +192,29 @@ namespace QCore.QM.DAL.Implementation
             }
         }
 
-        protected virtual async Task<QCoreService> RetrieveService(Guid guid, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreService> RetrieveService(Guid guid, bool throwIfDeleted = true, bool asTracking = false)
         {
-            var service = await _context.QCoreServices
-                                            .SingleOrDefaultAsync(s => s.Guid == guid);
-
-            if(service == null)
-            {
-                var errorMsg = $"Unable to find service with guid of {guid}";
-                throw new ArgumentException(errorMsg, nameof(guid));
-            }
-
-            if(throwIfDeleted && service.IsDeleted)
-            {
-                var errorMsg = $"Attempting to access a deleted service of {guid}!";
-                throw new ArgumentException(errorMsg, nameof(guid));
-            }
-
-            return service;
+            return await RetrieveServiceHelper(guid, null, throwIfDeleted, asTracking);
         }
 
-        protected virtual async Task<QCoreService> RetrieveService(int id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreService> RetrieveService(int id, bool throwIfDeleted = true, bool asTracking = false)
         {
-            var service = await _context.QCoreServices
-                                            .SingleOrDefaultAsync(s => s.Id == id);
-
-            if(service == null)
-            {
-                var errorMsg = $"Unable to find service with id of {id}";
-                throw new ArgumentException(errorMsg, nameof(id));
-            }
-
-            if(throwIfDeleted && service.IsDeleted)
-            {
-                var errorMsg = $"Attempting to access a deleted service of id {id}!";
-                throw new ArgumentException(errorMsg, nameof(id));
-            }
-
-            return service;
+            return await RetrieveServiceHelper(null, id, throwIfDeleted, asTracking);
         }
 
-        protected virtual async Task<QCoreService> RetrieveServiceHelper(Guid? guid, int? id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreService> RetrieveServiceHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
             if (guid == null && id == null)
             {
                 throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
             }
 
-            var service = await _context.QCoreServices
-                                            .SingleOrDefaultAsync(s => s.Id == id || s.Guid == guid);
+            var queryString = _context.QCoreServices.AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var service = await queryString.SingleOrDefaultAsync(s => s.Id == id || s.Guid == guid);
 
             if(service == null)
             {

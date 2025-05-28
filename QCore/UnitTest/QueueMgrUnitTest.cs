@@ -9,42 +9,36 @@ using QCore.QM.Helper;
 using System;
 using Xunit.Abstractions;
 using Microsoft.VisualStudio.TestPlatform.Utilities;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace QCore.Tests
 {
     public class QueueMgrTests : IDisposable
     {
         private readonly QCoreContextBase _context;
+        private readonly QCoreQueueStatusMgr _queueStatusMgr;
         private readonly QCoreQueueMgr _queueMgr;
-        private readonly string _expectedQueueNumber;
-        private readonly ITestOutputHelper _output;
 
         public QueueMgrTests()
         {
-
             // Setup
-            _context = QueueTestHelper.CreateInMemoryDbContext();
+            _context = QueueTestHelper.CreateInMemoryDbContext(Guid.NewGuid().ToString());
             QueueTestHelper.SeedDefaultStatuses(_context);
 
             var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
             var mapper = QueueTestHelper.CreateMockMapper(_context).Object;
-            var logger = QueueTestHelper.CreateMockLogger().Object;
+            var queueStatusLogger = QueueTestHelper.CreateMockLogger<QCoreQueueStatusMgr>().Object;
+            var queueLogger = QueueTestHelper.CreateMockLogger<QCoreQueueMgr>().Object;
             var clock = QueueTestHelper.CreateMockClock(fixedInstant).Object;
 
-            _queueMgr = new QCoreQueueMgr(_context, logger, mapper, clock);
-
-            _expectedQueueNumber = $"Q{fixedInstant.ToDateTimeUtc():yyyyMMddHHmmss}";
-        }
-
-        private QueueMgrTests(ITestOutputHelper output)
-        {
-            _output = output;
+            _queueStatusMgr = new QCoreQueueStatusMgr(_context, queueStatusLogger);
+            _queueMgr = new QCoreQueueMgr(_context, queueLogger, mapper, clock, _queueStatusMgr);
         }
 
 
-        private QCoreQueue BuildNewQueue()
+        private async Task<QCoreQueue> BuildNewQueueAsync()
         {
-            return new QCoreQueue
+            QCoreQueue queue = new QCoreQueue
             {
                 Id = 1,
                 QueueNumber = "Q20250424110000",
@@ -54,14 +48,19 @@ namespace QCore.Tests
                 EndTimeUTC = null,
                 PrevQueueId = null
             };
+
+            var entity = await _context.AddAsync(queue);
+            await _context.SaveChangesAsync();
+
+            return entity.Entity;
         }
 
 
-        private QCoreQueue BuildNewServingQueue()
+        private async Task<QCoreQueue> BuildNewServingQueueAsync()
         {
-            return new QCoreQueue
+            QCoreQueue queue = new QCoreQueue
             {
-                Id = 1,
+                Id = 2,
                 QueueNumber = "Q20250424110000",
                 StatusId = (int)QueueStatusEnum.Serving,
                 CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
@@ -69,95 +68,100 @@ namespace QCore.Tests
                 EndTimeUTC = null,
                 PrevQueueId = null
             };
+
+            var entity = await _context.AddAsync(queue);
+            await _context.SaveChangesAsync();
+
+            return entity.Entity;
         }
 
         [Fact]
-        public void ChangeQueueStatus_WaitingStatus_ThrowsInvalidOperationException()
+        public async Task ChangeQueueStatus_WaitingStatus_ThrowsInvalidOperationException()
         {
             // Arrange
-            var queue = BuildNewQueue();
+            var queue = await BuildNewQueueAsync();
 
             // Act & Assert
-            Assert.Throws<InvalidOperationException>(() => _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Waiting));
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Waiting));
         }
 
         [Fact]
-        public void ChangeQueueStatus_ServingStatus_SetsServingState()
+        public async Task ChangeQueueStatus_ServingStatus_SetsServingState()
         {
             // Arrange
-            var queue = BuildNewQueue();
+            var queue = await BuildNewQueueAsync();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Serving);
 
             // Assert
             Assert.Equal((int)QueueStatusEnum.Serving, queue.StatusId);
         }
 
         [Fact]
-        public void ChangeQueueStatus_ServingStatus_SetsServingTime()
+        public async Task ChangeQueueStatus_ServingStatus_SetsServingTime()
         {
 
             // Arrange
-            var queue = BuildNewQueue();
+            var queue = await BuildNewQueueAsync();
 
             Assert.Null(queue.ServingTimeUTC);
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Serving);
 
             // Assert
             Assert.NotNull(queue.ServingTimeUTC);
         }
 
         [Fact]
-        public void ChangeQueueStatus_CompletedFromServing_ServingTimeUnchanged()
+        public async Task ChangeQueueStatus_CompletedFromServing_ServingTimeUnchanged()
         {
             // Arrange
-            var queue = BuildNewServingQueue();
+            var queue = await BuildNewServingQueueAsync();
             var servingTime = queue.ServingTimeUTC;
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.Equal(servingTime, queue.ServingTimeUTC);
         }
 
         [Fact]
-        public void ChangeQueueStatus_CompletedFromServing_StatusSet()
+        public async Task ChangeQueueStatus_CompletedFromServing_StatusSet()
         {
             // Arrange
-            var queue = BuildNewServingQueue();
+            var queue = await BuildNewServingQueueAsync();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.Equal((int)QueueStatusEnum.Ended, queue.StatusId);
         }
 
         [Fact]
-        public void ChangeQueueStatus_CompletedFromServing_EndTimeSet()
+        public async Task ChangeQueueStatus_CompletedFromServing_EndTimeSet()
         {
             // Arrange
-            var queue = BuildNewServingQueue();
+            var queue = await BuildNewServingQueueAsync();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.NotNull(queue.EndTimeUTC);
         }
 
         [Fact]
-        public void ChangeQueueStatus_CompletedFromWaiting_EndTimeSet()
+        public async Task ChangeQueueStatus_CompletedFromWaiting_EndTimeSet()
         {
             // Arrange
-            var queue = BuildNewQueue();
+            var queue = await BuildNewQueueAsync();
 
             // Act
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
 
             // Assert
             Assert.NotNull(queue.EndTimeUTC);

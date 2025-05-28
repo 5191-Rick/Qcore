@@ -19,7 +19,11 @@ namespace QCore
         {
             //register your services here
             services.AddDbContext<QCoreContextBase>(options =>
-                options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
+            {
+                options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+                options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime());
+            });
+
 
             services.AddScoped<IQCoreQueueMgr, TQueueMgr>();
             services.AddScoped<IQCoreQueueStatusMgr, QCoreQueueStatusMgr>();

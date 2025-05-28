@@ -43,29 +43,40 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        protected virtual async Task<QCoreQueueStatus> RetrieveQueueStatusAsync(QueueStatusEnum statusEnum)
+        protected virtual async Task<QCoreQueueStatus> RetrieveQueueStatusAsync(QueueStatusEnum statusEnum, bool throwIfDeleted = true, bool asTracking = false)
         {
-            return await RetrieveQueueHelper(statusEnum, null);
+            return await RetrieveQueueHelper(statusEnum, null, throwIfDeleted, asTracking);
         }
 
-        protected virtual async Task<QCoreQueueStatus> RetrieveQueueStatusAsync(int id)
+        protected virtual async Task<QCoreQueueStatus> RetrieveQueueStatusAsync(int id, bool throwIfDeleted = true, bool asTracking = false)
         {
-            return await RetrieveQueueHelper(null, id);
+            return await RetrieveQueueHelper(null, id, throwIfDeleted, asTracking);
         }
 
-        protected virtual async Task<QCoreQueueStatus> RetrieveQueueHelper(QueueStatusEnum? statusEnum, int? id)
+        protected virtual async Task<QCoreQueueStatus> RetrieveQueueHelper(QueueStatusEnum? statusEnum, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
             if (statusEnum == null && id == null)
             {
                 throw new ArgumentNullException(nameof(statusEnum) + " " + nameof(id));
             }
 
-            var queueStatus = await _context.QCoreQueueStatuses
-                                            .SingleOrDefaultAsync(s => s.Id == (int)(statusEnum ?? 0) || s.Id == id);
+
+            var queryString = _context.QCoreQueueStatuses.AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var queueStatus = await queryString.SingleOrDefaultAsync(s => s.Id == (int)(statusEnum ?? 0) || s.Id == id);
 
             if(queueStatus == null)
             {
                 var errorMsg = $"Unable to find queue with {(statusEnum.HasValue ? "id of " + (int)statusEnum : "id of " + id )}";
+                throw new ArgumentException(errorMsg, statusEnum.HasValue ? nameof(statusEnum) : nameof(id));
+            }
+
+            if(throwIfDeleted && queueStatus.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted queueStatus of {(statusEnum.HasValue ? "id of " + (int)statusEnum : "id of " + id )}";
                 throw new ArgumentException(errorMsg, statusEnum.HasValue ? nameof(statusEnum) : nameof(id));
             }
 

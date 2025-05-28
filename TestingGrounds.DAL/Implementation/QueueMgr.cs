@@ -18,17 +18,10 @@ namespace QCore.QM.DAL.Implementation
     {
         private readonly QCoreContext _context;
         private readonly IMapper _mapper;
-        private readonly ILogger<QueueMgr> _logger;
-        private readonly INodaClock _clock;
 
-
-        public QueueMgr(QCoreContext context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock)
-            :base(context, logger, mapper, clock)
+        public QueueMgr(QCoreContext context, ILogger<QueueMgr> logger, IMapper mapper, INodaClock clock, IQCoreQueueStatusMgr queueStatusMgr)
+            :base(context, logger, mapper, clock, queueStatusMgr)
         {
-            _context = context;
-            _logger = logger;
-            _mapper = mapper;
-            _clock = clock;
         }
 
     }

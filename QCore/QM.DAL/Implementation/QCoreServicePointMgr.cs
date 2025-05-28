@@ -12,6 +12,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Transactions;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -36,7 +37,10 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<QCoreServicePoint> CreateAsync(QCoreServicePointCreateDto data)
         {
-            var serviceList = await _context.QCoreServices.Where(s => data.MappedServicesList.Contains(s.Guid)).ToListAsync();
+            var serviceList = await _context.QCoreServices
+                                            .AsTracking() // This is needed so entity won't try to recreate services
+                                            .Where(s => data.MappedServicesList.Contains(s.Guid))
+                                            .ToListAsync();
 
             var newServicePoint = new QCoreServicePoint
             {
@@ -54,7 +58,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<bool> DeleteAsync(Guid guid)
         {
-            var servicePoint = await RetrieveServicePointAsync(guid);
+            var servicePoint = await RetrieveServicePointAsync(guid, asTrackable: true);
 
             servicePoint.IsDeleted = true;
 
@@ -67,16 +71,26 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<QCoreServicePoint> EditAsync(QCoreServicePointEditDto data)
         {
             //Use locks to prevent concurrency issues with generated queue number
-            var servicePoint = await RetrieveServicePointAsync(data.Guid);
+            var servicePoint = await RetrieveServicePointAsync(data.Guid, asTrackable: true);
 
             servicePoint.Name = data.Name.Trim();
-            servicePoint.Services = await _context.QCoreServices.Where(s => data.MappedServicesList.Contains(s.Guid)).ToListAsync();
+
+            var newMappedServiceList = await _context.QCoreServices
+                                       .AsTracking()
+                                       .Where(s => data.MappedServicesList.Contains(s.Guid))
+                                       .ToListAsync();
+            if(servicePoint.Services != newMappedServiceList)
+            {
+                servicePoint.Services = newMappedServiceList;
+            }
 
             //Validate values
             await ValidateServicePointBeforeUpdateInsert(servicePoint);
 
             _context.QCoreServicePoints.Update(servicePoint);
             await _context.SaveChangesAsync();
+
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
 
             return servicePoint;
         }
@@ -99,10 +113,6 @@ namespace QCore.QM.DAL.Implementation
         {
             return await _context.QCoreServicePoints
                                             .Include(s => s.Services)
-                                                .ThenInclude(s => s.Queues)
-                                                    .ThenInclude(q => q.ServicePoint)
-                                            .Include(s => s.Services)
-                                                .ThenInclude(s => s.ServicePoints)
                                             .Where(s => !s.IsDeleted)
                                             .ToListAsync();
         }
@@ -112,7 +122,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var servingQueue = await GetServingQueueAsync(servicePoint);
+            var servingQueue = await GetServingQueuesAsync(servicePoint);
 
             //Add currently serving queue if it exists
             if (servingQueue != null)
@@ -141,44 +151,66 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<QCoreQueue?> CallNextQueueAsync(Guid guid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
+
             var queueList = await GetSortedWaitingQueueList(servicePoint);
-
-            var servingQueue = await GetServingQueueAsync(servicePoint);
-            if (servingQueue != null)
-            {
-                _queueMgr.ChangeQueueStatus(servingQueue, QueueStatusEnum.Ended);
-            }
-
             var nextQueue = queueList.FirstOrDefault();
 
-            if (nextQueue != null)
+            if(nextQueue == null)
+                return null;
+
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                _queueMgr.ChangeQueueStatus(nextQueue, QueueStatusEnum.Serving);
+                //End any queue currently being served
+                var endedQueue = await EndServingQueuesAsync(servicePoint);
 
-                nextQueue.ServicePointId = servicePoint.Id;
-                _context.QCoreQueues.Update(nextQueue);
+                if(endedQueue != null)
+                    _context.Update(endedQueue);
+
+                var queueToCall = await _queueMgr.GetAsync(nextQueue.Id); //Need to retrieve queue again instead of using
+                                                                          //nextQueue as something tracked by that variable causes issues
+
+                queueToCall.ServicePointId = servicePoint.Id;
+                queueToCall = await _queueMgr.ChangeQueueStatusAsync(queueToCall, QueueStatusEnum.Serving);
+                _context.Update(queueToCall);
+
+                var count = await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await _context.Entry(queueToCall).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queueToCall).Reference(q => q.Status).LoadAsync();
+                await _context.Entry(queueToCall).Reference(q => q.ServicePoint).LoadAsync();
+
+                return queueToCall;
             }
-
-            await _context.SaveChangesAsync();
-
-            return nextQueue;
         }
 
         public virtual async Task<QCoreQueue> CallQueueAsync(Guid guid, Guid queueGuid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queue = await _queueMgr.GetAsync(queueGuid);
 
-            await EndServingQueueAsync(servicePoint);
-
-            if (queue != null)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Serving);
+                //End any queue currently being served
+                var endedQueue = await EndServingQueuesAsync(servicePoint);
 
-                queue.ServicePointId = servicePoint.Id;
+                if(endedQueue != null)
+                    _context.Update(endedQueue);
+
+                var queueToCall = await _queueMgr.GetAsync(queueGuid);
+
+                queueToCall.ServicePointId = servicePoint.Id;
+                queueToCall = await _queueMgr.ChangeQueueStatusAsync(queueToCall, QueueStatusEnum.Serving);
+                _context.Update(queueToCall);
+
+                var count = await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await _context.Entry(queueToCall).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queueToCall).Reference(q => q.Status).LoadAsync();
+                await _context.Entry(queueToCall).Reference(q => q.ServicePoint).LoadAsync();
+
+                return queueToCall;
             }
-
-            return queue;
         }
 
         public virtual async Task<QCoreQueue> MissQueueAsync(Guid guid)
@@ -186,16 +218,20 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueueAsync(servicePoint);
+            var queue = await GetServingQueuesAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to miss a queue when it's not serving any queue");
             }
 
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Missed);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Missed);
 
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
+
+            await entity.Reference(q => q.Service).LoadAsync();
+            await entity.Reference(q => q.Status).LoadAsync();
+            await entity.Reference(q => q.ServicePoint).LoadAsync();
 
             return entity.Entity;
         }
@@ -205,16 +241,20 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueueAsync(servicePoint);
+            var queue = await GetServingQueuesAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
             }
 
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Stored);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Stored);
 
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
+
+            await entity.Reference(q => q.Service).LoadAsync();
+            await entity.Reference(q => q.Status).LoadAsync();
+            await entity.Reference(q => q.ServicePoint).LoadAsync();
 
             return entity.Entity;
         }
@@ -238,6 +278,10 @@ namespace QCore.QM.DAL.Implementation
             var service = await _serviceMgr.GetAsync(queue.ServiceId);
             var reactivatedQueue = await _queueMgr.CreateQueueAsync(service, queue.QueueNumber, queue);
 
+            await _context.Entry(reactivatedQueue).Reference(q => q.Service).LoadAsync();
+            await _context.Entry(reactivatedQueue).Reference(q => q.Status).LoadAsync();
+            await _context.Entry(reactivatedQueue).Reference(q => q.ServicePoint).LoadAsync();
+
             return reactivatedQueue;
         }
 
@@ -246,16 +290,20 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueueAsync(servicePoint);
+            var queue = await GetServingQueuesAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to end a queue when it's not serving any queue");
             }
 
-            _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Ended);
+            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
 
             var entity = _context.QCoreQueues.Update(queue);
             await _context.SaveChangesAsync();
+
+            await entity.Reference(q => q.Service).LoadAsync();
+            await entity.Reference(q => q.Status).LoadAsync();
+            await entity.Reference(q => q.ServicePoint).LoadAsync();
 
             return entity.Entity;
         }
@@ -266,7 +314,7 @@ namespace QCore.QM.DAL.Implementation
             var queueList = await GetSortedWaitingQueueList(servicePoint);
             var newService = await _serviceMgr.GetAsync(serviceGuid);
 
-            var queue = await GetServingQueueAsync(servicePoint);
+            var queue = await GetServingQueuesAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
@@ -274,7 +322,7 @@ namespace QCore.QM.DAL.Implementation
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                _queueMgr.ChangeQueueStatus(queue, QueueStatusEnum.Transferred);
+                await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Transferred);
 
                 _context.QCoreQueues.Update(queue);
 
@@ -284,6 +332,10 @@ namespace QCore.QM.DAL.Implementation
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
+
+                await _context.Entry(newQueue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(newQueue).Reference(q => q.Status).LoadAsync();
+                await _context.Entry(newQueue).Reference(q => q.ServicePoint).LoadAsync();
 
                 return newQueue;
             }
@@ -297,9 +349,15 @@ namespace QCore.QM.DAL.Implementation
 
             _logger.LogTrace($"Service point {servicePoint.Name} is called to create a queue of service {service.Name}");
 
-            var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service.Guid);
+            var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
             var queue = await _queueMgr.CreateQueueAsync(service, nextQueueNum);
+
+            await _context.SaveChangesAsync();
+
+            _context.Entry(queue).Reference(q => q.Status).Load();
+            _context.Entry(queue).Reference(q => q.Service).Load();
+            _context.Entry(queue).Reference(q => q.ServicePoint).Load();
 
             return queue;
         }
@@ -331,6 +389,14 @@ namespace QCore.QM.DAL.Implementation
                     (lhs, rhs) =>  lhs.CreateTimeUTC.CompareTo(rhs.CreateTimeUTC)
                 )
             );
+
+            //Retrieve queues from DB
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
+            foreach(var service in servicePoint.Services)
+            {
+                await _context.Entry(service).Collection(sp => sp.Queues).LoadAsync();
+            }
+
             foreach (var service in servicePoint.Services)
             {
                 if (service.IsDeleted)
@@ -339,6 +405,15 @@ namespace QCore.QM.DAL.Implementation
                 //Combine all relevant queues under mapped services
                 queueSet.UnionWith(
                     service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting));
+            }
+
+            //Load data that should appear
+            foreach (var queue in queueSet)
+            {
+                await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+
+                _context.Entry(queue).State = EntityState.Detached;
             }
 
             return queueSet.ToList();
@@ -362,52 +437,59 @@ namespace QCore.QM.DAL.Implementation
                     service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Stored));
             }
 
+            //Load data that should appear
+            foreach (var queue in queueSet)
+            {
+                await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            }
+
             return queueSet.ToList();
         }
 
 
-        protected virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
+        protected virtual async Task<QCoreQueue?> GetServingQueuesAsync(QCoreServicePoint servicePoint)
         {
             return await _context.QCoreQueues
+                                            .Include(x => x.Service)
                                             .Include(x => x.Status)    
+                                            .Include(x => x.ServicePoint)    
                                             .SingleOrDefaultAsync(q => q.ServicePointId == servicePoint.Id
                                                                         && q.StatusId == (int)QueueStatusEnum.Serving);
-
         }
 
-        protected virtual async Task<QCoreQueue?> EndServingQueueAsync(QCoreServicePoint servicePoint)
+        protected virtual async Task<QCoreQueue?> EndServingQueuesAsync(QCoreServicePoint servicePoint)
         {
-            var servingQueue = await GetServingQueueAsync(servicePoint);
+            var servingQueue = await GetServingQueuesAsync(servicePoint);
             if (servingQueue != null)
             {
-                _queueMgr.ChangeQueueStatus(servingQueue, QueueStatusEnum.Ended);
+                servingQueue = await _queueMgr.ChangeQueueStatusAsync(servingQueue, QueueStatusEnum.Ended);
+
             }
 
             return servingQueue;
         }
 
-        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(Guid guid, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(Guid guid, bool throwIfDeleted = true, bool asTrackable = false)
         {
-            return await RetrieveServicePointHelper(guid, null, throwIfDeleted);
+            return await RetrieveServicePointHelper(guid, null, throwIfDeleted, asTrackable);
         }
 
-        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(int id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointAsync(int id, bool throwIfDeleted = true, bool asTrackable = false)
         {
-            return await RetrieveServicePointHelper(null, id, throwIfDeleted);
+            return await RetrieveServicePointHelper(null, id, throwIfDeleted, asTrackable);
         }
 
-        protected virtual async Task<QCoreServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
-            var servicePoint = await _context.QCoreServicePoints
-                                            .Include(s => s.Services)
-                                                .ThenInclude(s => s.Queues)
-                                                    .ThenInclude(q => q.ServicePoint)
-                                            .Include(s => s.Services)
-                                                .ThenInclude(s => s.ServicePoints)
-                                            .Include(s => s.Services)
-                                                .ThenInclude(s => s.Queues)
-                                                    .ThenInclude(s => s.Status)
-                                            .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+            var queryString = _context.QCoreServicePoints.Include(sp => sp.Services)
+                                                              .ThenInclude(s => s.Queues)
+                                                         .AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var servicePoint = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(servicePoint == null)
             {

@@ -72,7 +72,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<QCoreDisplay> EditAsync(QCoreDisplayEditDto data)
         {
-            var display = await RetrieveDisplay(data.Guid);
+            var display = await RetrieveDisplay(data.Guid, asTrackable: true);
 
             display.Name = data.Name.Trim();
 
@@ -111,7 +111,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<bool> DeleteAsync(Guid guid)
         {
-            var display = await RetrieveDisplay(guid);
+            var display = await RetrieveDisplay(guid, asTrackable: true);
 
             display.IsDeleted = true;
 
@@ -124,7 +124,10 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<List<QCoreServicePoint>> RetrieveMappedServicePoints(List<Guid> mappedServicePointsGuidList)
         {
-            List<QCoreServicePoint> servicePointList = await _context.QCoreServicePoints.Where(s => mappedServicePointsGuidList.Contains(s.Guid)).ToListAsync();
+            List<QCoreServicePoint> servicePointList = await _context.QCoreServicePoints
+                                                                            .Include(sp => sp.Services)
+                                                                            .AsTracking()
+                                                                            .Where(s => mappedServicePointsGuidList.Contains(s.Guid)).ToListAsync();
 
             if (servicePointList.Count != mappedServicePointsGuidList.Count)
             {
@@ -155,28 +158,34 @@ namespace QCore.QM.DAL.Implementation
             }
         }
 
-        protected virtual async Task<QCoreDisplay> RetrieveDisplay(Guid guid, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreDisplay> RetrieveDisplay(Guid guid, bool throwIfDeleted = true, bool asTrackable = false)
         {
-            return await RetrieveDisplayHelper(guid, null, throwIfDeleted);
+            return await RetrieveDisplayHelper(guid, null, throwIfDeleted, asTrackable);
         }
 
-        protected virtual async Task<QCoreDisplay> RetrieveDisplay(int id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreDisplay> RetrieveDisplay(int id, bool throwIfDeleted = true, bool asTrackable = false)
         {
-            return await RetrieveDisplayHelper(null, id, throwIfDeleted);
+            return await RetrieveDisplayHelper(null, id, throwIfDeleted, asTrackable);
         }
 
-        protected virtual async Task<QCoreDisplay> RetrieveDisplayHelper(Guid? guid, int? id, bool throwIfDeleted = true)
+        protected virtual async Task<QCoreDisplay> RetrieveDisplayHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
             if (guid == null && id == null)
             {
                 throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
             }
 
-            var display = await _context.QCoreDisplays
-                                    .Include(d => d.ServicePoints)
-                                        .ThenInclude(s => s.Services)
-                                            .ThenInclude(s => s.Queues)
-                                    .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+            var queryString = _context.QCoreDisplays
+                                        .Include(d => d.ServicePoints)
+                                            .ThenInclude(s => s.Services)
+                                                .ThenInclude(s => s.Queues)                 
+                                        .AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var display = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+
 
             if(display == null)
             {
@@ -236,6 +245,13 @@ namespace QCore.QM.DAL.Implementation
                     service.Queues.Where(q => releventQueueStatusArr.Contains(q.StatusId)));
             }
 
+            //Load data that should appear
+            foreach (var queue in queueSet)
+            {
+                await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            }
+
             return queueSet.Take(_queueNumToRetrieve).ToList();
         }
 
@@ -255,6 +271,13 @@ namespace QCore.QM.DAL.Implementation
                 //Combine all relevant queues under mapped services
                 missQueueSet.UnionWith(
                     service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Missed));
+            }
+
+            //Load data that should appear
+            foreach (var queue in missQueueSet)
+            {
+                await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             }
 
             return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
