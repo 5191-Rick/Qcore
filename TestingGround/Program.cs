@@ -37,8 +37,11 @@ var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?
 builder.Services.QCoreServicesInit<QueueMgr>(qCoreConnectionString);
 
 builder.Services.AddDbContext<QCoreContext>(options =>
-    options.UseSqlServer(qCoreConnectionString, 
-                         x => x.UseNodaTime()));
+{
+    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+    options.UseSqlServer(qCoreConnectionString,
+                         x => x.UseNodaTime());
+});
 
 IdentityOptions identityOptions = new();
 {
