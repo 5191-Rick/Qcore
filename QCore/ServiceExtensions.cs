@@ -22,6 +22,7 @@ namespace QCore
                 options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime()));
 
             services.AddScoped<IQCoreQueueMgr, TQueueMgr>();
+            services.AddScoped<IQCoreQueueStatusMgr, QCoreQueueStatusMgr>();
             services.AddScoped<IQCoreDisplayMgr, QCoreDisplayMgr>();
             services.AddScoped<IQCoreServiceMgr, QCoreServiceMgr>();
             services.AddScoped<IQCoreServicePointMgr, QCoreServicePointMgr>();
