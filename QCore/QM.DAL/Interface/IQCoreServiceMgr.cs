@@ -20,7 +20,7 @@ namespace QCore.QM.DAL.Interface
         public Task<bool> DeleteAsync(Guid guid);
 
 
-        public Task<string> GenerateNextQueueNumber(Guid guid);
-        public Task<string> GenerateNextQueueNumberAndSaveAsync(Guid guid);
+        public Task<string> GenerateNextQueueNumber(QCoreService service);
+        public Task<string> GenerateNextQueueNumberAndSaveAsync(QCoreService service);
     }
 }

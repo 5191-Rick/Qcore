@@ -128,10 +128,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.CallNextQueueAsync(guid);
 
-            if (queue != null)
-            {
-                await _displayHub.Clients.All.QueueStatusChanged();
-            }
+            await _displayHub.Clients.All.QueueStatusChanged();
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 

@@ -21,14 +21,16 @@ namespace QCore.QM.DAL.Implementation
         private readonly INodaClock _clock;
 
         private readonly IQCoreServiceMgr _serviceMgr;
+        private readonly IQCoreQueueStatusMgr _queueStatusMgr;
 
 
-        public QCoreQueueMgr(QCoreContextBase context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock)
+        public QCoreQueueMgr(QCoreContextBase context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock, IQCoreQueueStatusMgr queueStatusMgr)
         {
             _context = context;
             _logger = logger;
             _mapper = mapper;
             _clock = clock;
+            _queueStatusMgr = queueStatusMgr;
         }
 
         public virtual async Task<List<QCoreQueue>> GetListAsync()
@@ -43,7 +45,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<QCoreQueue> GetAsync(int id)
+        public virtual async Task<QCoreQueue> GetAsync(long id)
         {
             var queue = await RetrieveQueueAsync(id);
 
@@ -53,6 +55,8 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<QCoreQueue> CreateQueueAsync(QCoreService service, string queueNumber, QCoreQueue? prevQueue)
         {   
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber}");
+
+            //var startingStatus = await _queueStatusMgr.GetAsync(QueueStatusEnum.Waiting);
 
             var now = _clock.Now;
             var queue = new QCoreQueue
@@ -64,40 +68,47 @@ namespace QCore.QM.DAL.Implementation
                 PrevQueueId = prevQueue?.Id
             };
 
-            var entity = await _context.QCoreQueues.AddAsync(queue);
+            await _context.QCoreQueues.AddAsync(queue);
             await _context.SaveChangesAsync();
 
-            return entity.Entity;
+            return queue;
         }
 
-        public virtual QCoreQueue ChangeQueueStatus(QCoreQueue queue, QueueStatusEnum status)
+        public virtual async Task<QCoreQueue> ChangeQueueStatusAsync(QCoreQueue queue, QueueStatusEnum status)
         {
             var now = _clock.Now;
+
+            var queueEntity = _context.Attach(queue).Entity;
 
             switch (status)
             {
                 case QueueStatusEnum.Waiting:
                     throw new InvalidOperationException("Should not change to a starting queue status");
                 case QueueStatusEnum.Serving:
-                    queue.ServingTimeUTC = now;
-                    queue.StatusId = (int)status;
-                    return queue;
+                    queueEntity.ServingTimeUTC = now;
+                    queueEntity.StatusId = (int)status;
+                    break;
                 case QueueStatusEnum.Ended:
                 case QueueStatusEnum.Missed:
                 case QueueStatusEnum.Transferred:
                 case QueueStatusEnum.Stored:
-                    queue.ServingTimeUTC = queue.ServingTimeUTC ?? now;
-                    queue.EndTimeUTC = now;
-                    queue.StatusId = (int)status;
-                    return queue;
+                    queueEntity.ServingTimeUTC = queueEntity.ServingTimeUTC ?? now;
+                    queueEntity.EndTimeUTC = now;
+                    queueEntity.StatusId = (int)status;
+                    break;
+                default:
+                    throw new NotImplementedException("Unknown status type used");
             }
 
-            throw new NotImplementedException("Unknown status type used");
+            //Detach entity
+            _context.Entry(queueEntity).State = EntityState.Detached;
+
+            return queueEntity;
         }
 
         public virtual async Task<QCoreQueue> ChangeQueueStatusAndSaveAsync(QCoreQueue queue, QueueStatusEnum status)
         {
-            var changedQueue = ChangeQueueStatus(queue, status);
+            var changedQueue = await ChangeQueueStatusAsync(queue, status);
 
             _context.QCoreQueues.Update(changedQueue);
             await _context.SaveChangesAsync();
@@ -105,26 +116,29 @@ namespace QCore.QM.DAL.Implementation
             return changedQueue;
         }
 
-        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(Guid guid)
+        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(Guid guid, bool asTracking = false)
         {
-            return await RetrieveQueueHelper(guid, null);
+            return await RetrieveQueueHelper(guid, null, asTracking);
         }
 
-        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(int id)
+        protected virtual async Task<QCoreQueue> RetrieveQueueAsync(long id, bool asTracking = false)
         {
-            return await RetrieveQueueHelper(null, id);
+            return await RetrieveQueueHelper(null, id, asTracking);
         }
 
-        protected virtual async Task<QCoreQueue> RetrieveQueueHelper(Guid? guid, int? id)
+        protected virtual async Task<QCoreQueue> RetrieveQueueHelper(Guid? guid, long? id, bool asTracking = false)
         {
             if (guid == null && id == null)
             {
                 throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
             }
 
-            var queue = await _context.QCoreQueues
-                                            .Include(x => x.Status)    
-                                            .SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+            var queryString = _context.QCoreQueues.Include(x => x.Status).AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var queue = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
             if(queue == null)
             {
