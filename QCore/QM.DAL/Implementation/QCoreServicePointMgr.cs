@@ -122,7 +122,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var servingQueue = await GetServingQueuesAsync(servicePoint);
+            var servingQueue = await GetServingQueueAsync(servicePoint);
 
             //Add currently serving queue if it exists
             if (servingQueue != null)
@@ -218,7 +218,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueuesAsync(servicePoint);
+            var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to miss a queue when it's not serving any queue");
@@ -241,7 +241,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueuesAsync(servicePoint);
+            var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
@@ -290,7 +290,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queueList = await GetSortedWaitingQueueList(servicePoint);
 
-            var queue = await GetServingQueuesAsync(servicePoint);
+            var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to end a queue when it's not serving any queue");
@@ -314,7 +314,7 @@ namespace QCore.QM.DAL.Implementation
             var queueList = await GetSortedWaitingQueueList(servicePoint);
             var newService = await _serviceMgr.GetAsync(serviceGuid);
 
-            var queue = await GetServingQueuesAsync(servicePoint);
+            var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
             {
                 throw new InvalidOperationException($"Service Point {servicePoint.Name} attempted to store a queue when it's not serving any queue");
@@ -448,7 +448,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual async Task<QCoreQueue?> GetServingQueuesAsync(QCoreServicePoint servicePoint)
+        public virtual async Task<QCoreQueue?> GetServingQueueAsync(QCoreServicePoint servicePoint)
         {
             return await _context.QCoreQueues
                                             .Include(x => x.Service)
@@ -460,7 +460,7 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<QCoreQueue?> EndServingQueuesAsync(QCoreServicePoint servicePoint)
         {
-            var servingQueue = await GetServingQueuesAsync(servicePoint);
+            var servingQueue = await GetServingQueueAsync(servicePoint);
             if (servingQueue != null)
             {
                 servingQueue = await _queueMgr.ChangeQueueStatusAsync(servingQueue, QueueStatusEnum.Ended);

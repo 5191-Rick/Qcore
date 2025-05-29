@@ -19,14 +19,16 @@ namespace QCore.QM.DAL.Implementation
     {
         private readonly QCoreContextBase _context;
         private readonly ILogger<QCoreDisplayMgr> _logger;
+        private readonly IQCoreServicePointMgr _servicePointMgr;
 
         private readonly int _queueNumToRetrieve = 50;
         private readonly int _missedQueueNumToRetrieve = 30;
 
-        public QCoreDisplayMgr(QCoreContextBase context, ILogger<QCoreDisplayMgr> logger)
+        public QCoreDisplayMgr(QCoreContextBase context, ILogger<QCoreDisplayMgr> logger, IQCoreServicePointMgr servicePointMgr)
         {
             _context = context;
             _logger = logger;
+            _servicePointMgr = servicePointMgr;
         }
 
         public async Task<QCoreDisplay> GetAsync(Guid guid)
@@ -91,10 +93,26 @@ namespace QCore.QM.DAL.Implementation
         {
             var display = await RetrieveDisplay(displayGuid);
 
-            var mappedServices = await GetMappedServiceSet(display);
-            var mappedNonWaitingQueues = await GetMappedQueuesSet(mappedServices);
+            var servicePointList = display.ServicePoints;
 
-            return mappedNonWaitingQueues;
+            List<QCoreQueue> queues = new List<QCoreQueue>();
+
+            foreach (QCoreServicePoint servicePoint in servicePointList)
+            {
+                //Retrieve queues currently being served by mapped service points
+                var servingQueue = await _servicePointMgr.GetServingQueueAsync(servicePoint);
+
+                if(servingQueue != null)
+                    queues.Add(servingQueue);
+            }
+
+            /*
+            //Use this to retrieve queues of specific statuses from services mapped to service points
+            var mappedServices = await GetMappedServiceSet(display);
+            var mappedNonWaitingQueues = await GetMappedQueuesSetFromServices(mappedServices);
+            */
+
+            return queues;
         }
 
         public virtual async Task<List<QCoreQueue>> GetMissedQueuesAsync(Guid displayGuid)
@@ -221,7 +239,7 @@ namespace QCore.QM.DAL.Implementation
             return serviceSet;
         }
 
-        protected virtual async Task<List<QCoreQueue>> GetMappedQueuesSet(HashSet<QCoreService> services)
+        protected virtual async Task<List<QCoreQueue>> GetMappedQueuesSetFromServices(HashSet<QCoreService> services)
         {
             //Sort queues by creation time
             SortedSet<QCoreQueue> queueSet = new SortedSet<QCoreQueue>(
@@ -236,9 +254,6 @@ namespace QCore.QM.DAL.Implementation
 
                 //Combine all relevant queues under mapped services
                 int[] releventQueueStatusArr =[(int)QueueStatusEnum.Serving,
-                                                 (int)QueueStatusEnum.Missed,
-                                                 (int)QueueStatusEnum.Transferred,
-                                                 (int)QueueStatusEnum.Ended
                                               ];
 
                 queueSet.UnionWith(
@@ -248,6 +263,7 @@ namespace QCore.QM.DAL.Implementation
             //Load data that should appear
             foreach (var queue in queueSet)
             {
+                await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             }
@@ -276,6 +292,7 @@ namespace QCore.QM.DAL.Implementation
             //Load data that should appear
             foreach (var queue in missQueueSet)
             {
+                await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             }
