@@ -124,11 +124,16 @@ namespace TestingGround.Controllers
 
         [HttpPost("CallNextQueue")]
         [Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> CallNextQueue([FromBody]Guid guid)
+        public async Task<ActionResult<QCoreQueueDto>> CallNextQueue([FromBody] Guid guid)
         {
             var queue = await _servicePointMgr.CallNextQueueAsync(guid);
 
             await _displayHub.Clients.All.QueueStatusChanged();
+
+            if (queue == null)
+            {
+                return BadRequest("There's no queue in the list to call!");
+            }
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
