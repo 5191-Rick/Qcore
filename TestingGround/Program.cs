@@ -117,11 +117,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy.WithOrigins("http://localhost:3000")
+        .AllowCredentials()
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
-
-
     });
 });
 
@@ -169,7 +168,7 @@ if (app.Environment.IsDevelopment())
     app.MapSwagger().RequireAuthorization();
 }
 app.UseCors("AllowFrontend");
-//app.UseHttpsRedirection();
+app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
