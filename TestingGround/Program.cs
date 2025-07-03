@@ -31,7 +31,10 @@ builder.Services.AddAuthorization(
 builder.Services.AddControllers();
 
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR(options =>
+{
+    options.EnableDetailedErrors = true;
+});
 
 var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
 builder.Services.QCoreServicesInit<QueueMgr>(qCoreConnectionString);
@@ -63,15 +66,15 @@ builder.Services
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.Cookie.Name = "QCoreAuthCookie";
-    options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS required for SameSite=None
-    options.Cookie.SameSite = SameSiteMode.None; // allow diff port to get cookie
-    options.LoginPath = "/account/login";
-    options.SlidingExpiration = true;
-});
+//builder.Services.ConfigureApplicationCookie(options =>
+//{
+//    options.Cookie.Name = "QCoreAuthCookie";
+//    options.Cookie.HttpOnly = true;
+//    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; 
+//    options.Cookie.SameSite = SameSiteMode.None; // allow diff port to get cookie
+//    options.LoginPath = "/account/login";
+//    options.SlidingExpiration = true;
+//});
 
 
 
@@ -112,12 +115,12 @@ builder.Services.   (JwtBearerDefaults.AuthenticationScheme)
 */
 
 //For vite react frontend
+var corsOrigins = builder.Configuration["WebUI_IP"]?.Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
-        .AllowCredentials()
+        policy.WithOrigins(corsOrigins.ToArray())
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -167,8 +170,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.MapSwagger().RequireAuthorization();
 }
+
 app.UseCors("AllowFrontend");
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
