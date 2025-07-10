@@ -17,7 +17,7 @@ namespace QCore.Tests
     {
         private readonly QCoreContextBase _context;
         private readonly QCoreQueueStatusMgr _queueStatusMgr;
-        private readonly QCoreQueueMgr _queueMgr;
+        private readonly QCoreQueueMgrB _queueMgr;
 
         public QueueMgrTests()
         {
@@ -28,11 +28,11 @@ namespace QCore.Tests
             var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
             var mapper = QueueTestHelper.CreateMockMapper(_context).Object;
             var queueStatusLogger = QueueTestHelper.CreateMockLogger<QCoreQueueStatusMgr>().Object;
-            var queueLogger = QueueTestHelper.CreateMockLogger<QCoreQueueMgr>().Object;
+            var queueLogger = QueueTestHelper.CreateMockLogger<QCoreQueueMgrB>().Object;
             var clock = QueueTestHelper.CreateMockClock(fixedInstant).Object;
 
             _queueStatusMgr = new QCoreQueueStatusMgr(_context, queueStatusLogger);
-            _queueMgr = new QCoreQueueMgr(_context, queueLogger, mapper, clock, _queueStatusMgr);
+            _queueMgr = new QCoreQueueMgrB(_context, queueLogger, mapper, clock, _queueStatusMgr);
         }
 
 

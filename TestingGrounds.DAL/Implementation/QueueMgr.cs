@@ -14,7 +14,7 @@ using TestingGround.Database;
 
 namespace QCore.QM.DAL.Implementation
 {
-    public class QueueMgr : QCoreQueueMgr
+    public class QueueMgr : QCoreQueueMgrB
     {
         private readonly QCoreContext _context;
         private readonly IMapper _mapper;

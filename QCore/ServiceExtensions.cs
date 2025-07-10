@@ -14,8 +14,7 @@ namespace QCore
 {
     public static class ServicesExtensions
     {
-        public static void QCoreServicesInit<TQueueMgr>(this IServiceCollection services, string qEngineConnectionString)
-            where TQueueMgr : QCoreQueueMgr
+        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
         {
             //register your services here
             services.AddDbContext<QCoreContextBase>(options =>
@@ -25,7 +24,7 @@ namespace QCore
             });
 
 
-            services.AddScoped<IQCoreQueueMgr, TQueueMgr>();
+            services.AddScoped<IQCoreQueueMgr, QCoreQueueMgrB>();
             services.AddScoped<IQCoreQueueStatusMgr, QCoreQueueStatusMgr>();
             services.AddScoped<IQCoreDisplayMgr, QCoreDisplayMgr>();
             services.AddScoped<IQCoreServiceMgr, QCoreServiceMgr>();
@@ -40,16 +39,67 @@ namespace QCore
             services.AddAutoMapper(typeof(ServicePointProfile));
         }
 
-        public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
+
+        /// <summary>
+        /// Registers a <typeparamref name="TService"/> decorator on top of the previous registration of that type.
+        /// </summary>
+        /// <param name="decoratorFactory">Constructs a new instance based on the the instance to decorate and the <see cref="IServiceProvider"/>.</param>
+        /// <param name="lifetime">If no lifetime is provided, the lifetime of the previous registration is used.</param>
+        public static IServiceCollection AddDecorator<TService>(
+            this IServiceCollection services,
+            Func<IServiceProvider, TService, TService> decoratorFactory,
+            ServiceLifetime? lifetime = null)
+            where TService : class
         {
-            QCoreServicesInit<QCoreQueueMgr>(services, qEngineConnectionString);
+            // By convention, the last registration wins
+            var previousRegistration = services.LastOrDefault(
+                descriptor => descriptor.ServiceType == typeof(TService));
+
+            if (previousRegistration is null)
+                throw new InvalidOperationException($"Tried to register a decorator for type {typeof(TService).Name} when no such type was registered.");
+
+            // Get a factory to produce the original implementation
+            var decoratedServiceFactory = previousRegistration.ImplementationFactory;
+            if (decoratedServiceFactory is null && previousRegistration.ImplementationInstance != null)
+                decoratedServiceFactory = _ => previousRegistration.ImplementationInstance;
+            if (decoratedServiceFactory is null && previousRegistration.ImplementationType != null)
+                decoratedServiceFactory = serviceProvider => ActivatorUtilities.CreateInstance(
+                    serviceProvider, previousRegistration.ImplementationType, Array.Empty<object>());
+
+            if (decoratedServiceFactory is null) // Should be impossible
+                throw new Exception($"Tried to register a decorator for type {typeof(TService).Name}, but the registration being wrapped specified no implementation at all.");
+
+            var registration = new ServiceDescriptor(
+                typeof(TService), CreateDecorator, lifetime ?? previousRegistration.Lifetime);
+
+            services.Add(registration);
+
+            return services;
+
+            // Local function that creates the decorator instance
+            TService CreateDecorator(IServiceProvider serviceProvider)
+            {
+                var decoratedInstance = (TService)decoratedServiceFactory(serviceProvider);
+                var decorator = decoratorFactory(serviceProvider, decoratedInstance);
+                return decorator;
+            }
         }
 
-        /*
-        public static void QCoreAppInit(this WebApplication app)
+        /// <summary>
+        /// Registers a <typeparamref name="TService"/> decorator on top of the previous registration of that type.
+        /// </summary>
+        /// <param name="lifetime">If no lifetime is provided, the lifetime of the previous registration is used.</param>
+        public static IServiceCollection AddDecorator<TService, TImplementation>(
+            this IServiceCollection services,
+            ServiceLifetime? lifetime = null)
+            where TService : class
+            where TImplementation : TService
         {
-            //app.MapIdentityApi<IdentityUser>();
+            return AddDecorator<TService>(
+                services,
+                (serviceProvider, decoratedInstance) =>
+                    ActivatorUtilities.CreateInstance<TImplementation>(serviceProvider, decoratedInstance),
+                lifetime);
         }
-        */
     }
 }

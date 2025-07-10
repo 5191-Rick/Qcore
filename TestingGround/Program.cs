@@ -37,7 +37,7 @@ builder.Services.AddSignalR(options =>
 });
 
 var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
-builder.Services.QCoreServicesInit<QueueMgr>(qCoreConnectionString);
+builder.Services.QCoreServicesInit(qCoreConnectionString);
 
 builder.Services.AddDbContext<QCoreContext>(options =>
 {

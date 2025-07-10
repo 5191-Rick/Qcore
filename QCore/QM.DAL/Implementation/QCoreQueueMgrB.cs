@@ -13,18 +13,18 @@ using NodaTime;
 
 namespace QCore.QM.DAL.Implementation
 {
-    public class QCoreQueueMgr : IQCoreQueueMgr
+    public class QCoreQueueMgrB : IQCoreQueueMgr
     {
         private readonly QCoreContextBase _context;
         private readonly IMapper _mapper;
-        private readonly ILogger<QCoreQueueMgr> _logger;
+        private readonly ILogger<QCoreQueueMgrB> _logger;
         private readonly INodaClock _clock;
 
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueStatusMgr _queueStatusMgr;
 
 
-        public QCoreQueueMgr(QCoreContextBase context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock, IQCoreQueueStatusMgr queueStatusMgr)
+        public QCoreQueueMgrB(QCoreContextBase context, ILogger<QCoreQueueMgrB> logger, IMapper mapper, INodaClock clock, IQCoreQueueStatusMgr queueStatusMgr)
         {
             _context = context;
             _logger = logger;
