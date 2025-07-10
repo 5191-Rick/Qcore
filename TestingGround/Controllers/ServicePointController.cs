@@ -128,13 +128,11 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.CallNextQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
-
             if (queue == null)
             {
                 return BadRequest("There's no queue in the list to call!");
             }
-
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
@@ -146,7 +144,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -158,7 +156,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.EndQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -170,7 +168,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.MissQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -182,7 +180,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.StoreQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -194,7 +192,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.ReactivateQueueAsync(input.ServicePointGuid, input.QueueGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -206,7 +204,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.TransferQueueAsync(input.ServicePointGuid, input.ServiceGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged();
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
