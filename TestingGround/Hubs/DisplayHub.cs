@@ -9,9 +9,9 @@ namespace EMS.API.Hubs
             await Clients.All.QueueCreated(queueNumber);
         }
 
-        public async Task QueueStatusChanged()
+        public async Task QueueStatusChanged(string queueNumber)
         {
-            await Clients.All.QueueStatusChanged();
+            await Clients.All.QueueStatusChanged(queueNumber);
         }
 
         public override Task OnConnectedAsync()
