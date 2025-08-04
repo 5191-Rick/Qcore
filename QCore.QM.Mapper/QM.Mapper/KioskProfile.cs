@@ -1,0 +1,15 @@
+﻿using AutoMapper;
+using QCore.QM.Database;
+using QCore.QM.DTO;
+
+namespace QCore.QM.Mapper
+{
+    public class KioskProfile : Profile
+    {
+        public KioskProfile()
+        {
+            CreateMap<Kiosk, QCoreKioskDto>()
+                .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.Services));
+        }
+    }
+}
