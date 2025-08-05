@@ -1,5 +1,0 @@
-{
-  "ConnectionStrings": {
-    "QCore": "Server=DESKTOP-H6JMT8Q\\SQLEXPRESS;Database=QCoreNew;Trusted_Connection=True;User Id=sa;Password=password;TrustServerCertificate=True;"
-  }
-}
