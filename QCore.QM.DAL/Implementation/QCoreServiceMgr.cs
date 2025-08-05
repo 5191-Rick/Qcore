@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using MimeKit.Text;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
-using QCore.QM.DTO;
+using QCore.QM.DTO.DataModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;

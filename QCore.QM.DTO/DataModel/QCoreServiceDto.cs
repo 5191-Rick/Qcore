@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QCore.QM.DTO
+namespace QCore.QM.DTO.DataModel
 {
     public class QCoreServiceDto
     {
@@ -25,6 +25,16 @@ namespace QCore.QM.DTO
 
         public string Name { get; set; } = null!;
     }
+
+    public class QCoreServiceCompactForKioskDto
+    {
+        public Guid Guid { get; set; }
+
+        public string Name { get; set; } = null!;
+        public int NumberOfWaitingQueues { get; set; }
+    }
+
+
     public class QCoreServiceCreateDto
     {
         public string Name { get; set; } = null!;

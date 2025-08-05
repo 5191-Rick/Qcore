@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using MimeKit.Text;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
-using QCore.QM.DTO;
+using QCore.QM.DTO.DataModel;
 using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<Display> CreateAsync(QCoreDisplayCreateDto data)
         {
-            var servicePointList = await RetrieveMappedServicePoints(data.MappedServicePointsList);
+            var servicePointList = await RetrieveMappedServicePoints(data.MappedServicePointsGuidList);
 
             var newDisplay = new Display
             {
@@ -72,7 +72,7 @@ namespace QCore.QM.DAL.Implementation
 
             display.Name = data.Name.Trim();
 
-            display.ServicePoints = await RetrieveMappedServicePoints(data.MappedServicePointsList);
+            display.ServicePoints = await RetrieveMappedServicePoints(data.MappedServicePointsGuidList);
 
             await ValidateDisplayBeforeUpdateInsert(display);
 

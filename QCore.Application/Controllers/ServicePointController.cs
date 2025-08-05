@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
-using QCore.QM.DTO;
-using TestingGround.Dto;
+using QCore.QM.DTO.DataModel;
+using QCore.QM.DTO.ServicePoint;
 
 namespace TestingGround.Controllers
 {

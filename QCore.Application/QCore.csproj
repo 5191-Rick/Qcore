@@ -8,10 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Remove="dotnetMigration.default.json" />
     <Content Remove="dotnetMigration.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="dotnetMigration.default.json" />
     <None Include="dotnetMigration.json" />
   </ItemGroup>
 

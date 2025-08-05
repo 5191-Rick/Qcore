@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace QCore.QM.DTO
+﻿namespace QCore.QM.DTO.DataModel
 {
     public class QCoreQueueDto
     {

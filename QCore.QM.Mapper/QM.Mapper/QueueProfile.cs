@@ -2,7 +2,7 @@
 using NodaTime;
 using QCore.QM.Clock.Implementation;
 using QCore.QM.Clock.Interface;
-using QCore.QM.DTO;
+using QCore.QM.DTO.DataModel;
 
 namespace QCore.QM.Mapper
 {

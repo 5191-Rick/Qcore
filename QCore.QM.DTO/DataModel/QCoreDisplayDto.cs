@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace QCore.QM.DTO
+namespace QCore.QM.DTO.DataModel
 {
     public class QCoreDisplayDto
     {
@@ -16,12 +16,12 @@ namespace QCore.QM.DTO
     public class QCoreDisplayCreateDto
     {
         public string Name { get; set; } = null!;
-        public List<Guid> MappedServicePointsList { get; set; } = null!;
+        public List<Guid> MappedServicePointsGuidList { get; set; } = null!;
     }
     public class QCoreDisplayEditDto
     {
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
-        public List<Guid> MappedServicePointsList { get; set; } = null!;
+        public List<Guid> MappedServicePointsGuidList { get; set; } = null!;
     }
 }

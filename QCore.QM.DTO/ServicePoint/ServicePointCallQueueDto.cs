@@ -1,6 +1,6 @@
-﻿namespace TestingGround.Dto
+﻿namespace QCore.QM.DTO.ServicePoint
 {
-    public class ServicePointReactivateQueueDto
+    public class ServicePointCallQueueDto
     {
         /// <summary>
         /// The GUID of the service point.
@@ -8,7 +8,7 @@
         public required Guid ServicePointGuid { get; init; }
 
         /// <summary>
-        /// The GUID of the queue to reactivate.
+        /// The GUID of the queue to call.
         /// </summary>
         public required Guid QueueGuid { get; init; }
     }

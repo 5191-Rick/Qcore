@@ -1,4 +1,4 @@
-﻿namespace TestingGround.Dto
+﻿namespace QCore.QM.DTO.ServicePoint
 {
     public class ServicePointTransferQueueDto
     {

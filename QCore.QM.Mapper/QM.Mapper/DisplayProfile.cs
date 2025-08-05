@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using QCore.QM.Database;
-using QCore.QM.DTO;
+using QCore.QM.DTO.DataModel;
 
 namespace QCore.QM.Mapper
 {

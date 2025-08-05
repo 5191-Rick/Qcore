@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
-using QCore.QM.DTO;
+using QCore.QM.DTO.DataModel;
 using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
@@ -334,7 +334,6 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid)
         {
-
             var servicePoint = await RetrieveServicePointAsync(guid);
             var service = await _serviceMgr.GetAsync(serviceGuid);
 

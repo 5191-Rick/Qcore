@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using QCore.QM.Database;
-using QCore.QM.DTO;
 using Microsoft.Extensions.Logging;
 using Moq;
 using AutoMapper;
 using NodaTime;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Helper;
+using QCore.QM.DTO.DataModel;
 
 namespace QCore.QM.UnitTests.UnitTestHelper
 {

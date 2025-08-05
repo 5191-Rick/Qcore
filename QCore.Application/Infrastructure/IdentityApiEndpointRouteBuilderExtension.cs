@@ -10,7 +10,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
-using TestingGround.Dto;
+using QCore.QM.DTO.Identity;
 
 namespace TestingGround.Infrastructure
 {
