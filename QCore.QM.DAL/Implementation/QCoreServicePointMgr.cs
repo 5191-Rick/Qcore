@@ -30,7 +30,7 @@ namespace QCore.QM.DAL.Implementation
         {
             var serviceList = await _context.Services
                                             .AsTracking() // This is needed so entity won't try to recreate services
-                                            .Where(s => data.MappedServicesList.Contains(s.Guid))
+                                            .Where(s => data.MappedServicesList.Contains(s.Guid) && !s.IsDeleted)
                                             .ToListAsync();
 
             var newServicePoint = new ServicePoint
@@ -68,7 +68,7 @@ namespace QCore.QM.DAL.Implementation
 
             var newMappedServiceList = await _context.Services
                                        .AsTracking()
-                                       .Where(s => data.MappedServicesList.Contains(s.Guid))
+                                       .Where(s => data.MappedServicesList.Contains(s.Guid) && !s.IsDeleted)
                                        .ToListAsync();
             if(servicePoint.Services != newMappedServiceList)
             {
@@ -103,8 +103,8 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<ServicePoint>> GetListAsync()
         {
             return await _context.ServicePoints
-                                            .Include(s => s.Services)
-                                            .Where(s => !s.IsDeleted)
+                                            .Include(sp => sp.Services.Where(s => !s.IsDeleted))
+                                            .Where(sp => !sp.IsDeleted)
                                             .ToListAsync();
         }
 
@@ -473,7 +473,7 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<ServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
-            var queryString = _context.ServicePoints.Include(sp => sp.Services)
+            var queryString = _context.ServicePoints.Include(sp => sp.Services.Where(s => !s.IsDeleted))
                                                               .ThenInclude(s => s.Queues)
                                                          .AsQueryable();
 

@@ -42,9 +42,9 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<Display>> GetListAsync()
         {
             return await _context.Displays
-                                    .Include(d => d.ServicePoints)
-                                        .ThenInclude(s => s.Services)
-                                    .Where(s => !s.IsDeleted)
+                                    .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
+                                        .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
+                                    .Where(d => !d.IsDeleted)
                                     .ToListAsync();
         }
 
@@ -137,9 +137,9 @@ namespace QCore.QM.DAL.Implementation
         protected virtual async Task<List<Database.ServicePoint>> RetrieveMappedServicePoints(List<Guid> mappedServicePointsGuidList)
         {
             List<Database.ServicePoint> servicePointList = await _context.ServicePoints
-                                                                            .Include(sp => sp.Services)
+                                                                            .Include(sp => sp.Services.Where(s => !s.IsDeleted))
                                                                             .AsTracking()
-                                                                            .Where(s => mappedServicePointsGuidList.Contains(s.Guid)).ToListAsync();
+                                                                            .Where(s => mappedServicePointsGuidList.Contains(s.Guid) && !s.IsDeleted).ToListAsync();
 
             if (servicePointList.Count != mappedServicePointsGuidList.Count)
             {
@@ -188,9 +188,9 @@ namespace QCore.QM.DAL.Implementation
             }
 
             var queryString = _context.Displays
-                                        .Include(d => d.ServicePoints)
-                                            .ThenInclude(s => s.Services)
-                                                .ThenInclude(s => s.Queues)                 
+                                        .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
+                                                .ThenInclude(s => s.Queues)                
                                         .AsQueryable();
 
             if (asTracking)
@@ -226,8 +226,7 @@ namespace QCore.QM.DAL.Implementation
                     continue;
 
                 //Combine all relevant queues under mapped services
-                serviceSet.UnionWith(
-                    servicePoint.Services.Where(s => !s.IsDeleted));
+                serviceSet.UnionWith(servicePoint.Services);
             }
 
             return serviceSet;
