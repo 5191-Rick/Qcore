@@ -6,5 +6,11 @@ namespace EMS.API.Hubs.IHubs
     {
         Task QueueCreated(string queueNumber);
         Task QueueStatusChanged(string queueNumber);
+        Task QueueEnded(string queueNumber);
+        Task QueueMissed(string queueNumber);
+        Task QueueTransferred(string queueNumber);
+        Task QueueStored(string queueNumber);
+        Task QueueReactivated(string queueNumber);
+
     }
 }   

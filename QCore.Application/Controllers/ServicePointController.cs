@@ -231,10 +231,41 @@ namespace TestingGround.Controllers
         [NonAction]
         public async Task UpdateDisplaySignalRHubs(Queue? queue)
         {
-            if(queue != null)
-                await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
-        }
+            if (queue != null)
+               
 
+            switch ((QueueStatusEnum)queue.StatusId)
+            {
+                case QueueStatusEnum.Waiting:
+                case QueueStatusEnum.Serving:
+                    await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+                    break;
+
+                case QueueStatusEnum.Ended:
+                    await _displayHub.Clients.All.QueueEnded(queue.QueueNumber);
+                    break;
+
+                case QueueStatusEnum.Missed:
+                    await _displayHub.Clients.All.QueueMissed(queue.QueueNumber);
+                    break;
+
+                case QueueStatusEnum.Stored:
+                    await _displayHub.Clients.All.QueueStored(queue.QueueNumber);
+                    break;
+
+                case QueueStatusEnum.Transferred:
+                    await _displayHub.Clients.All.QueueTransferred(queue.QueueNumber);
+                    break;
+
+                case QueueStatusEnum.Reactivated:
+                    await _displayHub.Clients.All.QueueReactivated(queue.QueueNumber);
+                    break;
+
+                default:
+                    break;
+            }
+
+        }
         [NonAction]
         public async Task UpdateKioskSignalRHubs(Service? service)
         {

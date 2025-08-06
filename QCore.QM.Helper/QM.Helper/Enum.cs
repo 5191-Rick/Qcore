@@ -14,6 +14,7 @@ namespace QCore.QM.Helper
         Missed = 4,
         Stored = 5,
         Transferred = 6,
+        Reactivated = 7, 
 
         //Reserved enums for customizable statuses in the future
         CustomStatus1 = 101,
