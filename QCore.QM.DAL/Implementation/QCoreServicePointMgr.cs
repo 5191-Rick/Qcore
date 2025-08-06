@@ -4,6 +4,7 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 using QCore.QM.Helper;
+using System.Runtime.InteropServices;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -166,13 +167,9 @@ namespace QCore.QM.DAL.Implementation
 
                 var count = await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-
-                await _context.Entry(queueToCall).Reference(q => q.Service).LoadAsync();
-                await _context.Entry(queueToCall).Reference(q => q.Status).LoadAsync();
-                await _context.Entry(queueToCall).Reference(q => q.ServicePoint).LoadAsync();
-
-                return queueToCall;
             }
+
+            return await RetrieveQueueContentsFromContextAsync(nextQueue);
         }
 
         public virtual async Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid)
@@ -196,11 +193,7 @@ namespace QCore.QM.DAL.Implementation
                 var count = await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                await _context.Entry(queueToCall).Reference(q => q.Service).LoadAsync();
-                await _context.Entry(queueToCall).Reference(q => q.Status).LoadAsync();
-                await _context.Entry(queueToCall).Reference(q => q.ServicePoint).LoadAsync();
-
-                return queueToCall;
+                return await RetrieveQueueContentsFromContextAsync(queueToCall);
             }
         }
 
@@ -220,11 +213,7 @@ namespace QCore.QM.DAL.Implementation
             var entity = _context.Queues.Update(queue);
             await _context.SaveChangesAsync();
 
-            await entity.Reference(q => q.Service).LoadAsync();
-            await entity.Reference(q => q.Status).LoadAsync();
-            await entity.Reference(q => q.ServicePoint).LoadAsync();
-
-            return entity.Entity;
+            return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
         public virtual async Task<Queue> StoreQueueAsync(Guid guid)
@@ -243,11 +232,7 @@ namespace QCore.QM.DAL.Implementation
             var entity = _context.Queues.Update(queue);
             await _context.SaveChangesAsync();
 
-            await entity.Reference(q => q.Service).LoadAsync();
-            await entity.Reference(q => q.Status).LoadAsync();
-            await entity.Reference(q => q.ServicePoint).LoadAsync();
-
-            return entity.Entity;
+            return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
         public virtual async Task<Queue> ReactivateQueueAsync(Guid guid, Guid queueGuid)
@@ -269,11 +254,7 @@ namespace QCore.QM.DAL.Implementation
             var service = await _serviceMgr.GetAsync(queue.ServiceId);
             var reactivatedQueue = await _queueMgr.CreateQueueAsync(service, queue.QueueNumber, queue);
 
-            await _context.Entry(reactivatedQueue).Reference(q => q.Service).LoadAsync();
-            await _context.Entry(reactivatedQueue).Reference(q => q.Status).LoadAsync();
-            await _context.Entry(reactivatedQueue).Reference(q => q.ServicePoint).LoadAsync();
-
-            return reactivatedQueue;
+            return await RetrieveQueueContentsFromContextAsync(reactivatedQueue);
         }
 
         public virtual async Task<Queue> EndQueueAsync(Guid guid)
@@ -292,11 +273,7 @@ namespace QCore.QM.DAL.Implementation
             var entity = _context.Queues.Update(queue);
             await _context.SaveChangesAsync();
 
-            await entity.Reference(q => q.Service).LoadAsync();
-            await entity.Reference(q => q.Status).LoadAsync();
-            await entity.Reference(q => q.ServicePoint).LoadAsync();
-
-            return entity.Entity;
+            return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
         public virtual async Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid)
@@ -324,11 +301,7 @@ namespace QCore.QM.DAL.Implementation
 
                 await transaction.CommitAsync();
 
-                await _context.Entry(newQueue).Reference(q => q.Service).LoadAsync();
-                await _context.Entry(newQueue).Reference(q => q.Status).LoadAsync();
-                await _context.Entry(newQueue).Reference(q => q.ServicePoint).LoadAsync();
-
-                return newQueue;
+                return await RetrieveQueueContentsFromContextAsync(newQueue);
             }
         }
 
@@ -345,11 +318,7 @@ namespace QCore.QM.DAL.Implementation
 
             await _context.SaveChangesAsync();
 
-            _context.Entry(queue).Reference(q => q.Status).Load();
-            _context.Entry(queue).Reference(q => q.Service).Load();
-            _context.Entry(queue).Reference(q => q.ServicePoint).Load();
-
-            return queue;
+            return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
 
@@ -494,6 +463,16 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return servicePoint;
+        }
+
+        protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
+        {
+            await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+            await _context.Entry(queue.Service).Collection(s => s.Queues).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+
+            return queue;
         }
     }
 }

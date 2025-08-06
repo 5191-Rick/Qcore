@@ -178,6 +178,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapHub<DisplayHub>("/displayHub");
+app.MapHub<KioskHub>("/kioskHub");
 
 app.MapCustomIdentityApi<User>();
 

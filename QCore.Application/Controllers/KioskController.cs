@@ -8,6 +8,7 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.Helper;
 
 namespace TestingGround.Controllers
 {
@@ -20,15 +21,17 @@ namespace TestingGround.Controllers
         private readonly IQCoreKioskMgr _kioskMgr;
         private readonly IMapper _mapper;
 
-        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
+        private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public KioskController(QCoreContext context, 
                                         IQCoreKioskMgr kioskMgr, 
-                                        IMapper mapper)
+                                        IMapper mapper,
+                                        IHubContext<KioskHub, IKioskHub> kioskHub )
         {
             _context = context;
             _kioskMgr = kioskMgr;
             _mapper = mapper;
+            _kioskHub = kioskHub;
         }
 
         [HttpGet("Get/{guid}")]
@@ -100,10 +103,26 @@ namespace TestingGround.Controllers
                 return BadRequest("Unable to create new queue");
             }
 
-            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
+            await UpdateKioskSignalRHubs(queue.Service);
+
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
+        }
+
+        [NonAction]
+        public int GetNumberOfWaitingQueuesInService(Service service)
+        {
+            int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
+
+            return waitingQueuesCount;
+        }
+
+        [NonAction]
+        public async Task UpdateKioskSignalRHubs(Service service)
+        {
+            await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
+                                                                 GetNumberOfWaitingQueuesInService(service));
         }
     }
 }

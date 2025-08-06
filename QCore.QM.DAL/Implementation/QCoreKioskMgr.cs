@@ -42,6 +42,7 @@ namespace QCore.QM.DAL.Implementation
         {
             return await _context.Kiosks
                                     .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                        .ThenInclude(s => s.Queues)
                                     .Where(k => !k.IsDeleted)
                                     .ToListAsync();
         }
@@ -113,11 +114,7 @@ namespace QCore.QM.DAL.Implementation
 
             await _context.SaveChangesAsync();
 
-            _context.Entry(queue).Reference(q => q.Status).Load();
-            _context.Entry(queue).Reference(q => q.Service).Load();
-            _context.Entry(queue).Reference(q => q.ServicePoint).Load();
-
-            return queue;
+            return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
 
@@ -197,6 +194,16 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return kiosk;
+        }
+
+        protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
+        {
+            await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+            await _context.Entry(queue.Service).Collection(s => s.Queues).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+
+            return queue;
         }
     }
 }

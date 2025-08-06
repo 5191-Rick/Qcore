@@ -8,6 +8,7 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 using QCore.QM.DTO.ServicePoint;
+using QCore.QM.Helper;
 
 namespace TestingGround.Controllers
 {
@@ -21,16 +22,19 @@ namespace TestingGround.Controllers
         private readonly IMapper _mapper;
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
+        private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public ServicePointController(QCoreContext context, 
                                         IQCoreServicePointMgr servicePointMgr, 
                                         IMapper mapper, 
-                                        IHubContext<DisplayHub, IDisplayHub> displayHub )
+                                        IHubContext<DisplayHub, IDisplayHub> displayHub, 
+                                        IHubContext<KioskHub, IKioskHub> kioskHub )
         {
             _context = context;
             _servicePointMgr = servicePointMgr;
             _mapper = mapper;
             _displayHub = displayHub;
+            _kioskHub = kioskHub;
         }
 
         [HttpGet("Get/{guid}")]
@@ -112,7 +116,8 @@ namespace TestingGround.Controllers
                 return BadRequest("Unable to create new queue");
             }
 
-            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
+
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
@@ -128,7 +133,9 @@ namespace TestingGround.Controllers
             {
                 return BadRequest("There's no queue in the list to call!");
             }
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+
+            await UpdateSignalRHubs(queue, queue.Service);
+
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
@@ -140,7 +147,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -152,7 +159,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.EndQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -164,7 +171,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.MissQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -176,7 +183,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.StoreQueueAsync(guid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -188,7 +195,7 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.ReactivateQueueAsync(input.ServicePointGuid, input.QueueGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -200,10 +207,40 @@ namespace TestingGround.Controllers
         {
             var queue = await _servicePointMgr.TransferQueueAsync(input.ServicePointGuid, input.ServiceGuid);
 
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await UpdateSignalRHubs(queue, queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
+        }
+
+        [NonAction]
+        public int GetNumberOfWaitingQueuesInService(Service service)
+        {
+            int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
+
+            return waitingQueuesCount;
+        }
+
+        [NonAction]
+        public async Task UpdateSignalRHubs(Queue? queue, Service? service)
+        {
+            await UpdateDisplaySignalRHubs(queue);
+            await UpdateKioskSignalRHubs(service);
+        }
+
+        [NonAction]
+        public async Task UpdateDisplaySignalRHubs(Queue? queue)
+        {
+            if(queue != null)
+                await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+        }
+
+        [NonAction]
+        public async Task UpdateKioskSignalRHubs(Service? service)
+        {
+            if (service != null)
+                await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
+                                                                     GetNumberOfWaitingQueuesInService(service));
         }
     }
 }
