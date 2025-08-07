@@ -312,6 +312,12 @@ namespace QCore.QM.DAL.Implementation
 
             _logger.LogTrace($"Service point {servicePoint.Name} is called to create a queue of service {service.Name}");
 
+            if (!servicePoint.Services.Any(s => s.Id == service.Id))
+            {
+                var errorMsg = $"Attempting to create a queue for service of {service.Name}({service.Guid}) which Service point {servicePoint.Name}({servicePoint.Guid}) is not mapped to!";
+                throw new ArgumentException(errorMsg, nameof(serviceGuid));
+            }
+
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
             var queue = await _queueMgr.CreateQueueAsync(service, nextQueueNum);
