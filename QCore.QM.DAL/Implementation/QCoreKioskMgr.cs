@@ -1,0 +1,215 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using MimeKit.Text;
+using QCore.QM.DAL.Interface;
+using QCore.QM.Database;
+using QCore.QM.DTO.DataModel;
+using QCore.QM.Helper;
+
+namespace QCore.QM.DAL.Implementation
+{
+    public class QCoreKioskMgr : IQCoreKioskMgr
+    {
+        private readonly QCoreContext _context;
+        private readonly ILogger<QCoreKioskMgr> _logger;
+        private readonly IQCoreServiceMgr _serviceMgr;
+        private readonly IQCoreQueueMgr _queueMgr;
+
+        public QCoreKioskMgr(QCoreContext context, ILogger<QCoreKioskMgr> logger, IQCoreServiceMgr serviceMgr, IQCoreQueueMgr queueMgr)
+        {
+            _context = context;
+            _logger = logger;
+            _serviceMgr = serviceMgr;
+            _queueMgr = queueMgr;
+        }
+
+        public async Task<Kiosk> GetAsync(Guid guid)
+        {
+            var kiosk = await RetrieveKioskAsync(guid);
+
+            return kiosk;
+        }
+
+        public async Task<Kiosk> GetAsync(int id)
+        {
+            var kiosk = await RetrieveKioskAsync(id);
+
+            return kiosk;
+        }
+
+        public async Task<List<Kiosk>> GetListAsync()
+        {
+            return await _context.Kiosks
+                                    .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                        .ThenInclude(s => s.Queues)
+                                    .Where(k => !k.IsDeleted)
+                                    .ToListAsync();
+        }
+
+        public virtual async Task<Kiosk> CreateAsync(QCoreKioskCreateDto data)
+        {
+            var servicePointList = await RetrieveMappedServices(data.MappedServicesGuidList);
+
+            var newKiosk = new Kiosk
+            {
+                Name = data.Name.Trim(),
+                IsDeleted = false,
+                Services = servicePointList,
+            };
+            await ValidateKioskBeforeUpdateInsert(newKiosk);
+
+            var entity = await _context.Kiosks.AddAsync(newKiosk);
+            await _context.SaveChangesAsync();
+
+            return entity.Entity;
+        }
+
+        public virtual async Task<Kiosk> EditAsync(QCoreKioskEditDto data)
+        {
+            var kiosk = await RetrieveKioskAsync(data.Guid, asTrackable: true);
+
+            kiosk.Name = data.Name.Trim();
+
+            kiosk.Services = await RetrieveMappedServices(data.MappedServicesGuidList);
+
+            await ValidateKioskBeforeUpdateInsert(kiosk);
+
+            var entity = _context.Kiosks.Update(kiosk);
+
+            await _context.SaveChangesAsync();
+
+            return entity.Entity;
+        }
+
+        public virtual async Task<bool> DeleteAsync(Guid guid)
+        {
+            var kiosk = await RetrieveKioskAsync(guid, asTrackable: true);
+
+            kiosk.IsDeleted = true;
+
+            _context.Kiosks.Update(kiosk);
+            int changedRowCount = await _context.SaveChangesAsync();
+
+            return changedRowCount > 0;
+        }
+
+        public async Task<List<Service>> GetServiceListAsync(Guid guid)
+        {
+            var kiosk = await RetrieveKioskAsync(guid);
+
+            return kiosk.Services.ToList();
+        }
+
+        public async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid)
+        {
+            var kiosk = await RetrieveKioskAsync(guid);
+            var service = await _serviceMgr.GetAsync(serviceGuid);
+
+            _logger.LogTrace($"Kiosk {kiosk.Name} is called to create a queue of service {service.Name}");
+
+            if (!kiosk.Services.Any(s => s.Id == service.Id))
+            {
+                var errorMsg = $"Attempting to create a queue for service of {service.Name}({service.Guid}) which Kiosk {kiosk.Name}({kiosk.Guid}) is not mapped to!";
+                throw new ArgumentException(errorMsg, nameof(serviceGuid));
+            }
+
+            var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
+
+            var queue = await _queueMgr.CreateQueueAsync(service, nextQueueNum);
+
+            await _context.SaveChangesAsync();
+
+            return await RetrieveQueueContentsFromContextAsync(queue);
+        }
+
+
+        protected virtual async Task<List<Service>> RetrieveMappedServices(List<Guid> mappedServicesGuidList)
+        {
+            List<Service> serviceList = await _context.Services
+                                                        .AsTracking()
+                                                        .Where(s => mappedServicesGuidList.Contains(s.Guid) & !s.IsDeleted).ToListAsync();
+
+            if (serviceList.Count != mappedServicesGuidList.Count)
+            {
+                var differenceSet = mappedServicesGuidList.ExceptBy(serviceList.Select(sp => sp.Guid), (guid) => guid);
+
+                throw new ArgumentException($"Unable to find mapped service points with GUIDs {{{String.Join(",", differenceSet)}}}");
+            }
+
+            return serviceList;
+        }
+
+        protected virtual async Task ValidateKioskBeforeUpdateInsert(Kiosk kiosk)
+        {
+            if(kiosk.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted kiosk of {kiosk.Guid}!";
+                throw new ArgumentException(errorMsg, nameof(kiosk));
+            }
+
+            //Try to find duplicate names in the system
+            bool duplicateNameFound = await _context.Kiosks.AnyAsync(k => k.Name == kiosk.Name &&
+                                                                                !k.IsDeleted &&
+                                                                                k.Guid != kiosk.Guid);
+            if (duplicateNameFound)
+            {
+                var errorMsg = $"Duplicate name found in database for kiosk: {kiosk.Name}!";
+                throw new ArgumentException(errorMsg, nameof(kiosk));
+            }
+        }
+
+        protected virtual async Task<Kiosk> RetrieveKioskAsync(Guid guid, bool throwIfDeleted = true, bool asTrackable = false)
+        {
+            return await RetrieveKioskHelper(guid, null, throwIfDeleted, asTrackable);
+        }
+
+        protected virtual async Task<Kiosk> RetrieveKioskAsync(int id, bool throwIfDeleted = true, bool asTrackable = false)
+        {
+            return await RetrieveKioskHelper(null, id, throwIfDeleted, asTrackable);
+        }
+
+        protected virtual async Task<Kiosk> RetrieveKioskHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
+        {
+            if (guid == null && id == null)
+            {
+                throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
+            }
+
+            var queryString = _context.Kiosks
+                                        .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Queues)                 
+                                        .AsQueryable();
+
+            if (asTracking)
+                queryString = queryString.AsTracking();
+
+            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find kiosk with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
+            }
+
+            if(throwIfDeleted && kiosk.IsDeleted)
+            {
+                var errorMsg = $"Attempting to access a deleted kiosk of {(id.HasValue ? "id " + id : "guid " + guid)}";
+                throw new InvalidOperationException(errorMsg);
+            }
+
+            return kiosk;
+        }
+
+        protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
+        {
+            await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+            await _context.Entry(queue.Service).Collection(s => s.Queues).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+
+            return queue;
+        }
+    }
+}

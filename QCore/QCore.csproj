@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net9.0</TargetFramework>
 		
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -10,15 +10,6 @@
 		<InformationalVersion>0.0.1-alpha</InformationalVersion>
 		<RootNamespace>$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
 	</PropertyGroup>
-
-	<ItemGroup>
-	  <Compile Remove="QM.Database\IdentityDbContext.cs" />
-	  <Compile Remove="QM.Database\User.cs" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <None Remove="QM.Database\README" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="AutoMapper" Version="14.0.0" />
@@ -45,7 +36,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Migrations\" />
-	  <Folder Include="QM.DAL\Stores\" />
 	</ItemGroup>
 
 </Project>

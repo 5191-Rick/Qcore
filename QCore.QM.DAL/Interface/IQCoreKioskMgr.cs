@@ -1,0 +1,19 @@
+﻿using QCore.QM.Database;
+using QCore.QM.DTO.DataModel;
+
+namespace QCore.QM.DAL.Interface
+{
+    public interface IQCoreKioskMgr
+    {
+        public Task<List<Kiosk>> GetListAsync();
+        public Task<Kiosk> GetAsync(int id);
+        public Task<Kiosk> GetAsync(Guid guid);
+        public Task<Kiosk> CreateAsync(QCoreKioskCreateDto data);
+        public Task<Kiosk> EditAsync(QCoreKioskEditDto data);
+        public Task<bool> DeleteAsync(Guid guid);
+
+        public Task<List<Service>> GetServiceListAsync(Guid guid);
+        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
+
+    }
+}
