@@ -423,6 +423,8 @@ namespace QCore.QM.DAL.Implementation
         {
             var queryString = _context.ServicePoints.Include(sp => sp.ServingQueue)
                                                               .ThenInclude(s => s.Status)
+                                                        .Include(sp => sp.ServingQueue)
+                                                              .ThenInclude(s => s.Service)
                                                     .Include(sp => sp.Services.Where(s => !s.IsDeleted))
                                                               .ThenInclude(s => s.Queues)
                                                      .AsSplitQuery()
