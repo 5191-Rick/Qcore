@@ -7,9 +7,9 @@ using Microsoft.Extensions.Logging;
 using QCore.QM.Database;
 using QCore.QM.DTO;
 using QCore.QM.DAL.Interface;
-using QCore.QM.Helper;
 using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using NodaTime;
+using QCore.QM.Common;
 
 namespace QCore.QM.DAL.Implementation
 {

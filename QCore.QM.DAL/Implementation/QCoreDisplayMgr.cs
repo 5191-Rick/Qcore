@@ -2,10 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
-using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -256,7 +256,7 @@ namespace QCore.QM.DAL.Implementation
             //Load data that should appear
             foreach (var queue in queueSet)
             {
-                await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.CurrentServicePoint).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             }
@@ -285,7 +285,7 @@ namespace QCore.QM.DAL.Implementation
             //Load data that should appear
             foreach (var queue in missQueueSet)
             {
-                await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.CurrentServicePoint).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             }

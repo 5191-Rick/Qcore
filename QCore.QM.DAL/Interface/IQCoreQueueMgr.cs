@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NodaTime;
+using QCore.QM.Common;
 using QCore.QM.Database;
 using QCore.QM.DTO;
-using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Interface
 {
@@ -15,9 +15,13 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Queue>> GetListAsync();
         public Task<Queue> GetAsync(long id);
         public Task<Queue> GetAsync(Guid guid);
-        Task<Queue> CreateQueueAsync(Service service, string queueNumber, Queue? prevQueue = null);
-
-        Task<Queue> ChangeQueueStatusAsync(Queue queue, QueueStatusEnum status);
-        Task<Queue> ChangeQueueStatusAndSaveAsync(Queue queue, QueueStatusEnum status);
+        Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, User user, ServicePoint servicePoint);
+        Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, Kiosk kiosk);
+        Task<Queue> CallQueueAsync(Queue queue, User user, ServicePoint servicePoint);  
+        Task<Queue> EndQueueAsync(Queue queue, User user, ServicePoint servicePoint);
+        Task<Queue> MissQueueAsync(Queue queue, User user, ServicePoint servicePoint);  
+        Task<Queue> StoreQueueAsync(Queue queue, User user, ServicePoint servicePoint);  
+        Task<Queue> TransferQueueAsync(Queue queue, Service toService, User user, ServicePoint servicePoint);
+        Task<Queue> ReactivateQueueAsync(Queue queue, User user, ServicePoint servicePoint);  
     }
 }

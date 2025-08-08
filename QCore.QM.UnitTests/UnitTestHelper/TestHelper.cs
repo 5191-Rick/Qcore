@@ -5,8 +5,8 @@ using Moq;
 using AutoMapper;
 using NodaTime;
 using QCore.QM.Clock.Interface;
-using QCore.QM.Helper;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.Common;
 
 namespace QCore.QM.UnitTests.UnitTestHelper
 {
@@ -29,9 +29,11 @@ namespace QCore.QM.UnitTests.UnitTestHelper
                 new QueueStatus { Id = (int)QueueStatusEnum.Serving, Name = "Serving", IsDeleted = false },
                 new QueueStatus { Id = (int)QueueStatusEnum.Ended, Name = "Ended", IsDeleted = false },
                 new QueueStatus { Id = (int)QueueStatusEnum.Missed, Name = "Missed", IsDeleted = false },
-                new QueueStatus { Id = (int)QueueStatusEnum.Stored, Name = "Stored", IsDeleted = false },
-                new QueueStatus { Id = (int)QueueStatusEnum.Transferred, Name = "Transferred", IsDeleted = false }
+                new QueueStatus { Id = (int)QueueStatusEnum.Stored, Name = "Stored", IsDeleted = false }
             );
+
+            //TODO: Add default queue statuses type and attach above queue statuses to them
+
             context.SaveChanges();
         }
 

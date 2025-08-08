@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NodaTime;
-using QCore.QM.Helper;
+using QCore.QM.Common;
 
 namespace QCore.QM.Database
 {
@@ -20,6 +20,9 @@ namespace QCore.QM.Database
 
         public virtual DbSet<Queue> Queues { get; set; }
         public virtual DbSet<QueueStatus> QueueStatuses { get; set; }
+        public virtual DbSet<QueueStatusType> QueueStatusTypes { get; set; }
+        public virtual DbSet<QueueJourney> QueueJourneys { get; set; }
+        public virtual DbSet<QueueJourneyAction> QueueJourneyActions { get; set; }
         public virtual DbSet<Service> Services { get; set; }
         public virtual DbSet<Display> Displays { get; set; }
         public virtual DbSet<ServicePoint> ServicePoints { get; set; }
@@ -29,6 +32,9 @@ namespace QCore.QM.Database
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
+
+
+        protected static int QUEUE_NUMBER_MAX_LENGTH = 20;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -49,20 +55,11 @@ namespace QCore.QM.Database
                     .IsRequired()
                     .HasDefaultValueSql("NEWID()");
 
-                entity.Property(e => e.QueueNumber).HasMaxLength(20);
+                entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
                 entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
-
-                entity.HasOne(d => d.ServicePoint)
-                      .WithMany(p => p.Queues)
-                      .HasForeignKey(d => d.ServicePointId)
-                      .HasConstraintName("FK_Queue_ServicePoint");
-
-                entity.HasOne(d => d.PrevQueue)
-                      .WithMany(p => p.InversePrevQueue)
-                      .HasForeignKey(d => d.PrevQueueId)
-                      .HasConstraintName("FK_Queue_PrevQueue");
 
                 entity.HasOne(d => d.Status)
                       .WithMany(p => p.Queues)
@@ -75,11 +72,6 @@ namespace QCore.QM.Database
                       .HasForeignKey(d => d.ServiceId)
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Service");
-
-                entity.HasOne(d => d.Attendant)
-                      .WithMany(p => p.Queues)
-                      .HasForeignKey(d => d.AttendantId)
-                      .HasConstraintName("FK_Queue_Attendant");
             });
 
             modelBuilder.Entity<QueueStatus>(entity =>
@@ -91,17 +83,94 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Description).HasMaxLength(1024);
                 entity.Property(e => e.Name).HasMaxLength(256);
 
-                entity.HasData(
-                    new QueueStatus { Id = (int)QueueStatusEnum.Waiting, Name = "Waiting", Description = "Customer is waiting" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.Serving, Name = "Serving", Description = "Customer is being served" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.Ended, Name = "Ended", Description = "Queue is completed" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.Missed, Name = "Missed", Description = "Queue is missed" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.Stored, Name = "Stored", Description = "Queue is stored to be called again later" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.Transferred, Name = "Transferred", Description = "Service is transferred to another service" },
+                entity.HasOne(d => d.QueueStatusType)
+                      .WithMany(p => p.QueueStatuses)
+                      .HasForeignKey(d => d.QueueStatusTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueStatus_QueueStatusType");
 
-                    new QueueStatus { Id = (int)QueueStatusEnum.CustomStatus1, Name = "Custom Service 1", Description = "Custom Service Description 1" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.CustomStatus2, Name = "Custom Service 2", Description = "Custom Service Description 2" },
-                    new QueueStatus { Id = (int)QueueStatusEnum.CustomStatus3, Name = "Custom Service 3", Description = "Custom Service Description 3" }
+                entity.HasData(
+                    new QueueStatus { Id = (int)QueueStatusEnum.Waiting, Name = "Waiting", Description = "Customer is waiting", QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsWaiting },
+                    new QueueStatus { Id = (int)QueueStatusEnum.Serving, Name = "Serving", Description = "Customer is being served", QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsServing },
+                    new QueueStatus { Id = (int)QueueStatusEnum.Ended, Name = "Ended", Description = "Queue is completed", QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted },
+                    new QueueStatus { Id = (int)QueueStatusEnum.Missed, Name = "Missed", Description = "Queue is missed", QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted },
+                    new QueueStatus { Id = (int)QueueStatusEnum.Stored, Name = "Stored", Description = "Queue is stored to be called again later", QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted }
+                );
+            });
+
+
+            modelBuilder.Entity<QueueStatusType>(entity =>
+            {
+                entity.ToTable("QueueStatusType");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(256);
+
+
+                entity.HasData(
+                    new QueueStatusType { Id = (int)QueueStatusTypeEnum.QueueIsWaiting, Description = "Queue is waiting" },
+                    new QueueStatusType { Id = (int)QueueStatusTypeEnum.QueueIsServing, Description = "Queue is being served" },
+                    new QueueStatusType { Id = (int)QueueStatusTypeEnum.QueueIsCompleted, Description = "Queue is completed" }
+                );
+            });
+
+            modelBuilder.Entity<QueueJourney>(entity =>
+            {
+                entity.ToTable("QueueJourneys");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+
+                entity.HasOne(d => d.Queue)
+                      .WithMany(p => p.QueueJourneys)
+                      .HasForeignKey(d => d.QueueId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueJourney_Queue");
+
+                entity.HasOne(d => d.ServicePoint)
+                      .WithMany(p => p.QueueJourneys)
+                      .HasForeignKey(d => d.ServicePointId)
+                      .HasConstraintName("FK_QueueJourney_ServicePoint");
+
+                entity.HasOne(d => d.Status)
+                      .WithMany(p => p.QueueJourneys)
+                      .HasForeignKey(d => d.QueueStatusId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueJourney_QueueStatus");
+
+                entity.HasOne(d => d.Service)
+                      .WithMany(p => p.QueueJourneys)
+                      .HasForeignKey(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueJourney_Service");
+
+                entity.HasOne(d => d.User)
+                      .WithMany(p => p.QueueJourneys)
+                      .HasForeignKey(d => d.UserId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueJourney_User");
+            });
+
+            modelBuilder.Entity<QueueJourneyAction>(entity =>
+            {
+                entity.ToTable("QueueJourneyActions");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(1024);
+                entity.Property(e => e.Name).HasMaxLength(256);
+
+                entity.HasData(
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Create, Name = "Create", Description = "Queue is created" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Call, Name = "Call", Description = "Queue is called" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.End, Name = "End", Description = "Queue is ended" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Miss, Name = "Miss", Description = "Queue is missed" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Store, Name = "Store", Description = "Queue is stored to be called again later" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Transfer, Name = "Transfer", Description = "Queue is transferred to another service" },
+                    new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Reactivate, Name = "Reactivate", Description = "Queue is reactivated after being stored" }
                 );
             });
 
@@ -113,14 +182,8 @@ namespace QCore.QM.Database
 
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
-
-
-                entity.HasAlternateKey(e => e.Guid);
-                entity.Property(e => e.Guid)
                     .IsRequired()
                     .HasDefaultValueSql("NEWID()");
-
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
@@ -162,6 +225,9 @@ namespace QCore.QM.Database
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.ServicePoints)
                       .UsingEntity(e => e.ToTable("ServicePointServiceMapping"));
+
+                entity.HasOne(d => d.ServingQueue).WithOne(d => d.CurrentServicePoint).HasForeignKey<ServicePoint>(s => s.ServingQueueId);
+
             });
 
             modelBuilder.Entity<Kiosk>(entity =>

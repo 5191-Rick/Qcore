@@ -5,7 +5,6 @@ using MimeKit.Text;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
-using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -116,7 +115,7 @@ namespace QCore.QM.DAL.Implementation
 
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
-            var queue = await _queueMgr.CreateQueueAsync(service, nextQueueNum);
+            var queue = await _queueMgr.CreateQueueViaKioskAsync(service, nextQueueNum, kiosk);
 
             await _context.SaveChangesAsync();
 
@@ -207,7 +206,7 @@ namespace QCore.QM.DAL.Implementation
             await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
             await _context.Entry(queue.Service).Collection(s => s.Queues).LoadAsync();
-            await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.CurrentServicePoint).LoadAsync();
 
             return queue;
         }

@@ -7,9 +7,10 @@ using Microsoft.Extensions.Logging;
 using QCore.QM.Database;
 using QCore.QM.DTO;
 using QCore.QM.DAL.Interface;
-using QCore.QM.Helper;
 using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using QCore.QM.Clock.Interface;
+using QCore.QM.Common;
+using NodaTime;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -19,12 +20,9 @@ namespace QCore.QM.DAL.Implementation
         private readonly IMapper _mapper;
         private readonly ILogger<QCoreQueueMgr> _logger;
         private readonly INodaClock _clock;
-
-        private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueStatusMgr _queueStatusMgr;
 
-
-        public QCoreQueueMgr(QCoreContext context, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock, IQCoreQueueStatusMgr queueStatusMgr)
+        public QCoreQueueMgr(QCoreContext context, IQCoreQueueStatusMgr queueStatusMgr, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock)
         {
             _context = context;
             _logger = logger;
@@ -52,21 +50,15 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<Queue> CreateQueueAsync(Service service, string queueNumber, Queue? prevQueue)
+        public virtual async Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, User user, ServicePoint servicePoint)
         {   
-            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber}");
-
-            //var startingStatus = await _queueStatusMgr.GetAsync(QueueStatusEnum.Waiting);
+            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from service point {servicePoint.Name}");
 
             var now = _clock.Now;
-            var queue = new Queue
-            {
-                ServiceId = service.Id,
-                QueueNumber = queueNumber,
-                CreateTimeUTC = now,
-                StatusId = (int)QueueStatusEnum.Waiting,
-                PrevQueueId = prevQueue?.Id
-            };
+            Queue queue = FormNewQueue(now, service, queueNumber);
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user, servicePoint: servicePoint);
+            queue.QueueJourneys.Add(queueJourney);
 
             await _context.Queues.AddAsync(queue);
             await _context.SaveChangesAsync();
@@ -74,46 +66,160 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<Queue> ChangeQueueStatusAsync(Queue queue, QueueStatusEnum status)
-        {
+        public virtual async Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, Kiosk kiosk)
+        {   
+            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from kiosk {kiosk.Name}");
+
             var now = _clock.Now;
+            Queue queue = FormNewQueue(now, service, queueNumber);
 
-            var queueEntity = _context.Attach(queue).Entity;
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, kiosk: kiosk);
+            queue.QueueJourneys.Add(queueJourney);
 
-            switch (status)
-            {
-                case QueueStatusEnum.Waiting:
-                    throw new InvalidOperationException("Should not change to a starting queue status");
-                case QueueStatusEnum.Serving:
-                    queueEntity.ServingTimeUTC = now;
-                    queueEntity.StatusId = (int)status;
-                    break;
-                case QueueStatusEnum.Ended:
-                case QueueStatusEnum.Missed:
-                case QueueStatusEnum.Transferred:
-                case QueueStatusEnum.Stored:
-                    queueEntity.ServingTimeUTC = queueEntity.ServingTimeUTC ?? now;
-                    queueEntity.EndTimeUTC = now;
-                    queueEntity.StatusId = (int)status;
-                    break;
-                default:
-                    throw new NotImplementedException("Unknown status type used");
-            }
-
-            //Detach entity
-            _context.Entry(queueEntity).State = EntityState.Detached;
-
-            return queueEntity;
-        }
-
-        public virtual async Task<Queue> ChangeQueueStatusAndSaveAsync(Queue queue, QueueStatusEnum status)
-        {
-            var changedQueue = await ChangeQueueStatusAsync(queue, status);
-
-            _context.Queues.Update(changedQueue);
+            await _context.Queues.AddAsync(queue);
             await _context.SaveChangesAsync();
 
-            return changedQueue;
+            return queue;
+        }
+
+        public async Task<Queue> CallQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Calling queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            //Validate that queue has not been ended yet
+            if (queue.Status.QueueStatusTypeId == (int)QueueStatusTypeEnum.QueueIsCompleted)
+                throw new InvalidOperationException("Calling a completed queue is forbidden");
+
+            var now = _clock.Now;
+
+            queue.StatusId = (int)QueueStatusEnum.Serving;
+            queue.ServingTimeUTC = now;
+            queue.EndTimeUTC = null; //Reset end time if it exists
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Call, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> EndQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Ending queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            //Validate that queue has not been ended yet
+            if (queue.Status.QueueStatusTypeId == (int)QueueStatusTypeEnum.QueueIsCompleted)
+                throw new InvalidOperationException("Ending a completed queue is forbidden");
+
+            var now = _clock.Now;
+            queue.StatusId = (int)QueueStatusEnum.Ended;
+            queue.ServingTimeUTC = (queue.ServingTimeUTC ?? now); //Set serving time as ending time if it doesn't exist
+            queue.EndTimeUTC = now;
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.End, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> MissQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Missing queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            //Validate that queue has not been ended yet
+            if (queue.Status.QueueStatusTypeId == (int)QueueStatusTypeEnum.QueueIsCompleted)
+                throw new InvalidOperationException("Missing a completed queue is forbidden");
+
+            var now = _clock.Now;
+
+            queue.StatusId = (int)QueueStatusEnum.Missed;
+            queue.EndTimeUTC = now;
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Miss, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> StoreQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Storing queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            var now = _clock.Now;
+
+            queue.StatusId = (int)QueueStatusEnum.Stored;
+            queue.EndTimeUTC = now;
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Store, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> ReactivateQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Reactivating queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            //Validate that queue is currently stored
+            if (queue.StatusId != (int)QueueStatusEnum.Stored)
+                throw new InvalidOperationException("Attempting to reactivea a queue that isn't stored");
+
+            var now = _clock.Now;
+            queue.StatusId = (int)QueueStatusEnum.Waiting;
+            queue.WaitingTimeUTC = now;
+            queue.ServingTimeUTC = null; //Reset end time if it exists
+            queue.EndTimeUTC = null; //Reset end time if it exists
+
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Reactivate, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> TransferQueueAsync(Queue queue, Service toService, User user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Transferring queue from service {queue.Service.Name} to service {toService.Name}");
+
+            //Validate that it's not transferring to the same service that queue is already in
+            if (queue.ServiceId == toService.Id)
+                throw new InvalidOperationException("Attempting to transfer to a service that queue is already in");
+
+            var now = _clock.Now;
+
+            queue.ServiceId = toService.Id;
+            queue.StatusId = (int)QueueStatusEnum.Waiting;
+            queue.WaitingTimeUTC = now; 
+            queue.ServingTimeUTC = null; //Reset serving time
+            queue.EndTimeUTC = null; //Reset end time if it exists
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Transfer, queue, user: user, servicePoint: servicePoint);
+            await _context.QueueJourneys.AddAsync(queueJourney);
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
         }
 
         protected virtual async Task<Queue> RetrieveQueueAsync(Guid guid, bool asTracking = false)
@@ -133,7 +239,9 @@ namespace QCore.QM.DAL.Implementation
                 throw new ArgumentNullException(nameof(guid) + " " + nameof(id));
             }
 
-            var queryString = _context.Queues.Include(x => x.Status).AsQueryable();
+            var queryString = _context.Queues
+                                        .Include(x => x.QueueJourneys)
+                                        .Include(x => x.Status).AsQueryable();
 
             if (asTracking)
                 queryString = queryString.AsTracking();
@@ -149,41 +257,36 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-
-        /*
-        private Queue? GetNextQueue(IEnumerable<Queue> queues)
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber)
         {
-            return queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
-                 .OrderBy(q => q.CreateTimeUTC)
-                 .FirstOrDefault();
-        }
-        */
-
-        // CallNextAsync method from CallQueue class
-        /*
-        public virtual async Task<QCoreQueueDto?> CallNextAsync()
-        {
-            var nextQueue = await GetNextQueueAsync();
-
-            if (nextQueue == null)
+            var queue = new Queue
             {
-                return null;
-            }
-
-            nextQueue = await ChangeQueueStatusAndSaveAsync(nextQueue, QueueStatusEnum.Serving);
-
-            // write to DTO to db
-            return _mapper.Map<QCoreQueueDto>(nextQueue);
+                ServiceId = service.Id,
+                QueueNumber = queueNumber,
+                CreateTimeUTC = now,
+                WaitingTimeUTC = now,
+                StatusId = (int)QueueStatusEnum.Waiting,
+            };
+            return queue;
         }
 
 
-        public virtual async Task<QCoreQueue?> GenerateNextQueueNumberAndSaveAsync()
+        protected virtual QueueJourney FormQueueJourney(Instant now, QueueJourneyActionEnum actionEnum, Queue queue, User? user = null, ServicePoint? servicePoint = null, Kiosk? kiosk = null)
         {
-            return await _context.QCoreQueues
-              .Where(q => q.StatusId == (int)QueueStatusEnum.Waiting)
-              .OrderBy(q => q.CreateTimeUTC)
-              .FirstOrDefaultAsync();
+            var queueJourney = new QueueJourney
+            {
+                QueueId = queue.Id,
+                ServiceId = queue.ServiceId,
+                QueueStatusId = queue.StatusId,
+                QueueNumber = queue.QueueNumber,
+                UserId = user?.Id,
+                ServicePointId = servicePoint?.Id, 
+                KioskId = kiosk?.Id,
+                QueueJourneyActionId = (int)actionEnum,
+                TimestampUTC = now,
+            };
+            return queueJourney;
         }
-        */
+
     }
 }
