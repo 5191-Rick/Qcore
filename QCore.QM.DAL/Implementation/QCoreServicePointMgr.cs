@@ -280,6 +280,8 @@ namespace QCore.QM.DAL.Implementation
 
             queue = await _queueMgr.TransferQueueAsync(queue, newService, user, servicePoint);
 
+            DetachServingQueueAsync(ref servicePoint);
+
             return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
