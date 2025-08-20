@@ -201,6 +201,40 @@ namespace QCore.QM.DAL.Implementation
             return kiosk;
         }
 
+        public async Task<QCoreQueuePositionDto> GetQueuePositionAsync(string queueNumber)
+        {
+            // Find the queue by queueNumber
+            var queue = await _context.Queues
+                .Include(q => q.Service)
+                .Include(q => q.Status)
+                .FirstOrDefaultAsync(q => q.QueueNumber == queueNumber);
+
+            if (queue == null)
+            {
+                throw new ArgumentException($"Queue with number {queueNumber} not found");
+            }
+
+            // Count queues ahead of this queue (same service, waiting status, created before)
+            var position = await _context.Queues
+                .CountAsync(q => q.ServiceId == queue.ServiceId &&
+                                q.StatusId == 1 && // Assuming 1 is Waiting status
+                                q.CreateTimeUTC < queue.CreateTimeUTC) + 1; // +1 because position starts from 1
+
+            return new QCoreQueuePositionDto
+            {
+                QueueNumber = queue.QueueNumber,
+                CurrentPosition = position,
+                Status = queue.Status.Name,
+                Service = new QCoreServiceCompactDto
+                {
+                    Guid = queue.Service.Guid,
+                    Name = queue.Service.Name
+                },
+                RegisteredAt = queue.CreateTimeUTC.ToDateTimeUtc()
+            };
+        }
+
+
         protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
         {
             await _context.Entry(queue).Reference(q => q.Status).LoadAsync();

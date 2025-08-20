@@ -31,4 +31,13 @@ namespace QCore.QM.DTO.DataModel
         public List<Guid> MappedServicesGuidList { get; set; } = null!;
     }
 
+    public class QCoreQueuePositionDto
+    {
+        public string QueueNumber { get; set; } = null!;
+        public int CurrentPosition { get; set; }
+        public string Status { get; set; } = null!;
+        public QCoreServiceCompactDto Service { get; set; } = null!;
+        public DateTime RegisteredAt { get; set; }
+    }
+
 }

@@ -110,6 +110,24 @@ namespace TestingGround.Controllers
             return Ok(dto);
         }
 
+        [HttpGet("GetQueuePosition/{queueNumber}")]
+        public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
+        {
+            try
+            {
+                var queuePosition = await _kioskMgr.GetQueuePositionAsync(queueNumber);
+                return Ok(queuePosition);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while retrieving queue position" });
+            }
+        }
+
         [NonAction]
         public int GetNumberOfWaitingQueuesInService(Service service)
         {
