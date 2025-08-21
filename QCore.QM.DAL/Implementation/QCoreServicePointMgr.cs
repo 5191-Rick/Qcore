@@ -389,14 +389,12 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<Queue?> GetServingQueueAsync(ServicePoint servicePoint)
         {
+            await _context.Entry(servicePoint).Reference(q => q.ServingQueue).LoadAsync();
 
-                                var fullServicePoint = await _context.ServicePoints
-                          .Include(sp => sp.ServingQueue)
-                              .ThenInclude(q => q.Service) 
-                          .AsSplitQuery()
-                          .FirstOrDefaultAsync(sp => sp.Id == servicePoint.Id);
+            if(servicePoint.ServingQueue is not null)
+                await _context.Entry(servicePoint.ServingQueue).Reference(q => q.Service).LoadAsync();
 
-            return fullServicePoint?.ServingQueue;
+            return servicePoint.ServingQueue;
         }
 
         protected virtual async Task<Queue?> EndServingQueuesAsync(User user, ServicePoint servicePoint)
