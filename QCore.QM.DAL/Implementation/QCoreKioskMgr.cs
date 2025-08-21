@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
@@ -217,7 +218,7 @@ namespace QCore.QM.DAL.Implementation
             // Count queues ahead of this queue (same service, waiting status, created before)
             var position = await _context.Queues
                 .CountAsync(q => q.ServiceId == queue.ServiceId &&
-                                q.StatusId == 1 && // Assuming 1 is Waiting status
+                                q.StatusId == (int)QueueStatusEnum.Waiting && 
                                 q.CreateTimeUTC < queue.CreateTimeUTC) + 1; // +1 because position starts from 1
 
             return new QCoreQueuePositionDto
