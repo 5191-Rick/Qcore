@@ -392,7 +392,10 @@ namespace QCore.QM.DAL.Implementation
             await _context.Entry(servicePoint).Reference(q => q.ServingQueue).LoadAsync();
 
             if(servicePoint.ServingQueue is not null)
+            {
                 await _context.Entry(servicePoint.ServingQueue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(servicePoint.ServingQueue).Reference(q => q.Status).LoadAsync();
+            }
 
             return servicePoint.ServingQueue;
         }
