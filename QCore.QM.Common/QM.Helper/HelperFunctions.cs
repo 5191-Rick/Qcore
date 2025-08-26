@@ -1,7 +1,8 @@
-﻿using System.Security.Cryptography;
+﻿using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
-namespace QCore.QM.Helper
+namespace QCore.QM.Common.Helper
 {
     public class HelperFunctions
     {

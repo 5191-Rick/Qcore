@@ -33,5 +33,5 @@ public partial class RoleClaim
         ClaimValue = other?.Value;
     }
 
-    public virtual Role Role { get; set; }
+    public virtual Role Role { get; set; } = null!;
 }

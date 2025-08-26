@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace QCore.QM.Helper
+namespace QCore.QM.Common.Helper
 {
     public static class IdentityHelpers
     {

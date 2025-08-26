@@ -78,11 +78,11 @@ namespace TestingGrounds.DAL.Identity
             return IdentityResult.Success;
         }
 
-        public async Task<User?> FindByIdAsync(string userId, CancellationToken cancellationToken)
+        public async Task<User?> FindByIdAsync(string id, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            return await _db.Users.SingleOrDefaultAsync(u => u.Id == int.Parse(userId), cancellationToken);
+            return await _db.Users.SingleOrDefaultAsync(u => u.Id == int.Parse(id), cancellationToken);
         }
 
         public async Task<string> GetUserIdAsync(User user, CancellationToken cancellationToken)

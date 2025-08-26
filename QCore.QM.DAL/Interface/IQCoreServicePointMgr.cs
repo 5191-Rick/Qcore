@@ -17,14 +17,14 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Queue>> GetStoredQueueListAsync(Guid guid);
         public Task<List<Service>> GetServiceList(Guid guid);
         public Task<Queue?> GetServingQueueAsync(ServicePoint servicePoint);
-        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
-        Task<Queue?> CallNextQueueAsync(Guid guid);  
-        Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid);  
-        Task<Queue> MissQueueAsync(Guid guid);  
-        Task<Queue> StoreQueueAsync(Guid guid);  
-        Task<Queue> ReactivateQueueAsync(Guid guid, Guid queueGuid);  
-        Task<Queue> EndQueueAsync(Guid guid);  
-        Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid);  
+        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, User user);
+        Task<Queue?> CallNextQueueAsync(Guid guid, User user);  
+        Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid, User user);  
+        Task<Queue> MissQueueAsync(Guid guid, User user);  
+        Task<Queue> StoreQueueAsync(Guid guid, User user);  
+        Task<Queue> ReactivateQueueAsync(Guid guid, Guid queueGuid, User user);  
+        Task<Queue> EndQueueAsync(Guid guid, User user);  
+        Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid, User user);  
 
     }
 }

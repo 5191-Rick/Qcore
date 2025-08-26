@@ -4,11 +4,12 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 using QCore.QM.DTO.ServicePoint;
-using QCore.QM.Helper;
+using System.Security.Claims;
 
 namespace TestingGround.Controllers
 {
@@ -19,6 +20,7 @@ namespace TestingGround.Controllers
         private readonly QCoreContext _context;
 
         private readonly IQCoreServicePointMgr _servicePointMgr;
+        private readonly IQCoreUserMgr _userMgr;
         private readonly IMapper _mapper;
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
@@ -26,6 +28,7 @@ namespace TestingGround.Controllers
 
         public ServicePointController(QCoreContext context, 
                                         IQCoreServicePointMgr servicePointMgr, 
+                                        IQCoreUserMgr userMgr, 
                                         IMapper mapper, 
                                         IHubContext<DisplayHub, IDisplayHub> displayHub, 
                                         IHubContext<KioskHub, IKioskHub> kioskHub )
@@ -35,6 +38,7 @@ namespace TestingGround.Controllers
             _mapper = mapper;
             _displayHub = displayHub;
             _kioskHub = kioskHub;
+            _userMgr = userMgr;
         }
 
         [HttpGet("Get/{guid}")]
@@ -109,32 +113,39 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]ServicePointCreateQueueDto input)
         {
-            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid);
+            var user = await GetContextUser();
+
+            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid, user);
 
             if (queue == null)
             {
                 return BadRequest("Unable to create new queue");
             }
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
         }
 
+
         [HttpPost("CallNextQueue")]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallNextQueue([FromBody] Guid guid)
         {
-            var queue = await _servicePointMgr.CallNextQueueAsync(guid);
+            var user = await GetContextUser();
+
+            var queue = await _servicePointMgr.CallNextQueueAsync(guid, user);
 
             if (queue == null)
             {
                 return BadRequest("There's no queue in the list to call!");
             }
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
@@ -145,9 +156,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody]ServicePointCallQueueDto input)
         {
-            var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -157,9 +171,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EndQueue([FromBody]Guid guid)
         {
-            var queue = await _servicePointMgr.EndQueueAsync(guid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.EndQueueAsync(guid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueEnded(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -169,9 +186,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> MissQueue([FromBody]Guid guid)
         {
-            var queue = await _servicePointMgr.MissQueueAsync(guid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.MissQueueAsync(guid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueMissed(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -181,9 +201,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> StoreQueue([FromBody]Guid guid)
         {
-            var queue = await _servicePointMgr.StoreQueueAsync(guid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.StoreQueueAsync(guid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueStored(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -193,9 +216,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> ReactivateQueue([FromBody]ServicePointReactivateQueueDto input)
         {
-            var queue = await _servicePointMgr.ReactivateQueueAsync(input.ServicePointGuid, input.QueueGuid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.ReactivateQueueAsync(input.ServicePointGuid, input.QueueGuid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueReactivated(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -205,9 +231,12 @@ namespace TestingGround.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> TransferQueue([FromBody]ServicePointTransferQueueDto input)
         {
-            var queue = await _servicePointMgr.TransferQueueAsync(input.ServicePointGuid, input.ServiceGuid);
+            var user = await GetContextUser();
 
-            await UpdateSignalRHubs(queue, queue.Service);
+            var queue = await _servicePointMgr.TransferQueueAsync(input.ServicePointGuid, input.ServiceGuid, user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueTransferred(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -222,56 +251,28 @@ namespace TestingGround.Controllers
         }
 
         [NonAction]
-        public async Task UpdateSignalRHubs(Queue? queue, Service? service)
-        {
-            await UpdateDisplaySignalRHubs(queue);
-            await UpdateKioskSignalRHubs(service);
-        }
-
-        [NonAction]
-        public async Task UpdateDisplaySignalRHubs(Queue? queue)
-        {
-            if (queue != null)
-               
-
-            switch ((QueueStatusEnum)queue.StatusId)
-            {
-                case QueueStatusEnum.Waiting:
-                case QueueStatusEnum.Serving:
-                    await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
-                    break;
-
-                case QueueStatusEnum.Ended:
-                    await _displayHub.Clients.All.QueueEnded(queue.QueueNumber);
-                    break;
-
-                case QueueStatusEnum.Missed:
-                    await _displayHub.Clients.All.QueueMissed(queue.QueueNumber);
-                    break;
-
-                case QueueStatusEnum.Stored:
-                    await _displayHub.Clients.All.QueueStored(queue.QueueNumber);
-                    break;
-
-                case QueueStatusEnum.Transferred:
-                    await _displayHub.Clients.All.QueueTransferred(queue.QueueNumber);
-                    break;
-
-                case QueueStatusEnum.Reactivated:
-                    await _displayHub.Clients.All.QueueReactivated(queue.QueueNumber);
-                    break;
-
-                default:
-                    break;
-            }
-
-        }
-        [NonAction]
         public async Task UpdateKioskSignalRHubs(Service? service)
         {
             if (service != null)
                 await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
                                                                      GetNumberOfWaitingQueuesInService(service));
+        }
+
+        [NonAction]
+        private async Task<User> GetContextUser()
+        {
+            var claims = HttpContext?.User?.Claims;
+
+            if (claims == null)
+                throw new ArgumentException("Claims is null!", nameof(claims));
+
+            var idClaim = claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+
+            if (idClaim == null)
+                throw new ArgumentException("Claims do not contain User Id!", nameof(claims));
+            int id = int.Parse(idClaim.Value);
+
+            return await _userMgr.GetAsync(id);
         }
     }
 }

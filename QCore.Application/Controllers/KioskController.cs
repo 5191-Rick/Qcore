@@ -4,11 +4,11 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
-using QCore.QM.Helper;
 
 namespace TestingGround.Controllers
 {
@@ -108,6 +108,24 @@ namespace TestingGround.Controllers
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
             return Ok(dto);
+        }
+
+        [HttpGet("GetQueuePosition/{queueNumber}")]
+        public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
+        {
+            try
+            {
+                var queuePosition = await _kioskMgr.GetQueuePositionAsync(queueNumber);
+                return Ok(queuePosition);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while retrieving queue position" });
+            }
         }
 
         [NonAction]

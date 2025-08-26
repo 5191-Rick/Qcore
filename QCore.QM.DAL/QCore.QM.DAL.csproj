@@ -7,9 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.4">
-      <TreatAsUsed>true</TreatAsUsed>
-    </PackageReference>
     <PackageReference Include="MimeKit" Version="4.13.0" />
   </ItemGroup>
 
@@ -18,7 +15,6 @@
     <ProjectReference Include="..\QCore.QM.Common\QCore.QM.Common.csproj" />
     <ProjectReference Include="..\QCore.QM.Database\QCore.QM.Database.csproj" />
     <ProjectReference Include="..\QCore.QM.DTO\QCore.QM.DTO.csproj" />
-    <ProjectReference Include="..\QCore.QM.Helper\QCore.QM.Helper.csproj" />
     <ProjectReference Include="..\QCore.QM.Mapper\QCore.QM.Mapper.csproj" />
   </ItemGroup>
 

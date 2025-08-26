@@ -43,6 +43,8 @@ builder.Services.AddDbContext<QCoreContext>(options =>
     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
     options.UseSqlServer(qCoreConnectionString,
                          x => x.UseNodaTime());
+    options.EnableSensitiveDataLogging(true);
+    options.EnableDetailedErrors(true);
 });
 
 IdentityOptions identityOptions = new();

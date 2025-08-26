@@ -8,7 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="14.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.8" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.8" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -24,7 +25,6 @@
     <ProjectReference Include="..\QCore.QM.DAL\QCore.QM.DAL.csproj" />
     <ProjectReference Include="..\QCore.QM.Database\QCore.QM.Database.csproj" />
     <ProjectReference Include="..\QCore.QM.DTO\QCore.QM.DTO.csproj" />
-    <ProjectReference Include="..\QCore.QM.Helper\QCore.QM.Helper.csproj" />
     <ProjectReference Include="..\QCore.QM.Mapper\QCore.QM.Mapper.csproj" />
   </ItemGroup>
 

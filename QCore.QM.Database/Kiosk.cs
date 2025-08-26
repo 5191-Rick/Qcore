@@ -16,4 +16,5 @@ public partial class Kiosk
     public bool IsDeleted { get; set; } 
 
     public virtual ICollection<Service> Services { get; set; } = new List<Service>();
+    public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>();
 }

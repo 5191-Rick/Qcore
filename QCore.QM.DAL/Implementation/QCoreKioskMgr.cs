@@ -2,10 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
-using QCore.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -116,7 +116,7 @@ namespace QCore.QM.DAL.Implementation
 
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
-            var queue = await _queueMgr.CreateQueueAsync(service, nextQueueNum);
+            var queue = await _queueMgr.CreateQueueViaKioskAsync(service, nextQueueNum, kiosk);
 
             await _context.SaveChangesAsync();
 
@@ -202,12 +202,46 @@ namespace QCore.QM.DAL.Implementation
             return kiosk;
         }
 
+        public async Task<QCoreQueuePositionDto> GetQueuePositionAsync(string queueNumber)
+        {
+            // Find the queue by queueNumber
+            var queue = await _context.Queues
+                .Include(q => q.Service)
+                .Include(q => q.Status)
+                .FirstOrDefaultAsync(q => q.QueueNumber == queueNumber);
+
+            if (queue == null)
+            {
+                throw new ArgumentException($"Queue with number {queueNumber} not found");
+            }
+
+            // Count queues ahead of this queue (same service, waiting status, created before)
+            var position = await _context.Queues
+                .CountAsync(q => q.ServiceId == queue.ServiceId &&
+                                q.StatusId == (int)QueueStatusEnum.Waiting && 
+                                q.CreateTimeUTC < queue.CreateTimeUTC) + 1; // +1 because position starts from 1
+
+            return new QCoreQueuePositionDto
+            {
+                QueueNumber = queue.QueueNumber,
+                CurrentPosition = position,
+                Status = queue.Status.Name,
+                Service = new QCoreServiceCompactDto
+                {
+                    Guid = queue.Service.Guid,
+                    Name = queue.Service.Name
+                },
+                RegisteredAt = queue.CreateTimeUTC.ToDateTimeUtc()
+            };
+        }
+
+
         protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
         {
             await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
             await _context.Entry(queue.Service).Collection(s => s.Queues).LoadAsync();
-            await _context.Entry(queue).Reference(q => q.ServicePoint).LoadAsync();
+            await _context.Entry(queue).Reference(q => q.CurrentServicePoint).LoadAsync();
 
             return queue;
         }
