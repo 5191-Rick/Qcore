@@ -71,6 +71,16 @@ namespace TestingGround.Controllers
             return dto;
         }
 
+        [HttpGet("GetMissQueueList/{guid}")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetMissQueueList(Guid guid)
+        {
+            List<Queue> queueList = await _servicePointMgr.GetMissQueueListAsync(guid);
+           
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
+            return dto;
+        }
+
         [HttpGet("GetList")]
         [Authorize]
         public async Task<List<QCoreServicePointDto>> GetList()
