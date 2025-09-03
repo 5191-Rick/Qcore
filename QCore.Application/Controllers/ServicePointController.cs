@@ -133,7 +133,7 @@ namespace TestingGround.Controllers
             }
 
             await UpdateKioskSignalRHubs(queue.Service);
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
