@@ -71,6 +71,16 @@ namespace TestingGround.Controllers
             return dto;
         }
 
+        [HttpGet("GetMissQueueList/{guid}")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetMissQueueList(Guid guid)
+        {
+            List<Queue> queueList = await _servicePointMgr.GetMissQueueListAsync(guid);
+           
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
+            return dto;
+        }
+
         [HttpGet("GetList")]
         [Authorize]
         public async Task<List<QCoreServicePointDto>> GetList()
@@ -123,7 +133,7 @@ namespace TestingGround.Controllers
             }
 
             await UpdateKioskSignalRHubs(queue.Service);
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
