@@ -12,7 +12,7 @@ using System.Text;
 using System.ComponentModel.DataAnnotations;
 using QCore.QM.DTO.Identity;
 
-namespace TestingGround.Infrastructure
+namespace QCore.Infrastructure
 {
     public static class IdentityApiEndpointRouteBuilderExtension
     {

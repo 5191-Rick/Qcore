@@ -10,7 +10,7 @@ using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
 
-namespace TestingGround.Controllers
+namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
