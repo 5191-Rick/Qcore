@@ -27,6 +27,7 @@ namespace QCore.QM.Database
         public virtual DbSet<Display> Displays { get; set; }
         public virtual DbSet<ServicePoint> ServicePoints { get; set; }
         public virtual DbSet<Kiosk> Kiosks { get; set; }
+        public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
 
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
@@ -60,6 +61,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.ArchivalTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
 
                 entity.HasOne(d => d.Status)
                       .WithMany(p => p.Queues)
@@ -246,9 +248,26 @@ namespace QCore.QM.Database
                       .WithMany(p => p.Kiosks)
                       .UsingEntity(e => e.ToTable("KioskServiceMapping"));
             });
+
+            modelBuilder.Entity<ServerConfig>(entity =>
+            {
+                entity.ToTable("ServerConfigs");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(256);
+
+
+                entity.HasData(
+                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "00:05", Description = "24H Clock Time at which queues are archived daily" }
+                );
+            });
+
+
             
             BuildIdentityTables(modelBuilder);
         }
+
 
         protected virtual void BuildIdentityTables(ModelBuilder modelBuilder)
         {

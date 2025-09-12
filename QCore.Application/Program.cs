@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Configuration;
 using TestingGrounds.DAL.Identity;
 using Microsoft.Identity.Client;
-using TestingGround.Infrastructure;
+using QCore.Infrastructure;
 using QCore.QM.DAL.Implementation;
 using EMS.API.Hubs;
 
