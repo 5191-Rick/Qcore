@@ -11,7 +11,7 @@ using QCore.QM.DTO.DataModel;
 using QCore.QM.DTO.ServicePoint;
 using System.Security.Claims;
 
-namespace TestingGround.Controllers
+namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

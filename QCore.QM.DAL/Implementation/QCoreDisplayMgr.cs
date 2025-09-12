@@ -250,7 +250,7 @@ namespace QCore.QM.DAL.Implementation
                                               ];
 
                 queueSet.UnionWith(
-                    service.Queues.Where(q => releventQueueStatusArr.Contains(q.StatusId)));
+                    service.Queues.Where(q => !q.IsArchived && releventQueueStatusArr.Contains(q.StatusId)));
             }
 
             //Load data that should appear
@@ -279,7 +279,7 @@ namespace QCore.QM.DAL.Implementation
 
                 //Combine all relevant queues under mapped services
                 missQueueSet.UnionWith(
-                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Missed));
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Missed));
             }
 
             //Load data that should appear

@@ -18,9 +18,11 @@ public partial class Queue
     public Instant? WaitingTimeUTC { get; set; }
     public Instant? ServingTimeUTC { get; set; }
     public Instant? EndTimeUTC { get; set; }
-
     public int StatusId { get; set; }
     public int ServiceId { get; set; }
+
+    public bool IsArchived { get; set; }
+    public Instant? ArchivalTimeUTC { get; set; }
 
 
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>();

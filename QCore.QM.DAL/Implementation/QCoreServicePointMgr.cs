@@ -343,7 +343,7 @@ namespace QCore.QM.DAL.Implementation
 
                 //Combine all relevant queues under mapped services
                 queueSet.UnionWith(
-                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Waiting));
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Waiting));
             }
 
             //Load data that should appear
@@ -373,7 +373,7 @@ namespace QCore.QM.DAL.Implementation
 
                 //Combine all relevant queues under mapped services
                 queueSet.UnionWith(
-                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Stored));
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Stored));
             }
 
             //Load data that should appear

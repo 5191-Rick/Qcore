@@ -396,8 +396,6 @@ namespace QCore.QM.Database.Migrations
                     EndTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
                     StatusId = table.Column<int>(type: "int", nullable: false),
                     ServiceId = table.Column<int>(type: "int", nullable: false),
-                    ServicePointId = table.Column<int>(type: "int", nullable: true),
-                    UserId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -415,11 +413,6 @@ namespace QCore.QM.Database.Migrations
                         principalTable: "QueueStatuses",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Queues_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -565,19 +558,9 @@ namespace QCore.QM.Database.Migrations
                 column: "ServiceId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Queues_ServicePointId",
-                table: "Queues",
-                column: "ServicePointId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Queues_StatusId",
                 table: "Queues",
                 column: "StatusId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Queues_UserId",
-                table: "Queues",
-                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QueueStatuses_QueueStatusTypeId",
