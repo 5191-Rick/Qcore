@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using QCore.BackgroundServices;
 using QCore.QM.Clock.Implementation;
 using QCore.QM.Clock.Interface;
 using QCore.QM.DAL.Implementation;
@@ -33,6 +34,7 @@ namespace QCore
             services.AddScoped<IQCoreServicePointMgr, QCoreServicePointMgr>();
             services.AddScoped<IQCoreKioskMgr, QCoreKioskMgr>();
             services.AddScoped<IQCoreUserMgr, QCoreUserMgr>();
+            services.AddScoped<IQCoreServerConfigMgr, QCoreServerConfigMgr>();
             services.AddScoped<INodaClock, NodaClock>();
 
             services.AddAutoMapper(typeof(QueueProfile));
@@ -40,6 +42,11 @@ namespace QCore
             services.AddAutoMapper(typeof(KioskProfile));
             services.AddAutoMapper(typeof(ServiceProfile));
             services.AddAutoMapper(typeof(ServicePointProfile));
+
+            // Add background services that runs automatically
+            //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made
+            //services.AddHostedService(p => p.GetRequiredService<DailyEndOfDayCheckerBackgroundService>());
+            services.AddHostedService<QCoreQueueArchiveBackgroundService>();
         }
 
 

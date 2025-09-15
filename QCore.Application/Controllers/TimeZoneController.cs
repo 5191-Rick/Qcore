@@ -7,7 +7,7 @@ using QCore.QM.Database;
 using QCore.QM.DTO;
 using QCore.QM.Clock.Interface;
 
-namespace TestingGround.Controllers
+namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

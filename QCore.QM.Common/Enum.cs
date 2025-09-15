@@ -34,4 +34,9 @@ namespace QCore.QM.Common
         Transfer = 6,
         Reactivate = 7,
     }
+
+    public enum ServerConfigEnum
+    {
+        ArchivingTime = 1
+    }
 }

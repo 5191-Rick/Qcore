@@ -208,7 +208,7 @@ namespace QCore.QM.DAL.Implementation
             var queue = await _context.Queues
                 .Include(q => q.Service)
                 .Include(q => q.Status)
-                .FirstOrDefaultAsync(q => q.QueueNumber == queueNumber);
+                .FirstOrDefaultAsync(q => !q.IsArchived && q.QueueNumber == queueNumber);
 
             if (queue == null)
             {
@@ -217,7 +217,8 @@ namespace QCore.QM.DAL.Implementation
 
             // Count queues ahead of this queue (same service, waiting status, created before)
             var position = await _context.Queues
-                .CountAsync(q => q.ServiceId == queue.ServiceId &&
+                .CountAsync(q => !q.IsArchived &&
+                                q.ServiceId == queue.ServiceId &&
                                 q.StatusId == (int)QueueStatusEnum.Waiting && 
                                 q.CreateTimeUTC < queue.CreateTimeUTC) + 1; // +1 because position starts from 1
 

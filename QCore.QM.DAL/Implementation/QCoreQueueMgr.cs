@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, User user, ServicePoint servicePoint)
+        public virtual async Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, User? user, ServicePoint servicePoint)
         {   
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from service point {servicePoint.Name}");
 
@@ -82,7 +82,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> CallQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        public async Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Calling queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
@@ -106,7 +106,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> EndQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        public async Task<Queue> EndQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Ending queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
@@ -129,7 +129,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> MissQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        public async Task<Queue> MissQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Missing queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
@@ -152,7 +152,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> StoreQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        public async Task<Queue> StoreQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Storing queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
@@ -171,7 +171,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> ReactivateQueueAsync(Queue queue, User user, ServicePoint servicePoint)
+        public async Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Reactivating queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
@@ -197,7 +197,7 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> TransferQueueAsync(Queue queue, Service toService, User user, ServicePoint servicePoint)
+        public async Task<Queue> TransferQueueAsync(Queue queue, Service toService, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Transferring queue from service {queue.Service.Name} to service {toService.Name}");
 
@@ -221,6 +221,47 @@ namespace QCore.QM.DAL.Implementation
             await _context.SaveChangesAsync();
 
             return queue;
+        }
+
+        public async Task ArchiveQueuesAsync()
+        {
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
+                var queueList = _context.Queues.Where(q => !q.IsArchived).ToList();
+
+                var day = _clock.LocalNow;
+                foreach (var queue in queueList)
+                {
+                    var queueCreateTime = _clock.ToLocal(queue.CreateTimeUTC).Value;
+
+                    if(queueCreateTime.Date != day.Date)
+                    {
+                        var now = _clock.Now;
+                        //Archive all queues that do not fall on today
+                        queue.ArchivalTimeUTC = now;
+                        queue.IsArchived = true;
+
+                        _context.Queues.Update(queue);
+                    }
+                }
+
+                //Clean up queues that are left unserved in service points
+                var servicePointList = _context.ServicePoints.Include(sp => sp.ServingQueue)
+                                                                .ThenInclude(q => q.Status)
+                                                             .Where(sp => !sp.IsDeleted && sp.ServingQueue != null)
+                                                             .AsTracking()
+                                                             .ToList();
+                foreach (var sp in servicePointList)
+                {
+                    var q = await EndQueueAsync(sp.ServingQueue, null, sp);
+                    sp.ServingQueue = null;
+                }
+
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
         }
 
         protected virtual async Task<Queue> RetrieveQueueAsync(Guid guid, bool asTracking = false)

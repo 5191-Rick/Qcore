@@ -38,9 +38,9 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<QueueStatus> GetAsync(int id)
         {
-            var queue = await RetrieveQueueStatusAsync(id);
+            var queueStatus = await RetrieveQueueStatusAsync(id);
 
-            return queue;
+            return queueStatus;
         }
 
         protected virtual async Task<QueueStatus> RetrieveQueueStatusAsync(QueueStatusEnum statusEnum, bool throwIfDeleted = true, bool asTracking = false)

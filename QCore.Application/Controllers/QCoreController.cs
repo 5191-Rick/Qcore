@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 
-namespace TestingGround.Controllers
+namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
