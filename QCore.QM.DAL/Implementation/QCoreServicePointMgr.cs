@@ -527,7 +527,7 @@ namespace QCore.QM.DAL.Implementation
                     continue;
 
                 queueSet.UnionWith(
-                    service.Queues.Where(q => q.StatusId == (int)QueueStatusEnum.Missed));
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Missed));
             }
 
             foreach (var queue in queueSet)
