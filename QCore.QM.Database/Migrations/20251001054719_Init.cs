@@ -75,6 +75,21 @@ namespace QCore.QM.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ServerConfigs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ServerConfigs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Services",
                 columns: table => new
                 {
@@ -292,6 +307,41 @@ namespace QCore.QM.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Queues",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
+                    QueueNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    CreateTimeUTC = table.Column<DateTime>(type: "datetime", nullable: false),
+                    WaitingTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
+                    ServingTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
+                    EndTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
+                    StatusId = table.Column<int>(type: "int", nullable: false),
+                    ServiceId = table.Column<int>(type: "int", nullable: false),
+                    IsArchived = table.Column<bool>(type: "bit", nullable: false),
+                    ArchivalTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Queues", x => x.Id);
+                    table.UniqueConstraint("AK_Queues_Guid", x => x.Guid);
+                    table.ForeignKey(
+                        name: "FK_Queue_Service",
+                        column: x => x.ServiceId,
+                        principalTable: "Services",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Queue_Status",
+                        column: x => x.StatusId,
+                        principalTable: "QueueStatuses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Displays",
                 columns: table => new
                 {
@@ -308,9 +358,36 @@ namespace QCore.QM.Database.Migrations
                     table.PrimaryKey("PK_Displays", x => x.Id);
                     table.UniqueConstraint("AK_Displays_Guid", x => x.Guid);
                     table.ForeignKey(
+                        name: "FK_Displays_Queues_QueueId",
+                        column: x => x.QueueId,
+                        principalTable: "Queues",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_Displays_Services_ServiceId",
                         column: x => x.ServiceId,
                         principalTable: "Services",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ServicePoints",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    ServingQueueId = table.Column<long>(type: "bigint", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ServicePoints", x => x.Id);
+                    table.UniqueConstraint("AK_ServicePoints_Guid", x => x.Guid);
+                    table.ForeignKey(
+                        name: "FK_ServicePoints_Queues_ServingQueueId",
+                        column: x => x.ServingQueueId,
+                        principalTable: "Queues",
                         principalColumn: "Id");
                 });
 
@@ -328,6 +405,12 @@ namespace QCore.QM.Database.Migrations
                         name: "FK_DisplayServicePointMapping_Displays_DisplaysId",
                         column: x => x.DisplaysId,
                         principalTable: "Displays",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DisplayServicePointMapping_ServicePoints_ServicePointsId",
+                        column: x => x.ServicePointsId,
+                        principalTable: "ServicePoints",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -352,6 +435,12 @@ namespace QCore.QM.Database.Migrations
                 {
                     table.PrimaryKey("PK_QueueJourneys", x => x.Id);
                     table.ForeignKey(
+                        name: "FK_QueueJourney_Queue",
+                        column: x => x.QueueId,
+                        principalTable: "Queues",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
                         name: "FK_QueueJourney_QueueStatus",
                         column: x => x.QueueStatusId,
                         principalTable: "QueueStatuses",
@@ -363,6 +452,11 @@ namespace QCore.QM.Database.Migrations
                         principalTable: "Services",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_QueueJourney_ServicePoint",
+                        column: x => x.ServicePointId,
+                        principalTable: "ServicePoints",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_QueueJourney_User",
                         column: x => x.UserId,
@@ -380,61 +474,6 @@ namespace QCore.QM.Database.Migrations
                         principalTable: "QueueJourneyActions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Queues",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
-                    QueueNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    CreateTimeUTC = table.Column<DateTime>(type: "datetime", nullable: false),
-                    WaitingTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
-                    ServingTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
-                    EndTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),
-                    StatusId = table.Column<int>(type: "int", nullable: false),
-                    ServiceId = table.Column<int>(type: "int", nullable: false),
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Queues", x => x.Id);
-                    table.UniqueConstraint("AK_Queues_Guid", x => x.Guid);
-                    table.ForeignKey(
-                        name: "FK_Queue_Service",
-                        column: x => x.ServiceId,
-                        principalTable: "Services",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Queue_Status",
-                        column: x => x.StatusId,
-                        principalTable: "QueueStatuses",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ServicePoints",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
-                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    ServingQueueId = table.Column<long>(type: "bigint", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ServicePoints", x => x.Id);
-                    table.UniqueConstraint("AK_ServicePoints_Guid", x => x.Guid);
-                    table.ForeignKey(
-                        name: "FK_ServicePoints_Queues_ServingQueueId",
-                        column: x => x.ServingQueueId,
-                        principalTable: "Queues",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -484,6 +523,11 @@ namespace QCore.QM.Database.Migrations
                     { 2, "Queue is being served" },
                     { 3, "Queue is completed" }
                 });
+
+            migrationBuilder.InsertData(
+                table: "ServerConfigs",
+                columns: new[] { "Id", "Description", "Name", "Value" },
+                values: new object[] { 1, "24H Clock Time at which queues are archived daily", "Archiving Time", "00:05" });
 
             migrationBuilder.InsertData(
                 table: "QueueStatuses",
@@ -620,52 +664,11 @@ namespace QCore.QM.Database.Migrations
                 table: "Users",
                 column: "NormalizedUserName",
                 unique: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Displays_Queues_QueueId",
-                table: "Displays",
-                column: "QueueId",
-                principalTable: "Queues",
-                principalColumn: "Id");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_DisplayServicePointMapping_ServicePoints_ServicePointsId",
-                table: "DisplayServicePointMapping",
-                column: "ServicePointsId",
-                principalTable: "ServicePoints",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_QueueJourney_Queue",
-                table: "QueueJourneys",
-                column: "QueueId",
-                principalTable: "Queues",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_QueueJourney_ServicePoint",
-                table: "QueueJourneys",
-                column: "ServicePointId",
-                principalTable: "ServicePoints",
-                principalColumn: "Id");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Queues_ServicePoints_ServicePointId",
-                table: "Queues",
-                column: "ServicePointId",
-                principalTable: "ServicePoints",
-                principalColumn: "Id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_ServicePoints_Queues_ServingQueueId",
-                table: "ServicePoints");
-
             migrationBuilder.DropTable(
                 name: "DisplayServicePointMapping");
 
@@ -680,6 +683,9 @@ namespace QCore.QM.Database.Migrations
 
             migrationBuilder.DropTable(
                 name: "RoleUser");
+
+            migrationBuilder.DropTable(
+                name: "ServerConfigs");
 
             migrationBuilder.DropTable(
                 name: "ServicePointServiceMapping");
@@ -706,7 +712,13 @@ namespace QCore.QM.Database.Migrations
                 name: "QueueJourneyActions");
 
             migrationBuilder.DropTable(
+                name: "ServicePoints");
+
+            migrationBuilder.DropTable(
                 name: "Roles");
+
+            migrationBuilder.DropTable(
+                name: "Users");
 
             migrationBuilder.DropTable(
                 name: "Queues");
@@ -716,12 +728,6 @@ namespace QCore.QM.Database.Migrations
 
             migrationBuilder.DropTable(
                 name: "QueueStatuses");
-
-            migrationBuilder.DropTable(
-                name: "ServicePoints");
-
-            migrationBuilder.DropTable(
-                name: "Users");
 
             migrationBuilder.DropTable(
                 name: "QueueStatusType");

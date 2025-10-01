@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20250808065534_Init")]
+    [Migration("20251001054719_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -197,6 +197,9 @@ namespace QCore.QM.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<DateTime?>("ArchivalTimeUTC")
+                        .HasColumnType("datetime");
+
                     b.Property<DateTime>("CreateTimeUTC")
                         .HasColumnType("datetime");
 
@@ -208,6 +211,9 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
+
                     b.Property<string>("QueueNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -216,16 +222,10 @@ namespace QCore.QM.Database.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ServicePointId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("ServingTimeUTC")
                         .HasColumnType("datetime");
 
                     b.Property<int>("StatusId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UserId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("WaitingTimeUTC")
@@ -237,11 +237,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.HasIndex("ServicePointId");
-
                     b.HasIndex("StatusId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Queues", (string)null);
                 });
@@ -547,6 +543,41 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("RoleClaims", (string)null);
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.ServerConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ServerConfigs", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "24H Clock Time at which queues are archived daily",
+                            Name = "Archiving Time",
+                            Value = "00:05"
+                        });
+                });
+
             modelBuilder.Entity("QCore.QM.Database.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -811,20 +842,12 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Service");
 
-                    b.HasOne("QCore.QM.Database.ServicePoint", null)
-                        .WithMany("Queues")
-                        .HasForeignKey("ServicePointId");
-
                     b.HasOne("QCore.QM.Database.QueueStatus", "Status")
                         .WithMany("Queues")
                         .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Status");
-
-                    b.HasOne("QCore.QM.Database.User", null)
-                        .WithMany("Queues")
-                        .HasForeignKey("UserId");
 
                     b.Navigation("Service");
 
@@ -1005,15 +1028,11 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.ServicePoint", b =>
                 {
                     b.Navigation("QueueJourneys");
-
-                    b.Navigation("Queues");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.User", b =>
                 {
                     b.Navigation("QueueJourneys");
-
-                    b.Navigation("Queues");
                 });
 #pragma warning restore 612, 618
         }
