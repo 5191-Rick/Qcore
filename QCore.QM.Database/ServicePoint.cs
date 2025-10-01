@@ -21,7 +21,6 @@ public partial class ServicePoint
 
     public virtual ICollection<Service> Services { get; set; } = new List<Service>();
     public virtual ICollection<Display> Displays { get; set; } = new List<Display>();
-    public virtual ICollection<Queue> Queues { get; set; } = new List<Queue>();
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>();
     public virtual Queue? ServingQueue { get; set; } = null!;
 }

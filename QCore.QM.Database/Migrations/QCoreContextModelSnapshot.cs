@@ -219,16 +219,10 @@ namespace QCore.QM.Database.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ServicePointId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("ServingTimeUTC")
                         .HasColumnType("datetime");
 
                     b.Property<int>("StatusId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UserId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("WaitingTimeUTC")
@@ -240,11 +234,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.HasIndex("ServicePointId");
-
                     b.HasIndex("StatusId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Queues", (string)null);
                 });
@@ -849,20 +839,12 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Service");
 
-                    b.HasOne("QCore.QM.Database.ServicePoint", null)
-                        .WithMany("Queues")
-                        .HasForeignKey("ServicePointId");
-
                     b.HasOne("QCore.QM.Database.QueueStatus", "Status")
                         .WithMany("Queues")
                         .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Status");
-
-                    b.HasOne("QCore.QM.Database.User", null)
-                        .WithMany("Queues")
-                        .HasForeignKey("UserId");
 
                     b.Navigation("Service");
 
@@ -1043,15 +1025,11 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.ServicePoint", b =>
                 {
                     b.Navigation("QueueJourneys");
-
-                    b.Navigation("Queues");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.User", b =>
                 {
                     b.Navigation("QueueJourneys");
-
-                    b.Navigation("Queues");
                 });
 #pragma warning restore 612, 618
         }

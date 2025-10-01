@@ -41,6 +41,5 @@ public partial class User
     public Instant CreatedTimeUTC { get; set; }
 
     public virtual ICollection<Role> Roles { get; set; } = new List<Role>();
-    public virtual ICollection<Queue> Queues { get; set; } = new List<Queue>(); 
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>(); 
 }

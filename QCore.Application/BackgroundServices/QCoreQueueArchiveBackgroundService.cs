@@ -9,7 +9,6 @@ using Microsoft.Extensions.Hosting;
 using System.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using QCore.QM.DAL.Interface;
-using QCore.QM.Database.Migrations;
 using QCore.QM.Common;
 using QCore.QM.Clock.Interface;
 using NodaTime;
