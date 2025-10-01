@@ -55,8 +55,10 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueList/{guid}")]
         [Authorize]
-        public async Task<List<QCoreQueueDto>> GetQueueList(Guid guid)
+        public async Task<List<QCoreQueueDto>> GetQueueList(Guid guid, int pageNum = 1, int pageSize = 10)
         {
+            ValidatePaginationNumbers(pageNum, pageSize);
+
             List<Queue> queueList = await _servicePointMgr.GetQueueListAsync(guid);
             var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
 
@@ -310,6 +312,16 @@ namespace QCore.Controllers
             int id = int.Parse(idClaim.Value);
 
             return await _userMgr.GetAsync(id);
+        }
+
+        [NonAction]
+        public void ValidatePaginationNumbers(int pageNum, int pageSize)
+        {
+            if (pageNum <= 0)
+                throw new ArgumentException("Page number can't be less than 1!", nameof(pageNum));
+
+            if (pageSize <= 0)
+                throw new ArgumentException("Page size can't be less than or equal to 0!", nameof(pageSize));
         }
     }
 }
