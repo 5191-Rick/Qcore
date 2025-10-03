@@ -14,6 +14,7 @@ using Microsoft.Identity.Client;
 using QCore.Infrastructure;
 using QCore.QM.DAL.Implementation;
 using EMS.API.Hubs;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,10 @@ builder.Services.AddAuthorization(
 );
 builder.Services.AddControllers();
 
+// Logger Registration
+builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
+                .ReadFrom.Configuration(builder.Configuration)
+                .ReadFrom.Services(services));
 
 builder.Services.AddSignalR(options =>
 {
@@ -66,6 +71,8 @@ builder.Services
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
+
+
 
 //builder.Services.ConfigureApplicationCookie(options =>
 //{
