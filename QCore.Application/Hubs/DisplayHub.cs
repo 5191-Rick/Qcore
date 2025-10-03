@@ -25,5 +25,10 @@ namespace EMS.API.Hubs
             //LogDebug($"({Context.ConnectionId}) disconnected to notification hub.");
             await base.OnDisconnectedAsync(exception);
         }
+
+        public async Task VideoUpdated(string videoUrl, string filename)
+        {
+            await Clients.All.VideoUpdated(videoUrl, filename);
+        }
     }
 }

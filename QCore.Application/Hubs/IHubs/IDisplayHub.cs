@@ -11,6 +11,6 @@ namespace EMS.API.Hubs.IHubs
         Task QueueTransferred(string queueNumber);
         Task QueueStored(string queueNumber);
         Task QueueReactivated(string queueNumber);
-
+        Task VideoUpdated(string videoUrl, string filename);
     }
 }   
