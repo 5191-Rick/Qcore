@@ -96,7 +96,7 @@ namespace QCore.Controllers
 
         [HttpPost("UploadVideo")]
         [Authorize]
-        [RequestSizeLimit(1000 * 1024 * 1024)]
+        [RequestSizeLimit(2000 * 1024 * 1024)]
         public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
         {
             var uploadDto = new QCoreDisplayVideoUploadDto { Files = files };

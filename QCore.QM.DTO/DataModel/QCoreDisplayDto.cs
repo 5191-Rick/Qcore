@@ -35,7 +35,7 @@ namespace QCore.QM.DTO.DataModel
     {
         public bool Success { get; set; }
         public List<QCoreDisplayVideoInfoDto> UploadedVideos { get; set; } = new();
-        public int VideoCount { get; set; }
+       
         public string? Message { get; set; }
         public string? Error { get; set; }
     }
@@ -48,8 +48,8 @@ namespace QCore.QM.DTO.DataModel
     public class QCoreDisplayVideoDeleteResultDto
     {
         public bool Success { get; set; }
-        public string Message { get; set; } 
-        public string Error { get; set; }
+        public string? Message { get; set; } 
+        public string? Error { get; set; }
     }
 
     public class QCoreDisplayCurrentVideoDto
@@ -66,7 +66,6 @@ namespace QCore.QM.DTO.DataModel
     {
         public bool Success { get; set; }
         public List<QCoreDisplayVideoInfoDto> Files { get; set; } = new();
-        public int TotalCount { get; set; }
         public int MaxVideosAllowed { get; set; }
         public bool IsAtLimit { get; set; }
         public string? Error { get; set; }
@@ -77,7 +76,6 @@ namespace QCore.QM.DTO.DataModel
         public string Filename { get; set; } = string.Empty;
         public long Size { get; set; }
         public string UploadTime { get; set; } = string.Empty;
-        public string Modified { get; set; } = string.Empty;
         public string WebPath { get; set; } = string.Empty;
         public string FullUrl { get; set; } = string.Empty;
     }

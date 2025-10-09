@@ -247,7 +247,6 @@ namespace QCore.QM.DAL.Implementation
             {
                 Success = true,
                 UploadedVideos = uploadedVideos,
-                VideoCount = uploadedVideos.Count,
                 Message = message
             };
         }
@@ -262,7 +261,6 @@ namespace QCore.QM.DAL.Implementation
                 {
                     Success = true,
                     Files = new List<QCoreDisplayVideoInfoDto>(),
-                    TotalCount = 0,
                     MaxVideosAllowed = _maxVideoFilesToKeep
                 });
             }
@@ -292,7 +290,6 @@ namespace QCore.QM.DAL.Implementation
             {
                 Success = true,
                 Files = videoFiles,
-                TotalCount = videoFiles.Count,
                 MaxVideosAllowed = _maxVideoFilesToKeep,
                 IsAtLimit = videoFiles.Count >= _maxVideoFilesToKeep
             });
@@ -536,7 +533,7 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
-        }
+        }   
 
         
 
