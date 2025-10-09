@@ -94,151 +94,65 @@ namespace QCore.Controllers
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
-       
         [HttpPost("UploadVideo")]
         [Authorize]
-        [RequestSizeLimit(1000 * 1024 * 1024)] 
-        public async Task<IActionResult> UploadVideo([Required] IFormFile file)
+        [RequestSizeLimit(1000 * 1024 * 1024)]
+        public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
         {
-            try
+            var uploadDto = new QCoreDisplayVideoUploadDto { Files = files };
+            var result = await _displayMgr.UploadVideoAsync(
+                uploadDto,
+                ValidateVideoFile,
+                GetMediaPath,
+                SanitizeFileName
+            );
+
+            // Notify all displays via SignalR
+            if (result.Success)
             {
-                
-                var validationResult = ValidateVideoFile(file);
-                if (validationResult != null)
-                {
-                    return BadRequest(validationResult);
-                }
-
-                var originalFileName = Path.GetFileNameWithoutExtension(file.FileName);
-                var extension = Path.GetExtension(file.FileName);
-                var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                var safeFileName = SanitizeFileName(originalFileName);
-                var newFileName = $"{safeFileName}_{timestamp}{extension}";
-
-               //frontend path 
-                var frontendMediaDir = GetFrontendMediaPath();
-
-                // Create directory if it doesn't exist
-                if (!Directory.Exists(frontendMediaDir))
-                {
-                    Directory.CreateDirectory(frontendMediaDir);
-                }
-
-                var filePath = Path.Combine(frontendMediaDir, newFileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                await CleanupOldFilesAsync(frontendMediaDir, 10);
-
-                // Get frontend base URL
-                var frontendBaseUrl = _configuration["FrontendBaseUrl"] ?? "http://localhost";
-                var fullUrl= $"{frontendBaseUrl}/media/display-videos/{newFileName}";
-
-                await _hubContext.Clients.All.VideoUpdated(fullUrl, newFileName);
-                // Return success response
-                return Ok(new
-                {
-                    success = true,
-                    filename = newFileName,
-                    webPath = $"/media/display-videos/{newFileName}",
-                    fullUrl = $"{frontendBaseUrl}/media/display-videos/{newFileName}",
-                    physicalPath = filePath,
-                    fileSize = file.Length,
-                    contentType = file.ContentType,
-                    uploadTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    message = "Video uploaded to frontend server successfully"
-                });
+                var videoUrls = result.UploadedVideos.Select(v => v.FullUrl).ToList();
+                await _hubContext.Clients.All.VideosUpdated(videoUrls);
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { success = false, error = $"Upload failed: {ex.Message}" });
-            }
+
+            return result;
         }
 
         [HttpDelete("DeleteVideo")]
         [Authorize]
-        public async Task<IActionResult> DeleteVideo([Required] string filename)
+        public async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideo([Required] string filename)
         {
-            try
-            {
-                if (string.IsNullOrEmpty(filename))
-                {
-                    return BadRequest(new { success = false, error = "Filename parameter required" });
-                }
-
-                // Get file path in frontend server
-                var frontendMediaDir = GetFrontendMediaPath();
-                var filePath = Path.Combine(frontendMediaDir, filename);
-
-                if (!System.IO.File.Exists(filePath))
-                {
-                    return NotFound(new { success = false, error = "File not found" });
-                }
-
-                // Delete file
-                System.IO.File.Delete(filePath);
-
-                return Ok(new { success = true, message = $"Video '{filename}' deleted successfully from frontend server" });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { success = false, error = $"Delete failed: {ex.Message}" });
-            }
+            var deleteDto = new QCoreDisplayVideoDeleteDto { Filename = filename };
+            return await _displayMgr.DeleteVideoAsync(deleteDto, GetMediaPath);
         }
+
         [HttpGet("GetCurrentVideo")]
         [Authorize]
-        public IActionResult GetCurrentVideo()
+        public async Task<QCoreDisplayCurrentVideoDto> GetCurrentVideo()
         {
-            try
-            {
-                var frontendMediaDir = GetFrontendMediaPath();
-
-                if (!Directory.Exists(frontendMediaDir))
-                    return Ok(new { success = true, hasVideo = false });
-
-                // Get the most recent video file
-                var latestFile = Directory.GetFiles(frontendMediaDir, "*.*")
-                    .Select(f => new FileInfo(f))
-                    .OrderByDescending(f => f.CreationTime)
-                    .FirstOrDefault();
-
-                if (latestFile == null)
-                    return Ok(new { success = true, hasVideo = false });
-
-                var frontendBaseUrl = _configuration["FrontendBaseUrl"] ?? "http://localhost";
-
-                return Ok(new
-                {
-                    success = true,
-                    hasVideo = true,
-                    filename = latestFile.Name,
-                    fullUrl = $"{frontendBaseUrl}/media/display-videos/{latestFile.Name}",
-                    uploadTime = latestFile.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { success = false, error = ex.Message });
-            }
+            return await _displayMgr.GetCurrentVideoAsync(GetMediaPath);
         }
 
-        private object? ValidateVideoFile(IFormFile file)
+        [HttpGet("ListVideos")]
+        [Authorize]
+        public async Task<QCoreDisplayVideoListResultDto> ListVideos()
+        {
+            return await _displayMgr.ListVideosAsync(GetMediaPath);
+        }
+
+
+        [NonAction]
+        public string? ValidateVideoFile(IFormFile file)
         {
             if (file == null || file.Length == 0)
-
-
             {
-                return new { success = false, error = "No file uploaded or file is empty" };
+                return "No file uploaded or file is empty";
             }
 
             var allowedMimeTypes = new[]
             {
-                "video/mp4", "video/webm", "video/mov", "video/avi",
-                "video/quicktime", "video/x-msvideo", "video/mpeg"
-            };
+         "video/mp4", "video/webm", "video/mov", "video/avi",
+         "video/quicktime", "video/x-msvideo", "video/mpeg"
+     };
 
             var isValidVideo = allowedMimeTypes.Any(mimeType =>
                 file.ContentType.StartsWith(mimeType, StringComparison.OrdinalIgnoreCase)) ||
@@ -246,30 +160,26 @@ namespace QCore.Controllers
 
             if (!isValidVideo)
             {
-                return new { success = false, error = "File must be a video (MP4, WebM, MOV, AVI, etc.)" };
-            }
-
-            if (file.Length > 1000 * 1024 * 1024)
-            {
-                return new { success = false, error = "File size exceeds 1GB limit" };
+                return "File must be a video (MP4, WebM, MOV, AVI, etc.)";
             }
 
             return null;
         }
 
-        private string GetFrontendMediaPath()
+        [NonAction]
+        public string GetMediaPath()
         {
-          
             var configPath = _configuration["FrontendMediaPath"];
             if (!string.IsNullOrEmpty(configPath))
             {
                 return configPath;
             }
 
-            return @"C:\inetpub\frontend\media\display-videos\";
+            return @"C:\inetpub\backend\media\display-videos\";
         }
 
-        private string SanitizeFileName(string fileName)
+        [NonAction]
+        public string SanitizeFileName(string fileName)
         {
             if (string.IsNullOrEmpty(fileName))
                 return "video";
@@ -286,39 +196,5 @@ namespace QCore.Controllers
             return string.IsNullOrEmpty(fileName) ? "video" : fileName;
         }
 
-        private async Task CleanupOldFilesAsync(string directory, int keepCount)
-        {
-            try
-            {
-                var files = Directory.GetFiles(directory, "*.*", SearchOption.TopDirectoryOnly)
-                    .Select(f => new FileInfo(f))
-                    .OrderByDescending(f => f.CreationTime)
-                    .ToArray();
-
-                if (files.Length > keepCount)
-                {
-                    var filesToDelete = files.Skip(keepCount);
-                    foreach (var file in filesToDelete)
-                    {
-                        try
-                        {
-                            file.Delete();
-                        }
-                        catch (Exception ex)
-                        {
-                           
-                            Console.WriteLine($"Failed to delete old file {file.Name}: {ex.Message}");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log error but don't fail the upload
-                Console.WriteLine($"Cleanup failed: {ex.Message}");
-            }
-        }
-
     }
 }
-

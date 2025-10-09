@@ -26,9 +26,9 @@ namespace EMS.API.Hubs
             await base.OnDisconnectedAsync(exception);
         }
 
-        public async Task VideoUpdated(string videoUrl, string filename)
+        public async Task VideosUpdated(List<string> videoUrls)
         {
-            await Clients.All.VideoUpdated(videoUrl, filename);
+            await Clients.All.VideosUpdated(videoUrls);
         }
     }
 }
