@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using System.Text.RegularExpressions;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -14,28 +17,36 @@ namespace QCore.QM.DAL.Implementation
         private readonly QCoreContext _context;
         private readonly ILogger<QCoreDisplayMgr> _logger;
         private readonly IQCoreServicePointMgr _servicePointMgr;
+        private readonly IConfiguration _configuration;
 
         private readonly int _queueNumToRetrieve = 50;
         private readonly int _missedQueueNumToRetrieve = 30;
+        private int _maxVideoFilesToKeep = 10;
 
-        public QCoreDisplayMgr(QCoreContext context, ILogger<QCoreDisplayMgr> logger, IQCoreServicePointMgr servicePointMgr)
+        public QCoreDisplayMgr(QCoreContext context, ILogger<QCoreDisplayMgr> logger,
+            IQCoreServicePointMgr servicePointMgr, IConfiguration configuration)
         {
             _context = context;
             _logger = logger;
             _servicePointMgr = servicePointMgr;
+            _configuration = configuration;
+
+            if (int.TryParse(_configuration["MaxVideoFilesToKeep"], out int maxFiles))
+            {
+                _maxVideoFilesToKeep = maxFiles;
+            }
         }
+        
 
         public async Task<Display> GetAsync(Guid guid)
         {
             var display = await RetrieveDisplay(guid);
-
             return display;
         }
 
         public async Task<Display> GetAsync(int id)
         {
             var display = await RetrieveDisplay(id);
-
             return display;
         }
 
@@ -112,27 +123,255 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<List<Queue>> GetMissedQueuesAsync(Guid displayGuid)
         {
             var display = await RetrieveDisplay(displayGuid);
-
             var mappedServices = await GetMappedServiceSet(display);
             var mappedMissedQueues = await GetMappedMissedQueuesSet(mappedServices);
 
             return mappedMissedQueues;
         }
 
-
-
         public virtual async Task<bool> DeleteAsync(Guid guid)
         {
             var display = await RetrieveDisplay(guid, asTrackable: true);
 
             display.IsDeleted = true;
-
             _context.Displays.Update(display);
             int changedRowCount = await _context.SaveChangesAsync();
 
             return changedRowCount > 0;
         }
 
+
+
+        public virtual async Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(
+     QCoreDisplayVideoUploadDto data,
+     Func<IFormFile, string?> validateFile,
+     Func<string> getMediaPath,
+     Func<string, string> sanitizeFileName)
+        {
+            if (data.Files == null || data.Files.Count == 0)
+            {
+                return new QCoreDisplayVideoUploadResultDto
+                {
+                    Success = false,
+                    Error = "No files uploaded"
+                };
+            }
+
+            var mediaDir = getMediaPath();
+
+            // Create directory if doesn't exist
+            if (!Directory.Exists(mediaDir))
+            {
+                Directory.CreateDirectory(mediaDir);
+            }
+
+            // Check if upload would exceed limit
+            var currentVideoCount = Directory.GetFiles(mediaDir, "*.*").Length;
+            var totalAfterUpload = currentVideoCount + data.Files.Count;
+
+            if (totalAfterUpload > _maxVideoFilesToKeep)
+            {
+                return new QCoreDisplayVideoUploadResultDto
+                {
+                    Success = false,
+                    Error = $"Upload would exceed maximum limit ({_maxVideoFilesToKeep}). Current: {currentVideoCount}, Attempting to upload: {data.Files.Count}"
+                };
+            }
+
+            var uploadedVideos = new List<QCoreDisplayVideoInfoDto>();
+            var errors = new List<string>();
+            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "";
+
+            // Process each file
+            foreach (var file in data.Files)
+            {
+                // Validate file
+                var validationError = validateFile(file);
+                if (validationError != null)
+                {
+                    errors.Add($"{file.FileName}: {validationError}");
+                    continue;
+                }
+
+                // Generate filename
+                var originalFileName = Path.GetFileNameWithoutExtension(file.FileName);
+                var extension = Path.GetExtension(file.FileName);
+                var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff"); // Added milliseconds for uniqueness
+                var safeFileName = sanitizeFileName(originalFileName);
+                var newFileName = $"{safeFileName}_{timestamp}{extension}";
+
+                var filePath = Path.Combine(mediaDir, newFileName);
+
+                // Save file
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                var fileInfo = new FileInfo(filePath);
+                var fullUrl = string.IsNullOrEmpty(mediaBaseUrl)
+                    ? $"/media/display-videos/{newFileName}"
+                    : $"{mediaBaseUrl}/media/display-videos/{newFileName}";
+
+                uploadedVideos.Add(new QCoreDisplayVideoInfoDto
+                {
+                    Filename = newFileName,
+                    Size = fileInfo.Length,
+                    UploadTime = fileInfo.CreationTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                    WebPath = $"/media/display-videos/{newFileName}",
+                    FullUrl = fullUrl
+                });
+
+                _logger.LogInformation("Video uploaded successfully: {FileName}", newFileName);
+            }
+
+            if (uploadedVideos.Count == 0)
+            {
+                return new QCoreDisplayVideoUploadResultDto
+                {
+                    Success = false,
+                    Error = $"No files uploaded successfully. Errors: {string.Join("; ", errors)}"
+                };
+            }
+
+            var message = uploadedVideos.Count == 1
+                ? "1 video uploaded successfully"
+                : $"{uploadedVideos.Count} videos uploaded successfully";
+
+            if (errors.Any())
+            {
+                message += $" ({errors.Count} failed: {string.Join(", ", errors)})";
+            }
+
+            return new QCoreDisplayVideoUploadResultDto
+            {
+                Success = true,
+                UploadedVideos = uploadedVideos,
+                Message = message
+            };
+        }
+
+        public virtual Task<QCoreDisplayVideoListResultDto> ListVideosAsync(Func<string> getMediaPath)
+        {
+            var mediaDir = getMediaPath();
+
+            if (!Directory.Exists(mediaDir))
+            {
+                return Task.FromResult(new QCoreDisplayVideoListResultDto
+                {
+                    Success = true,
+                    Files = new List<QCoreDisplayVideoInfoDto>(),
+                    MaxVideosAllowed = _maxVideoFilesToKeep
+                });
+            }
+
+            // Get all video files
+            var videoFiles = Directory.GetFiles(mediaDir, "*.*")
+                .Select(f => new FileInfo(f))
+                .OrderByDescending(f => f.CreationTime)
+                .Select(f => new QCoreDisplayVideoInfoDto
+                {
+                    Filename = f.Name,
+                    Size = f.Length,
+                    UploadTime = f.CreationTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                    WebPath = $"/media/display-videos/{f.Name}"
+                })
+                .ToList();
+
+            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "http://localhost";
+
+            // Add full URLs
+            foreach (var video in videoFiles)
+            {
+                video.FullUrl = $"{mediaBaseUrl}{video.WebPath}";
+            }
+
+            return Task.FromResult(new QCoreDisplayVideoListResultDto
+            {
+                Success = true,
+                Files = videoFiles,
+                MaxVideosAllowed = _maxVideoFilesToKeep,
+                IsAtLimit = videoFiles.Count >= _maxVideoFilesToKeep
+            });
+        }
+
+        public virtual async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideoAsync(
+            QCoreDisplayVideoDeleteDto data,
+            Func<string> getMediaPath)
+        {
+            if (string.IsNullOrEmpty(data.Filename))
+            {
+                return new QCoreDisplayVideoDeleteResultDto
+                {
+                    Success = false,
+                    Error = "Filename parameter required"
+                };
+            }
+
+            // Get file path in server
+            var mediaDir = getMediaPath();
+            var filePath = Path.Combine(mediaDir, data.Filename);
+
+            if (!File.Exists(filePath))
+            {
+                return new QCoreDisplayVideoDeleteResultDto
+                {
+                    Success = false,
+                    Error = "File not found"
+                };
+            }
+
+            // Delete file
+            File.Delete(filePath);
+
+            _logger.LogInformation("Video deleted successfully: {FileName}", data.Filename);
+
+            return new QCoreDisplayVideoDeleteResultDto
+            {
+                Success = true,
+                Message = $"Video '{data.Filename}' deleted successfully from server"
+            };
+        }
+
+        public virtual Task<QCoreDisplayCurrentVideoDto> GetCurrentVideoAsync(Func<string> getMediaPath)
+        {
+            var mediaDir = getMediaPath();
+
+            if (!Directory.Exists(mediaDir))
+            {
+                return Task.FromResult(new QCoreDisplayCurrentVideoDto
+                {
+                    Success = true,
+                    HasVideo = false
+                });
+            }
+
+            // Get the most recent video file
+            var latestFile = Directory.GetFiles(mediaDir, "*.*")
+                .Select(f => new FileInfo(f))
+                .OrderByDescending(f => f.CreationTime)
+                .FirstOrDefault();
+
+            if (latestFile == null)
+            {
+                return Task.FromResult(new QCoreDisplayCurrentVideoDto
+                {
+                    Success = true,
+                    HasVideo = false
+                });
+            }
+
+            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "http://localhost";
+
+            return Task.FromResult(new QCoreDisplayCurrentVideoDto
+            {
+                Success = true,
+                HasVideo = true,
+                Filename = latestFile.Name,
+                FullUrl = $"{mediaBaseUrl}/media/display-videos/{latestFile.Name}",
+                UploadTime = latestFile.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")
+            });
+        }
 
         protected virtual async Task<List<Database.ServicePoint>> RetrieveMappedServicePoints(List<Guid> mappedServicePointsGuidList)
         {
@@ -190,7 +429,7 @@ namespace QCore.QM.DAL.Implementation
             var queryString = _context.Displays
                                         .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
                                             .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
-                                                .ThenInclude(s => s.Queues)                
+                                                .ThenInclude(s => s.Queues)
                                         .AsQueryable();
 
             if (asTracking)
@@ -231,6 +470,9 @@ namespace QCore.QM.DAL.Implementation
 
             return serviceSet;
         }
+
+
+
 
         protected virtual async Task<List<Queue>> GetMappedQueuesSetFromServices(HashSet<Service> services)
         {
@@ -291,7 +533,11 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
-        }
+        }   
 
+        
+
+      
     }
 }
+

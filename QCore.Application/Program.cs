@@ -15,6 +15,7 @@ using QCore.Infrastructure;
 using QCore.QM.DAL.Implementation;
 using EMS.API.Hubs;
 using Serilog;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -181,6 +182,17 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 //app.UseHttpsRedirection();
+
+var mediaPath = builder.Configuration["FrontendMediaPath"] ?? @"C:\inetpub\backend\media\display-videos";
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mediaPath),
+    RequestPath = "/media/display-videos",
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
+    }
+});
 app.UseAuthentication();
 app.UseAuthorization();
 
