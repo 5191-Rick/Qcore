@@ -25,13 +25,14 @@ namespace QCore.Controllers
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
+        private readonly ILogger<ServicePointController> _logger;
 
         public ServicePointController(QCoreContext context, 
                                         IQCoreServicePointMgr servicePointMgr, 
                                         IQCoreUserMgr userMgr, 
                                         IMapper mapper, 
                                         IHubContext<DisplayHub, IDisplayHub> displayHub, 
-                                        IHubContext<KioskHub, IKioskHub> kioskHub )
+                                        IHubContext<KioskHub, IKioskHub> kioskHub, ILogger<ServicePointController> logger)
         {
             _context = context;
             _servicePointMgr = servicePointMgr;
@@ -39,6 +40,7 @@ namespace QCore.Controllers
             _displayHub = displayHub;
             _kioskHub = kioskHub;
             _userMgr = userMgr;
+            _logger = logger;
         }
 
         [HttpGet("Get/{guid}")]
@@ -164,17 +166,40 @@ namespace QCore.Controllers
 
         [HttpPost("CallQueue")]
         [Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody]ServicePointCallQueueDto input)
+        public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody] ServicePointCallQueueDto input)
         {
             var user = await GetContextUser();
 
-            var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid, user);
+            
+            var queueList = await _servicePointMgr.GetQueueListAsync(input.ServicePointGuid);
+            var currentQueue = queueList.FirstOrDefault(q => q.Guid == input.QueueGuid);
 
-            await UpdateKioskSignalRHubs(queue.Service);
-            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            if (currentQueue == null)
+            {
+                return BadRequest("Queue not found");
+            }
 
-            var dto = _mapper.Map<QCoreQueueDto>(queue);
-            return Ok(dto);
+            // Check if queue is already serving
+            if (currentQueue.StatusId == (int)QueueStatusEnum.Serving)
+            {
+               
+                await _displayHub.Clients.All.QueueRecalled(currentQueue.QueueNumber);
+
+              
+                var dtoRecall = _mapper.Map<QCoreQueueDto>(currentQueue);
+                return Ok(dtoRecall);
+            }
+            else
+            {
+                
+                var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid, user);
+
+                await UpdateKioskSignalRHubs(queue.Service);
+                await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+
+                var dto = _mapper.Map<QCoreQueueDto>(queue);
+                return Ok(dto);
+            }
         }
 
         [HttpPost("EndQueue")]
@@ -251,6 +276,8 @@ namespace QCore.Controllers
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
         }
+
+
 
         [NonAction]
         public int GetNumberOfWaitingQueuesInService(Service service)
