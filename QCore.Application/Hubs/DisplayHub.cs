@@ -30,5 +30,9 @@ namespace EMS.API.Hubs
         {
             await Clients.All.VideosUpdated(videoUrls);
         }
+        public async Task QueueRecalled(string queueNumber)
+        {
+            await Clients.All.QueueRecalled(queueNumber);
+        }
     }
 }
