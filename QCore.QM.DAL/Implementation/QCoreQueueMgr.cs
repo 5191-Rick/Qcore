@@ -17,7 +17,6 @@ namespace QCore.QM.DAL.Implementation
     public class QCoreQueueMgr : IQCoreQueueMgr
     {
         private readonly QCoreContext _context;
-        private readonly IMapper _mapper;
         private readonly ILogger<QCoreQueueMgr> _logger;
         private readonly INodaClock _clock;
         private readonly IQCoreQueueStatusMgr _queueStatusMgr;
@@ -26,7 +25,6 @@ namespace QCore.QM.DAL.Implementation
         {
             _context = context;
             _logger = logger;
-            _mapper = mapper;
             _clock = clock;
             _queueStatusMgr = queueStatusMgr;
         }
