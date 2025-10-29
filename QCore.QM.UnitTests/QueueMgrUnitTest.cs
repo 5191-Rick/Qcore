@@ -11,7 +11,7 @@ namespace QCore.QM.UnitTests
     {
         private readonly QCoreContext _context;
         private readonly QCoreQueueStatusMgr _queueStatusMgr;
-        private readonly QCoreQueueMgr _queueMgr;
+        private readonly QCoreQueueMgr _queueMgr; 
 
         public QueueMgrTests()
         {
@@ -27,6 +27,7 @@ namespace QCore.QM.UnitTests
 
             _queueStatusMgr = new QCoreQueueStatusMgr(_context, queueStatusLogger);
             _queueMgr = new QCoreQueueMgr(_context, _queueStatusMgr, queueLogger, mapper, clock);
+
         }
 
 
@@ -65,6 +66,32 @@ namespace QCore.QM.UnitTests
             await _context.SaveChangesAsync();
 
             return entity.Entity;
+        }
+
+
+        [Fact]
+        public async Task CallQueueAsync_WithCompletedQueue_ShouldThrowInvalidOperationException()
+        {
+            // Arrange
+            var queue = new Queue
+            {
+        
+                Status = new QueueStatus
+                {
+                    
+                    QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted
+                }
+            };
+
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1 };
+
+            // Act & Assert
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _queueMgr.CallQueueAsync(queue, user, servicePoint)
+            );
+
+            Assert.Equal("Call a completed queue is forbidden", exception.Message);
         }
 
         /*
