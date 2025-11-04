@@ -1,9 +1,10 @@
-﻿using Xunit;
+﻿using Microsoft.EntityFrameworkCore;
+using NodaTime;
+using QCore.QM.Common;
 using QCore.QM.DAL.Implementation;
 using QCore.QM.Database;
-using NodaTime;
 using QCore.QM.UnitTests.UnitTestHelper;
-using QCore.QM.Common;
+using Xunit;
 
 namespace QCore.QM.UnitTests
 {
@@ -11,7 +12,7 @@ namespace QCore.QM.UnitTests
     {
         private readonly QCoreContext _context;
         private readonly QCoreQueueStatusMgr _queueStatusMgr;
-        private readonly QCoreQueueMgr _queueMgr; 
+        private readonly QCoreQueueMgr _queueMgr;
 
         public QueueMgrTests()
         {
@@ -29,8 +30,6 @@ namespace QCore.QM.UnitTests
             _queueMgr = new QCoreQueueMgr(_context, _queueStatusMgr, queueLogger, mapper, clock);
 
         }
-
-
         private async Task<Queue> BuildNewQueueAsync()
         {
             Queue queue = new Queue
@@ -68,17 +67,16 @@ namespace QCore.QM.UnitTests
             return entity.Entity;
         }
 
-
         [Fact]
         public async Task CallQueueAsync_WithCompletedQueue_ShouldThrowInvalidOperationException()
         {
             // Arrange
             var queue = new Queue
             {
-        
+
                 Status = new QueueStatus
                 {
-                    
+
                     QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted
                 }
             };
@@ -86,12 +84,228 @@ namespace QCore.QM.UnitTests
             var user = new User { Id = 1 };
             var servicePoint = new ServicePoint { Id = 1 };
 
-            // Act & Assert
+            // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
                 () => _queueMgr.CallQueueAsync(queue, user, servicePoint)
             );
 
-            Assert.Equal("Call a completed queue is forbidden", exception.Message);
+            // Assert
+            Assert.Equal("Calling a completed queue is forbidden", exception.Message);
+        }
+
+        [Fact]
+        public async Task CallQueueAsync_WithWaitingQueue_ShouldUpdateStatusToServing()
+        {
+            // Arrange
+            var queue = await BuildNewServingQueueAsync();
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
+
+            await _context.Users.AddAsync(user);
+            await _context.ServicePoints.AddAsync(servicePoint);
+            await _context.SaveChangesAsync();
+
+            // Act
+            var result = await _queueMgr.CallQueueAsync(queue, user, servicePoint);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal((int)QueueStatusEnum.Serving, result.StatusId);
+
+            var servingQueue = await _context.Queues.FindAsync(queue.Id);
+            Assert.Equal((int)QueueStatusEnum.Serving, servingQueue?.StatusId);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueStatusTypeEnum.QueueIsServing);
+
+            Assert.NotNull(journey);
+            Assert.Equal(user.Id, journey.UserId);
+            Assert.Equal(servicePoint.Id, journey.ServicePointId);
+        }
+
+        [Fact]
+        public async Task MissedQueueAsync_WithServingQueue_ShouldUpdateStatusToMissed()
+        {
+            // Arrange
+            var queue = await BuildNewServingQueueAsync();
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
+
+            await _context.Users.AddAsync(user);
+            await _context.ServicePoints.AddAsync(servicePoint);
+            await _context.SaveChangesAsync();
+
+            // Act
+            var result = await _queueMgr.MissQueueAsync(queue, user, servicePoint);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal((int)QueueStatusEnum.Missed, result.StatusId);
+            Assert.Equal(Instant.FromUtc(2025, 4, 24, 11, 0), result.EndTimeUTC);
+
+            var missedQueue = await _context.Queues.FindAsync(queue.Id);
+            Assert.Equal((int)QueueStatusEnum.Missed, missedQueue?.StatusId);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Miss);
+
+            Assert.NotNull(journey);
+            Assert.Equal(user.Id, journey.UserId);
+            Assert.Equal(servicePoint.Id, journey.ServicePointId);
+        }
+
+        [Fact]
+        public async Task EndQueueAsync_WithCompleted_Queue_ShouldThrowInvalidOperationException()
+        {
+            // Arrange
+            var queue = new Queue
+            {
+                Status = new QueueStatus
+                {
+                    QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted
+                }
+            };
+
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1 };
+
+            // Act
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _queueMgr.EndQueueAsync(queue, user, servicePoint)
+             );
+
+            // Assert
+            Assert.Equal("Ending a completed queue is forbidden", exception.Message);
+        }
+
+        [Fact]
+        public async Task MissQueueAsync_WithCompleted_Queue_ShouldThrowInvalidOperationException()
+        {
+            // Arrange
+            var queue = new Queue
+            {
+                Status = new QueueStatus
+                {
+                    QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted
+                }
+            };
+
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1 };
+
+            // Act
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _queueMgr.MissQueueAsync(queue, user, servicePoint)
+            );
+
+            // Assert
+            Assert.Equal("Missing a completed queue is forbidden", exception.Message);
+        }
+
+        [Fact]
+        public async Task StoreQueueAsync_WithValidQueue_ShouldUpdateStatusAndCreateQueueJourney()
+        {
+            // Arrange
+            var queue = await BuildNewServingQueueAsync();
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
+
+            await _context.Users.AddAsync(user);
+            await _context.ServicePoints.AddAsync(servicePoint);
+            await _context.SaveChangesAsync();
+
+            // Act
+            var result = await _queueMgr.StoreQueueAsync(queue, user, servicePoint);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal((int)QueueStatusEnum.Stored, result.StatusId);
+            Assert.Equal(Instant.FromUtc(2025, 4, 24, 11, 0), result.EndTimeUTC);
+
+            var storedQueue = await _context.Queues.FindAsync(queue.Id);
+            Assert.Equal((int)QueueStatusEnum.Stored, storedQueue?.StatusId);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Store);
+
+            Assert.NotNull(journey);
+            Assert.Equal(user.Id, journey.UserId);
+            Assert.Equal(servicePoint.Id, journey.ServicePointId);
+        }
+
+        [Fact]
+        public async Task ReactivateQueueAsync_WithNonStoredOrMissed_Queue_ShouldThrowInvalidOperationException()
+        {
+            // Arrange
+            var queue = new Queue
+            {
+                Status = new QueueStatus
+                {
+                    QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsServing
+                }
+            };
+
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1 };
+
+            // Act
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _queueMgr.ReactivateQueueAsync(queue, user, servicePoint)
+            );
+
+            // Assert
+            Assert.Equal("Attempting to reactivea a queue that isn't stored", exception.Message);
+        }
+
+        [Fact]
+        public async Task ReactivateQueueAsync_WithStoredQueue_ShouldSetStatusToWaitingAndResetTimes()
+        {
+            // Arrange
+            var queue = await BuildNewServingQueueAsync();
+            queue.StatusId = (int)QueueStatusEnum.Stored;
+            queue.EndTimeUTC = Instant.FromUtc(2025, 4, 24, 10, 0);
+
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1, Name = "Counter1" };
+            await _context.Users.AddAsync(user);
+            await _context.ServicePoints.AddAsync(servicePoint);
+            await _context.SaveChangesAsync();
+
+            // Act
+            var result = await _queueMgr.ReactivateQueueAsync(queue, user, servicePoint);
+
+            // Assert
+            Assert.Equal((int)QueueStatusEnum.Waiting, result.StatusId);
+            Assert.NotNull(result.WaitingTimeUTC);
+            Assert.Null(result.ServingTimeUTC);
+            Assert.Null(result.EndTimeUTC);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Reactivate);
+            Assert.NotNull(journey);
+        }
+
+        [Fact]
+        public async Task TransferQueueAsync_WithSameService_ShouldThrowInvalidOperationException()
+        {
+            // Arrange
+            var queue = new Queue
+            {
+                ServiceId = 1,
+                Service = new Service { Id = 1, Name = "Enquiry" }
+            };
+
+            var toService = new Service { Id = 1, Name = "Enquiry" };
+            var user = new User { Id = 1 };
+            var servicePoint = new ServicePoint { Id = 1 };
+
+            // Act
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _queueMgr.TransferQueueAsync(queue, toService, user, servicePoint)
+            );
+
+            // Assert
+            Assert.Equal("Attempting to transfer to a service that queue is already in", exception.Message);
         }
 
         /*
@@ -187,7 +401,6 @@ namespace QCore.QM.UnitTests
             Assert.NotNull(queue.EndTimeUTC);
         }
         */
-
         public void Dispose()
         {
             _context.Database.EnsureDeleted();
