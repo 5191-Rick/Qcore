@@ -12,6 +12,10 @@ public partial class Kiosk
     public Guid Guid { get; set; }
 
     public string Name { get; set; } = null!;
+    public string Code { get; set; } = null!;
+    public bool IsEKiosk { get; set; }
+    public string IpAddress { get; set; } = null!;
+    public bool ShouldVerifyViaIpAddress { get; set; }
 
     public bool IsDeleted { get; set; } 
 

@@ -10,6 +10,9 @@ namespace QCore.QM.Mapper
         {
             CreateMap<Kiosk, QCoreKioskDto>()
                 .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.Services));
+
+            CreateMap<Kiosk, QCoreEKioskDto>()
+                .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.Services));
         }
     }
 }

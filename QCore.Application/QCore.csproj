@@ -38,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Infrastructure\Filters\" />
     <Folder Include="Logs\" />
   </ItemGroup>
 
