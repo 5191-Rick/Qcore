@@ -250,9 +250,9 @@ namespace QCore.QM.Database
                       .WithMany(p => p.Kiosks)
                       .UsingEntity(e => e.ToTable("KioskServiceMapping"));
 
-                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue("");
+                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
-                entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue("");
+                entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
             });
 

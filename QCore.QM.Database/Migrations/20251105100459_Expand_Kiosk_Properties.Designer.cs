@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251105082927_Expand_Kiosk_Properties")]
+    [Migration("20251105100459_Expand_Kiosk_Properties")]
     partial class Expand_Kiosk_Properties
     {
         /// <inheritdoc />
@@ -170,11 +170,8 @@ namespace QCore.QM.Database.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(45)
-                        .HasColumnType("nvarchar(45)")
-                        .HasDefaultValue("");
+                        .HasColumnType("nvarchar(45)");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -182,7 +179,6 @@ namespace QCore.QM.Database.Migrations
                         .HasDefaultValueSql("NEWID()");
 
                     b.Property<string>("IpAddress")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")

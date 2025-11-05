@@ -15,15 +15,13 @@ namespace QCore.QM.Database.Migrations
                 table: "Kiosks",
                 type: "nvarchar(45)",
                 maxLength: 45,
-                nullable: false,
-                defaultValue: "");
+                nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "IpAddress",
                 table: "Kiosks",
                 type: "nvarchar(max)",
-                nullable: false,
-                defaultValue: "");
+                nullable: true);
 
             migrationBuilder.AddColumn<bool>(
                 name: "IsEKiosk",

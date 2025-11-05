@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using System.Net;
+using System.Text.RegularExpressions;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -56,6 +59,10 @@ namespace QCore.QM.DAL.Implementation
                 Name = data.Name.Trim(),
                 IsDeleted = false,
                 Services = servicePointList,
+                IsEKiosk = data.IsEKiosk,
+                Code = data.Code?.Trim(),
+                IpAddress = data.IpAddress?.Trim(),
+                ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress,
             };
             await ValidateKioskBeforeUpdateInsert(newKiosk);
 
@@ -70,8 +77,11 @@ namespace QCore.QM.DAL.Implementation
             var kiosk = await RetrieveKioskAsync(data.Guid, asTrackable: true);
 
             kiosk.Name = data.Name.Trim();
-
             kiosk.Services = await RetrieveMappedServices(data.MappedServicesGuidList);
+            kiosk.ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress;
+            kiosk.IpAddress = data.IpAddress?.Trim();
+            kiosk.Code = data.Code?.Trim();
+            kiosk.IsEKiosk = data.IsEKiosk;
 
             await ValidateKioskBeforeUpdateInsert(kiosk);
 
@@ -156,6 +166,42 @@ namespace QCore.QM.DAL.Implementation
             {
                 var errorMsg = $"Duplicate name found in database for kiosk: {kiosk.Name}!";
                 throw new ArgumentException(errorMsg, nameof(kiosk));
+            }
+
+            if (!kiosk.Code.IsNullOrEmpty()) {
+                //Try to find duplicate code in the system if not null/empty
+                bool duplicateCodeFound = await _context.Kiosks.AnyAsync(k => k.Code == kiosk.Code &&
+                                                                                    !k.IsDeleted &&
+                                                                                    k.Guid != kiosk.Guid);
+                if (duplicateCodeFound)
+                {
+                    var errorMsg = $"Duplicate code found in database for kiosk: {kiosk.Code}!";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+            }
+
+
+            //Validate IP addresses if not null/empty 
+            if (kiosk.ShouldVerifyViaIpAddress)
+            {
+                if (kiosk.IpAddress.IsNullOrEmpty())
+                {
+                    var errorMsg = $"Kiosk must contain an IP address for validation!";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+
+                IPAddress? output = null;
+                if(!IPAddress.TryParse(kiosk.IpAddress, out output))
+                {
+                    var errorMsg = $"Failed to parse IP address: {kiosk.IpAddress}";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+                
+                kiosk.IpAddress = kiosk.IpAddress?.Trim();
+            }
+            else
+            {
+                kiosk.IpAddress = null;
             }
         }
 

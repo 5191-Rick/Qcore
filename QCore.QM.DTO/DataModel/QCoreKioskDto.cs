@@ -12,9 +12,9 @@ namespace QCore.QM.DTO.DataModel
 
         public string Name { get; set; } = null!;
         public List<QCoreServiceCompactForKioskDto> MappedServices { get; set; } = null!;
-        public string Code { get; set; } = null!;
+        public string? Code { get; set; } = null!;
         public bool IsEKiosk { get; set; }
-        public string IpAddress { get; set; } = null!;
+        public string? IpAddress { get; set; } = null!;
         public bool ShouldVerifyViaIpAddress { get; set; }
     }
 
@@ -35,9 +35,9 @@ namespace QCore.QM.DTO.DataModel
     {
         public string Name { get; set; } = null!;
         public List<Guid> MappedServicesGuidList { get; set; } = null!;
-        public string Code { get; set; } = null!;
+        public string? Code { get; set; } = null!;
         public bool IsEKiosk { get; set; }
-        public string IpAddress { get; set; } = null!;
+        public string? IpAddress { get; set; } = null!;
         public bool ShouldVerifyViaIpAddress { get; set; }
     }
     public class QCoreKioskEditDto
@@ -45,9 +45,9 @@ namespace QCore.QM.DTO.DataModel
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
         public List<Guid> MappedServicesGuidList { get; set; } = null!;
-        public string Code { get; set; } = null!;
+        public string? Code { get; set; } = null!;
         public bool IsEKiosk { get; set; }
-        public string IpAddress { get; set; } = null!;
+        public string? IpAddress { get; set; } = null!;
         public bool ShouldVerifyViaIpAddress { get; set; }
     }
 
