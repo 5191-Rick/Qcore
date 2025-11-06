@@ -18,6 +18,7 @@ using Serilog;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using QCore.Infrastructure.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 

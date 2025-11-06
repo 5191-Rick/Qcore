@@ -3,8 +3,10 @@ using EMS.API.Hubs;
 using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -37,40 +39,36 @@ namespace QCore.Controllers
             _kioskHub = kioskHub;
         }
 
-        [HttpGet("Get/{guid}")]
-        public async Task<QCoreEKioskDto> Get(Guid guid)
+        [HttpGet("Get")]
+        [EKioskActionFilter]
+        public async Task<QCoreEKioskDto> Get()
         {
-            Kiosk kiosk = await _kioskMgr.GetAsync(guid);
+            var kiosk = await GetEKioskViaCodeAsync();
+
             var dto = _mapper.Map<QCoreEKioskDto>(kiosk);
 
             return dto;
         }
 
-        /*
-        [HttpGet("Get/{guid}")]
-        public async Task<QCoreKioskDto> Get(Guid guid)
-        {
-            Kiosk kiosk = await _kioskMgr.GetAsync(guid);
-            var dto = _mapper.Map<QCoreKioskDto>(kiosk);
-
-            return dto;
-        }
-
         [HttpGet("GetServiceList/{guid}")]
-        [Authorize]
-        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList(Guid guid)
+        [EKioskActionFilter]
+        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
         {
-            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(guid);
+            var kiosk = await GetEKioskViaCodeAsync();
+
+            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
 
             return dto;
         }
 
         [HttpPost("CreateQueue")]
-        [Authorize]
-        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]KioskCreateQueueDto input)
+        [EKioskActionFilter]
+        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
         {
-            var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid);
+            var kiosk = await GetEKioskViaCodeAsync();
+
+            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
             if (queue == null)
             {
@@ -85,6 +83,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueuePosition/{queueNumber}")]
+        [EKioskActionFilter]
         public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
         {
             try
@@ -103,6 +102,15 @@ namespace QCore.Controllers
         }
 
         [NonAction]
+        public async Task<Kiosk> GetEKioskViaCodeAsync()
+        {
+            var code = HttpContext.Items["eKioskCode"]?.ToString() ?? "";
+            Kiosk kiosk = await _kioskMgr.GetEKioskViaCode(code);
+
+            return kiosk;
+        }
+
+        [NonAction]
         public int GetNumberOfWaitingQueuesInService(Service service)
         {
             int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
@@ -116,7 +124,6 @@ namespace QCore.Controllers
             await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
                                                                  GetNumberOfWaitingQueuesInService(service));
         }
-        */
     }
 }
 

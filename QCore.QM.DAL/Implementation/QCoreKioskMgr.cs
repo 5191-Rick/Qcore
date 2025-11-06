@@ -41,6 +41,23 @@ namespace QCore.QM.DAL.Implementation
             return kiosk;
         }
 
+        public async Task<Kiosk> GetEKioskViaCode(string code)
+        {
+            var kiosk = await _context.Kiosks
+                                        .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Queues)                 
+                                        .Where(k => k.IsEKiosk && k.Code != null && k.Code != "")
+                                        .SingleOrDefaultAsync(k => k.Code == code);
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find eKiosk with code of {code} ";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
+
+            return kiosk;
+        }
+
         public async Task<List<Kiosk>> GetListAsync()
         {
             return await _context.Kiosks
@@ -215,6 +232,7 @@ namespace QCore.QM.DAL.Implementation
             return await RetrieveKioskHelper(null, id, throwIfDeleted, asTrackable);
         }
 
+
         protected virtual async Task<Kiosk> RetrieveKioskHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
             if (guid == null && id == null)
@@ -230,7 +248,8 @@ namespace QCore.QM.DAL.Implementation
             if (asTracking)
                 queryString = queryString.AsTracking();
 
-            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || 
+                                                                    s.Id == id);
 
 
             if(kiosk == null)
