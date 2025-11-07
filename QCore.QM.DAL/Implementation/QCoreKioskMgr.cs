@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using System.Net;
+using System.Text.RegularExpressions;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -38,6 +41,23 @@ namespace QCore.QM.DAL.Implementation
             return kiosk;
         }
 
+        public async Task<Kiosk> GetEKioskViaCode(string code)
+        {
+            var kiosk = await _context.Kiosks
+                                        .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Queues)                 
+                                        .Where(k => k.IsEKiosk && k.Code != null && k.Code != "")
+                                        .SingleOrDefaultAsync(k => k.Code == code);
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find eKiosk with code of {code} ";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
+
+            return kiosk;
+        }
+
         public async Task<List<Kiosk>> GetListAsync()
         {
             return await _context.Kiosks
@@ -56,6 +76,10 @@ namespace QCore.QM.DAL.Implementation
                 Name = data.Name.Trim(),
                 IsDeleted = false,
                 Services = servicePointList,
+                IsEKiosk = data.IsEKiosk,
+                Code = data.Code?.Trim(),
+                IpAddress = data.IpAddress?.Trim(),
+                ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress,
             };
             await ValidateKioskBeforeUpdateInsert(newKiosk);
 
@@ -70,8 +94,11 @@ namespace QCore.QM.DAL.Implementation
             var kiosk = await RetrieveKioskAsync(data.Guid, asTrackable: true);
 
             kiosk.Name = data.Name.Trim();
-
             kiosk.Services = await RetrieveMappedServices(data.MappedServicesGuidList);
+            kiosk.ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress;
+            kiosk.IpAddress = data.IpAddress?.Trim();
+            kiosk.Code = data.Code?.Trim();
+            kiosk.IsEKiosk = data.IsEKiosk;
 
             await ValidateKioskBeforeUpdateInsert(kiosk);
 
@@ -157,6 +184,42 @@ namespace QCore.QM.DAL.Implementation
                 var errorMsg = $"Duplicate name found in database for kiosk: {kiosk.Name}!";
                 throw new ArgumentException(errorMsg, nameof(kiosk));
             }
+
+            if (!kiosk.Code.IsNullOrEmpty()) {
+                //Try to find duplicate code in the system if not null/empty
+                bool duplicateCodeFound = await _context.Kiosks.AnyAsync(k => k.Code == kiosk.Code &&
+                                                                                    !k.IsDeleted &&
+                                                                                    k.Guid != kiosk.Guid);
+                if (duplicateCodeFound)
+                {
+                    var errorMsg = $"Duplicate code found in database for kiosk: {kiosk.Code}!";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+            }
+
+
+            //Validate IP addresses if not null/empty 
+            if (kiosk.ShouldVerifyViaIpAddress)
+            {
+                if (kiosk.IpAddress.IsNullOrEmpty())
+                {
+                    var errorMsg = $"Kiosk must contain an IP address for validation!";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+
+                IPAddress? output = null;
+                if(!IPAddress.TryParse(kiosk.IpAddress, out output))
+                {
+                    var errorMsg = $"Failed to parse IP address: {kiosk.IpAddress}";
+                    throw new ArgumentException(errorMsg, nameof(kiosk));
+                }
+                
+                kiosk.IpAddress = kiosk.IpAddress?.Trim();
+            }
+            else
+            {
+                kiosk.IpAddress = null;
+            }
         }
 
         protected virtual async Task<Kiosk> RetrieveKioskAsync(Guid guid, bool throwIfDeleted = true, bool asTrackable = false)
@@ -168,6 +231,7 @@ namespace QCore.QM.DAL.Implementation
         {
             return await RetrieveKioskHelper(null, id, throwIfDeleted, asTrackable);
         }
+
 
         protected virtual async Task<Kiosk> RetrieveKioskHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
@@ -184,7 +248,8 @@ namespace QCore.QM.DAL.Implementation
             if (asTracking)
                 queryString = queryString.AsTracking();
 
-            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
+            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || 
+                                                                    s.Id == id);
 
 
             if(kiosk == null)

@@ -13,6 +13,8 @@ namespace QCore.QM.Database
     {
 
         private readonly int maxKeyLength = 100;
+        private readonly int maxCodeLength = 10;
+        private readonly int maxIpAddressLength = 45; //Ipv4 mapped IPv6
 
         public QCoreContext(DbContextOptions<QCoreContext> options) : base(options)
         {
@@ -247,6 +249,11 @@ namespace QCore.QM.Database
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.Kiosks)
                       .UsingEntity(e => e.ToTable("KioskServiceMapping"));
+
+                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
+                entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
+                entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
+                entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
             });
 
             modelBuilder.Entity<ServerConfig>(entity =>

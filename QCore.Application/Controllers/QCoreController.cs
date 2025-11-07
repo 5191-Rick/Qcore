@@ -40,6 +40,13 @@ namespace QCore.Controllers
             return IQCoreEngine.Version();
         }
 
+        [HttpGet("GetUserIp")]
+        [AllowAnonymous]
+        public string? GetUserIp()
+        {
+            return Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unable to retrieve IP address";
+        }
+
         [HttpGet("UserContext")]
         [Authorize]
         public async Task<ActionResult<UserContextDto>> GetUserContext()

@@ -16,6 +16,9 @@ using QCore.QM.DAL.Implementation;
 using EMS.API.Hubs;
 using Serilog;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using QCore.Infrastructure.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -136,6 +139,27 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    // Configure a Fixed Window limiter
+    options.AddFixedWindowLimiter("EKioskRequestViaQrLimiter", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 10;                     
+        limiterOptions.Window = TimeSpan.FromMinutes(1);    
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 0;                      
+    });
+
+    // Custom response when the limit is exceeded
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsync(
+            "{\"error\": \"Rate limit exceeded. Try again later.\"}", token);
+    };
+});
+
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -182,6 +206,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 //app.UseHttpsRedirection();
+
+app.UseRateLimiter();
+
 
 var mediaPath = builder.Configuration["FrontendMediaPath"] ?? @"C:\inetpub\backend\media\display-videos";
 app.UseStaticFiles(new StaticFileOptions

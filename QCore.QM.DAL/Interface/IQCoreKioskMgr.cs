@@ -8,6 +8,7 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Kiosk>> GetListAsync();
         public Task<Kiosk> GetAsync(int id);
         public Task<Kiosk> GetAsync(Guid guid);
+        public Task<Kiosk> GetEKioskViaCode(string code);
         public Task<Kiosk> CreateAsync(QCoreKioskCreateDto data);
         public Task<Kiosk> EditAsync(QCoreKioskEditDto data);
         public Task<bool> DeleteAsync(Guid guid);
