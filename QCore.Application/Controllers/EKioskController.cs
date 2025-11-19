@@ -54,7 +54,7 @@ namespace QCore.Controllers
             return dto;
         }
 
-        [HttpGet("GetServiceList/{guid}")]
+        [HttpGet("GetServiceList/")]
         [EKioskActionFilter]
         public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
         {
@@ -74,13 +74,13 @@ namespace QCore.Controllers
             var kiosk = await GetEKioskViaCodeAsync();
             var totpHelper = new TOTPHelper(_clock);
 
-            if (!totpHelper.ValidateTOTP(kiosk.Code, input.Totp))
+            if (!totpHelper.ValidateTOTP(kiosk.SecretKey, input.Totp))
             {
                 return Unauthorized(new { message = "Invalid or expired TOTP" });
             }
 
 
-
+           
             var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
             if (queue == null)

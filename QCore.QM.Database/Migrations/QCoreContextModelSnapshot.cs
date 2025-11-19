@@ -191,6 +191,12 @@ namespace QCore.QM.Database.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("SecretKey")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<bool>("ShouldVerifyViaIpAddress")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
