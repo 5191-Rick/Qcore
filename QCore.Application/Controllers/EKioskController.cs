@@ -7,11 +7,13 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using QCore.Infrastructure.Filters;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.Helpers;
 using System.Buffers.Text;
 
 namespace QCore.Controllers
@@ -25,18 +27,20 @@ namespace QCore.Controllers
 
         private readonly IQCoreKioskMgr _kioskMgr;
         private readonly IMapper _mapper;
-
+        private readonly INodaClock _clock;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public EKioskController(QCoreContext context, 
                                         IQCoreKioskMgr kioskMgr, 
                                         IMapper mapper,
-                                        IHubContext<KioskHub, IKioskHub> kioskHub )
+                                        IHubContext<KioskHub,IKioskHub> kioskHub,
+                                        INodaClock clock)
         {
             _context = context;
             _kioskMgr = kioskMgr;
             _mapper = mapper;
             _kioskHub = kioskHub;
+            _clock = clock;
         }
 
         [HttpGet("Get")]
@@ -64,9 +68,18 @@ namespace QCore.Controllers
 
         [HttpPost("CreateQueue")]
         [EKioskActionFilter]
+        [EnableRateLimiting("fixed")]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
         {
             var kiosk = await GetEKioskViaCodeAsync();
+            var totpHelper = new TOTPHelper(_clock);
+
+            if (!totpHelper.ValidateTOTP(kiosk.Code, input.Totp))
+            {
+                return Unauthorized(new { message = "Invalid or expired TOTP" });
+            }
+
+
 
             var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
