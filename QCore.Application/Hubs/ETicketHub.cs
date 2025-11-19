@@ -1,0 +1,17 @@
+﻿using EMS.API.Hubs.IHubs;
+using Microsoft.AspNetCore.SignalR;
+namespace EMS.API.Hubs
+{
+    public class ETicketHub : Hub<IETicketHub>
+    {
+        public async Task QueueStatusChanged(string queueGuid)
+        {
+            await Clients.Group(queueGuid).QueueStatusChanged(queueGuid);
+        }
+
+        public async Task AddToGroup(string queueGuid)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, queueGuid);
+        }
+    }
+}

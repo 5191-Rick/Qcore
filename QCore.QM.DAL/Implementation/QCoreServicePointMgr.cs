@@ -513,10 +513,16 @@ namespace QCore.QM.DAL.Implementation
                 )
             );
 
-            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
+            await _context.Entry(servicePoint).Collection(sp => sp.Services)
+                                                .Query()
+                                                .Where(s => !s.IsDeleted)
+                                                .LoadAsync();
             foreach (var service in servicePoint.Services)
             {
-                await _context.Entry(service).Collection(sp => sp.Queues).LoadAsync();
+                await _context.Entry(service).Collection(sp => sp.Queues)
+                                                .Query()
+                                                .Where(q => !q.IsArchived)
+                                                .LoadAsync();
 
                 _context.Entry(service).State = EntityState.Detached;
             }

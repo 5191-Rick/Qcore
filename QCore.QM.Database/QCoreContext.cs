@@ -254,6 +254,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
                 entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
+                entity.Property(e => e.SecretKey).HasDefaultValueSql("NEWID()");
             });
 
             modelBuilder.Entity<ServerConfig>(entity =>

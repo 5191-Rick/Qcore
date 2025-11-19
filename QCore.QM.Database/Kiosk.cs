@@ -16,6 +16,7 @@ public partial class Kiosk
     public bool IsEKiosk { get; set; }
     public string? IpAddress { get; set; } = null!;
     public bool ShouldVerifyViaIpAddress { get; set; }
+    public string SecretKey { get; set; } = null!;
 
     public bool IsDeleted { get; set; } 
 
