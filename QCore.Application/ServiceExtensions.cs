@@ -36,6 +36,7 @@ namespace QCore
             services.AddScoped<IQCoreUserMgr, QCoreUserMgr>();
             services.AddScoped<IQCoreServerConfigMgr, QCoreServerConfigMgr>();
             services.AddScoped<INodaClock, NodaClock>();
+            services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
 
             services.AddAutoMapper(typeof(QueueProfile));
             services.AddAutoMapper(typeof(DisplayProfile));
