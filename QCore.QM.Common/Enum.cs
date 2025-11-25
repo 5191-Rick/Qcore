@@ -40,7 +40,7 @@ namespace QCore.QM.Common
         ArchivingTime = 1
     }
 
-    public enum WebActivityTypeEnum
+    public enum AuditTypeEnum
     {
         Login = 1,
         Access = 2,
@@ -52,10 +52,14 @@ namespace QCore.QM.Common
     public enum ModuleEnum
     {
         Login = 1,
-        Kiosk = 2,
-        EKiosk = 3,
-        AKiosk = 4,
-        ServicePoint = 5,
-        Configuration = 6,
+        ServicePoint = 2,
+        Configuration = 3,
+    }
+
+    public enum KioskTypeEnum
+    {
+        PhysicalKiosk = 1,
+        EKiosk = 2,
+        AndroidMachineKiosk = 3,
     }
 }

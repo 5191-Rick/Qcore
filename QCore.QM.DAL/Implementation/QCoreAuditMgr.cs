@@ -33,7 +33,7 @@ namespace QCore.QM.DAL.Implementation
             _configuration = configuration;
         }
 
-        public async Task<AuditDto> RecordActivityAudit(string description, WebActivityTypeEnum webActivityTypeEnum, ModuleEnum moduleEnum)
+        public async Task<AuditDto> RecordActivityAudit(string description, AuditTypeEnum webActivityTypeEnum, ModuleEnum moduleEnum)
         {
             throw new NotImplementedException();
         }
