@@ -68,7 +68,11 @@ namespace QCore.QM.DTO.DataModel
 
     public class QCoreKioskSecretKeyResponseDto
     {
-        public Guid SecretKey { get; set; }
+        public string SecretKey { get; set; }
     }
 
+    public class QCoreEKioskGenerateJwtDto
+    {
+        public int Totp { get; set; }
+    }
 }

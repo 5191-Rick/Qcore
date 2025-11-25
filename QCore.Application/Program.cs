@@ -19,6 +19,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using QCore.Infrastructure.Filters;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -189,6 +190,9 @@ builder.Services.AddSwaggerGen(c =>
             new List<string>()
           }
         });
+
+    c.OperationFilter<EKioskCodeFilter>();
+    c.OperationFilter<EKioskActionFilter>();
 });
 
 
