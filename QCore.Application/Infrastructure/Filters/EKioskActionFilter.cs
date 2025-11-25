@@ -37,7 +37,6 @@ namespace QCore.Infrastructure.Filters
                 Name = HeaderName,
                 In = ParameterLocation.Header,
                 Required = true, // set to false if this is optional
-                Schema = new OpenApiSchema { Type = "String" }
             });
 
         }
