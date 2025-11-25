@@ -92,7 +92,7 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Kiosk> EditAsync(QCoreKioskEditDto data)
         {
             var kiosk = await RetrieveKioskAsync(data.Guid, asTrackable: true);
-
+                
             kiosk.Name = data.Name.Trim();
             kiosk.Services = await RetrieveMappedServices(data.MappedServicesGuidList);
             kiosk.ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress;
@@ -306,6 +306,34 @@ namespace QCore.QM.DAL.Implementation
             };
         }
 
+
+       public async Task<Guid> GetSecretKeyByCodeAsync(string code)
+{
+    if (string.IsNullOrWhiteSpace(code))
+    {
+        throw new ArgumentException("Code cannot be null or empty", nameof(code));
+    }
+
+    var kiosk = await _context.Kiosks
+        .Where(k => !k.IsDeleted && k.Code == code)
+        .FirstOrDefaultAsync();
+
+    if (kiosk == null)
+    {
+        var errorMsg = $"Unable to find kiosk with code: {code}";
+        throw new ArgumentException(errorMsg, nameof(code));
+    }
+
+    // Convert string SecretKey to Guid
+    if (Guid.TryParse(kiosk.SecretKey, out Guid secretKeyGuid))
+    {
+        return secretKeyGuid;
+    }
+    else
+    {
+        throw new InvalidOperationException($"SecretKey for kiosk with code {code} is not a valid GUID");
+    }
+}
 
         protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
         {

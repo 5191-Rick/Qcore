@@ -114,6 +114,29 @@ namespace QCore.Controllers
             }
         }
 
+        [HttpGet("GetSecretKey/{code}")]
+   
+        public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey(string code)
+        {
+            try
+            {
+                var secretKey = await _kioskMgr.GetSecretKeyByCodeAsync(code);
+
+                return Ok(new QCoreKioskSecretKeyResponseDto
+                {
+                    SecretKey = secretKey
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while retrieving the secret key" });
+            }
+        }
+
         [NonAction]
         public async Task<Kiosk> GetEKioskViaCodeAsync()
         {
