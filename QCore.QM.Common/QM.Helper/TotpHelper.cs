@@ -12,16 +12,14 @@ namespace QCore.QM.Helpers
     public class TOTPHelper
     {
         private readonly INodaClock _clock;
-
     
         private const int StepSeconds =120;
-        private const int TotpLength = 6; 
+        private const int TotpLength = 9; 
 
         public TOTPHelper(INodaClock clock)
         {
             _clock = clock;
         }
-
      
         public string GenerateTOTP(string secretKey)
         {

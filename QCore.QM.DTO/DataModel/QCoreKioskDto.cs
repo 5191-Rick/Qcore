@@ -60,4 +60,19 @@ namespace QCore.QM.DTO.DataModel
         public DateTime RegisteredAt { get; set; }
     }
 
+    public class QCoreKioskSecretKeyDto
+    {
+        public string Code { get; set; } = null!;
+      
+    }
+
+    public class QCoreKioskSecretKeyResponseDto
+    {
+        public string SecretKey { get; set; }
+    }
+
+    public class QCoreEKioskGenerateJwtDto
+    {
+        public int Totp { get; set; }
+    }
 }

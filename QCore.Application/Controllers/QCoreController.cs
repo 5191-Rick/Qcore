@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.Identity;
+using System.Security.Claims;
 
 namespace QCore.Controllers
 {
@@ -13,22 +14,15 @@ namespace QCore.Controllers
     [ApiController]
     public class QCoreController : ControllerBase
     {
-        private readonly QCoreContext _context;
         private readonly IQCoreUserMgr _userMgr;
-        private readonly IQCoreQueueMgr _queueMgr;
-        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly ILogger<QCoreController> _logger;
+        private readonly IJwtTokenMgr _jwtTokenMgr;
        
-
-
-        public QCoreController(QCoreContext context, IQCoreQueueMgr queueMgr, IHubContext<DisplayHub, IDisplayHub> displayHub, IQCoreUserMgr userMgr, ILogger<QCoreController> logger)
+        public QCoreController(IQCoreUserMgr userMgr, ILogger<QCoreController> logger, IJwtTokenMgr jwtTokenMgr)
         {
-            _context = context;
-            _queueMgr = queueMgr;
-            _displayHub = displayHub;
             _logger = logger;
             _userMgr = userMgr;
-            _context = context;
+            _jwtTokenMgr = jwtTokenMgr;
         }
 
         [HttpGet("GetVersion")]
@@ -46,6 +40,27 @@ namespace QCore.Controllers
         {
             return Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unable to retrieve IP address";
         }
+
+        [HttpPost("CreateJwtToken")]
+        [AllowAnonymous]
+        public async Task<string> CreateJwtToken()
+        {
+            List<Tuple<string,string>> claims = new List<Tuple<string,string>>();
+            claims.Add(Tuple.Create(ClaimTypes.Sid, "1"));
+            claims.Add(Tuple.Create(ClaimTypes.Name, "Kiosk Name"));
+
+            var jwt = await _jwtTokenMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromSeconds(10));
+            return jwt;
+        }
+
+        [HttpPost("ValidateJwtToken")]
+        [AllowAnonymous]
+        public async Task<bool> ValidateJwtToken(string token)
+        {
+            var retrievedClaims = await _jwtTokenMgr.VerifyJwtTokenAsync(token);
+            return true;
+        }
+
 
         [HttpGet("UserContext")]
         [Authorize]

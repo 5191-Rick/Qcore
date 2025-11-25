@@ -16,6 +16,8 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Service>> GetServiceListAsync(Guid guid);
         Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
 
+        Task<Guid> GetSecretKeyByCodeAsync(string code);
+
         Task<QCoreQueuePositionDto> GetQueuePositionAsync(string queueNumber);
     }
 }

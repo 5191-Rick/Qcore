@@ -2,6 +2,7 @@
 using EMS.API.Hubs;
 using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,6 +15,7 @@ using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
 using QCore.QM.Helpers;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Buffers.Text;
 
 namespace QCore.Controllers
@@ -26,17 +28,20 @@ namespace QCore.Controllers
         private readonly QCoreContext _context;
 
         private readonly IQCoreKioskMgr _kioskMgr;
+        private readonly IJwtTokenMgr _jwtMgr;
         private readonly IMapper _mapper;
         private readonly INodaClock _clock;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public EKioskController(QCoreContext context, 
+                                        IJwtTokenMgr jwtMgr,
                                         IQCoreKioskMgr kioskMgr, 
                                         IMapper mapper,
                                         IHubContext<KioskHub,IKioskHub> kioskHub,
                                         INodaClock clock)
         {
             _context = context;
+            _jwtMgr = jwtMgr;
             _kioskMgr = kioskMgr;
             _mapper = mapper;
             _kioskHub = kioskHub;
@@ -45,9 +50,10 @@ namespace QCore.Controllers
 
         [HttpGet("Get")]
         [EKioskActionFilter]
+        [EKioskActionEnableSwagger]
         public async Task<QCoreEKioskDto> Get()
         {
-            var kiosk = await GetEKioskViaCodeAsync();
+            var kiosk = await GetEKioskViaHeaderAsync();
 
             var dto = _mapper.Map<QCoreEKioskDto>(kiosk);
 
@@ -56,9 +62,10 @@ namespace QCore.Controllers
 
         [HttpGet("GetServiceList/")]
         [EKioskActionFilter]
+        [EKioskActionEnableSwagger]
         public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
         {
-            var kiosk = await GetEKioskViaCodeAsync();
+            var kiosk = await GetEKioskViaHeaderAsync();
 
             List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
@@ -68,19 +75,13 @@ namespace QCore.Controllers
 
         [HttpPost("CreateQueue")]
         [EKioskActionFilter]
+        [EKioskActionEnableSwagger]
         [EnableRateLimiting("fixed")]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
         {
-            var kiosk = await GetEKioskViaCodeAsync();
+            var kiosk = await GetEKioskViaHeaderAsync();
             var totpHelper = new TOTPHelper(_clock);
 
-            if (!totpHelper.ValidateTOTP(kiosk.SecretKey, input.Totp))
-            {
-                return Unauthorized(new { message = "Invalid or expired TOTP" });
-            }
-
-
-           
             var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
             if (queue == null)
@@ -97,6 +98,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueuePosition/{queueNumber}")]
         [EKioskActionFilter]
+        [EKioskActionEnableSwagger]
         public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
         {
             try
@@ -114,11 +116,80 @@ namespace QCore.Controllers
             }
         }
 
-        [NonAction]
-        public async Task<Kiosk> GetEKioskViaCodeAsync()
+        [HttpGet("GetSecretKey")]
+        [EKioskCodeFilter]
+        [EKioskCodeEnableSwagger]
+        public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey()
         {
-            var code = HttpContext.Items["eKioskCode"]?.ToString() ?? "";
-            Kiosk kiosk = await _kioskMgr.GetEKioskViaCode(code);
+            try
+            {
+                var kiosk = await GetEKioskViaHeaderAsync();
+
+                var secretKey = kiosk.SecretKey.ToString();
+
+                return Ok(new QCoreKioskSecretKeyResponseDto
+                {
+                    SecretKey = secretKey
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while retrieving the secret key" });
+            }
+        }
+
+        [HttpPost("GenerateJwtToken")]
+        [EKioskCodeFilter]
+        [EKioskCodeEnableSwagger]
+        public async Task<ActionResult<String>> GenerateJwtToken(QCoreEKioskGenerateJwtDto dto)
+        {
+            var kiosk = await GetEKioskViaHeaderAsync();
+
+            TOTPHelper totp = new TOTPHelper(_clock);
+
+            if(!totp.ValidateTOTP(kiosk.SecretKey, dto.Totp.ToString()))
+            {
+                return BadRequest("Invalid Totp value"); 
+            }
+
+            var claims = new List<Tuple<string, string>>();
+
+            claims.Add(Tuple.Create("KioskId", kiosk.Id.ToString()));
+
+            var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromMinutes(30));
+
+            return jwtStr;
+        }
+
+        #if DEBUG
+        [HttpPost("DevGenerateTotp")]
+        [EKioskCodeFilter]
+        [EKioskCodeEnableSwagger]
+        public async Task<ActionResult<String>> DevGenerateTotp()
+        {
+            //This function should only be for dev purposes
+            var kiosk = await GetEKioskViaHeaderAsync();
+
+            TOTPHelper totp = new TOTPHelper(_clock);
+
+            return totp.GenerateTOTP(kiosk.SecretKey);
+        }
+        #endif
+
+
+        [NonAction]
+        public async Task<Kiosk> GetEKioskViaHeaderAsync()
+        {
+            var kiosk = HttpContext.Items["eKiosk"] as Kiosk;
+
+            if (kiosk == null)
+            {
+                throw new ArgumentException("Invalid EKiosk");
+            }
 
             return kiosk;
         }

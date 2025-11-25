@@ -19,6 +19,5 @@
         /// The GUID of the service to create queue for.
         /// </summary>
         public required Guid ServiceGuid { get; init; }
-        public string Totp { get; set; } = null!;
     }
 }
