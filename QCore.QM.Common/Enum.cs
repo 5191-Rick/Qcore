@@ -39,19 +39,23 @@ namespace QCore.QM.Common
     {
         ArchivingTime = 1
     }
+
     public enum WebActivityTypeEnum
     {
         Login = 1,
-        Create = 2,
-        Modify = 3,
-        Delete = 4,
+        Access = 2,
+        Create = 3,
+        Modify = 4,
+        Delete = 5,
     }
 
     public enum ModuleEnum
     {
-        Kiosk = 1,
-        EKiosk = 2,
-        ServicePoint = 3,
-        Configuration = 4,
+        Login = 1,
+        Kiosk = 2,
+        EKiosk = 3,
+        AKiosk = 4,
+        ServicePoint = 5,
+        Configuration = 6,
     }
 }
