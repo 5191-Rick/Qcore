@@ -1,4 +1,5 @@
-﻿using QCore.QM.Database;
+﻿using QCore.QM.Common;
+using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 
 namespace QCore.QM.DAL.Interface
@@ -13,8 +14,8 @@ namespace QCore.QM.DAL.Interface
         public Task<Kiosk> EditAsync(QCoreKioskEditDto data);
         public Task<bool> DeleteAsync(Guid guid);
 
-        public Task<List<Service>> GetServiceListAsync(Guid guid);
-        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
+        public Task<List<Service>> GetServiceListAsync(Guid guid, KioskTypeEnum kioskType);
+        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, KioskTypeEnum kioskType);
 
         Task<Guid> GetSecretKeyByCodeAsync(string code);
 

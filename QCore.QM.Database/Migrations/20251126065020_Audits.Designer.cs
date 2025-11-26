@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251125112812_Audits")]
+    [Migration("20251126065020_Audits")]
     partial class Audits
     {
         /// <inheritdoc />

@@ -67,7 +67,7 @@ namespace QCore.Controllers
         {
             var kiosk = await GetEKioskViaHeaderAsync();
 
-            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid);
+            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid, KioskTypeEnum.EKiosk);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
 
             return dto;
@@ -76,13 +76,12 @@ namespace QCore.Controllers
         [HttpPost("CreateQueue")]
         [EKioskActionFilter]
         [EKioskActionEnableSwagger]
-        [EnableRateLimiting("fixed")]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
         {
             var kiosk = await GetEKioskViaHeaderAsync();
             var totpHelper = new TOTPHelper(_clock);
 
-            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
+            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid, KioskTypeEnum.EKiosk);
 
             if (queue == null)
             {

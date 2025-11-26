@@ -48,7 +48,7 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList(Guid guid)
         {
-            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(guid);
+            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(guid, KioskTypeEnum.PhysicalKiosk);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
 
             return dto;
@@ -96,7 +96,7 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]KioskCreateQueueDto input)
         {
-            var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid);
+            var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid, KioskTypeEnum.PhysicalKiosk);
 
             if (queue == null)
             {

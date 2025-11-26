@@ -31,6 +31,7 @@ namespace QCore.QM.Database
         public virtual DbSet<Kiosk> Kiosks { get; set; }
         public virtual DbSet<KioskType> KioskTypes { get; set; }
         public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
+        public virtual DbSet<Module> Modules { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
@@ -279,34 +280,6 @@ namespace QCore.QM.Database
                 );
             });
 
-            modelBuilder.Entity<KioskAudit>(entity => 
-            {
-                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
-
-                entity.ToTable("KioskAudits");
-
-                entity.HasKey(e => e.Id);
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
-
-                entity.HasOne(d => d.AuditType)
-                      .WithMany(p => p.KioskAudits)
-                      .HasForeignKey(d => d.AuditTypeId)
-                      .OnDelete(DeleteBehavior.Restrict)
-                      .HasConstraintName("FK_KioskAudit_AuditType");
-
-                entity.HasOne(d => d.KioskType)
-                      .WithMany(p => p.KioskAudits)
-                      .HasForeignKey(d => d.KioskTypeId)
-                      .OnDelete(DeleteBehavior.Restrict)
-                      .HasConstraintName("FK_KioskAudit_KioskType");
-
-                entity.HasOne(d => d.Kiosk)
-                      .WithMany(p => p.KioskAudits)
-                      .HasForeignKey(d => d.KioskId)
-                      .OnDelete(DeleteBehavior.Restrict)
-                      .HasConstraintName("FK_KioskAudit_Kiosk");
-            });
 
             modelBuilder.Entity<ServerConfig>(entity =>
             {
@@ -354,6 +327,35 @@ namespace QCore.QM.Database
                     new AuditType { Id = (int)AuditTypeEnum.Modify, Name = "Modify", Description = "When the user modify an existing resource that is in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " }
                 );
+            });
+
+            modelBuilder.Entity<KioskAudit>(entity => 
+            {
+                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
+
+                entity.ToTable("KioskAudits");
+
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
+
+                entity.HasOne(d => d.AuditType)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.AuditTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_AuditType");
+
+                entity.HasOne(d => d.KioskType)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.KioskTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_KioskType");
+
+                entity.HasOne(d => d.Kiosk)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.KioskId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_Kiosk");
             });
 
             modelBuilder.Entity<WebAudit>(entity =>

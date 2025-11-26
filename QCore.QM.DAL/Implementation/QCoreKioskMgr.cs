@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
+using NodaTime;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -18,13 +20,17 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreKioskMgr> _logger;
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueMgr _queueMgr;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly INodaClock _clock;
 
-        public QCoreKioskMgr(QCoreContext context, ILogger<QCoreKioskMgr> logger, IQCoreServiceMgr serviceMgr, IQCoreQueueMgr queueMgr)
+        public QCoreKioskMgr(QCoreContext context, ILogger<QCoreKioskMgr> logger, IQCoreServiceMgr serviceMgr, IQCoreQueueMgr queueMgr, IQCoreAuditMgr auditMgr, INodaClock clock)
         {
             _context = context;
             _logger = logger;
             _serviceMgr = serviceMgr;
             _queueMgr = queueMgr;
+            _auditMgr = auditMgr;
+            _clock = clock;
         }
 
         public async Task<Kiosk> GetAsync(Guid guid)
@@ -121,14 +127,16 @@ namespace QCore.QM.DAL.Implementation
             return changedRowCount > 0;
         }
 
-        public async Task<List<Service>> GetServiceListAsync(Guid guid)
+        public async Task<List<Service>> GetServiceListAsync(Guid guid, KioskTypeEnum kioskType)
         {
             var kiosk = await RetrieveKioskAsync(guid);
+
+            await _auditMgr.RecordActivityAuditAndSaveAsync<KioskAudit>(KioskAudit.CreateInstance("Kiosk retrieved service list", AuditTypeEnum.Access, _clock, kiosk, kioskType));
 
             return kiosk.Services.ToList();
         }
 
-        public async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid)
+        public async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, KioskTypeEnum kioskType)
         {
             var kiosk = await RetrieveKioskAsync(guid);
             var service = await _serviceMgr.GetAsync(serviceGuid);
@@ -144,6 +152,8 @@ namespace QCore.QM.DAL.Implementation
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
             var queue = await _queueMgr.CreateQueueViaKioskAsync(service, nextQueueNum, kiosk);
+
+            await _auditMgr.RecordActivityAuditAsync<KioskAudit>(KioskAudit.CreateInstance($"Kiosk created queue {queue.QueueNumber} (GUID: {queue.Guid}) of service {service.Name}", AuditTypeEnum.Access, _clock, kiosk, kioskType));
 
             await _context.SaveChangesAsync();
 

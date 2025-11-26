@@ -17,40 +17,30 @@ namespace QCore.QM.DAL.Implementation
     {
         private readonly QCoreContext _context;
         private readonly ILogger<QCoreAuditMgr> _logger;
-        private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IConfiguration _configuration;
 
-        private readonly int _queueNumToRetrieve = 50;
-        private readonly int _missedQueueNumToRetrieve = 30;
-        private int _maxVideoFilesToKeep = 10;
-
-        public QCoreAuditMgr(QCoreContext context, ILogger<QCoreAuditMgr> logger,
-            IQCoreServicePointMgr servicePointMgr, IConfiguration configuration)
+        public QCoreAuditMgr(QCoreContext context, 
+            ILogger<QCoreAuditMgr> logger,
+            IConfiguration configuration)
         {
             _context = context;
             _logger = logger;
-            _servicePointMgr = servicePointMgr;
             _configuration = configuration;
         }
 
-        public async Task<AuditDto> RecordActivityAudit(string description, AuditTypeEnum webActivityTypeEnum, ModuleEnum moduleEnum)
+        public async Task<T> RecordActivityAuditAsync<T>(T audit) where T: AuditBase
         {
-            throw new NotImplementedException();
+            var auditEntity = (await _context.Set<T>().AddAsync(audit)).Entity;
+
+            return auditEntity;
         }
 
-        public async Task<AuditDto> RecordCreatedActivityAudit<T>(string descriptionPrefix, ModuleEnum moduleEnum, T? value)
+        public async Task<T> RecordActivityAuditAndSaveAsync<T>(T audit) where T: AuditBase
         {
-            throw new NotImplementedException();
-        }
+            var auditEntity = await RecordActivityAuditAsync<T>(audit);
+            await _context.SaveChangesAsync();
 
-        public async Task<AuditDto> RecordLoginActivityAudit(int accountId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<AuditDto> RecordModifiedActivityAudit<T>(string descriptionPrefix, ModuleEnum moduleEnum, T? oldValue, T? newValue)
-        {
-            throw new NotImplementedException();
+            return auditEntity;
         }
     }
 }

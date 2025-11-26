@@ -35,6 +35,7 @@ namespace QCore
             services.AddScoped<IQCoreKioskMgr, QCoreKioskMgr>();
             services.AddScoped<IQCoreUserMgr, QCoreUserMgr>();
             services.AddScoped<IQCoreServerConfigMgr, QCoreServerConfigMgr>();
+            services.AddScoped<IQCoreAuditMgr, QCoreAuditMgr>();
             services.AddScoped<INodaClock, NodaClock>();
             services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
 
