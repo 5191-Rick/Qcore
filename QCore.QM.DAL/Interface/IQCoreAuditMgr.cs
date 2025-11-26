@@ -11,5 +11,14 @@ namespace QCore.QM.DAL.Interface
         //Task<AuditEmailDto> RecordEmailAudit(string toList, string ccList, string bccList, string title, string content, bool isSent, int templateId, string attachmentFileName);
         Task<T> RecordActivityAuditAsync<T>(T audit) where T: AuditBase;
         Task<T> RecordActivityAuditAndSaveAsync<T>(T audit) where T: AuditBase;
+
+        Task<T> RecordCreatedActivityAuditAsync<T, ObjectType>(T audit, ObjectType createdObject) where T: AuditBase;
+        Task<T> RecordCreatedActivityAuditAndSaveAsync<T, ObjectType>(T audit, ObjectType createdObject) where T: AuditBase;
+
+        Task<T> RecordModifiedActivityAuditAsync<T, ObjectType>(T audit, ObjectType oldValue, ObjectType newValue) where T: AuditBase;
+        Task<T> RecordModifiedActivityAuditAndSaveAsync<T, ObjectType>(T audit, ObjectType oldValue, ObjectType newValue) where T: AuditBase;
+
+        Task<T> RecordDeletedActivityAuditAsync<T, ObjectType>(T audit, ObjectType deletedObject) where T: AuditBase;
+        Task<T> RecordDeletedActivityAuditAndSaveAsync<T, ObjectType>(T audit, ObjectType deletedObject) where T: AuditBase;
     }
 }
