@@ -14,8 +14,8 @@ namespace QCore.QM.DAL.Interface
         public Task<Kiosk> EditAsync(QCoreKioskEditDto data);
         public Task<bool> DeleteAsync(Guid guid);
 
-        public Task<List<Service>> GetServiceListAsync(Guid guid, KioskTypeEnum kioskType);
-        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, KioskTypeEnum kioskType);
+        public Task<List<Service>> GetServiceListAsync(Guid guid);
+        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
 
         Task<Guid> GetSecretKeyByCodeAsync(string code);
 

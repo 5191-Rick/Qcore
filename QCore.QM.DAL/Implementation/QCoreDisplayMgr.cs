@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -18,18 +19,22 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreDisplayMgr> _logger;
         private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IConfiguration _configuration;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly INodaClock _clock;
 
         private readonly int _queueNumToRetrieve = 50;
         private readonly int _missedQueueNumToRetrieve = 30;
         private int _maxVideoFilesToKeep = 10;
 
         public QCoreDisplayMgr(QCoreContext context, ILogger<QCoreDisplayMgr> logger,
-            IQCoreServicePointMgr servicePointMgr, IConfiguration configuration)
+            IQCoreServicePointMgr servicePointMgr, IConfiguration configuration, IQCoreAuditMgr auditMgr, INodaClock clock)
         {
             _context = context;
             _logger = logger;
             _servicePointMgr = servicePointMgr;
             _configuration = configuration;
+            _auditMgr = auditMgr;
+            _clock = clock;
 
             if (int.TryParse(_configuration["MaxVideoFilesToKeep"], out int maxFiles))
             {
@@ -72,6 +77,8 @@ namespace QCore.QM.DAL.Implementation
             await ValidateDisplayBeforeUpdateInsert(newDisplay);
 
             var entity = await _context.Displays.AddAsync(newDisplay);
+
+
             await _context.SaveChangesAsync();
 
             return entity.Entity;
@@ -534,10 +541,6 @@ namespace QCore.QM.DAL.Implementation
 
             return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
         }   
-
-        
-
-      
     }
 }
 

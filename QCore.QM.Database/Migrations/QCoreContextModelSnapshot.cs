@@ -284,6 +284,11 @@ namespace QCore.QM.Database.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
 
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<int>("KioskId")
                         .HasColumnType("int");
 
@@ -294,6 +299,8 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("datetime");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
 
                     b.HasIndex("AuditTypeId");
 
@@ -955,6 +962,11 @@ namespace QCore.QM.Database.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
 
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<int>("ModuleId")
                         .HasColumnType("int");
 
@@ -965,6 +977,8 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
 
                     b.HasIndex("AuditTypeId");
 

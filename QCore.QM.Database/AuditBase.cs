@@ -19,6 +19,7 @@ public abstract class AuditBase
     }
 
     public int Id { get; set; }
+    public Guid Guid { get; set; }
     public Instant TimestampUTC { get; set; }
     public string Description { get; set; } = null!;
     public int AuditTypeId { get; set; }

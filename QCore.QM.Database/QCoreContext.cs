@@ -336,6 +336,10 @@ namespace QCore.QM.Database
                 entity.ToTable("KioskAudits");
 
                 entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("NEWID()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
 
@@ -365,6 +369,10 @@ namespace QCore.QM.Database
                 entity.ToTable("WebAudits");
 
                 entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("NEWID()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
 

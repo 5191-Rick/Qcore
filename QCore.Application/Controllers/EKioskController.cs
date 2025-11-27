@@ -30,12 +30,14 @@ namespace QCore.Controllers
         private readonly IQCoreKioskMgr _kioskMgr;
         private readonly IJwtTokenMgr _jwtMgr;
         private readonly IMapper _mapper;
+        private readonly IQCoreAuditMgr _auditMgr;
         private readonly INodaClock _clock;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public EKioskController(QCoreContext context, 
                                         IJwtTokenMgr jwtMgr,
                                         IQCoreKioskMgr kioskMgr, 
+                                        IQCoreAuditMgr auditMgr,
                                         IMapper mapper,
                                         IHubContext<KioskHub,IKioskHub> kioskHub,
                                         INodaClock clock)
@@ -46,6 +48,7 @@ namespace QCore.Controllers
             _mapper = mapper;
             _kioskHub = kioskHub;
             _clock = clock;
+            _auditMgr = auditMgr;
         }
 
         [HttpGet("Get")]
@@ -67,8 +70,10 @@ namespace QCore.Controllers
         {
             var kiosk = await GetEKioskViaHeaderAsync();
 
-            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid, KioskTypeEnum.EKiosk);
+            List<Service> serviceList = await _kioskMgr.GetServiceListAsync(kiosk.Guid);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
+
+            await _auditMgr.RecordActivityAuditAndSaveAsync<KioskAudit>(KioskAudit.CreateInstance("Kiosk retrieved service list", AuditTypeEnum.Access, _clock, kiosk, KioskTypeEnum.EKiosk));
 
             return dto;
         }
@@ -81,7 +86,7 @@ namespace QCore.Controllers
             var kiosk = await GetEKioskViaHeaderAsync();
             var totpHelper = new TOTPHelper(_clock);
 
-            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid, KioskTypeEnum.EKiosk);
+            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
             if (queue == null)
             {
@@ -91,6 +96,8 @@ namespace QCore.Controllers
             await UpdateKioskSignalRHubs(queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, Queue>(KioskAudit.CreateInstance($"Kiosk created queue {queue.QueueNumber} (GUID: {queue.Guid}) of service {queue.Service.Name}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), queue);
 
             return Ok(dto);
         }

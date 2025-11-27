@@ -68,6 +68,7 @@ namespace QCore.QM.Database.Migrations
                     Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [KioskAuditSequence]"),
                     KioskId = table.Column<int>(type: "int", nullable: false),
                     KioskTypeId = table.Column<int>(type: "int", nullable: false),
+                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
                     TimestampUTC = table.Column<DateTime>(type: "datetime", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: false),
                     AuditTypeId = table.Column<int>(type: "int", nullable: false)
@@ -75,6 +76,7 @@ namespace QCore.QM.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_KioskAudits", x => x.Id);
+                    table.UniqueConstraint("AK_KioskAudits_Guid", x => x.Guid);
                     table.ForeignKey(
                         name: "FK_KioskAudit_AuditType",
                         column: x => x.AuditTypeId,
@@ -102,6 +104,7 @@ namespace QCore.QM.Database.Migrations
                     Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [WebAuditSequence]"),
                     ModuleId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<int>(type: "int", nullable: true),
+                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "NEWID()"),
                     TimestampUTC = table.Column<DateTime>(type: "datetime", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: false),
                     AuditTypeId = table.Column<int>(type: "int", nullable: false)
@@ -109,6 +112,7 @@ namespace QCore.QM.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_WebAudits", x => x.Id);
+                    table.UniqueConstraint("AK_WebAudits_Guid", x => x.Guid);
                     table.ForeignKey(
                         name: "FK_WebAudit_AuditType",
                         column: x => x.AuditTypeId,

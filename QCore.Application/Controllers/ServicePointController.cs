@@ -4,6 +4,7 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -22,6 +23,8 @@ namespace QCore.Controllers
         private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IMapper _mapper;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly INodaClock _clock;
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
@@ -31,6 +34,8 @@ namespace QCore.Controllers
                                         IQCoreServicePointMgr servicePointMgr, 
                                         IQCoreUserMgr userMgr, 
                                         IMapper mapper, 
+                                        IQCoreAuditMgr auditMgr, 
+                                        INodaClock clock,
                                         IHubContext<DisplayHub, IDisplayHub> displayHub, 
                                         IHubContext<KioskHub, IKioskHub> kioskHub, ILogger<ServicePointController> logger)
         {
@@ -101,7 +106,6 @@ namespace QCore.Controllers
         {
             ServicePoint servicePoint = await _servicePointMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreServicePointDto>(servicePoint);
-
             return dto;
         }
 
@@ -323,6 +327,7 @@ namespace QCore.Controllers
             if (pageSize <= 0)
                 throw new ArgumentException("Page size can't be less than or equal to 0!", nameof(pageSize));
         }
+
     }
 }
 
