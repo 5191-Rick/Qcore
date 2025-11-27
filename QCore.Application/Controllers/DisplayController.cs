@@ -83,7 +83,7 @@ namespace QCore.Controllers
             Display display = await _displayMgr.EditAsync(data);
             var dto = _mapper.Map<QCoreDisplayDto>(display);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldDisplayDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance($"Display of GUID {display.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldDisplayDto, dto);
 
             return dto;
         }
@@ -98,7 +98,7 @@ namespace QCore.Controllers
 
             if (displayDeleted)
             {
-                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display has been deleted.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
             }
 
             return displayDeleted;
