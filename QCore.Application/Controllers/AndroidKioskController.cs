@@ -72,7 +72,7 @@ namespace QCore.Controllers
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]AndroidKioskCreateQueueDto input)
         {
             var kiosk = await GetKioskViaHeaderAsync();
-            var totpHelper = new TOTPHelper(_clock);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, AndroidKioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at Android Kiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.AndroidMachineKiosk), input);
 
             var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
 
@@ -85,7 +85,7 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
-            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, QCoreQueueDto>(KioskAudit.CreateInstance($"Kiosk created queue {queue.QueueNumber} (GUID: {queue.Guid}) of service {queue.Service.Name}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.AndroidMachineKiosk), dto);
+            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, QCoreQueueDto>(KioskAudit.CreateInstance($"Kiosk created queue.", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.AndroidMachineKiosk), dto);
 
             return Ok(dto);
         }

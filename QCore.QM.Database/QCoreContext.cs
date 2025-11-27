@@ -325,7 +325,9 @@ namespace QCore.QM.Database
                     new AuditType { Id = (int)AuditTypeEnum.Access, Name = "Access", Description = "When the user access data of some kind, with no modification. " },
                     new AuditType { Id = (int)AuditTypeEnum.Create, Name = "Create", Description = "When the user create a new resource that is added to the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.Modify, Name = "Modify", Description = "When the user modify an existing resource that is in the database. " },
-                    new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " }
+                    new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " },
+                    new AuditType { Id = (int)AuditTypeEnum.CreationData, Name = "Creation Data", Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). " },
+                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " }
                 );
             });
 

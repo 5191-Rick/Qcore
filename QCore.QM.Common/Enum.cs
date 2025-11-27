@@ -47,6 +47,8 @@ namespace QCore.QM.Common
         Create = 3,
         Modify = 4,
         Delete = 5,
+        CreationData = 6,
+        ModificationData = 7,
     }
 
     public enum ModuleEnum

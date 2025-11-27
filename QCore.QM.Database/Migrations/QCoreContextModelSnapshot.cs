@@ -175,6 +175,18 @@ namespace QCore.QM.Database.Migrations
                             Id = 5,
                             Description = "When the user delete a resource in the database. ",
                             Name = "Delete"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). ",
+                            Name = "Creation Data"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) ",
+                            Name = "Modification Data"
                         });
                 });
 

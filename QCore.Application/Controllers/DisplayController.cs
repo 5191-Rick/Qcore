@@ -65,6 +65,8 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)
         {
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreDisplayCreateDto>(WebAudit.CreateInstance("Attempting to create new display...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
             Display display = await _displayMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreDisplayDto>(display);
 
@@ -77,6 +79,8 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreDisplayDto> Edit([FromBody] QCoreDisplayEditDto data)
         {
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreDisplayEditDto>(WebAudit.CreateInstance("Attempting to edit display...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
             Display oldDisplay = await _displayMgr.GetAsync(data.Guid);
             var oldDisplayDto = _mapper.Map<QCoreDisplayDto>(oldDisplay);
 
@@ -92,6 +96,8 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete display of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+
             var displayToBeDeleted = await _displayMgr.GetAsync(guid);
             var displayDeleted =  await _displayMgr.DeleteAsync(guid);
             var dto = _mapper.Map<QCoreDisplayDto>(displayToBeDeleted);

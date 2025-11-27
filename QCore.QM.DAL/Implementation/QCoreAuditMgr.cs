@@ -104,6 +104,64 @@ namespace QCore.QM.DAL.Implementation
             return auditEntity;
         }
 
+        public async Task<T> RecordDataForCreationAuditAsync<T, ObjectType>(T audit, ObjectType creationData) where T: AuditBase
+        {
+            if (audit.AuditTypeId != (int)AuditTypeEnum.CreationData)
+            {
+                throw new InvalidOperationException("Attempting to record a creation data on a non-creation data audit!");
+            }
+
+            if(creationData == null)
+            {
+                throw new ArgumentException("Creation data is not provided for audit!");
+            }
+
+            //Append created object data to description
+            var values = ValueExtracter.ExtractValuesAsString(creationData);
+            audit.Description += "\n\n" + values;
+
+            var auditEntity = await RecordActivityAuditAsync(audit);
+
+            return auditEntity;
+        }
+
+        public async Task<T> RecordDataForCreationAuditAsyncAndSaveAsync<T, ObjectType>(T audit, ObjectType creationData) where T: AuditBase
+        {
+            var auditEntity = await RecordDataForCreationAuditAsync<T, ObjectType>(audit, creationData);
+            await _context.SaveChangesAsync();
+
+            return auditEntity;
+        }
+
+        public async Task<T> RecordDataForModificationAuditAsync<T, ObjectType>(T audit, ObjectType modificationData) where T: AuditBase
+        {
+            if (audit.AuditTypeId != (int)AuditTypeEnum.ModificationData)
+            {
+                throw new InvalidOperationException("Attempting to record a modification data on a non-modification data audit!");
+            }
+
+            if(modificationData == null)
+            {
+                throw new ArgumentException("Modification data is not provided for audit!");
+            }
+
+            //Append created object data to description
+            var values = ValueExtracter.ExtractValuesAsString(modificationData);
+            audit.Description += "\n\n" + values;
+
+            var auditEntity = await RecordActivityAuditAsync(audit);
+
+            return auditEntity;
+        }
+
+        public async Task<T> RecordDataForModificationAuditAsyncAndSaveAsync<T, ObjectType>(T audit, ObjectType modificationData) where T: AuditBase
+        {
+            var auditEntity = await RecordDataForModificationAuditAsync<T, ObjectType>(audit, modificationData);
+            await _context.SaveChangesAsync();
+
+            return auditEntity;
+        }
+
         public async Task<T> RecordModifiedActivityAuditAndSaveAsync<T, ObjectType>(T audit, ObjectType oldValue, ObjectType newValue) where T: AuditBase
         {
             var auditEntity = await RecordModifiedActivityAuditAsync<T, ObjectType>(audit, oldValue, newValue);
