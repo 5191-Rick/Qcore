@@ -42,6 +42,22 @@ namespace QCore.QM.DAL.Implementation
 
             return kiosk;
         }
+        public async Task<Kiosk> GetKioskViaCode(string code)
+        {
+            var kiosk = await _context.Kiosks
+                                        .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Queues)                 
+                                        .Where(k => k.Code != null && k.Code != "")
+                                        .SingleOrDefaultAsync(k => k.Code == code);
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find Kiosk with code of {code} ";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
+
+            return kiosk;
+        }
 
         public async Task<Kiosk> GetEKioskViaCode(string code)
         {

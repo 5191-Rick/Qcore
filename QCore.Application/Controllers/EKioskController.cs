@@ -97,7 +97,7 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
-            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, Queue>(KioskAudit.CreateInstance($"Kiosk created queue {queue.QueueNumber} (GUID: {queue.Guid}) of service {queue.Service.Name}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), queue);
+            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, QCoreQueueDto>(KioskAudit.CreateInstance($"Kiosk created queue {queue.QueueNumber} (GUID: {queue.Guid}) of service {queue.Service.Name}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), dto);
 
             return Ok(dto);
         }

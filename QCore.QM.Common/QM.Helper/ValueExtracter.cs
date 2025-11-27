@@ -75,7 +75,7 @@ namespace QCore.QM.Common.QM.Helper
                 }
                 else
                 {
-                    var p = new Property
+                    p = new Property
                     {
                         PropertyName = property.Name,
                         Val = property.GetValue(val),
