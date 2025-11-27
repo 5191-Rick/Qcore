@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
+using NodaTime;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -37,6 +39,22 @@ namespace QCore.QM.DAL.Implementation
         public async Task<Kiosk> GetAsync(int id)
         {
             var kiosk = await RetrieveKioskAsync(id);
+
+            return kiosk;
+        }
+        public async Task<Kiosk> GetKioskViaCode(string code)
+        {
+            var kiosk = await _context.Kiosks
+                                        .Include(k => k.Services.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Queues)                 
+                                        .Where(k => k.Code != null && k.Code != "")
+                                        .SingleOrDefaultAsync(k => k.Code == code);
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find Kiosk with code of {code} ";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
 
             return kiosk;
         }

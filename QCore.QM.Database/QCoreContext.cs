@@ -29,7 +29,13 @@ namespace QCore.QM.Database
         public virtual DbSet<Display> Displays { get; set; }
         public virtual DbSet<ServicePoint> ServicePoints { get; set; }
         public virtual DbSet<Kiosk> Kiosks { get; set; }
+        public virtual DbSet<KioskType> KioskTypes { get; set; }
         public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
+        public virtual DbSet<Module> Modules { get; set; }
+        public virtual DbSet<AuditType> AuditTypes { get; set; }
+        public virtual DbSet<WebAudit> WebAudits { get; set; }
+        public virtual DbSet<KioskAudit> KioskAudits { get; set; }
+
 
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
@@ -38,6 +44,7 @@ namespace QCore.QM.Database
 
 
         protected static int QUEUE_NUMBER_MAX_LENGTH = 20;
+        protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -257,6 +264,23 @@ namespace QCore.QM.Database
                 entity.Property(e => e.SecretKey).HasDefaultValueSql("NEWID()");
             });
 
+            modelBuilder.Entity<KioskType>(entity =>
+            {
+                entity.ToTable("KioskTypes");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(1024);
+                entity.Property(e => e.Name).HasMaxLength(256);
+
+                entity.HasData(
+                    new KioskType { Id = (int)KioskTypeEnum.PhysicalKiosk, Name = "Physical Kiosk", Description = "Physical kiosk which is setup onsite." },
+                    new KioskType { Id = (int)KioskTypeEnum.EKiosk, Name = "Online Kiosk", Description = "Online kiosk that users can access via their browser. " },
+                    new KioskType { Id = (int)KioskTypeEnum.AndroidMachineKiosk, Name = "Android Machine Kiosk", Description = "Kiosk that is hosted on Android Machines, NOT the ones accessible via phone. Typically a V8 machine. " }
+                );
+            });
+
+
             modelBuilder.Entity<ServerConfig>(entity =>
             {
                 entity.ToTable("ServerConfigs");
@@ -271,11 +295,111 @@ namespace QCore.QM.Database
                 );
             });
 
+            modelBuilder.Entity<Module>(entity =>
+            {
+                entity.ToTable("Modules");
 
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(1024);
+                entity.Property(e => e.Name).HasMaxLength(256);
+
+                entity.HasData(
+                    new Module { Id = (int)ModuleEnum.Login, Name = "Login", Description = "Not a module per say. This records when users login to the system." },
+                    new Module { Id = (int)ModuleEnum.ServicePoint, Name = "Service Point", Description = "Service point module. For users to be able to view, call, and end queues. " },
+                    new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " }
+                );
+            });
+
+            modelBuilder.Entity<AuditType>(entity =>
+            {
+                entity.ToTable("AuditTypes");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(1024);
+                entity.Property(e => e.Name).HasMaxLength(256);
+
+                entity.HasData(
+                    new AuditType { Id = (int)AuditTypeEnum.Login, Name = "Login", Description = "When the user login to the system." },
+                    new AuditType { Id = (int)AuditTypeEnum.Access, Name = "Access", Description = "When the user access data of some kind, with no modification. " },
+                    new AuditType { Id = (int)AuditTypeEnum.Create, Name = "Create", Description = "When the user create a new resource that is added to the database. " },
+                    new AuditType { Id = (int)AuditTypeEnum.Modify, Name = "Modify", Description = "When the user modify an existing resource that is in the database. " },
+                    new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " },
+                    new AuditType { Id = (int)AuditTypeEnum.CreationData, Name = "Creation Data", Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). " },
+                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " }
+                );
+            });
+
+            modelBuilder.Entity<KioskAudit>(entity => 
+            {
+                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
+
+                entity.ToTable("KioskAudits");
+
+                entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("NEWID()");
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
+
+                entity.HasOne(d => d.AuditType)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.AuditTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_AuditType");
+
+                entity.HasOne(d => d.KioskType)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.KioskTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_KioskType");
+
+                entity.HasOne(d => d.Kiosk)
+                      .WithMany(p => p.KioskAudits)
+                      .HasForeignKey(d => d.KioskId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_KioskAudit_Kiosk");
+            });
+
+            modelBuilder.Entity<WebAudit>(entity =>
+            {
+                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
+
+                entity.ToTable("WebAudits");
+
+                entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("NEWID()");
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
+
+
+                entity.HasOne(d => d.AuditType)
+                      .WithMany(p => p.WebAudits)
+                      .HasForeignKey(d => d.AuditTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_WebAudit_AuditType");
+
+                entity.HasOne(d => d.Module)
+                      .WithMany(p => p.WebAudits)
+                      .HasForeignKey(d => d.ModuleId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_WebAudit_Module");
+
+                entity.HasOne(d => d.User)
+                      .WithMany(p => p.WebAudits)
+                      .HasForeignKey(d => d.UserId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_WebAudit_User");
+            });
             
             BuildIdentityTables(modelBuilder);
         }
-
 
         protected virtual void BuildIdentityTables(ModelBuilder modelBuilder)
         {
@@ -409,6 +533,8 @@ namespace QCore.QM.Database
 
                 b.ToTable("UserRoles");
             });
+
+
 
         }
 

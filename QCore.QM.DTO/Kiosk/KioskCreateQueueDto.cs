@@ -20,4 +20,12 @@
         /// </summary>
         public required Guid ServiceGuid { get; init; }
     }
+
+    public class AndroidKioskCreateQueueDto
+    {
+        /// <summary>
+        /// The GUID of the service to create queue for.
+        /// </summary>
+        public required Guid ServiceGuid { get; init; }
+    }
 }

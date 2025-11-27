@@ -10,6 +10,8 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 using System.ComponentModel.DataAnnotations;
+using QCore.QM.Clock.Interface;
+using QCore.QM.Common;
 
 namespace QCore.Controllers
 {
@@ -22,10 +24,13 @@ namespace QCore.Controllers
         private readonly IMapper _mapper;
         private readonly IWebHostEnvironment _environment;
         private readonly IConfiguration _configuration;
+        private readonly IQCoreUserMgr _userMgr;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly INodaClock _clock;
         private readonly IHubContext<DisplayHub, IDisplayHub> _hubContext;
 
-        public DisplayController(QCoreContext context, IQCoreDisplayMgr displayMgr, IMapper mapper,
-            IWebHostEnvironment environment, IConfiguration configuration, IHubContext<DisplayHub, IDisplayHub> hubContext)
+        public DisplayController(QCoreContext context, IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr,
+            IWebHostEnvironment environment, IConfiguration configuration, IHubContext<DisplayHub, IDisplayHub> hubContext, IQCoreUserMgr userMgr)
         {
             _context = context;
             _displayMgr = displayMgr;
@@ -33,6 +38,9 @@ namespace QCore.Controllers
             _environment = environment;
             _configuration = configuration;
             _hubContext = hubContext;
+            _userMgr = userMgr;
+            _auditMgr = auditMgr;
+            _clock = clock;
         }
 
         [HttpGet("Get/{guid}")]
@@ -57,8 +65,13 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)
         {
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreDisplayCreateDto>(WebAudit.CreateInstance("Attempting to create new display...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
             Display display = await _displayMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreDisplayDto>(display);
+
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+
             return dto;
         }
 
@@ -66,8 +79,16 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreDisplayDto> Edit([FromBody] QCoreDisplayEditDto data)
         {
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreDisplayEditDto>(WebAudit.CreateInstance("Attempting to edit display...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
+            Display oldDisplay = await _displayMgr.GetAsync(data.Guid);
+            var oldDisplayDto = _mapper.Map<QCoreDisplayDto>(oldDisplay);
+
             Display display = await _displayMgr.EditAsync(data);
             var dto = _mapper.Map<QCoreDisplayDto>(display);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance($"Display of GUID {display.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldDisplayDto, dto);
+
             return dto;
         }
 
@@ -75,7 +96,18 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
-            return await _displayMgr.DeleteAsync(guid);
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete display of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+
+            var displayToBeDeleted = await _displayMgr.GetAsync(guid);
+            var displayDeleted =  await _displayMgr.DeleteAsync(guid);
+            var dto = _mapper.Map<QCoreDisplayDto>(displayToBeDeleted);
+
+            if (displayDeleted)
+            {
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
+
+            return displayDeleted;
         }
 
         [HttpGet("GetQueues")]
@@ -194,6 +226,22 @@ namespace QCore.Controllers
             fileName = System.Text.RegularExpressions.Regex.Replace(fileName, "_+", "_").Trim('_');
 
             return string.IsNullOrEmpty(fileName) ? "video" : fileName;
+        }
+
+
+        [NonAction]
+        private async Task<User> GetContextUser()
+        {
+            var claims = HttpContext?.User?.Claims;
+            if (claims == null)
+                throw new ArgumentException("Claims is null!", nameof(claims));
+            
+            var idClaim = claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (idClaim == null)
+                throw new ArgumentException("Claims do not contain User Id!", nameof(claims));
+            
+            int id = int.Parse(idClaim.Value);
+            return await _userMgr.GetAsync(id);
         }
 
     }

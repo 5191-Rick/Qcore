@@ -4,6 +4,7 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -20,18 +21,27 @@ namespace QCore.Controllers
 
         private readonly IQCoreKioskMgr _kioskMgr;
         private readonly IMapper _mapper;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IQCoreUserMgr _userMgr;
+        private readonly INodaClock _clock;
 
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
-        public KioskController(QCoreContext context, 
+        public KioskController(QCoreContext context,
                                         IQCoreKioskMgr kioskMgr, 
-                                        IMapper mapper,
-                                        IHubContext<KioskHub, IKioskHub> kioskHub )
+                                        IQCoreAuditMgr auditMgr, 
+                                        INodaClock clock,
+                                        IMapper mapper, 
+                                        IQCoreUserMgr userMgr,
+                                        IHubContext<KioskHub, IKioskHub> kioskHub)
         {
             _context = context;
             _kioskMgr = kioskMgr;
+            _auditMgr = auditMgr;
+            _clock = clock;
             _mapper = mapper;
             _kioskHub = kioskHub;
+            _userMgr = userMgr;
         }
 
         [HttpGet("Get/{guid}")]
@@ -51,6 +61,8 @@ namespace QCore.Controllers
             List<Service> serviceList = await _kioskMgr.GetServiceListAsync(guid);
             var dto = _mapper.Map<List<QCoreServiceCompactForKioskDto>>(serviceList);
 
+            await _auditMgr.RecordActivityAuditAndSaveAsync<KioskAudit>(KioskAudit.CreateInstance("Kiosk retrieved service list", AuditTypeEnum.Access, _clock, await _kioskMgr.GetAsync(guid), KioskTypeEnum.PhysicalKiosk));
+
             return dto;
         }
 
@@ -68,8 +80,12 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreKioskDto> Create(QCoreKioskCreateDto data)
         {
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreKioskCreateDto>(WebAudit.CreateInstance("Attempting to create new kiosk...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
             Kiosk kiosk = await _kioskMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreKioskDto>(kiosk);
+
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreKioskDto>(WebAudit.CreateInstance("Kiosk is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
 
             return dto;
         }
@@ -78,8 +94,16 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreKioskDto> Edit([FromBody] QCoreKioskEditDto data)
         {
+
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreKioskEditDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
+            var oldEntity = await _kioskMgr.GetAsync(data.Guid);
+            var oldEntityDto = _mapper.Map<QCoreKioskDto>(oldEntity);
+
             Kiosk kiosk = await _kioskMgr.EditAsync(data);
             var dto = _mapper.Map<QCoreKioskDto>(kiosk);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreKioskDto>(WebAudit.CreateInstance($"Kiosk of GUID {kiosk.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
 
             return dto;
         }
@@ -88,7 +112,18 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
-            return await _kioskMgr.DeleteAsync(guid);
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+
+            var entityToBeDeleted = await _kioskMgr.GetAsync(guid);
+            var entityDeleted =  await _kioskMgr.DeleteAsync(guid);
+            var dto = _mapper.Map<QCoreKioskDto>(entityToBeDeleted);
+
+            if (entityDeleted)
+            {
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreKioskDto>(WebAudit.CreateInstance("Kiosk has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
+
+            return entityDeleted;
         }
 
 
@@ -96,6 +131,9 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]KioskCreateQueueDto input)
         {
+            var kiosk = await _kioskMgr.GetAsync(input.KioskGuid);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, KioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at kiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.PhysicalKiosk), input);
+
             var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid);
 
             if (queue == null)
@@ -106,6 +144,8 @@ namespace QCore.Controllers
             await UpdateKioskSignalRHubs(queue.Service);
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, QCoreQueueDto>(KioskAudit.CreateInstance($"Kiosk created queue.", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.PhysicalKiosk), dto);
 
             return Ok(dto);
         }
@@ -141,6 +181,21 @@ namespace QCore.Controllers
         {
             await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
                                                                  GetNumberOfWaitingQueuesInService(service));
+        }
+
+        [NonAction]
+        private async Task<User> GetContextUser()
+        {
+            var claims = HttpContext?.User?.Claims;
+            if (claims == null)
+                throw new ArgumentException("Claims is null!", nameof(claims));
+            
+            var idClaim = claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (idClaim == null)
+                throw new ArgumentException("Claims do not contain User Id!", nameof(claims));
+            
+            int id = int.Parse(idClaim.Value);
+            return await _userMgr.GetAsync(id);
         }
     }
 }

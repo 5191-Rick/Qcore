@@ -22,6 +22,10 @@ namespace QCore.QM.Database.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("KioskAuditSequence");
+
+            modelBuilder.HasSequence("WebAuditSequence");
+
             modelBuilder.Entity("DisplayServicePoint", b =>
                 {
                     b.Property<int>("DisplaysId")
@@ -120,6 +124,72 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.AuditType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "When the user login to the system.",
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "When the user access data of some kind, with no modification. ",
+                            Name = "Access"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "When the user create a new resource that is added to the database. ",
+                            Name = "Create"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "When the user modify an existing resource that is in the database. ",
+                            Name = "Modify"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "When the user delete a resource in the database. ",
+                            Name = "Delete"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). ",
+                            Name = "Creation Data"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) ",
+                            Name = "Modification Data"
+                        });
+                });
+
             modelBuilder.Entity("QCore.QM.Database.Display", b =>
                 {
                     b.Property<int>("Id")
@@ -207,6 +277,138 @@ namespace QCore.QM.Database.Migrations
                     b.HasAlternateKey("Guid");
 
                     b.ToTable("Kiosks", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.KioskAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [KioskAuditSequence]");
+
+                    SqlServerPropertyBuilderExtensions.UseSequence(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<int>("KioskId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KioskTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TimestampUTC")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AuditTypeId");
+
+                    b.HasIndex("KioskId");
+
+                    b.HasIndex("KioskTypeId");
+
+                    b.ToTable("KioskAudits", (string)null);
+
+                    b.UseTpcMappingStrategy();
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.KioskType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KioskTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Physical kiosk which is setup onsite.",
+                            Name = "Physical Kiosk"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Online kiosk that users can access via their browser. ",
+                            Name = "Online Kiosk"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Kiosk that is hosted on Android Machines, NOT the ones accessible via phone. Typically a V8 machine. ",
+                            Name = "Android Machine Kiosk"
+                        });
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.Module", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Modules", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Not a module per say. This records when users login to the system.",
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Service point module. For users to be able to view, call, and end queues. ",
+                            Name = "Service Point"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. ",
+                            Name = "Configuration"
+                        });
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>
@@ -755,6 +957,52 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.WebAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [WebAuditSequence]");
+
+                    SqlServerPropertyBuilderExtensions.UseSequence(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<int>("ModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TimestampUTC")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AuditTypeId");
+
+                    b.HasIndex("ModuleId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WebAudits", (string)null);
+
+                    b.UseTpcMappingStrategy();
+                });
+
             modelBuilder.Entity("RoleUser", b =>
                 {
                     b.Property<int>("RolesId")
@@ -851,6 +1099,36 @@ namespace QCore.QM.Database.Migrations
                     b.HasOne("QCore.QM.Database.Service", null)
                         .WithMany("Displays")
                         .HasForeignKey("ServiceId");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.KioskAudit", b =>
+                {
+                    b.HasOne("QCore.QM.Database.AuditType", "AuditType")
+                        .WithMany("KioskAudits")
+                        .HasForeignKey("AuditTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_KioskAudit_AuditType");
+
+                    b.HasOne("QCore.QM.Database.Kiosk", "Kiosk")
+                        .WithMany("KioskAudits")
+                        .HasForeignKey("KioskId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_KioskAudit_Kiosk");
+
+                    b.HasOne("QCore.QM.Database.KioskType", "KioskType")
+                        .WithMany("KioskAudits")
+                        .HasForeignKey("KioskTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_KioskAudit_KioskType");
+
+                    b.Navigation("AuditType");
+
+                    b.Navigation("Kiosk");
+
+                    b.Navigation("KioskType");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>
@@ -980,6 +1258,35 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.WebAudit", b =>
+                {
+                    b.HasOne("QCore.QM.Database.AuditType", "AuditType")
+                        .WithMany("WebAudits")
+                        .HasForeignKey("AuditTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_WebAudit_AuditType");
+
+                    b.HasOne("QCore.QM.Database.Module", "Module")
+                        .WithMany("WebAudits")
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_WebAudit_Module");
+
+                    b.HasOne("QCore.QM.Database.User", "User")
+                        .WithMany("WebAudits")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_WebAudit_User");
+
+                    b.Navigation("AuditType");
+
+                    b.Navigation("Module");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("RoleUser", b =>
                 {
                     b.HasOne("QCore.QM.Database.Role", null)
@@ -1010,9 +1317,28 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.AuditType", b =>
+                {
+                    b.Navigation("KioskAudits");
+
+                    b.Navigation("WebAudits");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.Kiosk", b =>
                 {
+                    b.Navigation("KioskAudits");
+
                     b.Navigation("QueueJourneys");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.KioskType", b =>
+                {
+                    b.Navigation("KioskAudits");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.Module", b =>
+                {
+                    b.Navigation("WebAudits");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>
@@ -1053,6 +1379,8 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.User", b =>
                 {
                     b.Navigation("QueueJourneys");
+
+                    b.Navigation("WebAudits");
                 });
 #pragma warning restore 612, 618
         }

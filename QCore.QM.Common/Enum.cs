@@ -39,4 +39,29 @@ namespace QCore.QM.Common
     {
         ArchivingTime = 1
     }
+
+    public enum AuditTypeEnum
+    {
+        Login = 1,
+        Access = 2,
+        Create = 3,
+        Modify = 4,
+        Delete = 5,
+        CreationData = 6,
+        ModificationData = 7,
+    }
+
+    public enum ModuleEnum
+    {
+        Login = 1,
+        ServicePoint = 2,
+        Configuration = 3,
+    }
+
+    public enum KioskTypeEnum
+    {
+        PhysicalKiosk = 1,
+        EKiosk = 2,
+        AndroidMachineKiosk = 3,
+    }
 }

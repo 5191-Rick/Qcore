@@ -42,4 +42,5 @@ public partial class User
 
     public virtual ICollection<Role> Roles { get; set; } = new List<Role>();
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>(); 
+    public virtual ICollection<WebAudit> WebAudits { get; set; } = new List<WebAudit>(); 
 }
