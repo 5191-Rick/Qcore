@@ -134,10 +134,12 @@ namespace QCore.Controllers
                 var kiosk = await GetEKioskViaHeaderAsync();
 
                 var secretKey = kiosk.SecretKey.ToString();
+                var guid = kiosk.Guid;
 
                 return Ok(new QCoreKioskSecretKeyResponseDto
                 {
-                    SecretKey = secretKey
+                    SecretKey = secretKey,
+                    KioskGuid = guid
                 });
             }
             catch (ArgumentException ex)
@@ -151,11 +153,16 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GenerateJwtToken")]
-        [EKioskCodeFilter]
-        [EKioskCodeEnableSwagger]
+        
         public async Task<ActionResult<String>> GenerateJwtToken(QCoreEKioskGenerateJwtDto dto)
         {
-            var kiosk = await GetEKioskViaHeaderAsync();
+            var kiosk = await _kioskMgr.GetAsync(dto.KioskGuid);
+
+            if (kiosk == null)
+            {
+                return BadRequest("Invalid Kiosk GUID");
+            }
+
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, QCoreEKioskGenerateJwtDto>(KioskAudit.CreateInstance($"Attempting to create jwt token for EKiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.EKiosk), dto);
 
             TOTPHelper totp = new TOTPHelper(_clock);
