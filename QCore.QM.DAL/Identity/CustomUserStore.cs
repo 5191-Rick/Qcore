@@ -33,6 +33,7 @@ namespace TestingGrounds.DAL.Identity
 
         public void Dispose() => _disposed = true;
 
+#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
         protected async Task SaveChangesAsync(CancellationToken cancellationToken)
         {
             if (_autoSaveChanges)
@@ -92,7 +93,7 @@ namespace TestingGrounds.DAL.Identity
             return user.Id.ToString();
         }
 
-        public async Task<string> GetUserNameAsync(User user, CancellationToken cancellationToken)
+        public async Task<string?> GetUserNameAsync(User user, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
@@ -100,7 +101,7 @@ namespace TestingGrounds.DAL.Identity
         }
 
 
-        public async Task SetUserNameAsync(User user, string userName, CancellationToken cancellationToken)
+        public async Task SetUserNameAsync(User user, string? userName, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
@@ -120,14 +121,14 @@ namespace TestingGrounds.DAL.Identity
         }
 
 
-        public async Task<string> GetNormalizedUserNameAsync(User user, CancellationToken cancellationToken)
+        public async Task<string?> GetNormalizedUserNameAsync(User user, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
             return user.NormalizedUserName;
         }
 
-        public async Task SetNormalizedUserNameAsync(User user, string normalizedName, CancellationToken cancellationToken)
+        public async Task SetNormalizedUserNameAsync(User user, string? normalizedName, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
@@ -135,7 +136,7 @@ namespace TestingGrounds.DAL.Identity
             return;
         }
 
-        public async Task<string> GetPasswordHashAsync(User user, CancellationToken cancellationToken)
+        public async Task<string?> GetPasswordHashAsync(User user, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
@@ -150,7 +151,7 @@ namespace TestingGrounds.DAL.Identity
         }
 
 
-        public async Task SetPasswordHashAsync(User user, string passwordHash, CancellationToken cancellationToken)
+        public async Task SetPasswordHashAsync(User user, string? passwordHash, CancellationToken cancellationToken)
         {
             BasicCheck(user, cancellationToken);
 
@@ -218,5 +219,7 @@ namespace TestingGrounds.DAL.Identity
         {
             return value.ToUpperInvariant();
         }
+
+#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
     }
 }
