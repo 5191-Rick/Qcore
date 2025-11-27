@@ -13,8 +13,8 @@ namespace QCore.QM.Helpers
     {
         private readonly INodaClock _clock;
     
-        private const int StepSeconds =120;
-        private const int TotpLength = 9; 
+        private const int StepSeconds =60;
+        private const int TotpLength =9; 
 
         public TOTPHelper(INodaClock clock)
         {
