@@ -75,7 +75,7 @@ namespace QCore.Infrastructure.Filters
                 return;
             }
 
-            int ticketGuid = int.Parse(TicketGuidObj as String);
+            Guid ticketGuid =  Guid.Parse((string)TicketGuidObj);
 
             var queueMgr = context.HttpContext.RequestServices.GetService<IQCoreQueueMgr>();
             var queue = await queueMgr.GetAsync(ticketGuid);

@@ -41,6 +41,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueDetail")]
         [ETicketActionFilter]
+        [ETicketActionEnableSwagger]
         public async Task<QCoreQueueDto> GetQueueDetail()
         {
             var queue = await GetQueueAsync();
