@@ -46,6 +46,8 @@ namespace QCore.Controllers
             _kioskHub = kioskHub;
             _userMgr = userMgr;
             _logger = logger;
+            _auditMgr = auditMgr;
+            _clock = clock;
         }
 
         [HttpGet("Get/{guid}")]
