@@ -41,9 +41,10 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueDetail")]
         [ETicketActionFilter]
+        [ETicketActionEnableSwagger]
         public async Task<QCoreQueueDto> GetQueueDetail()
         {
-            var queue = await GetQueueViaGuidAsync();
+            var queue = await GetQueueAsync();
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
@@ -52,17 +53,16 @@ namespace QCore.Controllers
 
 
         [NonAction]
-        public async Task<Queue> GetQueueViaGuidAsync()
+        public async Task<Queue> GetQueueAsync()
         {
-            Guid? queueGuid = HttpContext.Items["eTicketGuid"] as Guid?;
-            if(queueGuid is null)
+            Queue queue = HttpContext.Items["eTicket"] as Queue;
+
+            if(queue is null)
             {
-                throw new InvalidOperationException("Missing/Invalid ETicket GUID");
+                throw new InvalidOperationException("Missing/Invalid ETicket from header");
             }
 
-            Queue q = await _queueMgr.GetAsync(queueGuid.Value);
-
-            return q;
+            return queue;
         }
     }
 }

@@ -101,7 +101,13 @@ namespace QCore.Controllers
 
             await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, QCoreQueueDto>(KioskAudit.CreateInstance($"EKiosk created queue.", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), dto);
 
-            return Ok(dto);
+            var claims = new List<Tuple<string, string>>();
+            claims.Add(Tuple.Create("TicketGuid", queue.Guid.ToString()));
+            var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
+
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created for ETicket of Guid {queue.Guid}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), jwtStr);
+
+            return Ok(jwtStr);
         }
 
         [HttpGet("GetQueuePosition/{queueNumber}")]
@@ -173,12 +179,10 @@ namespace QCore.Controllers
             }
 
             var claims = new List<Tuple<string, string>>();
-
             claims.Add(Tuple.Create("KioskId", kiosk.Id.ToString()));
-
             var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromMinutes(30));
 
-            await _auditMgr.RecordCreatedActivityAuditAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), jwtStr);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created for EKiosk of Guid {kiosk.Guid}", AuditTypeEnum.Create, _clock, kiosk, KioskTypeEnum.EKiosk), jwtStr);
 
             return jwtStr;
         }
