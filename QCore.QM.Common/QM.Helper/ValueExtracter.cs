@@ -60,12 +60,7 @@ namespace QCore.QM.Common.QM.Helper
             var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
             foreach (var property in properties)
             {
-               
-                if (property.GetIndexParameters().Length > 0)
-                {
-                    continue;
-                }
-
+       
                
                 Type propertyType = property.PropertyType;
 
@@ -160,10 +155,7 @@ namespace QCore.QM.Common.QM.Helper
             foreach (var property in properties)
             {
                 
-                if (property.GetIndexParameters().Length > 0)
-                {
-                    continue;
-                }
+             
 
                 Type propertyType = property.PropertyType;
                 var propertyA = property.GetValue(val1);
