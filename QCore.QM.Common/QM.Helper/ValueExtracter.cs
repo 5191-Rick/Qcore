@@ -45,7 +45,6 @@ namespace QCore.QM.Common.QM.Helper
             var propertyList = new List<Property>();
             var type = val.GetType();
 
-
             if (type.IsPrimitive && TypeDescriptor.GetConverter(type).CanConvertFrom(typeof(string)))
             {
                 //Goes here if T is a primitive only
@@ -61,11 +60,19 @@ namespace QCore.QM.Common.QM.Helper
             var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
             foreach (var property in properties)
             {
+               
+                if (property.GetIndexParameters().Length > 0)
+                {
+                    continue;
+                }
 
-                Type propertyType = property.GetType();
+               
+                Type propertyType = property.PropertyType;
 
                 Property p;
-                if (typeof(IReadOnlyCollection<>).IsAssignableFrom(propertyType) || propertyType.IsClass) {
+                if (propertyType.IsGenericType && propertyType.GetGenericTypeDefinition() == typeof(IReadOnlyCollection<>)
+                    || (propertyType.IsClass && propertyType != typeof(string)))
+                {
                     //Property is a list or class of some kind
                     p = new Property
                     {
@@ -123,7 +130,6 @@ namespace QCore.QM.Common.QM.Helper
             var variances = new List<Variance>();
             var type = val1.GetType();
 
-
             if (type.IsPrimitive && TypeDescriptor.GetConverter(type).CanConvertFrom(typeof(string)))
             {
                 //Goes here if T is a primitive only
@@ -153,12 +159,20 @@ namespace QCore.QM.Common.QM.Helper
             var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
             foreach (var property in properties)
             {
-                Type propertyType = property.GetType();
+                
+                if (property.GetIndexParameters().Length > 0)
+                {
+                    continue;
+                }
+
+                Type propertyType = property.PropertyType;
                 var propertyA = property.GetValue(val1);
                 var propertyB = property.GetValue(val2);
 
                 Variance v;
-                if (typeof(IReadOnlyCollection<>).IsAssignableFrom(propertyType) || propertyType.IsClass) {
+                if (propertyType.IsGenericType && propertyType.GetGenericTypeDefinition() == typeof(IReadOnlyCollection<>)
+                    || (propertyType.IsClass && propertyType != typeof(string)))
+                {
                     //Property is a list or class of some kind
                     v = new Variance
                     {
