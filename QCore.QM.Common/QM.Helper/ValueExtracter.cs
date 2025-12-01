@@ -45,7 +45,8 @@ namespace QCore.QM.Common.QM.Helper
             var propertyList = new List<Property>();
             var type = val.GetType();
 
-            if (type.IsPrimitive && TypeDescriptor.GetConverter(type).CanConvertFrom(typeof(string)))
+            if ((type.IsPrimitive || type == typeof(String)) && 
+                 TypeDescriptor.GetConverter(type).CanConvertFrom(typeof(string)))
             {
                 //Goes here if T is a primitive only
                 var p = new Property
@@ -66,7 +67,7 @@ namespace QCore.QM.Common.QM.Helper
 
                 Property p;
                 if (propertyType.IsGenericType && propertyType.GetGenericTypeDefinition() == typeof(IReadOnlyCollection<>)
-                    || (propertyType.IsClass && propertyType != typeof(string)))
+                    || (propertyType.IsClass && propertyType != typeof(string)) || (property.GetIndexParameters().Length > 0))
                 {
                     //Property is a list or class of some kind
                     p = new Property
