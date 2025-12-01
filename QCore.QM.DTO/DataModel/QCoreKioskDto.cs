@@ -74,7 +74,7 @@ namespace QCore.QM.DTO.DataModel
 
     public class QCoreEKioskGenerateJwtDto
     {
-        public int Totp { get; set; }
+        public string Totp { get; set; }
          public Guid KioskGuid { get; set; } 
 
     }
