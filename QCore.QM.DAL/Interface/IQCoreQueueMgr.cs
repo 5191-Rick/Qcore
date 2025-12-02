@@ -22,8 +22,8 @@ namespace QCore.QM.DAL.Interface
         Task<Queue> MissQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
         Task<Queue> StoreQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
         Task<Queue> TransferQueueAsync(Queue queue, Service toService, User? user, ServicePoint servicePoint);
-        Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
-
+        Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
+        Task<int> GetQueuePositionAsync(Queue queue);
         Task ArchiveQueuesAsync();  
     }
 }

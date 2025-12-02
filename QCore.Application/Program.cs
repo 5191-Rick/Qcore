@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using QCore.Infrastructure.Filters;
 using Microsoft.OpenApi;
+using EMS.API.Hubs.IHubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -233,6 +234,7 @@ app.MapControllers();
 
 app.MapHub<DisplayHub>("/displayHub");
 app.MapHub<KioskHub>("/kioskHub");
+app.MapHub<ETicketHub>("/eKioskHub");
 
 app.MapCustomIdentityApi<User>();
 

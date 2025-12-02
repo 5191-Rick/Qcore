@@ -48,6 +48,7 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
+            dto.CurrentPosition = await _queueMgr.GetQueuePositionAsync(queue);
             return dto;
         }
 

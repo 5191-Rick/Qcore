@@ -9,9 +9,11 @@ namespace EMS.API.Hubs
             await Clients.Group(queueGuid).QueueStatusChanged(queueGuid);
         }
 
-        public async Task AddToGroup(string queueGuid)
+        public async Task AddToGroup(string serviceGuid,string queueGuid)
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, queueGuid);
+            await Groups.AddToGroupAsync(Context.ConnectionId, serviceGuid);
+
         }
     }
 }
