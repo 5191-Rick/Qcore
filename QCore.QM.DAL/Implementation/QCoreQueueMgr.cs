@@ -282,7 +282,8 @@ namespace QCore.QM.DAL.Implementation
             var queryString = _context.Queues
                                         .Include(x => x.QueueJourneys)
                                         .Include(x => x.Status)
-                                        .Include(x => x.Service).AsQueryable();
+                                        .Include(x => x.Service)
+                                        .Include(x => x.CurrentServicePoint).AsQueryable();
 
             if (asTracking)
                 queryString = queryString.AsTracking();
