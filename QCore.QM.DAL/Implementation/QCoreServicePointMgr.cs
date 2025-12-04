@@ -351,7 +351,7 @@ namespace QCore.QM.DAL.Implementation
                         var priority2 = rhs.Item1;
 
                         if(priority1 != priority2)
-                            return priority1.CompareTo(priority2);
+                            return priority2.CompareTo(priority1);
 
                         var createTime1 = lhs.Item2.CreateTimeUTC; 
                         var createTime2 = rhs.Item2.CreateTimeUTC;
