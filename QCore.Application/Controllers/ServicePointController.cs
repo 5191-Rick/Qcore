@@ -28,6 +28,7 @@ namespace QCore.Controllers
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
+        private readonly IHubContext<ETicketHub, IETicketHub> _eTicketHub;
         private readonly ILogger<ServicePointController> _logger;
 
         public ServicePointController(QCoreContext context, 
@@ -37,13 +38,16 @@ namespace QCore.Controllers
                                         IQCoreAuditMgr auditMgr, 
                                         INodaClock clock,
                                         IHubContext<DisplayHub, IDisplayHub> displayHub, 
-                                        IHubContext<KioskHub, IKioskHub> kioskHub, ILogger<ServicePointController> logger)
+                                        IHubContext<KioskHub, IKioskHub> kioskHub, 
+                                        IHubContext<ETicketHub, IETicketHub > eTicketHub,
+                                        ILogger<ServicePointController> logger)
         {
             _context = context;
             _servicePointMgr = servicePointMgr;
             _mapper = mapper;
             _displayHub = displayHub;
             _kioskHub = kioskHub;
+            _eTicketHub= eTicketHub;
             _userMgr = userMgr;
             _logger = logger;
             _auditMgr = auditMgr;
@@ -193,6 +197,7 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
@@ -220,6 +225,7 @@ namespace QCore.Controllers
                
                 await _displayHub.Clients.All.QueueRecalled(currentQueue.QueueNumber);
 
+
               
                 var dtoRecall = _mapper.Map<QCoreQueueDto>(currentQueue);
                 return Ok(dtoRecall);
@@ -231,6 +237,7 @@ namespace QCore.Controllers
 
                 await UpdateKioskSignalRHubs(queue.Service);
                 await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+                await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
                 var dto = _mapper.Map<QCoreQueueDto>(queue);
                 return Ok(dto);
@@ -248,6 +255,8 @@ namespace QCore.Controllers
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueEnded(queue.QueueNumber);
 
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
+
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
         }
@@ -262,6 +271,7 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueMissed(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -277,6 +287,9 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueStored(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
+
+
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
@@ -307,6 +320,7 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueTransferred(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);

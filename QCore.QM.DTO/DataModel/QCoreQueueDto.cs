@@ -17,5 +17,6 @@
 
         public string? ServicePointName { get; set; } = null!;
         public QCoreServiceCompactDto Service { get; set; } = null!;
+        public int CurrentPosition { get; set; }
     }
 }

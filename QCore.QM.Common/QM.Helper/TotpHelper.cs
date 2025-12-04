@@ -52,7 +52,7 @@ namespace QCore.QM.Helpers
         }
 
        
-        public bool ValidateTOTP(string secretKey, string userInput, int allowedDrift = 1)
+        public bool ValidateTOTP(string secretKey, string userInput, int allowedDrift = 3)
         {
             long currentStep = GetCurrentTimeStepNumber();
 

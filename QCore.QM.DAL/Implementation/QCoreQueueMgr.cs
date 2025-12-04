@@ -281,7 +281,9 @@ namespace QCore.QM.DAL.Implementation
 
             var queryString = _context.Queues
                                         .Include(x => x.QueueJourneys)
-                                        .Include(x => x.Status).AsQueryable();
+                                        .Include(x => x.Status)
+                                        .Include(x => x.Service)
+                                        .Include(x => x.CurrentServicePoint).AsQueryable();
 
             if (asTracking)
                 queryString = queryString.AsTracking();
@@ -296,6 +298,23 @@ namespace QCore.QM.DAL.Implementation
 
             return queue;
         }
+
+        public async Task<int> GetQueuePositionAsync(Queue queue)
+        {
+            if (queue.StatusId != (int)QueueStatusEnum.Waiting)
+            {
+                return 0;
+            }
+
+            var queuesAhead = await _context.Queues
+                .CountAsync(q => !q.IsArchived &&
+                                q.ServiceId == queue.ServiceId &&
+                                q.StatusId == (int)QueueStatusEnum.Waiting &&
+                                q.CreateTimeUTC < queue.CreateTimeUTC);
+
+            return queuesAhead + 1;
+        }
+
 
         protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber)
         {
@@ -327,6 +346,8 @@ namespace QCore.QM.DAL.Implementation
             };
             return queueJourney;
         }
+
+       
 
     }
 }
