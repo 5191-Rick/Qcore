@@ -96,6 +96,19 @@ namespace QCore.Controllers
             return dto;
         }
 
+
+        [HttpGet("GetEndedQueueList/{guid}")]
+        [Authorize]
+        public async Task<List<QCoreQueueDto>> GetEndedQueueList(Guid guid)
+        {
+            List<Queue> queueList = await _servicePointMgr.GetEndedQueueListAsync(guid);
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
+
+            return dto;
+        }
+
+
+
         [HttpGet("GetList")]
         [Authorize]
         public async Task<List<QCoreServicePointDto>> GetList()
