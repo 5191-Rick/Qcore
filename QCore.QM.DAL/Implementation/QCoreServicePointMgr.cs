@@ -268,7 +268,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queue = await _queueMgr.GetAsync(queueGuid);
 
-            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed)
+            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed && queue.StatusId != (int)QueueStatusEnum.Ended)
             {
                 throw new ArgumentException($"Attempting to reactivate a queue that's not stored", nameof(queueGuid));
             }
