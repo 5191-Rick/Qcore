@@ -34,6 +34,14 @@ namespace QCore.QM.DTO.DataModel
         public int NumberOfWaitingQueues { get; set; }
     }
 
+    public class QCoreServiceWithPriorityDto
+    {
+        public Guid Guid { get; set; }
+
+        public string Name { get; set; } = null!;
+        public int Priority { get; set; }
+    }
+
 
     public class QCoreServiceCreateDto
     {

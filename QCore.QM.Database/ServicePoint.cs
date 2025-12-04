@@ -20,6 +20,7 @@ public partial class ServicePoint
     public long? ServingQueueId { get; set; }
 
     public virtual ICollection<Service> Services { get; set; } = new List<Service>();
+    public virtual ICollection<ServicePointServiceMapping> ServicePointServiceMappings { get; set; } = new List<ServicePointServiceMapping>();
     public virtual ICollection<Display> Displays { get; set; } = new List<Display>();
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>();
     public virtual Queue? ServingQueue { get; set; } = null!;

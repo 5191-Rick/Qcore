@@ -8,7 +8,7 @@ namespace QCore.QM.Mapper
         public ServicePointProfile()
         {
             CreateMap<QCore.QM.Database.ServicePoint, QCoreServicePointDto>()
-                .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.Services));
+                .ForMember(dest => dest.MappedServices, opt => opt.MapFrom(src => src.ServicePointServiceMappings));
         }
     }
 }
