@@ -404,17 +404,19 @@ namespace QCore.QM.DAL.Implementation
                     (lhs, rhs) => lhs.CreateTimeUTC.CompareTo(rhs.CreateTimeUTC)
                 )
             );
+
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
             foreach (var service in servicePoint.Services)
             {
                 if (service.IsDeleted)
                     continue;
 
-                //Combine all relevant queues under mapped services
+                await _context.Entry(service).Collection(s => s.Queues).LoadAsync();
+
                 queueSet.UnionWith(
                     service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Stored));
             }
 
-            //Load data that should appear
             foreach (var queue in queueSet)
             {
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
@@ -546,24 +548,13 @@ namespace QCore.QM.DAL.Implementation
                 )
             );
 
-            await _context.Entry(servicePoint).Collection(sp => sp.Services)
-                                                .Query()
-                                                .Where(s => !s.IsDeleted)
-                                                .LoadAsync();
-            foreach (var service in servicePoint.Services)
-            {
-                await _context.Entry(service).Collection(sp => sp.Queues)
-                                                .Query()
-                                                .Where(q => !q.IsArchived)
-                                                .LoadAsync();
-
-                _context.Entry(service).State = EntityState.Detached;
-            }
-
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
             foreach (var service in servicePoint.Services)
             {
                 if (service.IsDeleted)
                     continue;
+
+                await _context.Entry(service).Collection(s => s.Queues).LoadAsync();
 
                 queueSet.UnionWith(
                     service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Missed));
