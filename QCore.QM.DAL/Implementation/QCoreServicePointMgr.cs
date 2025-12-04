@@ -205,7 +205,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> MissQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -223,7 +222,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> StoreQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -259,7 +257,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> EndQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -277,7 +274,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
             var newService = await _serviceMgr.GetAsync(serviceGuid);
 
             var queue = await GetServingQueueAsync(servicePoint);
