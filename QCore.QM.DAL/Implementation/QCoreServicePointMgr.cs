@@ -31,7 +31,7 @@ namespace QCore.QM.DAL.Implementation
         {
             var serviceList = await _context.Services
                                             .AsTracking() // This is needed so entity won't try to recreate services
-                                            .Where(s => data.MappedServicesList.Contains(s.Guid) && !s.IsDeleted)
+                                            .Where(s => data.MappedServicesList.Select(m => m.Guid).Contains(s.Guid) && !s.IsDeleted)
                                             .ToListAsync();
 
             var newServicePoint = new ServicePoint
@@ -41,11 +41,20 @@ namespace QCore.QM.DAL.Implementation
                 Services = serviceList,
             };
 
+            newServicePoint.ServicePointServiceMappings = new List<ServicePointServiceMapping>();
+
+            foreach (var service in serviceList)
+            {
+                newServicePoint.ServicePointServiceMappings.Add(new ServicePointServiceMapping { ServiceId = service.Id, 
+                                                                                                ServicePoint = newServicePoint, 
+                                                                                                Priority = data.MappedServicesList.First(m => m.Guid == service.Guid).Priority });
+            }
+
             await ValidateServicePointBeforeUpdateInsert(newServicePoint);
-            var service = await _context.ServicePoints.AddAsync(newServicePoint);
+            var servicePoint = await _context.ServicePoints.AddAsync(newServicePoint);
             await _context.SaveChangesAsync();
 
-            return service.Entity;
+            return servicePoint.Entity;
         }
 
         public virtual async Task<bool> DeleteAsync(Guid guid)
@@ -62,18 +71,25 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<ServicePoint> EditAsync(QCoreServicePointEditDto data)
         {
-            //Use locks to prevent concurrency issues with generated queue number
             var servicePoint = await RetrieveServicePointAsync(data.Guid, asTrackable: true);
 
             servicePoint.Name = data.Name.Trim();
 
             var newMappedServiceList = await _context.Services
                                        .AsTracking()
-                                       .Where(s => data.MappedServicesList.Contains(s.Guid) && !s.IsDeleted)
+                                       .Where(s => data.MappedServicesList.Select(m => m.Guid).Contains(s.Guid) && !s.IsDeleted)
                                        .ToListAsync();
             if(servicePoint.Services != newMappedServiceList)
             {
                 servicePoint.Services = newMappedServiceList;
+            }
+
+            servicePoint.ServicePointServiceMappings.Clear();
+            foreach(var service in newMappedServiceList)
+            {
+                servicePoint.ServicePointServiceMappings.Add(new ServicePointServiceMapping { ServiceId = service.Id, 
+                                                                                                ServicePointId = servicePoint.Id, 
+                                                                                                Priority = data.MappedServicesList.First(m => m.Guid == service.Guid).Priority });
             }
 
             //Validate values
@@ -104,6 +120,8 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<ServicePoint>> GetListAsync()
         {
             return await _context.ServicePoints
+                                            .Include(sp => sp.ServicePointServiceMappings.Where(s => !s.Service.IsDeleted))
+                                                .ThenInclude(spsm => spsm.Service)
                                             .Include(sp => sp.Services.Where(s => !s.IsDeleted))
                                             .Where(sp => !sp.IsDeleted)
                                             .ToListAsync();
@@ -205,7 +223,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> MissQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -223,7 +240,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> StoreQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -259,7 +275,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> EndQueueAsync(Guid guid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
 
             var queue = await GetServingQueueAsync(servicePoint);
             if (queue == null)
@@ -277,7 +292,6 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
-            var queueList = await GetSortedWaitingQueueList(servicePoint);
             var newService = await _serviceMgr.GetAsync(serviceGuid);
 
             var queue = await GetServingQueueAsync(servicePoint);
@@ -328,10 +342,22 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<List<Queue>> GetSortedWaitingQueueList(ServicePoint servicePoint)
         {
-            //Sort queues by creation time
-            SortedSet<Queue> queueSet = new SortedSet<Queue>(
-                Comparer<Queue>.Create(
-                    (lhs, rhs) =>  lhs.CreateTimeUTC.CompareTo(rhs.CreateTimeUTC)
+            //Sort queues by priority, followed by creation time
+            SortedSet<Tuple<int, Queue>> priorityQueueSet = new SortedSet<Tuple<int, Queue>>(
+                Comparer<Tuple<int, Queue>>.Create(
+                    (lhs, rhs) =>
+                    {
+                        var priority1 = lhs.Item1; 
+                        var priority2 = rhs.Item1;
+
+                        if(priority1 != priority2)
+                            return priority2.CompareTo(priority1);
+
+                        var createTime1 = lhs.Item2.CreateTimeUTC; 
+                        var createTime2 = rhs.Item2.CreateTimeUTC;
+
+                        return createTime1.CompareTo(createTime2);
+                    }
                 )
             );
 
@@ -349,21 +375,25 @@ namespace QCore.QM.DAL.Implementation
                 if (service.IsDeleted)
                     continue;
 
-                //Combine all relevant queues under mapped services
-                queueSet.UnionWith(
-                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Waiting));
+                var servicePriority = servicePoint.ServicePointServiceMappings.First(ssm => ssm.ServiceId == service.Id).Priority;
+
+                //Combine all relevant queues under mapped services, along with the relevant priority
+                priorityQueueSet.UnionWith(
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Waiting).Select(e => new Tuple<int, Queue>(servicePriority,e)));
             }
 
             //Load data that should appear
-            foreach (var queue in queueSet)
+            foreach (var tuple in priorityQueueSet)
             {
+                var queue = tuple.Item2;
+
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
                 await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
 
                 _context.Entry(queue).State = EntityState.Detached;
             }
 
-            return queueSet.ToList();
+            return priorityQueueSet.Select(t => t.Item2).ToList();
         }
 
         protected virtual async Task<List<Queue>> GetSortedStoredQueueList(ServicePoint servicePoint)
@@ -374,17 +404,19 @@ namespace QCore.QM.DAL.Implementation
                     (lhs, rhs) => lhs.CreateTimeUTC.CompareTo(rhs.CreateTimeUTC)
                 )
             );
+
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
             foreach (var service in servicePoint.Services)
             {
                 if (service.IsDeleted)
                     continue;
 
-                //Combine all relevant queues under mapped services
+                await _context.Entry(service).Collection(s => s.Queues).LoadAsync();
+
                 queueSet.UnionWith(
                     service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Stored));
             }
 
-            //Load data that should appear
             foreach (var queue in queueSet)
             {
                 await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
@@ -433,12 +465,15 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task<ServicePoint> RetrieveServicePointHelper(Guid? guid, int? id, bool throwIfDeleted = true, bool asTracking = false)
         {
-            var queryString = _context.ServicePoints.Include(sp => sp.ServingQueue)
+            var queryString = _context.ServicePoints
+                                                    .Include(sp => sp.ServingQueue)
                                                               .ThenInclude(s => s.Status)
                                                         .Include(sp => sp.ServingQueue)
                                                               .ThenInclude(s => s.Service)
                                                     .Include(sp => sp.Services.Where(s => !s.IsDeleted))
-                                                              .ThenInclude(s => s.Queues)
+                                                    .Include(sp => sp.ServicePointServiceMappings.Where(e => !e.Service.IsDeleted))
+                                                              .ThenInclude(spsm => spsm.Service)
+                                                                  .ThenInclude(s => s.Queues)
                                                      .AsSplitQuery()
                                                      .AsQueryable();
 
@@ -513,24 +548,13 @@ namespace QCore.QM.DAL.Implementation
                 )
             );
 
-            await _context.Entry(servicePoint).Collection(sp => sp.Services)
-                                                .Query()
-                                                .Where(s => !s.IsDeleted)
-                                                .LoadAsync();
-            foreach (var service in servicePoint.Services)
-            {
-                await _context.Entry(service).Collection(sp => sp.Queues)
-                                                .Query()
-                                                .Where(q => !q.IsArchived)
-                                                .LoadAsync();
-
-                _context.Entry(service).State = EntityState.Detached;
-            }
-
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
             foreach (var service in servicePoint.Services)
             {
                 if (service.IsDeleted)
                     continue;
+
+                await _context.Entry(service).Collection(s => s.Queues).LoadAsync();
 
                 queueSet.UnionWith(
                     service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Missed));

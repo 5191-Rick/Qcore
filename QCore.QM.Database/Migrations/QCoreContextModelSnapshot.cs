@@ -882,6 +882,26 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("ServicePoints", (string)null);
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.ServicePointServiceMapping", b =>
+                {
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicePointId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("ServiceId", "ServicePointId");
+
+                    b.HasIndex("ServicePointId");
+
+                    b.ToTable("ServicePointServiceMapping");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1016,21 +1036,6 @@ namespace QCore.QM.Database.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("RoleUser");
-                });
-
-            modelBuilder.Entity("ServiceServicePoint", b =>
-                {
-                    b.Property<int>("ServicePointsId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ServicesId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ServicePointsId", "ServicesId");
-
-                    b.HasIndex("ServicesId");
-
-                    b.ToTable("ServicePointServiceMapping", (string)null);
                 });
 
             modelBuilder.Entity("DisplayServicePoint", b =>
@@ -1243,6 +1248,25 @@ namespace QCore.QM.Database.Migrations
                     b.Navigation("ServingQueue");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.ServicePointServiceMapping", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Service", "Service")
+                        .WithMany("ServicePointServiceMappings")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.ServicePoint", "ServicePoint")
+                        .WithMany("ServicePointServiceMappings")
+                        .HasForeignKey("ServicePointId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("ServicePoint");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.UserRole", b =>
                 {
                     b.HasOne("QCore.QM.Database.Role", null)
@@ -1302,21 +1326,6 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ServiceServicePoint", b =>
-                {
-                    b.HasOne("QCore.QM.Database.ServicePoint", null)
-                        .WithMany()
-                        .HasForeignKey("ServicePointsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("QCore.QM.Database.Service", null)
-                        .WithMany()
-                        .HasForeignKey("ServicesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("QCore.QM.Database.AuditType", b =>
                 {
                     b.Navigation("KioskAudits");
@@ -1369,11 +1378,15 @@ namespace QCore.QM.Database.Migrations
                     b.Navigation("QueueJourneys");
 
                     b.Navigation("Queues");
+
+                    b.Navigation("ServicePointServiceMappings");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.ServicePoint", b =>
                 {
                     b.Navigation("QueueJourneys");
+
+                    b.Navigation("ServicePointServiceMappings");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.User", b =>

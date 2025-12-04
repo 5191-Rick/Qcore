@@ -235,7 +235,9 @@ namespace QCore.QM.Database
 
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.ServicePoints)
-                      .UsingEntity(e => e.ToTable("ServicePointServiceMapping"));
+                      .UsingEntity<ServicePointServiceMapping>(
+                            j => j.Property(e => e.Priority).HasDefaultValue(0)
+                       );
 
                 entity.HasOne(d => d.ServingQueue).WithOne(d => d.CurrentServicePoint).HasForeignKey<ServicePoint>(s => s.ServingQueueId);
 

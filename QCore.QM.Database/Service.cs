@@ -30,4 +30,5 @@ public partial class Service
     public virtual ICollection<Display> Displays { get; set; } = new List<Display>();
     public virtual ICollection<Kiosk> Kiosks { get; set; } = new List<Kiosk>();
     public virtual ICollection<ServicePoint> ServicePoints { get; set; } = new List<ServicePoint>();
+    public virtual ICollection<ServicePointServiceMapping> ServicePointServiceMappings { get; set; } = new List<ServicePointServiceMapping>();
 }

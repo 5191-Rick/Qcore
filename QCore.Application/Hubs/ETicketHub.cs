@@ -15,5 +15,11 @@ namespace EMS.API.Hubs
             await Groups.AddToGroupAsync(Context.ConnectionId, serviceGuid);
 
         }
+
+        public async Task RemoveFromGroup(string serviceGuid, string queueGuid)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, queueGuid);
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, serviceGuid);
+        }
     }
 }

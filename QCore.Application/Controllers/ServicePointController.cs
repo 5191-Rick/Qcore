@@ -320,7 +320,7 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueTransferred(queue.QueueNumber);
-            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
+             await _eTicketHub.Clients.Group(queue.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);
