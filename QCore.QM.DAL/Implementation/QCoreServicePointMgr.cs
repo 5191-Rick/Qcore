@@ -159,6 +159,12 @@ namespace QCore.QM.DAL.Implementation
             return queueList;
         }
 
+        public virtual async Task<List<Queue>> GetEndedQueueListAsync(Guid guid)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queueList = await GetSortedEndedQueueList(servicePoint);
+            return queueList;
+        }
         public virtual async Task<List<Service>> GetServiceList(Guid guid)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
@@ -262,7 +268,7 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid);
             var queue = await _queueMgr.GetAsync(queueGuid);
 
-            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed)
+            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed && queue.StatusId != (int)QueueStatusEnum.Ended)
             {
                 throw new ArgumentException($"Attempting to reactivate a queue that's not stored", nameof(queueGuid));
             }
@@ -568,5 +574,36 @@ namespace QCore.QM.DAL.Implementation
 
             return queueSet.ToList();
         }
+
+        protected virtual async Task<List<Queue>> GetSortedEndedQueueList(ServicePoint servicePoint)
+        {
+            //Sort queues by creation time
+            SortedSet<Queue> queueSet = new SortedSet<Queue>(
+                Comparer<Queue>.Create(
+                    (lhs, rhs) => lhs.CreateTimeUTC.CompareTo(rhs.CreateTimeUTC)
+                )
+            );
+
+            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
+            foreach (var service in servicePoint.Services)
+            {
+                if (service.IsDeleted)
+                    continue;
+
+                await _context.Entry(service).Collection(s => s.Queues).LoadAsync();
+
+                queueSet.UnionWith(
+                    service.Queues.Where(q => !q.IsArchived && q.StatusId == (int)QueueStatusEnum.Ended));
+            }
+
+            foreach (var queue in queueSet)
+            {
+                await _context.Entry(queue).Reference(q => q.Service).LoadAsync();
+                await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
+            }
+
+            return queueSet.ToList();
+        }
+
     }
 }

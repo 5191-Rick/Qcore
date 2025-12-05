@@ -174,7 +174,7 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Reactivating queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
 
             //Validate that queue is currently stored
-            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed)
+            if (queue.StatusId != (int)QueueStatusEnum.Stored && queue.StatusId != (int)QueueStatusEnum.Missed && queue.StatusId != (int)QueueStatusEnum.Ended)
             {
                     throw new InvalidOperationException("Attempting to reactivea a queue that isn't stored");
                 }
