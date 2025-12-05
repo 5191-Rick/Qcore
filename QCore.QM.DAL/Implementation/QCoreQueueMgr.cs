@@ -255,6 +255,15 @@ namespace QCore.QM.DAL.Implementation
                     sp.ServingQueue = null;
                 }
 
+                //Reset Queue Numbers in services
+                var serviceList = _context.Services.Where(s => !s.IsDeleted)
+                                                             .AsTracking()
+                                                             .ToList();
+                foreach (var service in serviceList)
+                {
+                    service.GeneratedQueueNumber = null;
+                }
+                _context.Services.UpdateRange(serviceList);
 
                 await _context.SaveChangesAsync();
 
