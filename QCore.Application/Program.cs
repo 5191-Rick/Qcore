@@ -21,6 +21,8 @@ using System.Threading.RateLimiting;
 using QCore.Infrastructure.Filters;
 using Microsoft.OpenApi;
 using EMS.API.Hubs.IHubs;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,11 +51,16 @@ builder.Services.AddSignalR(options =>
 var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
 builder.Services.QCoreServicesInit(qCoreConnectionString);
 
-builder.Services.AddDbContext<QCoreContext>(options =>
+builder.Services
+    .RemoveAll<IDbContextOptionsConfiguration<QCoreContext>>() //Needed to prevent weird error in EF Core 9
+    .AddDbContext<QCoreContext>(options =>
 {
     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-    options.UseSqlServer(qCoreConnectionString,
-                         x => x.UseNodaTime());
+    options.UseMySql(qCoreConnectionString,
+                        ServerVersion.AutoDetect(qCoreConnectionString),
+                        sqlOptionsBuilder => sqlOptionsBuilder.EnableRetryOnFailure());
+    /*options.UseSqlServer(qCoreConnectionString,
+                         x => x.UseNodaTime());*/
     options.EnableSensitiveDataLogging(true);
     options.EnableDetailedErrors(true);
 });

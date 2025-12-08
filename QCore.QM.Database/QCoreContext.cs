@@ -63,7 +63,7 @@ namespace QCore.QM.Database
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
                 entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
@@ -194,7 +194,7 @@ namespace QCore.QM.Database
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
@@ -211,7 +211,7 @@ namespace QCore.QM.Database
 
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
 
@@ -229,7 +229,7 @@ namespace QCore.QM.Database
 
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).HasMaxLength(256);
 
@@ -251,7 +251,7 @@ namespace QCore.QM.Database
 
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).HasMaxLength(256);
 
@@ -263,7 +263,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
                 entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
-                entity.Property(e => e.SecretKey).HasDefaultValueSql("NEWID()");
+                entity.Property(e => e.SecretKey).HasDefaultValueSql("uuid()");
             });
 
             modelBuilder.Entity<KioskType>(entity =>
@@ -343,7 +343,7 @@ namespace QCore.QM.Database
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
 
@@ -376,7 +376,7 @@ namespace QCore.QM.Database
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
 
@@ -427,7 +427,7 @@ namespace QCore.QM.Database
 
                 b.HasAlternateKey(e => e.Guid);
                 b.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 // Limit the size of columns to use efficient database types
                 b.Property(u => u.UserName).HasMaxLength(256);
@@ -435,7 +435,7 @@ namespace QCore.QM.Database
                 b.Property(u => u.Email).HasMaxLength(256);
                 b.Property(u => u.NormalizedEmail).HasMaxLength(256);
 
-                b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime").HasConversion(instantConverter).HasDefaultValueSql("GetUtcDate()");
+                b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
 
                 // The relationships between User and other entity types
                 // Note that these relationships are configured with no navigation properties
@@ -460,7 +460,7 @@ namespace QCore.QM.Database
 
                 b.HasAlternateKey(e => e.Guid);
                 b.Property(e => e.Guid)
-                    .HasDefaultValueSql("NEWID()");
+                    .HasDefaultValueSql("uuid()");
 
                 // Index for "normalized" role name to allow efficient lookups
                 b.HasIndex(r => r.NormalizedName).HasDatabaseName("RoleNameIndex").IsUnique();
