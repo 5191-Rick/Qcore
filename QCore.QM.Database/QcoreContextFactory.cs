@@ -18,8 +18,7 @@ namespace QCore.QM.Database
             var optionsBuilder = new DbContextOptionsBuilder<QCoreContext>();
 
             optionsBuilder.UseMySql(connectionString,
-                        ServerVersion.AutoDetect(connectionString),
-                        sqlOptionsBuilder => sqlOptionsBuilder.EnableRetryOnFailure());
+                        ServerVersion.AutoDetect(connectionString));
                                       //.UseSeeding(SeedFunc)
                           //.UseAsyncSeeding(SeedFuncAsync);
 

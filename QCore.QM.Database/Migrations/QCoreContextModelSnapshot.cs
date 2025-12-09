@@ -288,8 +288,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)");
+                        .HasColumnType("longtext");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -435,6 +434,11 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
@@ -984,8 +988,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)");
+                        .HasColumnType("longtext");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()

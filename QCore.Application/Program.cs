@@ -57,8 +57,7 @@ builder.Services
 {
     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
     options.UseMySql(qCoreConnectionString,
-                        ServerVersion.AutoDetect(qCoreConnectionString),
-                        sqlOptionsBuilder => sqlOptionsBuilder.EnableRetryOnFailure());
+                        ServerVersion.AutoDetect(qCoreConnectionString));
     /*options.UseSqlServer(qCoreConnectionString,
                          x => x.UseNodaTime());*/
     options.EnableSensitiveDataLogging(true);

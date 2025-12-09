@@ -48,12 +48,12 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, User? user, ServicePoint servicePoint)
+        public virtual async Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, string remarks, User? user, ServicePoint servicePoint)
         {   
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from service point {servicePoint.Name}");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, service, queueNumber);
+            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user, servicePoint: servicePoint);
             queue.QueueJourneys.Add(queueJourney);
@@ -64,12 +64,12 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public virtual async Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, Kiosk kiosk)
+        public virtual async Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, string remarks, Kiosk kiosk)
         {   
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from kiosk {kiosk.Name}");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, service, queueNumber);
+            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, kiosk: kiosk);
             queue.QueueJourneys.Add(queueJourney);
@@ -325,7 +325,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber)
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "")
         {
             var queue = new Queue
             {
@@ -334,6 +334,7 @@ namespace QCore.QM.DAL.Implementation
                 CreateTimeUTC = now,
                 WaitingTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
+                Remarks = remarks
             };
             return queue;
         }

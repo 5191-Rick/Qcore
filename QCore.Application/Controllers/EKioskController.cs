@@ -88,7 +88,7 @@ namespace QCore.Controllers
 
             var totpHelper = new TOTPHelper(_clock);
 
-            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
+            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid, string.Empty);
 
             if (queue == null)
             {

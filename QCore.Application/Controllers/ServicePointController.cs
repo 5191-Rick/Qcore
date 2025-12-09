@@ -177,7 +177,7 @@ namespace QCore.Controllers
 
             var user = await GetContextUser();
 
-            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid, user);
+            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid, input.Remarks, user);
 
             if (queue == null)
             {

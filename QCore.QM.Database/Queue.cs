@@ -13,6 +13,7 @@ public partial class Queue
     public Guid Guid { get; set; }
 
     public string QueueNumber { get; set; } = null!;
+    public string Remarks { get; set; } = null!;
 
     public Instant CreateTimeUTC { get; set; }
     public Instant? WaitingTimeUTC { get; set; }

@@ -12,8 +12,8 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251208095909_Init")]
-    partial class Init
+    [Migration("20251209002555_MariaDB_Init")]
+    partial class MariaDB_Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -291,8 +291,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)");
+                        .HasColumnType("longtext");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -438,6 +437,11 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
@@ -987,8 +991,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)");
+                        .HasColumnType("longtext");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()

@@ -44,7 +44,8 @@ namespace QCore.QM.Database
 
 
         protected static int QUEUE_NUMBER_MAX_LENGTH = 20;
-        protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
+        protected static int QUEUE_REMARKS_MAX_LENGTH = 2048;
+        //protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -66,6 +67,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
+                entity.Property(e => e.Remarks).HasMaxLength(QUEUE_REMARKS_MAX_LENGTH);
                 entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
                 entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
@@ -345,7 +347,7 @@ namespace QCore.QM.Database
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Description).IsRequired();
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.KioskAudits)
@@ -378,7 +380,7 @@ namespace QCore.QM.Database
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Description).IsRequired();
 
 
                 entity.HasOne(d => d.AuditType)

@@ -313,7 +313,7 @@ namespace QCore.QM.DAL.Implementation
             return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
-        public virtual async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, User user)
+        public virtual async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, string remarks, User user)
         {
             var servicePoint = await RetrieveServicePointAsync(guid);
             var service = await _serviceMgr.GetAsync(serviceGuid);
@@ -322,7 +322,7 @@ namespace QCore.QM.DAL.Implementation
 
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
-            var queue = await _queueMgr.CreateQueueViaServicePointAsync(service, nextQueueNum, user, servicePoint);
+            var queue = await _queueMgr.CreateQueueViaServicePointAsync(service, nextQueueNum, remarks, user, servicePoint);
 
             return await RetrieveQueueContentsFromContextAsync(queue);
         }

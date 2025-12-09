@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace QCore.QM.Database.Migrations
 {
     /// <inheritdoc />
-    public partial class Init : Migration
+    public partial class MariaDB_Init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -230,7 +230,7 @@ namespace QCore.QM.Database.Migrations
                     KioskTypeId = table.Column<int>(type: "int", nullable: false),
                     Guid = table.Column<Guid>(type: "char(36)", nullable: false, defaultValueSql: "uuid()", collation: "ascii_general_ci"),
                     TimestampUTC = table.Column<DateTime>(type: "datetime", nullable: false),
-                    Description = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: false)
+                    Description = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     AuditTypeId = table.Column<int>(type: "int", nullable: false)
                 },
@@ -465,7 +465,7 @@ namespace QCore.QM.Database.Migrations
                     UserId = table.Column<int>(type: "int", nullable: true),
                     Guid = table.Column<Guid>(type: "char(36)", nullable: false, defaultValueSql: "uuid()", collation: "ascii_general_ci"),
                     TimestampUTC = table.Column<DateTime>(type: "datetime", nullable: false),
-                    Description = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: false)
+                    Description = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     AuditTypeId = table.Column<int>(type: "int", nullable: false)
                 },
@@ -502,6 +502,8 @@ namespace QCore.QM.Database.Migrations
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     Guid = table.Column<Guid>(type: "char(36)", nullable: false, defaultValueSql: "uuid()", collation: "ascii_general_ci"),
                     QueueNumber = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Remarks = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreateTimeUTC = table.Column<DateTime>(type: "datetime", nullable: false),
                     WaitingTimeUTC = table.Column<DateTime>(type: "datetime", nullable: true),

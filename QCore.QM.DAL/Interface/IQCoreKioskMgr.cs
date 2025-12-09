@@ -16,7 +16,7 @@ namespace QCore.QM.DAL.Interface
         public Task<bool> DeleteAsync(Guid guid);
 
         public Task<List<Service>> GetServiceListAsync(Guid guid);
-        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid);
+        Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, string remarks);
 
         Task<Guid> GetSecretKeyByCodeAsync(string code);
 
