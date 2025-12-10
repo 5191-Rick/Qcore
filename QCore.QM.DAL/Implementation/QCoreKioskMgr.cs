@@ -146,7 +146,7 @@ namespace QCore.QM.DAL.Implementation
             return kiosk.Services.ToList();
         }
 
-        public async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid)
+        public async Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, string remarks)
         {
             var kiosk = await RetrieveKioskAsync(guid);
             var service = await _serviceMgr.GetAsync(serviceGuid);
@@ -161,7 +161,7 @@ namespace QCore.QM.DAL.Implementation
 
             var nextQueueNum = await _serviceMgr.GenerateNextQueueNumberAndSaveAsync(service);
 
-            var queue = await _queueMgr.CreateQueueViaKioskAsync(service, nextQueueNum, kiosk);
+            var queue = await _queueMgr.CreateQueueViaKioskAsync(service, nextQueueNum, remarks, kiosk);
 
             await _context.SaveChangesAsync();
 

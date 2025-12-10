@@ -74,7 +74,7 @@ namespace QCore.Controllers
             var kiosk = await GetKioskViaHeaderAsync();
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, AndroidKioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at Android Kiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.AndroidMachineKiosk), input);
 
-            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid);
+            var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid, string.Empty);
 
             if (queue == null)
             {

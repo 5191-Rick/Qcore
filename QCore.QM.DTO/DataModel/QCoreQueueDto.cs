@@ -5,6 +5,7 @@
         public Guid Guid { get; set; }
 
         public string QueueNumber { get; set; } = null!;
+        public string Remarks { get; set; } = null!;
 
         public DateTime CreateTime { get; set; }
 

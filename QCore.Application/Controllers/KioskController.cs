@@ -134,7 +134,7 @@ namespace QCore.Controllers
             var kiosk = await _kioskMgr.GetAsync(input.KioskGuid);
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, KioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at kiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.PhysicalKiosk), input);
 
-            var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid);
+            var queue = await _kioskMgr.CreateQueueAsync(input.KioskGuid, input.ServiceGuid, string.Empty);
 
             if (queue == null)
             {

@@ -11,6 +11,9 @@ using System.Text.Encodings.Web;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
 using QCore.QM.DTO.Identity;
+using QCore.QM.DAL.Interface;
+using QCore.QM.Database;
+using QCore.QM.Clock.Interface;
 
 namespace QCore.Infrastructure
 {
@@ -118,10 +121,23 @@ namespace QCore.Infrastructure
 
                 var result = await signInManager.PasswordSignInAsync(login.UserName, login.Password, isPersistent, lockoutOnFailure: true);
 
+                var queueCoreAuditMgr = sp.GetService<IQCoreAuditMgr>();
+                var clock = sp.GetService<INodaClock>();
+
                 if (!result.Succeeded)
                 {
+                    await queueCoreAuditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Failure to log in as {login.UserName}", QM.Common.AuditTypeEnum.Login, clock, QM.Common.ModuleEnum.Login, null ));
                     return TypedResults.Problem(result.ToString(), statusCode: StatusCodes.Status401Unauthorized);
                 }
+
+                var userMgr = sp.GetRequiredService<UserManager<TUser>>();
+                var user = await userMgr.FindByNameAsync(login.UserName);
+                var userId = await userMgr.GetUserIdAsync(user);
+
+                var qcoreUserMgr = sp.GetRequiredService<IQCoreUserMgr>();
+                var qcoreUser = await qcoreUserMgr.GetAsync(int.Parse(userId));
+
+                await queueCoreAuditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance("User has logged in", QM.Common.AuditTypeEnum.Login, clock, QM.Common.ModuleEnum.Login, qcoreUser ));
 
                 // The signInManager already produced the needed response in the form of a cookie or bearer token.
                 return TypedResults.Empty;
@@ -138,6 +154,7 @@ namespace QCore.Infrastructure
                 return TypedResults.Empty;
             });
 
+            /*
             routeGroup.MapPost("/forgotPassword", async Task<Results<Ok, ValidationProblem>>
                 ([FromBody] ForgotPasswordRequest resetRequest, [FromServices] IServiceProvider sp) =>
             {
@@ -189,6 +206,7 @@ namespace QCore.Infrastructure
 
                 return TypedResults.Ok();
             });
+            */
 
             return new IdentityEndpointsConventionBuilder(routeGroup);
         }

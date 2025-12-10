@@ -177,7 +177,7 @@ namespace QCore.Controllers
 
             var user = await GetContextUser();
 
-            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid, user);
+            var queue = await _servicePointMgr.CreateQueueAsync(input.ServicePointGuid, input.ServiceGuid, input.Remarks, user);
 
             if (queue == null)
             {
@@ -318,6 +318,7 @@ namespace QCore.Controllers
 
             await UpdateKioskSignalRHubs(queue.Service);
             await _displayHub.Clients.All.QueueReactivated(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
             return Ok(dto);

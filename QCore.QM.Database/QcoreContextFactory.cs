@@ -16,10 +16,10 @@ namespace QCore.QM.Database
             var connectionString = configuration.GetConnectionString("QCore");
 
             var optionsBuilder = new DbContextOptionsBuilder<QCoreContext>();
-            optionsBuilder.UseSqlServer(connectionString,
-                                         x => x.UseNodaTime()
-                                       );
-                          //.UseSeeding(SeedFunc)
+
+            optionsBuilder.UseMySql(connectionString,
+                        ServerVersion.AutoDetect(connectionString));
+                                      //.UseSeeding(SeedFunc)
                           //.UseAsyncSeeding(SeedFuncAsync);
 
             QCoreContext ctx = new QCoreContext(optionsBuilder.Options);
