@@ -162,7 +162,7 @@ namespace QCore.QM.Database.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            const string sp = 
+            const string sp =
                 """
                 DROP PROCEDURE basic_report_sp;
                 DROP PROCEDURE queue_report_by_service_with_waiting_time_sp;
