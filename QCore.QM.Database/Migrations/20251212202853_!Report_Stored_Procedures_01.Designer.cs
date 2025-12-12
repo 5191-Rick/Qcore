@@ -12,8 +12,8 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251212193140_More_Accurate_Datetime")]
-    partial class More_Accurate_Datetime
+    [Migration("20251212202853_!Report_Stored_Procedures_01")]
+    partial class Report_Stored_Procedures_01
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
