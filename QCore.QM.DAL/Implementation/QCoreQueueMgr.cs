@@ -80,6 +80,22 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public virtual async Task<Queue> CreateQueueViaGreeterAsync(Service service, string queueNumber, string remarks, User user)
+        {   
+            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from Greeter");
+
+            var now = _clock.Now;
+            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user);
+            queue.QueueJourneys.Add(queueJourney);
+
+            await _context.Queues.AddAsync(queue);
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         public async Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Calling queue for queue {queue.Guid} with queue number {queue.QueueNumber}");

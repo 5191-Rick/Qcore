@@ -36,6 +36,8 @@ namespace QCore
             services.AddScoped<IQCoreUserMgr, QCoreUserMgr>();
             services.AddScoped<IQCoreServerConfigMgr, QCoreServerConfigMgr>();
             services.AddScoped<IQCoreAuditMgr, QCoreAuditMgr>();
+            services.AddScoped<IQCoreGreeterMgr, QCoreGreeterMgr>();
+            services.AddScoped<IQCoreModuleMgr, QCoreModuleMgr>();
             services.AddScoped<INodaClock, NodaClock>();
             services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
 
@@ -44,6 +46,7 @@ namespace QCore
             services.AddAutoMapper(typeof(KioskProfile));
             services.AddAutoMapper(typeof(ServiceProfile));
             services.AddAutoMapper(typeof(ServicePointProfile));
+            services.AddAutoMapper(typeof(ModuleProfile));
 
             // Add background services that runs automatically
             //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made

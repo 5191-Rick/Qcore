@@ -68,11 +68,11 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
                 entity.Property(e => e.Remarks).HasMaxLength(QUEUE_REMARKS_MAX_LENGTH);
-                entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.EndTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
-                entity.Property(e => e.ArchivalTimeUTC).HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.EndTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ServingTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ArchivalTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
 
                 entity.HasOne(d => d.Status)
                       .WithMany(p => p.Queues)
@@ -135,7 +135,7 @@ namespace QCore.QM.Database
                 entity.HasKey(e => e.Id);
 
                 entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
 
                 entity.HasOne(d => d.Queue)
                       .WithMany(p => p.QueueJourneys)
@@ -245,6 +245,8 @@ namespace QCore.QM.Database
 
             });
 
+
+
             modelBuilder.Entity<Kiosk>(entity =>
             {
                 entity.ToTable("Kiosks");
@@ -311,7 +313,8 @@ namespace QCore.QM.Database
                 entity.HasData(
                     new Module { Id = (int)ModuleEnum.Login, Name = "Login", Description = "Not a module per say. This records when users login to the system." },
                     new Module { Id = (int)ModuleEnum.ServicePoint, Name = "Service Point", Description = "Service point module. For users to be able to view, call, and end queues. " },
-                    new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " }
+                    new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
+                    new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", Description = "Greeter module. For users to be able to create queues, and view current queues. " }
                 );
             });
 
@@ -346,7 +349,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.Description).IsRequired();
 
                 entity.HasOne(d => d.AuditType)
@@ -379,7 +382,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime").HasConversion(instantConverter);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.Description).IsRequired();
 
 
@@ -437,7 +440,7 @@ namespace QCore.QM.Database
                 b.Property(u => u.Email).HasMaxLength(256);
                 b.Property(u => u.NormalizedEmail).HasMaxLength(256);
 
-                b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
+                b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
 
                 // The relationships between User and other entity types
                 // Note that these relationships are configured with no navigation properties
