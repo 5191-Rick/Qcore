@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using NodaTime;
+using Microsoft.IdentityModel.Tokens;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -285,6 +286,21 @@ namespace QCore.QM.DAL.Implementation
 
                 await transaction.CommitAsync();
             }
+        }
+
+        public async Task<List<Queue>> SearchActiveQueues(string queueNumberFilter)
+        {
+            var queryString = _context.Queues
+                                        .Where(q => !q.IsArchived)
+                                        .Include(x => x.QueueJourneys)
+                                        .Include(x => x.Status)
+                                        .Include(x => x.Service)
+                                        .Include(x => x.CurrentServicePoint).AsQueryable();
+
+            if (!queueNumberFilter.IsNullOrEmpty())
+                queryString = queryString.Where(q => q.QueueNumber.Contains(queueNumberFilter));
+
+            return await queryString.ToListAsync();
         }
 
         protected virtual async Task<Queue> RetrieveQueueAsync(Guid guid, bool asTracking = false)

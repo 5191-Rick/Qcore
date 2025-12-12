@@ -24,6 +24,7 @@ namespace QCore.Controllers
         private readonly IQCoreUserMgr _userMgr;
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IQCoreQueueMgr _queueMgr;
         private readonly INodaClock _clock;
 
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
@@ -37,6 +38,7 @@ namespace QCore.Controllers
                                         IMapper mapper, 
                                         IQCoreAuditMgr auditMgr, 
                                         INodaClock clock,
+                                        IQCoreQueueMgr queueMgr,
                                         IHubContext<DisplayHub, IDisplayHub> displayHub, 
                                         IHubContext<KioskHub, IKioskHub> kioskHub, 
                                         IHubContext<ETicketHub, IETicketHub > eTicketHub,
@@ -49,6 +51,7 @@ namespace QCore.Controllers
             _kioskHub = kioskHub;
             _eTicketHub= eTicketHub;
             _userMgr = userMgr;
+            _queueMgr = queueMgr;
             _logger = logger;
             _auditMgr = auditMgr;
             _clock = clock;
@@ -337,6 +340,16 @@ namespace QCore.Controllers
              await _eTicketHub.Clients.Group(queue.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
+            return Ok(dto);
+        }
+
+        [HttpGet("SearchQueues")]
+        [Authorize]
+        public async Task<ActionResult<List<QCoreQueueDto>>> SearchQueues(string queueNumberFilter)
+        {
+            var queue = await _queueMgr.SearchActiveQueues(queueNumberFilter);
+
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queue);
             return Ok(dto);
         }
 
