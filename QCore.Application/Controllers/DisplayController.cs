@@ -19,7 +19,6 @@ namespace QCore.Controllers
     [ApiController]
     public class DisplayController : ControllerBase
     {
-        private readonly QCoreContext _context;
         private readonly IQCoreDisplayMgr _displayMgr;
         private readonly IMapper _mapper;
         private readonly IWebHostEnvironment _environment;
@@ -29,10 +28,9 @@ namespace QCore.Controllers
         private readonly INodaClock _clock;
         private readonly IHubContext<DisplayHub, IDisplayHub> _hubContext;
 
-        public DisplayController(QCoreContext context, IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr,
+        public DisplayController(IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr,
             IWebHostEnvironment environment, IConfiguration configuration, IHubContext<DisplayHub, IDisplayHub> hubContext, IQCoreUserMgr userMgr)
         {
-            _context = context;
             _displayMgr = displayMgr;
             _mapper = mapper;
             _environment = environment;

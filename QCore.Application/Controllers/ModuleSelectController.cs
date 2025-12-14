@@ -16,8 +16,6 @@ namespace QCore.Controllers
     [ApiController]
     public class ModuleSelectController : ControllerBase
     {
-        private readonly QCoreContext _context;
-
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly INodaClock _clock;

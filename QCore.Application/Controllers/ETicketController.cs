@@ -21,19 +21,16 @@ namespace QCore.Controllers
     [AllowAnonymous]
     public class ETicketController : ControllerBase
     {
-        private readonly QCoreContext _context;
-
         private readonly IQCoreQueueMgr _queueMgr;
         private readonly IMapper _mapper;
 
         private readonly IHubContext<ETicketHub, IETicketHub> _eTicketHub;
 
-        public ETicketController(QCoreContext context, 
+        public ETicketController( 
                                         IQCoreQueueMgr queueMgr, 
                                         IMapper mapper,
                                         IHubContext<ETicketHub, IETicketHub> eTicketHub )
         {
-            _context = context;
             _queueMgr = queueMgr;
             _mapper = mapper;
             _eTicketHub = eTicketHub;

@@ -18,8 +18,6 @@ namespace QCore.Controllers
     [ApiController]
     public class ServicePointController : ControllerBase
     {
-        private readonly QCoreContext _context;
-
         private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IMapper _mapper;
@@ -32,7 +30,7 @@ namespace QCore.Controllers
         private readonly IHubContext<ETicketHub, IETicketHub> _eTicketHub;
         private readonly ILogger<ServicePointController> _logger;
 
-        public ServicePointController(QCoreContext context, 
+        public ServicePointController( 
                                         IQCoreServicePointMgr servicePointMgr, 
                                         IQCoreUserMgr userMgr, 
                                         IMapper mapper, 
@@ -44,7 +42,6 @@ namespace QCore.Controllers
                                         IHubContext<ETicketHub, IETicketHub > eTicketHub,
                                         ILogger<ServicePointController> logger)
         {
-            _context = context;
             _servicePointMgr = servicePointMgr;
             _mapper = mapper;
             _displayHub = displayHub;

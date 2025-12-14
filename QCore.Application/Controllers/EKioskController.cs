@@ -25,8 +25,6 @@ namespace QCore.Controllers
     [AllowAnonymous]
     public class EKioskController : ControllerBase
     {
-        private readonly QCoreContext _context;
-
         private readonly IQCoreKioskMgr _kioskMgr;
         private readonly IJwtTokenMgr _jwtMgr;
         private readonly IMapper _mapper;
@@ -34,7 +32,7 @@ namespace QCore.Controllers
         private readonly INodaClock _clock;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
-        public EKioskController(QCoreContext context, 
+        public EKioskController( 
                                         IJwtTokenMgr jwtMgr,
                                         IQCoreKioskMgr kioskMgr, 
                                         IQCoreAuditMgr auditMgr,
@@ -42,7 +40,6 @@ namespace QCore.Controllers
                                         IHubContext<KioskHub,IKioskHub> kioskHub,
                                         INodaClock clock)
         {
-            _context = context;
             _jwtMgr = jwtMgr;
             _kioskMgr = kioskMgr;
             _mapper = mapper;

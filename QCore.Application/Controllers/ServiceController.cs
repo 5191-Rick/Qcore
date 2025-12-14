@@ -16,17 +16,14 @@ namespace QCore.Controllers
     [ApiController]
     public class ServiceController : ControllerBase
     {
-        private readonly QCoreContext _context;
-
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly INodaClock _clock;
         private readonly IQCoreUserMgr _userMgr;
 
-        public ServiceController(QCoreContext context, IQCoreServiceMgr serviceMgr, IMapper mapper, IQCoreAuditMgr auditMgr, INodaClock clock, IQCoreUserMgr userMgr)
+        public ServiceController(IQCoreServiceMgr serviceMgr, IMapper mapper, IQCoreAuditMgr auditMgr, INodaClock clock, IQCoreUserMgr userMgr)
         {
-            _context = context;
             _serviceMgr = serviceMgr;
             _mapper = mapper;
             _auditMgr = auditMgr;
