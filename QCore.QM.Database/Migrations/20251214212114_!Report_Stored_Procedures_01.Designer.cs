@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251212202853_!Report_Stored_Procedures_01")]
+    [Migration("20251214212114_!Report_Stored_Procedures_01")]
     partial class Report_Stored_Procedures_01
     {
         /// <inheritdoc />
@@ -405,6 +405,12 @@ namespace QCore.QM.Database.Migrations
                             Id = 3,
                             Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. ",
                             Name = "Configuration"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Greeter module. For users to be able to create queues, and view current queues. ",
+                            Name = "Greeter"
                         });
                 });
 
@@ -473,6 +479,9 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("bigint");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("GreeterId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("KioskId")
                         .HasColumnType("int");
