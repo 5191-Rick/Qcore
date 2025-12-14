@@ -12,7 +12,7 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251212212119_Accurate_Datetime_And_Greeter")]
+    [Migration("20251214212052_Accurate_Datetime_And_Greeter")]
     partial class Accurate_Datetime_And_Greeter
     {
         /// <inheritdoc />
