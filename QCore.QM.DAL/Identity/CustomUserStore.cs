@@ -83,7 +83,7 @@ namespace TestingGrounds.DAL.Identity
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            return await _db.Users.SingleOrDefaultAsync(u => u.Id == int.Parse(id), cancellationToken);
+            return await _db.Users.SingleOrDefaultAsync(u => u.Id == int.Parse(id) && !u.IsDeleted, cancellationToken);
         }
 
         public async Task<string> GetUserIdAsync(User user, CancellationToken cancellationToken)
@@ -106,7 +106,7 @@ namespace TestingGrounds.DAL.Identity
             BasicCheck(user, cancellationToken);
 
             user.UserName = userName;
-            //user.NormalizedUserName = Normalize(userName);
+            user.NormalizedUserName = Normalize(userName);
 
             return;
         }
@@ -117,7 +117,7 @@ namespace TestingGrounds.DAL.Identity
             ObjectDisposedException.ThrowIf(_disposed, this);
 
             return await _db.Users
-                           .SingleOrDefaultAsync(p => p.NormalizedUserName == normalizedUserName, cancellationToken);
+                           .SingleOrDefaultAsync(p => p.NormalizedUserName == normalizedUserName && !p.IsDeleted, cancellationToken);
         }
 
 

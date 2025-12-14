@@ -302,7 +302,7 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("TimestampUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
@@ -402,6 +402,12 @@ namespace QCore.QM.Database.Migrations
                             Id = 3,
                             Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. ",
                             Name = "Configuration"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Greeter module. For users to be able to create queues, and view current queues. ",
+                            Name = "Greeter"
                         });
                 });
 
@@ -414,13 +420,13 @@ namespace QCore.QM.Database.Migrations
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime?>("ArchivalTimeUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("CreateTimeUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime?>("EndTimeUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -444,13 +450,13 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ServingTimeUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("WaitingTimeUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
@@ -470,6 +476,9 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("bigint");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("GreeterId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("KioskId")
                         .HasColumnType("int");
@@ -495,7 +504,7 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("TimestampUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int?>("UserId")
                         .HasColumnType("int");
@@ -910,7 +919,7 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<DateTime>("CreatedTimeUTC")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("UTC_TIMESTAMP()");
 
                     b.Property<string>("Email")
@@ -999,7 +1008,7 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("TimestampUTC")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int?>("UserId")
                         .HasColumnType("int");

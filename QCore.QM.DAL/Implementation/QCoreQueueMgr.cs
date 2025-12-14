@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using NodaTime;
+using Microsoft.IdentityModel.Tokens;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -80,17 +81,33 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public virtual async Task<Queue> CreateQueueViaGreeterAsync(Service service, string queueNumber, string remarks, User user)
+        {   
+            _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from Greeter");
+
+            var now = _clock.Now;
+            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user);
+            queue.QueueJourneys.Add(queueJourney);
+
+            await _context.Queues.AddAsync(queue);            
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
         {
             queue.Remarks = newRemarks;
 
             _context.Entry(queue).State = EntityState.Modified;
             queue = _context.Update(queue).Entity;
+
             await _context.SaveChangesAsync();
 
             return queue;
         }
-
 
         public async Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
@@ -281,6 +298,21 @@ namespace QCore.QM.DAL.Implementation
 
                 await transaction.CommitAsync();
             }
+        }
+
+        public async Task<List<Queue>> SearchActiveQueues(string queueNumberFilter)
+        {
+            var queryString = _context.Queues
+                                        .Where(q => !q.IsArchived)
+                                        .Include(x => x.QueueJourneys)
+                                        .Include(x => x.Status)
+                                        .Include(x => x.Service)
+                                        .Include(x => x.CurrentServicePoint).AsQueryable();
+
+            if (!queueNumberFilter.IsNullOrEmpty())
+                queryString = queryString.Where(q => q.QueueNumber.Contains(queueNumberFilter));
+
+            return await queryString.ToListAsync();
         }
 
         protected virtual async Task<Queue> RetrieveQueueAsync(Guid guid, bool asTracking = false)

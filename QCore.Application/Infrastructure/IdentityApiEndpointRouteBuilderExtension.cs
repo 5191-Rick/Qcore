@@ -37,26 +37,15 @@ namespace QCore.Infrastructure
             var routeGroup = endpoints.MapGroup("/account");
 
             // NOTE: We cannot inject UserManager<TUser> directly because the TUser generic parameter is currently unsupported by RDG.
+            /*
             // https://github.com/dotnet/aspnetcore/issues/47338
             routeGroup.MapPost("/register", async Task<Results<Ok, ValidationProblem>>
                 ([FromBody] RegisterRequestDto registration, HttpContext context, [FromServices] IServiceProvider sp) =>
             {
                 var userManager = sp.GetRequiredService<UserManager<TUser>>();
 
-                if (!userManager.SupportsUserEmail)
-                {
-                    throw new NotSupportedException($"{nameof(MapCustomIdentityApi)} requires a user store with email support.");
-                }
-
                 var userStore = sp.GetRequiredService<IUserStore<TUser>>();
-                var emailStore = (IUserEmailStore<TUser>)userStore;
-                var email = registration.Email;
                 var username = registration.UserName;
-
-                if (string.IsNullOrEmpty(email) || !_emailAddressAttribute.IsValid(email))
-                {
-                    return CreateValidationProblem(IdentityResult.Failed(userManager.ErrorDescriber.InvalidEmail(email)));
-                }
 
                 if (string.IsNullOrEmpty(username))
                 {
@@ -76,6 +65,7 @@ namespace QCore.Infrastructure
                 //await SendConfirmationEmailAsync(user, userManager, context, email);
                 return TypedResults.Ok();
             });
+            */
 
             /*
             routeGroup.MapPost("/login", async Task<Results<Ok<AccessTokenResponse>, EmptyHttpResult, ProblemHttpResult>>
@@ -136,6 +126,12 @@ namespace QCore.Infrastructure
 
                 var qcoreUserMgr = sp.GetRequiredService<IQCoreUserMgr>();
                 var qcoreUser = await qcoreUserMgr.GetAsync(int.Parse(userId));
+
+                if (qcoreUser.IsDeleted)
+                {
+                    await queueCoreAuditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Failure to log in as {login.UserName}", QM.Common.AuditTypeEnum.Login, clock, QM.Common.ModuleEnum.Login, null ));
+                    return TypedResults.Problem(result.ToString(), statusCode: StatusCodes.Status401Unauthorized);
+                }
 
                 await queueCoreAuditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance("User has logged in", QM.Common.AuditTypeEnum.Login, clock, QM.Common.ModuleEnum.Login, qcoreUser ));
 

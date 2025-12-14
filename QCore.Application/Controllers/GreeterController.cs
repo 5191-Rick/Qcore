@@ -1,0 +1,110 @@
+﻿using AutoMapper;
+using EMS.API.Hubs;
+using EMS.API.Hubs.IHubs;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using QCore;
+using QCore.QM.Clock.Interface;
+using QCore.QM.Common;
+using QCore.QM.DAL.Interface;
+using QCore.QM.Database;
+using QCore.QM.DTO.DataModel;
+using QCore.QM.DTO.ServicePoint;
+using System.Security.Claims;
+
+namespace QCore.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class GreeterController : ControllerBase
+    {
+        private readonly QCoreContext _context;
+
+        private readonly IMapper _mapper;
+        private readonly IQCoreAuditMgr _auditMgr;
+        private readonly INodaClock _clock;
+        private readonly IQCoreUserMgr _userMgr;
+        private readonly IQCoreGreeterMgr _greeterMgr;
+        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
+        private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
+
+        public GreeterController(IMapper mapper, 
+                                IQCoreAuditMgr auditMgr, 
+                                INodaClock clock, 
+                                IQCoreUserMgr userMgr, 
+                                IQCoreGreeterMgr greeterMgr, 
+                                IHubContext<DisplayHub, IDisplayHub> displayHub, 
+                                IHubContext<KioskHub, IKioskHub> kioskHub
+                                )
+        {
+            _mapper = mapper;
+            _auditMgr = auditMgr;
+            _clock = clock;
+            _userMgr = userMgr;
+            _greeterMgr = greeterMgr;
+            _kioskHub = kioskHub;
+            _displayHub = displayHub;
+        }
+
+
+        [HttpPost("CreateQueue")]
+        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]GreeterCreateQueueDto input)
+        {
+            var user = await GetContextUser();
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, GreeterCreateQueueDto>(WebAudit.CreateInstance($"Attempting to create new queue with Greeter...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Greeter, user), input);
+
+            var queue = await _greeterMgr.CreateQueueAsync(input.ServiceGuid, input.Remarks, user);
+
+            if (queue == null)
+            {
+                return BadRequest("Unable to create new queue");
+            }
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+
+            return Ok(dto);
+        }
+
+        [NonAction]
+        public int GetNumberOfWaitingQueuesInService(Service service)
+        {
+            int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
+
+            return waitingQueuesCount;
+        }
+
+        [NonAction]
+        public async Task UpdateKioskSignalRHubs(Service? service)
+        {
+            if (service != null)
+                await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
+                                                                     GetNumberOfWaitingQueuesInService(service));
+        }
+
+
+        [NonAction]
+        private async Task<User> GetContextUser()
+        {
+            var claims = HttpContext?.User?.Claims;
+
+            if (claims == null)
+                throw new ArgumentException("Claims is null!", nameof(claims));
+
+            var idClaim = claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+
+            if (idClaim == null)
+                throw new ArgumentException("Claims do not contain User Id!", nameof(claims));
+            int id = int.Parse(idClaim.Value);
+
+            return await _userMgr.GetAsync(id);
+        }
+    }
+}
+
