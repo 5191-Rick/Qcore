@@ -15,18 +15,17 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Queue>> GetListAsync();
         public Task<Queue> GetAsync(long id);
         public Task<Queue> GetAsync(Guid guid);
-        public Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, string remarks, User? user, ServicePoint servicePoint);
-        public Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, string remarks, Kiosk kiosk);
-        public Task<Queue> CreateQueueViaGreeterAsync(Service service, string queueNumber, string remarks, User user);
-        public Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
-        public Task<Queue> EndQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
-        public Task<Queue> MissQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
-        public Task<Queue> StoreQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
-        public Task<Queue> TransferQueueAsync(Queue queue, Service toService, User? user, ServicePoint servicePoint);
-        public Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
-        public Task<int> GetQueuePositionAsync(Queue queue);
-        public Task ArchiveQueuesAsync();  
-
+        public Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user);
+        Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, string remarks, User? user, ServicePoint servicePoint);
+        Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, string remarks, Kiosk kiosk);
+        Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
+        Task<Queue> EndQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
+        Task<Queue> MissQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
+        Task<Queue> StoreQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
+        Task<Queue> TransferQueueAsync(Queue queue, Service toService, User? user, ServicePoint servicePoint);
+        Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
+        Task<int> GetQueuePositionAsync(Queue queue);
+        Task ArchiveQueuesAsync();  
         public Task<List<Queue>> SearchActiveQueues(string queueNumberFilter);
     }
 }

@@ -327,6 +327,16 @@ namespace QCore.QM.DAL.Implementation
             return await RetrieveQueueContentsFromContextAsync(queue);
         }
 
+        public async Task<Queue?> EditQueueRemarksAsync(Guid guid, Guid queueGuid, string remarks, User user)
+        {
+            var servicePoint = await RetrieveServicePointAsync(guid);
+            var queue = await _queueMgr.GetAsync(queueGuid);
+
+            var editedQueue = await _queueMgr.EditQueueRemarksAsync(queue, remarks, user);
+
+            return editedQueue;
+        }
+
 
         protected virtual async Task ValidateServicePointBeforeUpdateInsert(ServicePoint servicePoint)
         {

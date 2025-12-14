@@ -126,12 +126,12 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreServicePointDto> Create(QCoreServicePointCreateDto data)
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointCreateDto>(WebAudit.CreateInstance("Attempting to create new service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointCreateDto>(WebAudit.CreateInstance("Attempting to create new service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), data);
 
             ServicePoint servicePoint = await _servicePointMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreServicePointDto>(servicePoint);
 
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Display is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Display is created.", AuditTypeEnum.Create, _clock, ModuleEnum.ServicePoint, await GetContextUser()), dto);
 
             return dto;
         }
@@ -140,7 +140,7 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<QCoreServicePointDto> Edit([FromBody] QCoreServicePointEditDto data)
         {
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointEditDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointEditDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), data);
 
             var oldEntity = await _servicePointMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<QCoreServicePointDto>(oldEntity);
@@ -148,7 +148,7 @@ namespace QCore.Controllers
             ServicePoint servicePoint = await _servicePointMgr.EditAsync(data);
             var dto = _mapper.Map<QCoreServicePointDto>(servicePoint);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance($"Service Point of GUID {servicePoint.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance($"Service Point of GUID {servicePoint.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.ServicePoint, await GetContextUser()), oldEntityDto, dto);
 
             return dto;
         }
@@ -157,7 +157,7 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
-            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.ServicePoint, await GetContextUser()));
 
             var entityToBeDeleted = await _servicePointMgr.GetAsync(guid);
             var entityDeleted =  await _servicePointMgr.DeleteAsync(guid);
@@ -165,7 +165,7 @@ namespace QCore.Controllers
 
             if (entityDeleted)
             {
-                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Service Point has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Service Point has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.ServicePoint, await GetContextUser()), dto);
             }
 
             return entityDeleted;
@@ -176,7 +176,7 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]ServicePointCreateQueueDto input)
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, ServicePointCreateQueueDto>(WebAudit.CreateInstance($"Attempting to create new queue at service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), input);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, ServicePointCreateQueueDto>(WebAudit.CreateInstance($"Attempting to create new queue at service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), input);
 
             var user = await GetContextUser();
 
@@ -192,10 +192,34 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue is created.", AuditTypeEnum.Create, _clock, ModuleEnum.ServicePoint, await GetContextUser()), dto);
 
             return Ok(dto);
         }
+
+        [HttpPost("EditQueueRemarks")]
+        [Authorize]
+        public async Task<ActionResult<QCoreQueueDto>> EditQueueRemarks([FromBody]ServicePointEditQueueRemarksQueueDto input)
+        {
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, ServicePointEditQueueRemarksQueueDto>(WebAudit.CreateInstance($"Attempting to edit remarks for a queue at service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), input);
+
+            var user = await GetContextUser();
+
+            var queue = await _servicePointMgr.EditQueueRemarksAsync(input.ServicePointGuid, input.QueueGuid, input.Remarks, user);
+            var oldDto = _mapper.Map<QCoreQueueDto>(queue);
+
+            if (queue == null)
+            {
+                return BadRequest("Unable to create new queue");
+            }
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue's remark has been modified.", AuditTypeEnum.Modify, _clock, ModuleEnum.ServicePoint, await GetContextUser()), oldDto, dto);
+
+            return Ok(dto);
+        }
+
 
 
         [HttpPost("CallNextQueue")]

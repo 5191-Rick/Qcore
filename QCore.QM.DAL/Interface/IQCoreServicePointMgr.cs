@@ -20,6 +20,7 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Service>> GetServiceList(Guid guid);
         public Task<Queue?> GetServingQueueAsync(ServicePoint servicePoint);
         Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, string remarks, User user);
+        Task<Queue?> EditQueueRemarksAsync(Guid guid, Guid queueGuid, string remarks, User user);
         Task<Queue?> CallNextQueueAsync(Guid guid, User user);  
         Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid, User user);  
         Task<Queue> MissQueueAsync(Guid guid, User user);  

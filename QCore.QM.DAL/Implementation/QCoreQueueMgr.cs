@@ -91,7 +91,19 @@ namespace QCore.QM.DAL.Implementation
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user);
             queue.QueueJourneys.Add(queueJourney);
 
-            await _context.Queues.AddAsync(queue);
+            await _context.Queues.AddAsync(queue);            
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+        public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
+        {
+            queue.Remarks = newRemarks;
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+
             await _context.SaveChangesAsync();
 
             return queue;
