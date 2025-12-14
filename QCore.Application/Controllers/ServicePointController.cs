@@ -194,7 +194,7 @@ namespace QCore.Controllers
             return Ok(dto);
         }
 
-        [HttpPost("EditQueueRemarks")]
+        [HttpPut("EditQueueRemarks")]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EditQueueRemarks([FromBody]ServicePointEditQueueRemarksQueueDto input)
         {
