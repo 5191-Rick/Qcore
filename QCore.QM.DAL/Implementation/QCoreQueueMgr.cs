@@ -80,6 +80,18 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
+        {
+            queue.Remarks = newRemarks;
+
+            _context.Entry(queue).State = EntityState.Modified;
+            queue = _context.Update(queue).Entity;
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
+
         public async Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Calling queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
