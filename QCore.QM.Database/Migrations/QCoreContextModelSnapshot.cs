@@ -477,9 +477,6 @@ namespace QCore.QM.Database.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<int?>("GreeterId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("KioskId")
                         .HasColumnType("int");
 

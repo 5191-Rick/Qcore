@@ -18,8 +18,6 @@ public partial class QueueJourney
     public int? ServicePointId { get; set; }
     public int? UserId { get; set; }
     public int? KioskId { get; set; }
-    public int? GreeterId { get; set; }
-
 
     public virtual Queue Queue { get; set; } = null!;
     public virtual QueueStatus Status { get; set; } = null!;
