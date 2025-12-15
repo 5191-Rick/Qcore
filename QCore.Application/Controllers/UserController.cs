@@ -138,6 +138,25 @@ namespace QCore.Controllers
             return true;
         }
 
+        [HttpPut("AdminChangePassword")]
+        [Authorize]
+        public async Task<UserDto> AdminChangePassword([FromBody] AdminChangePasswordDto data)
+        {
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, AdminChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+
+            var user = await _userMgr.GetAsync(data.Guid);
+            var oldEntityDto = _mapper.Map<UserDto>(user);
+            var token = await _identityUserMgr.GeneratePasswordResetTokenAsync(user);
+            var result = await _identityUserMgr.ResetPasswordAsync(user, token, data.NewPassword);
+
+            var editedUser = await _userMgr.GetAsync(data.Guid);
+            var dto = _mapper.Map<UserDto>(editedUser);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+
+            return dto;
+        }
+
         [HttpGet("UserContext")]
         [Authorize]
         public async Task<ActionResult<UserContextDto>> GetUserContext()

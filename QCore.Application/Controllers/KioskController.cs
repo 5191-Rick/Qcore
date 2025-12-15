@@ -42,6 +42,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("Get/{guid}")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<QCoreKioskDto> Get(Guid guid)
         {
@@ -52,6 +53,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetServiceList/{guid}")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList(Guid guid)
         {
@@ -125,6 +127,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CreateQueue")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]KioskCreateQueueDto input)
         {
@@ -148,6 +151,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueuePosition/{queueNumber}")]
+        [AllowAnonymous]
         public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
         {
             try
