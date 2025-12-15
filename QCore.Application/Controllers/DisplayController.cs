@@ -42,6 +42,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("Get/{guid}")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<QCoreDisplayDto> Get(Guid guid)
         {
@@ -109,6 +110,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueues")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetQueues(Guid guid)
         {
@@ -117,6 +119,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetMissedQueues")]
+        [AllowAnonymous]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetMissedQueues(Guid guid)
         {
@@ -125,7 +128,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("UploadVideo")]
-        [Authorize]
+        [AllowAnonymous]
         [RequestSizeLimit(2000 * 1024 * 1024)]
         public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
         {
@@ -148,7 +151,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("DeleteVideo")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideo([Required] string filename)
         {
             var deleteDto = new QCoreDisplayVideoDeleteDto { Filename = filename };
@@ -156,14 +159,14 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetCurrentVideo")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayCurrentVideoDto> GetCurrentVideo()
         {
             return await _displayMgr.GetCurrentVideoAsync(GetMediaPath);
         }
 
         [HttpGet("ListVideos")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayVideoListResultDto> ListVideos()
         {
             return await _displayMgr.ListVideosAsync(GetMediaPath);

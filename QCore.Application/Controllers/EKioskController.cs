@@ -49,6 +49,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("Get")]
+        [AllowAnonymous]
         [EKioskActionFilter]
         [EKioskActionEnableSwagger]
         public async Task<QCoreEKioskDto> Get()
@@ -61,6 +62,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetServiceList/")]
+        [AllowAnonymous]
         [EKioskActionFilter]
         [EKioskActionEnableSwagger]
         public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
@@ -76,6 +78,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("CreateQueue")]
+        [AllowAnonymous]
         [EKioskActionFilter]
         [EKioskActionEnableSwagger]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
@@ -108,6 +111,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueuePosition/{queueNumber}")]
+        [AllowAnonymous]
         [EKioskActionFilter]
         [EKioskActionEnableSwagger]
         public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
@@ -128,6 +132,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetSecretKey")]
+        [AllowAnonymous]
         [EKioskCodeFilter]
         [EKioskCodeEnableSwagger]
         public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey()
@@ -156,7 +161,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GenerateJwtToken")]
-        
+        [AllowAnonymous]
         public async Task<ActionResult<String>> GenerateJwtToken(QCoreEKioskGenerateJwtDto dto)
         {
             var kiosk = await _kioskMgr.GetAsync(dto.KioskGuid);
@@ -186,6 +191,7 @@ namespace QCore.Controllers
 
         #if DEBUG
         [HttpPost("DevGenerateTotp")]
+        [AllowAnonymous]
         [EKioskCodeFilter]
         [EKioskCodeEnableSwagger]
         public async Task<ActionResult<String>> DevGenerateTotp()
