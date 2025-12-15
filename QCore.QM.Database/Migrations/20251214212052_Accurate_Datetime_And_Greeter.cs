@@ -81,12 +81,6 @@ namespace QCore.QM.Database.Migrations
                 oldClrType: typeof(DateTime),
                 oldType: "datetime");
 
-            migrationBuilder.AddColumn<int>(
-                name: "GreeterId",
-                table: "QueueJourneys",
-                type: "int",
-                nullable: true);
-
             migrationBuilder.AlterColumn<DateTime>(
                 name: "TimestampUTC",
                 table: "KioskAudits",
@@ -108,10 +102,6 @@ namespace QCore.QM.Database.Migrations
                 table: "Modules",
                 keyColumn: "Id",
                 keyValue: 4);
-
-            migrationBuilder.DropColumn(
-                name: "GreeterId",
-                table: "QueueJourneys");
 
             migrationBuilder.AlterColumn<DateTime>(
                 name: "TimestampUTC",

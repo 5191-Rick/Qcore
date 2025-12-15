@@ -50,7 +50,7 @@ namespace QCore.QM.Database.Migrations
                       FROM (SELECT 
                          q.Guid AS queueGuid, 
                          q.QueueNumber AS queueNumber, 		
-                         q.ServiceId AS serviceId,
+                         qj.ServiceId AS serviceId,
                          @firstWaitTime := (SELECT FIRST_VALUE(TimestampUTC) 
                              OVER (PARTITION BY QueueId ) FROM queuejourneys 
                                                                          WHERE QueueStatusId = @waitingQueueStatusType 
@@ -79,10 +79,11 @@ namespace QCore.QM.Database.Migrations
                          ORDER BY queueGuid, qj.TimestampUTC ASC
                 	 ) t
                 	 INNER JOIN services s ON t.serviceId = s.Id
+                	 WHERE waitingTime IS NOT NULL
                 	 GROUP BY t.serviceId;
 
                     DROP TEMPORARY TABLE t_FilterTable;
-                 END;
+                END;
 
                 CREATE PROCEDURE queue_report_by_service_with_serving_time_sp(
                 	IN `StartDate` DATE,
