@@ -46,9 +46,9 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByServiceWithServingTime")]
-        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTime()
+        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTime(QueueReportByServiceWithServingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByServiceWithServingTimeAsync(DateTime.Now, DateTime.Now, new List<Guid>());
+            var report = await _reportMgr.GetQueueReportByServiceWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
             return report;
         }

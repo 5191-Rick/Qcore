@@ -12,10 +12,6 @@ namespace QCore.QM.Database.Migrations
         {
             const string sp =
                 """
-                CREATE PROCEDURE basic_report_sp()
-                 BEGIN
-                  SELECT * FROM queues;
-                 END;
 
                 CREATE PROCEDURE queue_report_by_service_with_waiting_time_sp(
                 	IN `StartDate` DATE,
@@ -164,7 +160,6 @@ namespace QCore.QM.Database.Migrations
         {
             const string sp =
                 """
-                DROP PROCEDURE basic_report_sp;
                 DROP PROCEDURE queue_report_by_service_with_waiting_time_sp;
                 DROP PROCEDURE queue_report_by_service_with_serving_time_sp;
 
