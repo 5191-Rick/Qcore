@@ -89,6 +89,12 @@ namespace QCore.QM.Database.Migrations
                 oldClrType: typeof(DateTime),
                 oldType: "datetime");
 
+            migrationBuilder.AddColumn<int>(
+                name: "GreeterId",
+                table: "QueueJourneys",
+                type: "int",
+                nullable: true);
+
             migrationBuilder.InsertData(
                 table: "Modules",
                 columns: new[] { "Id", "Description", "Name" },
@@ -180,6 +186,12 @@ namespace QCore.QM.Database.Migrations
                 nullable: false,
                 oldClrType: typeof(DateTime),
                 oldType: "datetime(6)");
+
+            migrationBuilder.AddColumn<int>(
+                name: "GreeterId",
+                table: "QueueJourneys",
+                type: "int",
+                nullable: true);
         }
     }
 }
