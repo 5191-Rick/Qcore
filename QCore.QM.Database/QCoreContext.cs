@@ -315,7 +315,8 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Login, Name = "Login", Description = "Not a module per say. This records when users login to the system." },
                     new Module { Id = (int)ModuleEnum.ServicePoint, Name = "Service Point", Description = "Service point module. For users to be able to view, call, and end queues. " },
                     new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
-                    new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", Description = "Greeter module. For users to be able to create queues, and view current queues. " }
+                    new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", Description = "Greeter module. For users to be able to create queues, and view current queues. " },
+                    new Module { Id = (int)ModuleEnum.Report, Name = "Report", Description = "Report module. For users to be able to reports. " }
                 );
             });
 

@@ -414,6 +414,12 @@ namespace QCore.QM.Database.Migrations
                             Id = 4,
                             Description = "Greeter module. For users to be able to create queues, and view current queues. ",
                             Name = "Greeter"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Report module. For users to be able to reports. ",
+                            Name = "Report"
                         });
                 });
 
