@@ -9,9 +9,18 @@
 
     public class QueueReportByServiceWithWaitingTimeDto
     {
-        public void FillReport(List<QueueReportByServiceWithWaitingTimeInnerValue> data)
+        public void FillReport(DateTime startingDate, DateTime endingDate, List<String> filteredServiceList, List<QueueReportByServiceWithWaitingTimeInnerValue> data)
         {
             List = data;
+
+            StartDate = startingDate;
+            EndDate = endingDate;
+
+            FilteredServices = "All";
+            if (filteredServiceList != null && filteredServiceList.Count > 0)
+            {
+                FilteredServices = String.Join(", ", filteredServiceList).Trim();
+            }
 
             foreach(var serviceCategory in data)
             {
@@ -36,6 +45,10 @@
         }
 
         public List<QueueReportByServiceWithWaitingTimeInnerValue> List { get; set; } = null!;
+
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public String FilteredServices { get; set; } = null!;
 
         public double LessThanTenMinsPercent { get; set; }
         public double TenToTwentyMinsPercent { get; set; }

@@ -28,15 +28,6 @@ namespace QCore.Controllers
             _mapper = mapper;
         }
 
-        [HttpGet("GetBasicReport")]
-        public async Task<List<QCoreQueueDto>> GetBasicReportAsync()
-        {
-            var list = await _reportMgr.GetQueueReportAsync(DateTime.Now, DateTime.Now, "");
-            var dtos = _mapper.Map<List<QCoreQueueDto>>(list);
-
-            return dtos;
-        }
-
         [HttpPost("GetQueueReportByServiceWithWaitingTime")]
         public async Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
         {
@@ -49,6 +40,54 @@ namespace QCore.Controllers
         public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTime(QueueReportByServiceWithServingTimeInput input)
         {
             var report = await _reportMgr.GetQueueReportByServiceWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByServicePointWithWaitingTime")]
+        public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByServicePointWithServingTime")]
+        public async Task<QueueReportByServicePointWithServingTimeDto> GetQueueReportByServicePointWithServingTime(QueueReportByServicePointWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByUserWithWaitingTime")]
+        public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByUserWithServingTime")]
+        public async Task<QueueReportByUserWithServingTimeDto> GetQueueReportByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByDateWithWaitingTime")]
+        public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByDateWithServingTime")]
+        public async Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
             return report;
         }
