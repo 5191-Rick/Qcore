@@ -194,6 +194,11 @@ namespace QCore.QM.Database.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)")
@@ -233,8 +238,8 @@ namespace QCore.QM.Database.Migrations
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
-                        .HasMaxLength(45)
-                        .HasColumnType("varchar(45)");
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -242,7 +247,8 @@ namespace QCore.QM.Database.Migrations
                         .HasDefaultValueSql("uuid()");
 
                     b.Property<string>("IpAddress")
-                        .HasColumnType("longtext");
+                        .HasMaxLength(45)
+                        .HasColumnType("varchar(45)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");

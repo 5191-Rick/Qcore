@@ -12,6 +12,7 @@ using QCore.QM.DTO.DataModel;
 using System.ComponentModel.DataAnnotations;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
+using QCore.Infrastructure.Filters;
 
 namespace QCore.Controllers
 {
@@ -25,10 +26,11 @@ namespace QCore.Controllers
         private readonly IConfiguration _configuration;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IJwtTokenMgr _jwtTokenMgr;
         private readonly INodaClock _clock;
         private readonly IHubContext<DisplayHub, IDisplayHub> _hubContext;
 
-        public DisplayController(IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr,
+        public DisplayController(IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr, IJwtTokenMgr jwtTokenMgr,
             IWebHostEnvironment environment, IConfiguration configuration, IHubContext<DisplayHub, IDisplayHub> hubContext, IQCoreUserMgr userMgr)
         {
             _displayMgr = displayMgr;
@@ -37,12 +39,12 @@ namespace QCore.Controllers
             _configuration = configuration;
             _hubContext = hubContext;
             _userMgr = userMgr;
+            _jwtTokenMgr = jwtTokenMgr;
             _auditMgr = auditMgr;
             _clock = clock;
         }
 
         [HttpGet("Get/{guid}")]
-        [AllowAnonymous]
         [Authorize]
         public async Task<QCoreDisplayDto> Get(Guid guid)
         {
@@ -110,21 +112,47 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueues")]
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
         [AllowAnonymous]
-        [Authorize]
-        public async Task<List<QCoreQueueDto>> GetQueues(Guid guid)
+        public async Task<List<QCoreQueueDto>> GetQueues()
         {
-            var queues = await _displayMgr.GetQueuesAsync(guid);
+            var display = await GetDisplayViaHeaderAsync();
+            var queues = await _displayMgr.GetQueuesAsync(display.Guid);
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
         [HttpGet("GetMissedQueues")]
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
         [AllowAnonymous]
-        [Authorize]
-        public async Task<List<QCoreQueueDto>> GetMissedQueues(Guid guid)
+        public async Task<List<QCoreQueueDto>> GetMissedQueues()
         {
-            var queues = await _displayMgr.GetMissedQueuesAsync(guid);
+            var display = await GetDisplayViaHeaderAsync();
+            var queues = await _displayMgr.GetMissedQueuesAsync(display.Guid);
             return _mapper.Map<List<QCoreQueueDto>>(queues);
+        }
+
+        [HttpPost("GenerateJwtToken")]
+        [AllowAnonymous]
+        public async Task<ActionResult<String>> GenerateJwtToken(QCoreDisplayGenerateJwtDto dto)
+        {
+            var display = await _displayMgr.GetDisplayViaCode(dto.Code);
+
+            if (display == null)
+            {
+                return BadRequest("Invalid Display Code");
+            }
+
+            //await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, QCoreDisplayGenerateJwtDto>(WebAudit.CreateInstance($"Attempting to create jwt token for Display...", AuditTypeEnum.CreationData, _clock, display, KioskTypeEnum.EKiosk), dto);
+
+            var claims = new List<Tuple<string, string>>();
+            claims.Add(Tuple.Create("DisplayGuid", display.Guid.ToString()));
+            var jwtStr = await _jwtTokenMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromDays(3660));
+
+            //await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created for EKiosk of Guid {display.Guid}", AuditTypeEnum.Create, _clock, display, KioskTypeEnum.EKiosk), jwtStr);
+
+            return jwtStr;
         }
 
         [HttpPost("UploadVideo")]
@@ -172,6 +200,18 @@ namespace QCore.Controllers
             return await _displayMgr.ListVideosAsync(GetMediaPath);
         }
 
+        [NonAction]
+        public async Task<Display> GetDisplayViaHeaderAsync()
+        {
+            var display = HttpContext.Items["display"] as Display;
+
+            if (display == null)
+            {
+                throw new ArgumentException("Invalid Display");
+            }
+
+            return display;
+        }
 
         [NonAction]
         public string? ValidateVideoFile(IFormFile file)

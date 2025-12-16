@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
@@ -41,7 +42,24 @@ namespace QCore.QM.DAL.Implementation
                 _maxVideoFilesToKeep = maxFiles;
             }
         }
-        
+
+        public async Task<Display> GetDisplayViaCode(string code)
+        {
+            var kiosk = await _context.Displays
+                                        .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
+                                            .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
+                                                .ThenInclude(s => s.Queues)
+                                        .Where(d => d.Code != null && d.Code != "")
+                                        .SingleOrDefaultAsync(k => k.Code == code);
+
+            if(kiosk == null)
+            {
+                var errorMsg = $"Unable to find Display with code of {code} ";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
+
+            return kiosk;
+        }
 
         public async Task<Display> GetAsync(Guid guid)
         {
@@ -73,6 +91,7 @@ namespace QCore.QM.DAL.Implementation
                 Name = data.Name.Trim(),
                 IsDeleted = false,
                 ServicePoints = servicePointList,
+                Code = data.Code.Trim(),
             };
             await ValidateDisplayBeforeUpdateInsert(newDisplay);
 
@@ -89,6 +108,7 @@ namespace QCore.QM.DAL.Implementation
             var display = await RetrieveDisplay(data.Guid, asTrackable: true);
 
             display.Name = data.Name.Trim();
+            display.Code = data.Code.Trim();
 
             display.ServicePoints = await RetrieveMappedServicePoints(data.MappedServicePointsGuidList);
 
@@ -412,6 +432,22 @@ namespace QCore.QM.DAL.Implementation
             if (duplicateNameFound)
             {
                 var errorMsg = $"Duplicate name found in database for display: {display.Name}!";
+                throw new ArgumentException(errorMsg, nameof(display));
+            }
+
+            if (display.Code.IsNullOrEmpty())
+            {
+                var errorMsg = $"Invalid code for display: {display.Code}!";
+                throw new ArgumentException(errorMsg, nameof(display));
+            }
+
+            //Try to find duplicate code in the system if not null/empty
+            bool duplicateCodeFound = await _context.Displays.AnyAsync(d => d.Code == display.Code &&
+                                                                                !d.IsDeleted &&
+                                                                                d.Guid != display.Guid);
+            if (duplicateCodeFound)
+            {
+                var errorMsg = $"Duplicate code found in database for display: {display.Code}!";
                 throw new ArgumentException(errorMsg, nameof(display));
             }
         }

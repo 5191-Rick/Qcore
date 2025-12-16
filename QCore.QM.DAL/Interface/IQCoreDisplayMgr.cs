@@ -9,6 +9,7 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Display>> GetListAsync();
         public Task<Display> GetAsync(int id);
         public Task<Display> GetAsync(Guid guid);
+        public Task<Display> GetDisplayViaCode(string code);
         public Task<Display> CreateAsync(QCoreDisplayCreateDto data);
         public Task<Display> EditAsync(QCoreDisplayEditDto data);
         public Task<bool> DeleteAsync(Guid guid);

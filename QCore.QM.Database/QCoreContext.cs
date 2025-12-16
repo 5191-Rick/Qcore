@@ -13,7 +13,7 @@ namespace QCore.QM.Database
     {
 
         private readonly int maxKeyLength = 100;
-        private readonly int maxCodeLength = 10;
+        private readonly int maxCodeLength = 64;
         private readonly int maxIpAddressLength = 45; //Ipv4 mapped IPv6
 
         public QCoreContext(DbContextOptions<QCoreContext> options) : base(options)
@@ -216,6 +216,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
 
 
                 entity.HasMany(d => d.ServicePoints)
@@ -265,7 +266,7 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
-                entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
+                entity.Property(e => e.IpAddress).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
                 entity.Property(e => e.SecretKey).HasDefaultValueSql("uuid()");
             });
