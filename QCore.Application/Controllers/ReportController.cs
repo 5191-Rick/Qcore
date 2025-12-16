@@ -44,6 +44,24 @@ namespace QCore.Controllers
             return report;
         }
 
+        [HttpPost("GetExcelByServiceWithWaitingTime")]
+        public async Task<FileResult> GetExcelByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
+        {
+            var stream = await _reportMgr.GetExcelByServiceWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
+
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"VacanciesReport{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
+        }
+
         [HttpPost("GetQueueReportByServicePointWithWaitingTime")]
         public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
         {
@@ -90,6 +108,15 @@ namespace QCore.Controllers
             var report = await _reportMgr.GetQueueReportByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
             return report;
+        }
+
+
+        [NonAction]
+        public string AppendTodaysDate()
+        {
+            var now = DateTime.Now;
+
+            return "_" + now.Year.ToString() + now.Month.ToString().PadLeft(2, '0') + now.Day.ToString().PadLeft(2, '0');
         }
 
     }

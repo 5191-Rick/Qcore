@@ -12,6 +12,8 @@ using NodaTime;
 using QCore.QM.Common;
 using Microsoft.IdentityModel.Tokens;
 using QCore.QM.DTO.QueueReportByServiceServingTimeDto;
+using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -49,6 +51,107 @@ namespace QCore.QM.DAL.Implementation
             report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
 
             return report;
+        }
+
+        public async Task<MemoryStream> GetExcelByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        {
+            var report = await GetQueueReportByServiceWithWaitingTimeAsync(startDate, endDate, serviceGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            //Fill headers
+            var title = "Queue Report By Service (Waiting Time)";
+            var titleCell = worksheet.Row(1).FirstCell();
+            titleCell.SetValue(title);
+
+            var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headerCell = titleCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var header in headers)
+            {
+                headerCell.SetValue(header);
+                headerCell = headerCell.CellRight();
+            }
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.ServiceName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            var footerCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
+        public async Task<MemoryStream> GetExcelByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        {
+            var report = await GetQueueReportByServiceWithServingTimeAsync(startDate, endDate, serviceGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            //Fill headers
+            var title = "Queue Report By Service (Serving Time)";
+            var titleCell = worksheet.Row(1).FirstCell();
+            titleCell.SetValue(title);
+
+            var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headerCell = titleCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var header in headers)
+            {
+                headerCell.SetValue(header);
+                headerCell = headerCell.CellRight();
+            }
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.ServiceName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            var footerCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
         }
 
         public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
