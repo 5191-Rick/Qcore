@@ -50,7 +50,7 @@ namespace QCore.Controllers
             var stream = await _reportMgr.GetExcelByServiceWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
             const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            string fileName = $"VacanciesReport{AppendTodaysDate()}.xlsx";
+            string fileName = $"QueueReportByService_WaitingTime{AppendTodaysDate()}.xlsx";
             HttpContext.Response.ContentType = contentType;
             HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
 
