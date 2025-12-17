@@ -381,6 +381,9 @@ namespace QCore.QM.Database.Migrations
                         .HasMaxLength(1024)
                         .HasColumnType("varchar(1024)");
 
+                    b.Property<bool>("IsAccessibleInPortal")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -395,31 +398,43 @@ namespace QCore.QM.Database.Migrations
                         {
                             Id = 1,
                             Description = "Not a module per say. This records when users login to the system.",
+                            IsAccessibleInPortal = false,
                             Name = "Login"
                         },
                         new
                         {
                             Id = 2,
                             Description = "Service point module. For users to be able to view, call, and end queues. ",
+                            IsAccessibleInPortal = true,
                             Name = "Service Point"
                         },
                         new
                         {
                             Id = 3,
                             Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. ",
+                            IsAccessibleInPortal = true,
                             Name = "Configuration"
                         },
                         new
                         {
                             Id = 4,
                             Description = "Greeter module. For users to be able to create queues, and view current queues. ",
+                            IsAccessibleInPortal = true,
                             Name = "Greeter"
                         },
                         new
                         {
                             Id = 5,
                             Description = "Report module. For users to be able to reports. ",
+                            IsAccessibleInPortal = true,
                             Name = "Report"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Display module. For recordings audits on a display level. ",
+                            IsAccessibleInPortal = false,
+                            Name = "Display"
                         });
                 });
 

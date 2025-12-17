@@ -58,6 +58,7 @@ namespace QCore.QM.Common
         Configuration = 3,
         Greeter = 4,
         Report = 5,
+        Display = 6,
     }
 
     public enum KioskTypeEnum
