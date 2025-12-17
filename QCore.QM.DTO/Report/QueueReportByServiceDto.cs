@@ -1,31 +1,41 @@
-﻿namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
+﻿using QCore.QM.Common;
+
+namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
 {
-    public class QueueReportByDateWithServingTimeInput
+    public class QueueReportByServiceInput
     {
         public required DateOnly StartDate {  get; set; }
         public required DateOnly EndDate {  get; set; }
+        public required List<Guid> ServiceList {  get; set; }
     }
 
-    public class QueueReportByDateWithServingTimeDto
+    public class QueueReportByServiceDto
     {
-        public void FillReport(DateTime startingDate, DateTime endingDate, List<QueueReportByDateWithServingTimeInnerValue> data)
+        public void FillReport(QueueReportTypeEnum reportType, DateTime startingDate, DateTime endingDate, List<String> filteredServiceList, List<QueueReportByServiceInnerValue> data)
         {
             List = data;
 
+            ReportType = (int)reportType;
             StartDate = startingDate;
             EndDate = endingDate;
 
-            foreach(var dateCategory in data)
+            FilteredServices = "All";
+            if (filteredServiceList != null && filteredServiceList.Count > 0)
             {
-                LessThanTenMinsTotalCount += dateCategory.LessThanTenMinsCount;
-                TenToTwentyMinsTotalCount += dateCategory.TenToTwentyMinsCount;
-                TwentyToThirtyMinsTotalCount += dateCategory.TwentyToThirtyMinsCount;
-                ThirtyToFortyMinsTotalCount += dateCategory.ThirtyToFortyMinsCount;
-                FortyToFiftyMinsTotalCount += dateCategory.FortyToFiftyMinsCount;
-                FiftyToSixtyMinsTotalCount += dateCategory.FiftyToSixtyMinsCount;
-                MoreThanSixtyMinsTotalCount += dateCategory.MoreThanSixtyMinsCount;
+                FilteredServices = String.Join(", ", filteredServiceList).Trim();
+            }
 
-                TotalCount += dateCategory.Count;
+            foreach(var serviceCategory in data)
+            {
+                LessThanTenMinsTotalCount += serviceCategory.LessThanTenMinsCount;
+                TenToTwentyMinsTotalCount += serviceCategory.TenToTwentyMinsCount;
+                TwentyToThirtyMinsTotalCount += serviceCategory.TwentyToThirtyMinsCount;
+                ThirtyToFortyMinsTotalCount += serviceCategory.ThirtyToFortyMinsCount;
+                FortyToFiftyMinsTotalCount += serviceCategory.FortyToFiftyMinsCount;
+                FiftyToSixtyMinsTotalCount += serviceCategory.FiftyToSixtyMinsCount;
+                MoreThanSixtyMinsTotalCount += serviceCategory.MoreThanSixtyMinsCount;
+
+                TotalCount += serviceCategory.Count;
             }
 
             LessThanTenMinsPercent = TotalCount != 0 ? Math.Round((double) LessThanTenMinsTotalCount/(double)TotalCount * 100, 2) : 0;
@@ -37,9 +47,12 @@
             MoreThanSixtyMinsPercent = TotalCount != 0 ? Math.Round((double) MoreThanSixtyMinsTotalCount/(double)TotalCount * 100, 2) : 0;
         }
 
-        public List<QueueReportByDateWithServingTimeInnerValue> List { get; set; } = null!;
+        public List<QueueReportByServiceInnerValue> List { get; set; } = null!;
+
+        public int ReportType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
+        public String FilteredServices { get; set; } = null!;
 
         public double LessThanTenMinsPercent { get; set; }
         public double TenToTwentyMinsPercent { get; set; }
@@ -58,9 +71,9 @@
         public int TotalCount { get; set; }
     }
 
-    public class QueueReportByDateWithServingTimeInnerValue
+    public class QueueReportByServiceInnerValue
     {
-        public DateTime Date { get; set; } 
+        public string ServiceName { get; set; } = null!;
         public int LessThanTenMinsCount { get; set; }
         public int TenToTwentyMinsCount { get; set; }
         public int TwentyToThirtyMinsCount { get; set; }

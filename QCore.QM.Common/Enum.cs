@@ -67,4 +67,10 @@ namespace QCore.QM.Common
         EKiosk = 2,
         AndroidMachineKiosk = 3,
     }
+
+    public enum QueueReportTypeEnum
+    {
+        WaitingTime = 1,
+        ServingTime = 2,
+    }
 }

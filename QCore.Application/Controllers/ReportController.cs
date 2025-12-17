@@ -37,7 +37,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByServiceWithWaitingTime")]
-        public async Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
+        public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithWaitingTime(QueueReportByServiceInput input)
         {
             var report = await _reportMgr.GetQueueReportByServiceWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
@@ -45,7 +45,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByServiceWithServingTime")]
-        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTime(QueueReportByServiceWithServingTimeInput input)
+        public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithServingTime(QueueReportByServiceInput input)
         {
             var report = await _reportMgr.GetQueueReportByServiceWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
@@ -54,7 +54,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("GetQueueReportByServicePointWithWaitingTime")]
-        public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
+        public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointInput input)
         {
             var report = await _reportMgr.GetQueueReportByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
@@ -62,7 +62,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByServicePointWithServingTime")]
-        public async Task<QueueReportByServicePointWithServingTimeDto> GetQueueReportByServicePointWithServingTime(QueueReportByServicePointWithServingTimeInput input)
+        public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithServingTime(QueueReportByServicePointInput input)
         {
             var report = await _reportMgr.GetQueueReportByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
@@ -72,7 +72,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("GetQueueReportByUserWithWaitingTime")]
-        public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
+        public async Task<QueueReportByUserDto> GetQueueReportByUserWithWaitingTime(QueueReportByUserInput input)
         {
             var report = await _reportMgr.GetQueueReportByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
@@ -80,7 +80,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByUserWithServingTime")]
-        public async Task<QueueReportByUserWithServingTimeDto> GetQueueReportByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
+        public async Task<QueueReportByUserDto> GetQueueReportByUserWithServingTime(QueueReportByUserInput input)
         {
             var report = await _reportMgr.GetQueueReportByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
@@ -89,7 +89,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("GetQueueReportByDateWithWaitingTime")]
-        public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
+        public async Task<QueueReportByDateDto> GetQueueReportByDateWithWaitingTime(QueueReportByDateInput input)
         {
             var report = await _reportMgr.GetQueueReportByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
@@ -97,7 +97,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetQueueReportByDateWithServingTime")]
-        public async Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        public async Task<QueueReportByDateDto> GetQueueReportByDateWithServingTime(QueueReportByDateInput input)
         {
             var report = await _reportMgr.GetQueueReportByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
@@ -106,7 +106,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("GetExcelByServiceWithWaitingTime")]
-        public async Task<FileResult> GetExcelByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
+        public async Task<FileResult> GetExcelByServiceWithWaitingTime(QueueReportByServiceInput input)
         {
             var stream = await _reportMgr.GetExcelByServiceWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
@@ -124,7 +124,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByServiceWithServingTime")]
-        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServiceWithServingTimeInput input)
+        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServiceInput input)
         {
             var stream = await _reportMgr.GetExcelByServiceWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
@@ -142,7 +142,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByServicePointWithWaitingTime")]
-        public async Task<FileResult> GetExcelByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
+        public async Task<FileResult> GetExcelByServicePointWithWaitingTime(QueueReportByServicePointInput input)
         {
             var stream = await _reportMgr.GetExcelByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
@@ -160,7 +160,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByServicePointWithServingTime")]
-        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServicePointWithServingTimeInput input)
+        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServicePointInput input)
         {
             var stream = await _reportMgr.GetExcelByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
@@ -178,7 +178,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByUserWithWaitingTime")]
-        public async Task<FileResult> GetExcelByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
+        public async Task<FileResult> GetExcelByUserWithWaitingTime(QueueReportByUserInput input)
         {
             var stream = await _reportMgr.GetExcelByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
@@ -196,7 +196,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByUserWithServingTime")]
-        public async Task<FileResult> GetExcelByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
+        public async Task<FileResult> GetExcelByUserWithServingTime(QueueReportByUserInput input)
         {
             var stream = await _reportMgr.GetExcelByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
@@ -214,7 +214,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByDateWithWaitingTime")]
-        public async Task<FileResult> GetExcelByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
+        public async Task<FileResult> GetExcelByDateWithWaitingTime(QueueReportByDateInput input)
         {
             var stream = await _reportMgr.GetExcelByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
@@ -232,7 +232,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("GetExcelByDateWithServingTime")]
-        public async Task<FileResult> GetExcelByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        public async Task<FileResult> GetExcelByDateWithServingTime(QueueReportByDateInput input)
         {
             var stream = await _reportMgr.GetExcelByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 

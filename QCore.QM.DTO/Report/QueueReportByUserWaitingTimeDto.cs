@@ -1,20 +1,23 @@
-﻿namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
+﻿using QCore.QM.Common;
+
+namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
 {
-    public class QueueReportByUserWithWaitingTimeInput
+    public class QueueReportByUserInput
     {
         public required DateOnly StartDate {  get; set; }
         public required DateOnly EndDate {  get; set; }
         public required List<Guid> UserList {  get; set; }
     }
 
-    public class QueueReportByUserWithWaitingTimeDto
+    public class QueueReportByUserDto
     {
-        public void FillReport(DateTime startingDate, DateTime endingDate, List<String> filteredUserList, List<QueueReportByUserWithWaitingTimeInnerValue> data)
+        public void FillReport(QueueReportTypeEnum reportType, DateTime startingDate, DateTime endingDate, List<String> filteredUserList, List<QueueReportByUserInnerValue> data)
         {
             List = data;
 
             StartDate = startingDate;
             EndDate = endingDate;
+            ReportType = (int)reportType;
 
             FilteredUsers = "All";
             if (filteredUserList != null && filteredUserList.Count > 0)
@@ -44,8 +47,9 @@
             MoreThanSixtyMinsPercent = TotalCount != 0 ? Math.Round((double) MoreThanSixtyMinsTotalCount/(double)TotalCount * 100, 2) : 0;
         }
 
-        public List<QueueReportByUserWithWaitingTimeInnerValue> List { get; set; } = null!;
+        public List<QueueReportByUserInnerValue> List { get; set; } = null!;
 
+        public int ReportType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public String FilteredUsers { get; set; } = null!;
@@ -67,7 +71,7 @@
         public int TotalCount { get; set; }
     }
 
-    public class QueueReportByUserWithWaitingTimeInnerValue
+    public class QueueReportByUserInnerValue
     {
         public string UserName { get; set; } = null!;
         public int LessThanTenMinsCount { get; set; }

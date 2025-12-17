@@ -76,32 +76,32 @@ namespace QCore.QM.DAL.Implementation
             return report;
         }
 
-        public async Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
 
-            QueueReportByServiceWithWaitingTimeDto report = new QueueReportByServiceWithWaitingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByServiceWithWaitingTimeInnerValue>($@"CALL queue_report_by_service_with_waiting_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
+            QueueReportByServiceDto report = new QueueReportByServiceDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByServiceInnerValue>($@"CALL queue_report_by_service_with_waiting_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
 
             return report;
         }
 
-        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
 
-            QueueReportByServiceWithServingTimeDto report = new QueueReportByServiceWithServingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByServiceWithServingTimeInnerValue>($@"CALL queue_report_by_service_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
+            QueueReportByServiceDto report = new QueueReportByServiceDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByServiceInnerValue>($@"CALL queue_report_by_service_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
 
             return report;
         }
@@ -113,7 +113,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Service", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services", report.FilteredServices) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -164,7 +164,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Service", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services", report.FilteredServices) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -234,32 +234,32 @@ namespace QCore.QM.DAL.Implementation
             return headerCell;
         }
 
-        public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
+        public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var servicePoints = await ValidateServicePointFilter(servicePointGuidsList);
 
             string servicePointFilter = Newtonsoft.Json.JsonConvert.SerializeObject(servicePointGuidsList);
 
-            QueueReportByServicePointWithWaitingTimeDto report = new QueueReportByServicePointWithWaitingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByServicePointWithWaitingTimeInnerValue>($@"CALL queue_report_by_servicepoint_with_waiting_time_sp({startDate}, {endDate}, {servicePointFilter})").ToListAsync();
+            QueueReportByServicePointDto report = new QueueReportByServicePointDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByServicePointInnerValue>($@"CALL queue_report_by_servicepoint_with_waiting_time_sp({startDate}, {endDate}, {servicePointFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, servicePoints.Select(x => x.Name).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, servicePoints.Select(x => x.Name).ToList(), dataset);
 
             return report;
         }
 
-        public async Task<QueueReportByServicePointWithServingTimeDto> GetQueueReportByServicePointWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var services = await ValidateServicePointFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
 
-            QueueReportByServicePointWithServingTimeDto report = new QueueReportByServicePointWithServingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByServicePointWithServingTimeInnerValue>($@"CALL queue_report_by_servicepoint_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
+            QueueReportByServicePointDto report = new QueueReportByServicePointDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByServicePointInnerValue>($@"CALL queue_report_by_servicepoint_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
 
             return report;
         }
@@ -271,7 +271,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Service Point", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Service Point", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Service Points", report.FilteredServicePoints) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service Point (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -322,7 +322,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Service Point", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Service Point", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Service Points", report.FilteredServicePoints) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service Point (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -366,32 +366,32 @@ namespace QCore.QM.DAL.Implementation
             return fs;
         }
 
-        public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
+        public async Task<QueueReportByUserDto> GetQueueReportByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
 
-            QueueReportByUserWithWaitingTimeDto report = new QueueReportByUserWithWaitingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByUserWithWaitingTimeInnerValue>($@"CALL queue_report_by_user_with_waiting_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
+            QueueReportByUserDto report = new QueueReportByUserDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByUserInnerValue>($@"CALL queue_report_by_user_with_waiting_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
 
             return report;
         }
 
-        public async Task<QueueReportByUserWithServingTimeDto> GetQueueReportByUserWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
+        public async Task<QueueReportByUserDto> GetQueueReportByUserWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
 
-            QueueReportByUserWithServingTimeDto report = new QueueReportByUserWithServingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByUserWithServingTimeInnerValue>($@"CALL queue_report_by_user_with_serving_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
+            QueueReportByUserDto report = new QueueReportByUserDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByUserInnerValue>($@"CALL queue_report_by_user_with_serving_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
 
-            report.FillReport(startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
 
             return report;
         }
@@ -404,7 +404,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "User", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "User", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Users", report.FilteredUsers) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By User (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -455,7 +455,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "User", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "User", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Users", report.FilteredUsers) };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By User (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -499,26 +499,26 @@ namespace QCore.QM.DAL.Implementation
             return fs;
         }
 
-        public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
+        public async Task<QueueReportByDateDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
             ValidateDatesForQueueReport(startDate, endDate);
 
-            QueueReportByDateWithWaitingTimeDto report = new QueueReportByDateWithWaitingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByDateWithWaitingTimeInnerValue>($@"CALL queue_report_by_date_with_waiting_time_sp({startDate}, {endDate})").ToListAsync();
+            QueueReportByDateDto report = new QueueReportByDateDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_waiting_time_sp({startDate}, {endDate})").ToListAsync();
 
-            report.FillReport(startDate, endDate, dataset);
+            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, dataset);
 
             return report;
         }
 
-        public async Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
+        public async Task<QueueReportByDateDto> GetQueueReportByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
         {
             ValidateDatesForQueueReport(startDate, endDate);
 
-            QueueReportByDateWithServingTimeDto report = new QueueReportByDateWithServingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByDateWithServingTimeInnerValue>($@"CALL queue_report_by_date_with_serving_time_sp({startDate}, {endDate})").ToListAsync();
+            QueueReportByDateDto report = new QueueReportByDateDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_serving_time_sp({startDate}, {endDate})").ToListAsync();
 
-            report.FillReport(startDate, endDate, dataset);
+            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, dataset);
 
             return report;
         }
@@ -530,7 +530,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Date", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Date", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Date (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -581,7 +581,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Date", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            var headers = new List<string> { "Date", "<10 mins", "10-20 mins", "20-30 mins", "30-40 mins", "40-50 mins", "50-60 mins", ">60 mins", "Count", "Avg Time", "Min Time", "Max Time" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Date (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
 

@@ -1,20 +1,23 @@
-﻿namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
+﻿using QCore.QM.Common;
+
+namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
 {
-    public class QueueReportByServicePointWithServingTimeInput
+    public class QueueReportByServicePointInput
     {
         public required DateOnly StartDate {  get; set; }
         public required DateOnly EndDate {  get; set; }
         public required List<Guid> ServicePointList {  get; set; }
     }
 
-    public class QueueReportByServicePointWithServingTimeDto
+    public class QueueReportByServicePointDto
     {
-        public void FillReport(DateTime startingDate, DateTime endingDate, List<String> filteredServicePointList, List<QueueReportByServicePointWithServingTimeInnerValue> data)
+        public void FillReport(QueueReportTypeEnum reportType,DateTime startingDate, DateTime endingDate, List<String> filteredServicePointList, List<QueueReportByServicePointInnerValue> data)
         {
             List = data;
 
             StartDate = startingDate;
             EndDate = endingDate;
+            ReportType = (int)reportType;
 
             FilteredServicePoints = "All";
             if (filteredServicePointList != null && filteredServicePointList.Count > 0)
@@ -44,7 +47,9 @@
             MoreThanSixtyMinsPercent = TotalCount != 0 ? Math.Round((double) MoreThanSixtyMinsTotalCount/(double)TotalCount * 100, 2) : 0;
         }
 
-        public List<QueueReportByServicePointWithServingTimeInnerValue> List { get; set; } = null!;
+        public List<QueueReportByServicePointInnerValue> List { get; set; } = null!;
+
+        public int ReportType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public String FilteredServicePoints { get; set; } = null!;
@@ -66,7 +71,7 @@
         public int TotalCount { get; set; }
     }
 
-    public class QueueReportByServicePointWithServingTimeInnerValue
+    public class QueueReportByServicePointInnerValue
     {
         public string ServicePointName { get; set; } = null!;
         public int LessThanTenMinsCount { get; set; }

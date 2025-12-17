@@ -1,19 +1,22 @@
-﻿namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
+﻿using QCore.QM.Common;
+
+namespace QCore.QM.DTO.QueueReportByServiceServingTimeDto
 {
-    public class QueueReportByDateWithWaitingTimeInput
+    public class QueueReportByDateInput
     {
         public required DateOnly StartDate {  get; set; }
         public required DateOnly EndDate {  get; set; }
     }
 
-    public class QueueReportByDateWithWaitingTimeDto
+    public class QueueReportByDateDto
     {
-        public void FillReport(DateTime startingDate, DateTime endingDate, List<QueueReportByDateWithWaitingTimeInnerValue> data)
+        public void FillReport(QueueReportTypeEnum reportType, DateTime startingDate, DateTime endingDate, List<QueueReportByDateInnerValue> data)
         {
             List = data;
 
             StartDate = startingDate;
             EndDate = endingDate;
+            ReportType = (int)reportType;
 
             foreach(var dateCategory in data)
             {
@@ -37,8 +40,9 @@
             MoreThanSixtyMinsPercent = TotalCount != 0 ? Math.Round((double) MoreThanSixtyMinsTotalCount/(double)TotalCount * 100, 2) : 0;
         }
 
-        public List<QueueReportByDateWithWaitingTimeInnerValue> List { get; set; } = null!;
+        public List<QueueReportByDateInnerValue> List { get; set; } = null!;
 
+        public int ReportType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
@@ -59,7 +63,7 @@
         public int TotalCount { get; set; }
     }
 
-    public class QueueReportByDateWithWaitingTimeInnerValue
+    public class QueueReportByDateInnerValue
     {
         public DateTime Date { get; set; } 
         public int LessThanTenMinsCount { get; set; }
