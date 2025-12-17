@@ -7,6 +7,7 @@ namespace QCore.QM.DAL.Interface
 {
     public interface IQCoreReportMgr
     {
+        public Task<QueueAuditReportDto> GetQueueAuditReportAsync(DateTime startDate, DateTime endDate);
         public Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList);
         public Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList);
         public Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList);
@@ -16,6 +17,7 @@ namespace QCore.QM.DAL.Interface
         public Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate);
         public Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTimeAsync(DateTime startDate, DateTime endDate);
 
+        //public Task<MemoryStream> GetExcelAuditReportAsync(DateTime startDate, DateTime endDate);
         public Task<MemoryStream> GetExcelByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList);
         public Task<MemoryStream> GetExcelByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList);
         public Task<MemoryStream> GetExcelByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList);

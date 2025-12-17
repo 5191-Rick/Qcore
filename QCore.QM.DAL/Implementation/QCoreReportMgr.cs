@@ -14,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 using QCore.QM.DTO.QueueReportByServiceServingTimeDto;
 using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using QCore.QM.Clock.Interface;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -24,11 +25,15 @@ namespace QCore.QM.DAL.Implementation
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IQCoreUserMgr _userMgr;
+        private readonly IMapper _mapper;
+        private readonly INodaClock _clock;
 
         public QCoreReportMgr(QCoreContext context, 
                               ILogger<QCoreReportMgr> logger, 
                               IQCoreServiceMgr serviceMgr, 
                               IQCoreServicePointMgr servicePointMgr, 
+                              IMapper mapper,
+                              INodaClock clock,
                               IQCoreUserMgr userMgr)
         {
             _context = context;
@@ -36,6 +41,39 @@ namespace QCore.QM.DAL.Implementation
             _serviceMgr = serviceMgr;
             _servicePointMgr = servicePointMgr;
             _userMgr = userMgr;
+            _mapper = mapper;
+            _clock = clock;
+        }
+
+        public async Task<QueueAuditReportDto> GetQueueAuditReportAsync(DateTime startDate, DateTime endDate)
+        {
+            ValidateDatesForQueueReport(startDate, endDate);
+
+            LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
+            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate);
+            var startUtc = _clock.ToInstant(localStart);
+            var endUtc= _clock.ToInstant(localEnd);
+
+            QueueAuditReportDto report = new QueueAuditReportDto();
+            var queues = await _context.Queues
+                                            .Include(q => q.QueueJourneys)
+                                                .ThenInclude(qj => qj.Status)
+                                            .Include(q => q.QueueJourneys)
+                                                .ThenInclude(qj => qj.ServicePoint)
+                                            .Include(q => q.QueueJourneys)
+                                                .ThenInclude(qj => qj.User)
+                                            .Include(q => q.QueueJourneys)
+                                                .ThenInclude(qj => qj.Service)
+                                            .Include(q => q.QueueJourneys)
+                                                .ThenInclude(qj => qj.QueueJourneyAction)
+                                            .Where(q => q.CreateTimeUTC >= startUtc && q.CreateTimeUTC < endUtc)
+                                            .AsSplitQuery()
+                                            .ToListAsync();
+
+            var dto = _mapper.Map<List<QueueAuditReportQueueDto>>(queues);
+            report.FillReport(startDate, endDate, dto);
+
+            return report;
         }
 
         public async Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)

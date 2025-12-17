@@ -28,6 +28,14 @@ namespace QCore.Controllers
             _mapper = mapper;
         }
 
+        [HttpPost("GetQueueAuditReport")]
+        public async Task<QueueAuditReportDto> GetQueueAuditReport(QueueReportAuditReportInput input)
+        {
+            var report = await _reportMgr.GetQueueAuditReportAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            return report;
+        }
+
         [HttpPost("GetQueueReportByServiceWithWaitingTime")]
         public async Task<QueueReportByServiceWithWaitingTimeDto> GetQueueReportByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
         {
