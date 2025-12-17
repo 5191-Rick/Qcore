@@ -53,6 +53,21 @@ namespace QCore.QM.DAL.Implementation
             return report;
         }
 
+        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        {
+            ValidateDatesForQueueReport(startDate, endDate);
+            var services = await ValidateServiceFilter(serviceGuidsList);
+
+            string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
+
+            QueueReportByServiceWithServingTimeDto report = new QueueReportByServiceWithServingTimeDto();
+            var dataset = await _context.Database.SqlQuery<QueueReportByServiceWithServingTimeInnerValue>($@"CALL queue_report_by_service_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
+
+            report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
+
+            return report;
+        }
+
         public async Task<MemoryStream> GetExcelByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
             var report = await GetQueueReportByServiceWithWaitingTimeAsync(startDate, endDate, serviceGuidsList);
@@ -60,19 +75,9 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            //Fill headers
-            var title = "Queue Report By Service (Waiting Time)";
-            var titleCell = worksheet.Row(1).FirstCell();
-            titleCell.SetValue(title);
-
             var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
-            var headerCell = titleCell.WorksheetRow().RowBelow().FirstCell();
-
-            foreach (var header in headers)
-            {
-                headerCell.SetValue(header);
-                headerCell = headerCell.CellRight();
-            }
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services", report.FilteredServices) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
             //Fill data
             var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
@@ -95,7 +100,17 @@ namespace QCore.QM.DAL.Implementation
                 dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
             }
 
-            var footerCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+            worksheet.Columns().AdjustToContents();
 
             MemoryStream fs = new MemoryStream();
             workbook.SaveAs(fs);
@@ -111,19 +126,9 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            //Fill headers
-            var title = "Queue Report By Service (Serving Time)";
-            var titleCell = worksheet.Row(1).FirstCell();
-            titleCell.SetValue(title);
-
             var headers = new List<string> { "Service", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
-            var headerCell = titleCell.WorksheetRow().RowBelow().FirstCell();
-
-            foreach (var header in headers)
-            {
-                headerCell.SetValue(header);
-                headerCell = headerCell.CellRight();
-            }
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services", report.FilteredServices) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
 
             //Fill data
             var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
@@ -146,7 +151,18 @@ namespace QCore.QM.DAL.Implementation
                 dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
             }
 
-            var footerCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+
+            worksheet.Columns().AdjustToContents();
 
             MemoryStream fs = new MemoryStream();
             workbook.SaveAs(fs);
@@ -154,19 +170,30 @@ namespace QCore.QM.DAL.Implementation
             return fs;
         }
 
-        public async Task<QueueReportByServiceWithServingTimeDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
+        public IXLCell FillQueueReportExcelHeaders(IXLWorksheet worksheet, string title, List<string> headers, DateTime startDate, DateTime endDate, List<Tuple<string, string>> extraFilterList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
-            var services = await ValidateServiceFilter(serviceGuidsList);
+            var titleCell = worksheet.Row(1).FirstCell();
+            titleCell.SetValue(title)
+                   .Style.Font.Bold = true;
 
-            string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
+            var filterCell = titleCell.WorksheetRow().RowBelow().FirstCell();
+            filterCell = filterCell.SetValue("Date:").CellRight();
+            worksheet.AsRange().Range(filterCell, filterCell.CellRight()).Merge();
+            filterCell = filterCell.SetValue($"{startDate.ToString("dd/MM/yyyy")} - {endDate.ToString("dd/MM/yyyy")}");
+            foreach(var extraFilter in extraFilterList)
+            {
+                filterCell = filterCell.WorksheetRow().RowBelow().FirstCell().SetValue($"{extraFilter.Item1}:").CellRight().SetValue($"{extraFilter.Item2}");
+            }
 
-            QueueReportByServiceWithServingTimeDto report = new QueueReportByServiceWithServingTimeDto();
-            var dataset = await _context.Database.SqlQuery<QueueReportByServiceWithServingTimeInnerValue>($@"CALL queue_report_by_service_with_serving_time_sp({startDate}, {endDate}, {serviceFilter})").ToListAsync();
+            var headerCell = filterCell.WorksheetRow().RowBelow().FirstCell();
+            foreach (var header in headers)
+            {
+                headerCell.SetValue(header)
+                               .Style.Fill.BackgroundColor = XLColor.AshGrey;
+                headerCell = headerCell.CellRight();
+            }
 
-            report.FillReport(startDate, endDate, services.Select(x => x.Name).ToList(), dataset);
-
-            return report;
+            return headerCell;
         }
 
         public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
@@ -199,6 +226,108 @@ namespace QCore.QM.DAL.Implementation
             return report;
         }
 
+        public async Task<MemoryStream> GetExcelByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
+        {
+            var report = await GetQueueReportByServicePointWithWaitingTimeAsync(startDate, endDate, servicePointGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "Service Point", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Service Points", report.FilteredServicePoints) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service Point (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.ServicePointName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
+        public async Task<MemoryStream> GetExcelByServicePointWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
+        {
+            var report = await GetQueueReportByServicePointWithServingTimeAsync(startDate, endDate, servicePointGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "Service Point", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Service Points", report.FilteredServicePoints) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Service Point (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.ServicePointName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+        }
+
         public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
@@ -229,6 +358,109 @@ namespace QCore.QM.DAL.Implementation
             return report;
         }
 
+
+        public async Task<MemoryStream> GetExcelByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
+        {
+            var report = await GetQueueReportByUserWithWaitingTimeAsync(startDate, endDate, userGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "User", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Users", report.FilteredUsers) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By User (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.UserName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
+        public async Task<MemoryStream> GetExcelByUserWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
+        {
+            var report = await GetQueueReportByUserWithServingTimeAsync(startDate, endDate, userGuidsList);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "User", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Users", report.FilteredUsers) };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By User (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.UserName)
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+        }
+
         public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
             ValidateDatesForQueueReport(startDate, endDate);
@@ -252,6 +484,109 @@ namespace QCore.QM.DAL.Implementation
 
             return report;
         }
+
+        public async Task<MemoryStream> GetExcelByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
+        {
+            var report = await GetQueueReportByDateWithWaitingTimeAsync(startDate, endDate);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "Date", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Date (Waiting Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
+        public async Task<MemoryStream> GetExcelByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
+        {
+            var report = await GetQueueReportByDateWithServingTimeAsync(startDate, endDate);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "Date", "<10 mins", ">=10, <20 mins", ">=20, <30 mins", ">=30, <40 mins", ">=40, <50 mins", ">=50, <60 mins", ">=60 mins", "Count", "Avg", "Min", "Max" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Report By Date (Serving Time)", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
+                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                    .CellRight().SetValue(data.TenToTwentyMinsCount)
+                    .CellRight().SetValue(data.TwentyToThirtyMinsCount)
+                    .CellRight().SetValue(data.ThirtyToFortyMinsCount)
+                    .CellRight().SetValue(data.FortyToFiftyMinsCount)
+                    .CellRight().SetValue(data.FiftyToSixtyMinsCount)
+                    .CellRight().SetValue(data.MoreThanSixtyMinsCount)
+                    .CellRight().SetValue(data.Count)
+                    .CellRight().SetValue(data.AvgTime)
+                    .CellRight().SetValue(data.MinTime)
+                    .CellRight().SetValue(data.MaxTime);
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            dataCell.SetValue("")
+                .CellRight().SetValue($"{report.LessThanTenMinsTotalCount}({report.LessThanTenMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TenToTwentyMinsTotalCount}({report.TenToTwentyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TwentyToThirtyMinsTotalCount}({report.TwentyToThirtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.ThirtyToFortyMinsTotalCount}({report.ThirtyToFortyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FortyToFiftyMinsTotalCount}({report.FortyToFiftyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.FiftyToSixtyMinsTotalCount}({report.FiftyToSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.MoreThanSixtyMinsTotalCount}({report.MoreThanSixtyMinsPercent}%) ")
+                .CellRight().SetValue($"{report.TotalCount}");
+
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+        }
+
 
         private void ValidateDatesForQueueReport(DateTime startDate, DateTime endDate)
         {

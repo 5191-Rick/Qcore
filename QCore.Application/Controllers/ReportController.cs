@@ -44,6 +44,59 @@ namespace QCore.Controllers
             return report;
         }
 
+
+        [HttpPost("GetQueueReportByServicePointWithWaitingTime")]
+        public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByServicePointWithServingTime")]
+        public async Task<QueueReportByServicePointWithServingTimeDto> GetQueueReportByServicePointWithServingTime(QueueReportByServicePointWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+
+            return report;
+        }
+
+
+
+        [HttpPost("GetQueueReportByUserWithWaitingTime")]
+        public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByUserWithServingTime")]
+        public async Task<QueueReportByUserWithServingTimeDto> GetQueueReportByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+
+            return report;
+        }
+
+
+        [HttpPost("GetQueueReportByDateWithWaitingTime")]
+        public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            return report;
+        }
+
+        [HttpPost("GetQueueReportByDateWithServingTime")]
+        public async Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        {
+            var report = await _reportMgr.GetQueueReportByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            return report;
+        }
+
+
         [HttpPost("GetExcelByServiceWithWaitingTime")]
         public async Task<FileResult> GetExcelByServiceWithWaitingTime(QueueReportByServiceWithWaitingTimeInput input)
         {
@@ -62,52 +115,130 @@ namespace QCore.Controllers
             return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByServicePointWithWaitingTime")]
-        public async Task<QueueReportByServicePointWithWaitingTimeDto> GetQueueReportByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
+        [HttpPost("GetExcelByServiceWithServingTime")]
+        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServiceWithServingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+            var stream = await _reportMgr.GetExcelByServiceWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServiceList);
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByService_ServingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByServicePointWithServingTime")]
-        public async Task<QueueReportByServicePointWithServingTimeDto> GetQueueReportByServicePointWithServingTime(QueueReportByServicePointWithServingTimeInput input)
+        [HttpPost("GetExcelByServicePointWithWaitingTime")]
+        public async Task<FileResult> GetExcelByServicePointWithWaitingTime(QueueReportByServicePointWithWaitingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
+            var stream = await _reportMgr.GetExcelByServicePointWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByServicePoint_WaitingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByUserWithWaitingTime")]
-        public async Task<QueueReportByUserWithWaitingTimeDto> GetQueueReportByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
+        [HttpPost("GetExcelByServicePointWithServingTime")]
+        public async Task<FileResult> GetExcelByServiceWithServingTime(QueueReportByServicePointWithServingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+            var stream = await _reportMgr.GetExcelByServicePointWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.ServicePointList);
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByServicePoint_ServingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByUserWithServingTime")]
-        public async Task<QueueReportByUserWithServingTimeDto> GetQueueReportByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
+        [HttpPost("GetExcelByUserWithWaitingTime")]
+        public async Task<FileResult> GetExcelByUserWithWaitingTime(QueueReportByUserWithWaitingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
+            var stream = await _reportMgr.GetExcelByUserWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByUser_WaitingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByDateWithWaitingTime")]
-        public async Task<QueueReportByDateWithWaitingTimeDto> GetQueueReportByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
+        [HttpPost("GetExcelByUserWithServingTime")]
+        public async Task<FileResult> GetExcelByUserWithServingTime(QueueReportByUserWithServingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+            var stream = await _reportMgr.GetExcelByUserWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue), input.UserList);
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByUser_ServingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
-        [HttpPost("GetQueueReportByDateWithServingTime")]
-        public async Task<QueueReportByDateWithServingTimeDto> GetQueueReportByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        [HttpPost("GetExcelByDateWithWaitingTime")]
+        public async Task<FileResult> GetExcelByDateWithWaitingTime(QueueReportByDateWithWaitingTimeInput input)
         {
-            var report = await _reportMgr.GetQueueReportByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+            var stream = await _reportMgr.GetExcelByDateWithWaitingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
 
-            return report;
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByDate_WaitingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
+        }
+
+        [HttpPost("GetExcelByDateWithServingTime")]
+        public async Task<FileResult> GetExcelByDateWithServingTime(QueueReportByDateWithServingTimeInput input)
+        {
+            var stream = await _reportMgr.GetExcelByDateWithServingTimeAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueReportByDate_ServingTime{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
         }
 
 
