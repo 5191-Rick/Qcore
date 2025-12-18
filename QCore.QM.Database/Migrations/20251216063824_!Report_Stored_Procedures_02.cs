@@ -36,10 +36,10 @@ namespace QCore.QM.Database.Migrations
                 	         LAG(qst.Id, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id) AS prevQueueStatusTypeId,
                 	         TIMESTAMPDIFF(MINUTE, LAG(qj.TimestampUTC, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id), qj.TimestampUTC) AS timeBetweenJourneys,   
                 	         qst.`Description` AS queuestatustype
-                	     FROM queues q
-                	     INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                	     INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                	     INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
+                	     FROM Queues q
+                	     INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                	     INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                	     INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
                         WHERE (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                 	     ORDER BY queueGuid, qj.TimestampUTC ASC
                 		);
@@ -93,13 +93,13 @@ namespace QCore.QM.Database.Migrations
                          q.QueueNumber AS queueNumber, 		
                          DATE(ConvertUtcToSgtTime(qj.TimestampUTC)) AS sgtDate,
                          @firstWaitTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys 
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys 
                                                                          WHERE QueueStatusId = @waitingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
                                                                          AS firstWaitTime,
                          @firstServeTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys  
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys  
                                                                          WHERE QueueStatusId = @servingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
@@ -108,10 +108,10 @@ namespace QCore.QM.Database.Migrations
                          qj.TimestampUTC,
                          qst.`Description` AS queuestatustype,
                          qs.`Description` AS queueStatus
-                         FROM queues q
-                         INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                         INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                         INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
+                         FROM Queues q
+                         INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                         INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                         INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
                          WHERE (qst.Id = @waitingQueueStatusType OR qst.Id = @servingQueueStatusType)
                                AND (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                          GROUP BY queueGuid
@@ -152,10 +152,10 @@ namespace QCore.QM.Database.Migrations
                 	         TIMESTAMPDIFF(MINUTE, LAG(qj.TimestampUTC, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id), qj.TimestampUTC) AS timeBetweenJourneys,   
                 	         qst.`Description` AS queuestatustype
                 	     FROM queues q
-                	     INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                	     INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                	     INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                	     INNER JOIN services sv ON qj.ServiceId = sv.Id
+                	     INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                	     INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                	     INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
+                	     INNER JOIN Services sv ON qj.ServiceId = sv.Id
                         WHERE (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                      	  AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR sv.Guid IN (SELECT guid FROM t_FilterTable))
                 	     /*GROUP BY queueGuid*/
@@ -178,7 +178,7 @@ namespace QCore.QM.Database.Migrations
                 	 		SELECT * FROM t_QueueJourneyTable t
                 	 		WHERE t.currQueueStatusTypeId = @endingQueueStatusType AND t.prevQueueStatusTypeId = @servingQueueStatusType
                 	 ) t 	
-                	 INNER JOIN services s ON t.serviceId = s.Id
+                	 INNER JOIN Services s ON t.serviceId = s.Id
                 	 GROUP BY t.serviceId;
 
                 	 DROP TEMPORARY TABLE t_FilterTable;
@@ -222,13 +222,13 @@ namespace QCore.QM.Database.Migrations
                          q.QueueNumber AS queueNumber, 		
                          qj.ServiceId AS serviceId,
                          @firstWaitTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys 
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys 
                                                                          WHERE QueueStatusId = @waitingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
                                                                          AS firstWaitTime,
                          @firstServeTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys  
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys  
                                                                          WHERE QueueStatusId = @servingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
@@ -237,18 +237,18 @@ namespace QCore.QM.Database.Migrations
                          qj.TimestampUTC,
                          qst.`Description` AS queuestatustype,
                          qs.`Description` AS queueStatus
-                         FROM queues q
-                         INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                         INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                         INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                         INNER JOIN services sv ON qj.ServiceId = sv.Id
+                         FROM Queues q
+                         INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                         INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                         INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
+                         INNER JOIN Services sv ON qj.ServiceId = sv.Id
                          WHERE (qst.Id = @waitingQueueStatusType OR qst.Id = @servingQueueStatusType)
                                AND (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                                AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR sv.Guid IN (SELECT guid FROM t_FilterTable))
                          GROUP BY queueGuid
                          ORDER BY queueGuid, qj.TimestampUTC ASC
                 	 ) t
-                	 INNER JOIN services s ON t.serviceId = s.Id
+                	 INNER JOIN Services s ON t.serviceId = s.Id
                 	 WHERE waitingTime IS NOT NULL
                 	 GROUP BY t.serviceId;
 
@@ -284,11 +284,11 @@ namespace QCore.QM.Database.Migrations
                 	         LAG(qst.Id, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id) AS prevQueueStatusTypeId,
                 	         TIMESTAMPDIFF(MINUTE, LAG(qj.TimestampUTC, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id), qj.TimestampUTC) AS timeBetweenJourneys,   
                 	         qst.`Description` AS queuestatustype
-                	     FROM queues q
-                	     INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                	     INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                	     INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                	     INNER JOIN services sp ON qj.ServicePointId = sp.Id
+                	     FROM Queues q
+                	     INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                	     INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                	     INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
+                	     INNER JOIN Services sp ON qj.ServicePointId = sp.Id
                         WHERE (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                      	  AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR sp.Guid IN (SELECT guid FROM t_FilterTable))
                 	     /*GROUP BY queueGuid*/
@@ -354,13 +354,13 @@ namespace QCore.QM.Database.Migrations
                          q.QueueNumber AS queueNumber, 		
                          qj.ServicePointId AS servicePointId,
                          @firstWaitTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys 
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys 
                                                                          WHERE QueueStatusId = @waitingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
                                                                          AS firstWaitTime,
                          @firstServeTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys  
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys  
                                                                          WHERE QueueStatusId = @servingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
@@ -369,18 +369,18 @@ namespace QCore.QM.Database.Migrations
                          qj.TimestampUTC,
                          qst.`Description` AS queuestatustype,
                          qs.`Description` AS queueStatus
-                         FROM queues q
-                         INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                         INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                         INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                         INNER JOIN servicepoints sp ON qj.ServiceId = sp.Id
+                         FROM Queues q
+                         INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                         INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                         INNER JOIN QueueStatustype qst ON qs.QueueStatusTypeId = qst.Id
+                         INNER JOIN ServicePoints sp ON qj.ServiceId = sp.Id
                          WHERE (qst.Id = @waitingQueueStatusType OR qst.Id = @servingQueueStatusType)
                                AND (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                                AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR sp.Guid IN (SELECT guid FROM t_FilterTable))
                          GROUP BY queueGuid
                          ORDER BY queueGuid, qj.TimestampUTC ASC
                 	 ) t
-                	 INNER JOIN servicepoints sp ON t.servicePointId = sp.Id
+                	 INNER JOIN ServicePoints sp ON t.servicePointId = sp.Id
                 	 WHERE waitingTime IS NOT NULL
                 	 GROUP BY t.servicePointId;
 
@@ -416,11 +416,11 @@ namespace QCore.QM.Database.Migrations
                 	         LAG(qst.Id, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id) AS prevQueueStatusTypeId,
                 	         TIMESTAMPDIFF(MINUTE, LAG(qj.TimestampUTC, 1) OVER (PARTITION BY queueGuid ORDER BY qj.TimestampUTC ASC, qst.Id), qj.TimestampUTC) AS timeBetweenJourneys,   
                 	         qst.`Description` AS queuestatustype
-                	     FROM queues q
-                	     INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                	     INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                	     INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                	     LEFT JOIN users us ON qj.UserId = us.Id
+                	     FROM Queues q
+                	     INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                	     INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                	     INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
+                	     LEFT JOIN Users us ON qj.UserId = us.Id
                         WHERE (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                      	  AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR us.Guid IN (SELECT guid FROM t_FilterTable))
                 	     /*GROUP BY queueGuid*/
@@ -443,7 +443,7 @@ namespace QCore.QM.Database.Migrations
                 	 		SELECT * FROM t_QueueJourneyTable t
                 	 		WHERE t.currQueueStatusTypeId = @endingQueueStatusType AND t.prevQueueStatusTypeId = @servingQueueStatusType
                 	 ) t 	
-                	 LEFT JOIN users u ON t.userId = u.Id
+                	 LEFT JOIN Users u ON t.userId = u.Id
                 	 GROUP BY t.userId;
 
                 	 DROP TEMPORARY TABLE t_FilterTable;
@@ -486,13 +486,13 @@ namespace QCore.QM.Database.Migrations
                          q.QueueNumber AS queueNumber, 		
                          qj.UserId AS userId,
                          @firstWaitTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys 
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys 
                                                                          WHERE QueueStatusId = @waitingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
                                                                          AS firstWaitTime,
                          @firstServeTime := (SELECT FIRST_VALUE(TimestampUTC) 
-                             OVER (PARTITION BY QueueId ) FROM queuejourneys  
+                             OVER (PARTITION BY QueueId ) FROM QueueJourneys  
                                                                          WHERE QueueStatusId = @servingQueueStatusType 
                                                                                  AND QueueId = q.Id 
                                                                          LIMIT 1)  
@@ -501,18 +501,18 @@ namespace QCore.QM.Database.Migrations
                          qj.TimestampUTC,
                          qst.`Description` AS queuestatustype,
                          qs.`Description` AS queueStatus
-                         FROM queues q
-                         INNER JOIN queuejourneys qj ON qj.QueueId = q.Id
-                         INNER JOIN queuestatuses qs ON qj.QueueStatusId = qs.Id
-                         INNER JOIN queuestatustype qst ON qs.QueueStatusTypeId = qst.Id
-                         INNER JOIN users us ON qj.UserId = us.Id
+                         FROM Queues q
+                         INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
+                         INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
+                         INNER JOIN QueueStatusType qst ON qs.QueueStatusTypeId = qst.Id
+                         INNER JOIN Users us ON qj.UserId = us.Id
                          WHERE (qst.Id = @waitingQueueStatusType OR qst.Id = @servingQueueStatusType)
                                AND (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                                AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR us.Guid IN (SELECT guid FROM t_FilterTable))
                          GROUP BY queueGuid
                          ORDER BY queueGuid, qj.TimestampUTC ASC
                 	 ) t
-                	 LEFT JOIN users u ON t.UserId = u.Id
+                	 LEFT JOIN Users u ON t.UserId = u.Id
                 	 WHERE waitingTime IS NOT NULL
                 	 GROUP BY t.userId;
 
