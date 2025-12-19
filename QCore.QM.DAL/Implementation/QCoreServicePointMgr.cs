@@ -72,34 +72,53 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<ServicePoint> EditAsync(QCoreServicePointEditDto data)
         {
             var servicePoint = await RetrieveServicePointAsync(data.Guid, asTrackable: true);
-
             servicePoint.Name = data.Name.Trim();
 
+            // Load existing mappings
+            await _context.Entry(servicePoint)
+                .Collection(sp => sp.ServicePointServiceMappings)
+                .LoadAsync();
+
             var newMappedServiceList = await _context.Services
-                                       .AsTracking()
+                                       .AsNoTracking()
                                        .Where(s => data.MappedServicesList.Select(m => m.Guid).Contains(s.Guid) && !s.IsDeleted)
                                        .ToListAsync();
-            if(servicePoint.Services != newMappedServiceList)
+
+            var newServiceIds = newMappedServiceList.Select(s => s.Id).ToHashSet();
+
+            var mappingsToRemove = servicePoint.ServicePointServiceMappings
+                .Where(m => !newServiceIds.Contains(m.ServiceId))
+                .ToList();
+
+            foreach (var mapping in mappingsToRemove)
             {
-                servicePoint.Services = newMappedServiceList;
+                servicePoint.ServicePointServiceMappings.Remove(mapping);
             }
 
-            servicePoint.ServicePointServiceMappings.Clear();
-            foreach(var service in newMappedServiceList)
+            // Update mappings
+            foreach (var service in newMappedServiceList)
             {
-                servicePoint.ServicePointServiceMappings.Add(new ServicePointServiceMapping { ServiceId = service.Id, 
-                                                                                                ServicePointId = servicePoint.Id, 
-                                                                                                Priority = data.MappedServicesList.First(m => m.Guid == service.Guid).Priority });
+                var priority = data.MappedServicesList.First(m => m.Guid == service.Guid).Priority;
+                var existingMapping = servicePoint.ServicePointServiceMappings
+                    .FirstOrDefault(m => m.ServiceId == service.Id);
+
+                if (existingMapping != null)
+                {
+                    existingMapping.Priority = priority;
+                }
+                else
+                {
+                    servicePoint.ServicePointServiceMappings.Add(new ServicePointServiceMapping
+                    {
+                        ServiceId = service.Id,
+                        ServicePointId = servicePoint.Id,
+                        Priority = priority
+                    });
+                }
             }
 
-            //Validate values
             await ValidateServicePointBeforeUpdateInsert(servicePoint);
-
-            _context.ServicePoints.Update(servicePoint);
             await _context.SaveChangesAsync();
-
-            await _context.Entry(servicePoint).Collection(sp => sp.Services).LoadAsync();
-
             return servicePoint;
         }
 
