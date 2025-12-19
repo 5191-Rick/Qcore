@@ -104,6 +104,24 @@ namespace QCore.Controllers
             return report;
         }
 
+        [HttpPost("GetExcelAuditReport")]
+        public async Task<FileResult> GetExcelAuditReport(QueueReportAuditReportInput input)
+        {
+            var stream = await _reportMgr.GetExcelAuditReportAsync(input.StartDate.ToDateTime(TimeOnly.MinValue), input.EndDate.ToDateTime(TimeOnly.MinValue));
+
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            string fileName = $"QueueAuditReport{AppendTodaysDate()}.xlsx";
+            HttpContext.Response.ContentType = contentType;
+            HttpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
+
+            var fileContentResult = new FileContentResult(stream.ToArray(), contentType)
+            {
+                FileDownloadName = fileName
+            };
+
+            return fileContentResult;
+        }
+
 
         [HttpPost("GetExcelByServiceWithWaitingTime")]
         public async Task<FileResult> GetExcelByServiceWithWaitingTime(QueueReportByServiceInput input)

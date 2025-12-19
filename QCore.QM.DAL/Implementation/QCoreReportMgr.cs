@@ -76,6 +76,56 @@ namespace QCore.QM.DAL.Implementation
             return report;
         }
 
+        public async Task<MemoryStream> GetExcelAuditReportAsync(DateTime startDate, DateTime endDate)
+        {
+            var report = await GetQueueAuditReportAsync(startDate, endDate);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
+
+            var headers = new List<string> { "Queue Number", "Remarks", "Action", "Timestamp", "Status", "Service", "User", "Service Point" };
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Audit Report", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                var rowsNum = data.Journeys.Count();
+
+                worksheet.AsRange().Range(dataCell, dataCell.CellBelow(rowsNum - 1)).Merge();
+                worksheet.AsRange().Range(dataCell.CellRight(), dataCell.CellRight().CellBelow(rowsNum - 1)).Merge();
+
+                dataCell = dataCell.SetValue(data.QueueNumber)
+                    .CellRight().SetValue(data.Remarks);
+
+                var journeyCell = dataCell.CellRight();
+                foreach (var journey in data.Journeys)
+                {
+                    journeyCell.SetValue(journey.Action)
+                        .CellRight().SetValue(journey.Timestamp)
+                        .CellRight().SetValue(journey.Status)
+                        .CellRight().SetValue(journey.Service)
+                        .CellRight().SetValue(journey.User)
+                        .CellRight().SetValue(journey.ServicePoint);
+
+                    journeyCell = journeyCell.CellBelow();
+                }
+
+                dataCell = journeyCell.WorksheetRow().FirstCell();
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
+
         public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
             ValidateDatesForQueueReport(startDate, endDate);
