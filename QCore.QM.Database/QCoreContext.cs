@@ -13,7 +13,7 @@ namespace QCore.QM.Database
     {
 
         private readonly int maxKeyLength = 100;
-        private readonly int maxCodeLength = 10;
+        private readonly int maxCodeLength = 64;
         private readonly int maxIpAddressLength = 45; //Ipv4 mapped IPv6
 
         public QCoreContext(DbContextOptions<QCoreContext> options) : base(options)
@@ -216,6 +216,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
 
 
                 entity.HasMany(d => d.ServicePoints)
@@ -265,7 +266,7 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
-                entity.Property(e => e.Code).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
+                entity.Property(e => e.IpAddress).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
                 entity.Property(e => e.SecretKey).HasDefaultValueSql("uuid()");
             });
@@ -311,10 +312,12 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Name).HasMaxLength(256);
 
                 entity.HasData(
-                    new Module { Id = (int)ModuleEnum.Login, Name = "Login", Description = "Not a module per say. This records when users login to the system." },
-                    new Module { Id = (int)ModuleEnum.ServicePoint, Name = "Service Point", Description = "Service point module. For users to be able to view, call, and end queues. " },
-                    new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
-                    new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", Description = "Greeter module. For users to be able to create queues, and view current queues. " }
+                    new Module { Id = (int)ModuleEnum.Login, Name = "Login", IsAccessibleInPortal=false, Description = "Not a module per say. This records when users login to the system." },
+                    new Module { Id = (int)ModuleEnum.ServicePoint, Name = "Service Point", IsAccessibleInPortal= true, Description = "Service point module. For users to be able to view, call, and end queues. " },
+                    new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", IsAccessibleInPortal = true, Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
+                    new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
+                    new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
+                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " }
                 );
             });
 

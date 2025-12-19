@@ -12,6 +12,7 @@ using QCore.QM.DTO.DataModel;
 using System.ComponentModel.DataAnnotations;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
+using QCore.Infrastructure.Filters;
 
 namespace QCore.Controllers
 {
@@ -25,10 +26,11 @@ namespace QCore.Controllers
         private readonly IConfiguration _configuration;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IJwtTokenMgr _jwtTokenMgr;
         private readonly INodaClock _clock;
         private readonly IHubContext<DisplayHub, IDisplayHub> _hubContext;
 
-        public DisplayController(IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr,
+        public DisplayController(IQCoreDisplayMgr displayMgr, IMapper mapper, INodaClock clock, IQCoreAuditMgr auditMgr, IJwtTokenMgr jwtTokenMgr,
             IWebHostEnvironment environment, IConfiguration configuration, IHubContext<DisplayHub, IDisplayHub> hubContext, IQCoreUserMgr userMgr)
         {
             _displayMgr = displayMgr;
@@ -37,6 +39,7 @@ namespace QCore.Controllers
             _configuration = configuration;
             _hubContext = hubContext;
             _userMgr = userMgr;
+            _jwtTokenMgr = jwtTokenMgr;
             _auditMgr = auditMgr;
             _clock = clock;
         }
@@ -109,23 +112,51 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueues")]
-        [Authorize]
-        public async Task<List<QCoreQueueDto>> GetQueues(Guid guid)
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<List<QCoreQueueDto>> GetQueues()
         {
-            var queues = await _displayMgr.GetQueuesAsync(guid);
+            var display = await GetDisplayViaHeaderAsync();
+            var queues = await _displayMgr.GetQueuesAsync(display.Guid);
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
         [HttpGet("GetMissedQueues")]
-        [Authorize]
-        public async Task<List<QCoreQueueDto>> GetMissedQueues(Guid guid)
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<List<QCoreQueueDto>> GetMissedQueues()
         {
-            var queues = await _displayMgr.GetMissedQueuesAsync(guid);
+            var display = await GetDisplayViaHeaderAsync();
+            var queues = await _displayMgr.GetMissedQueuesAsync(display.Guid);
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
+        [HttpPost("GenerateJwtToken")]
+        [AllowAnonymous]
+        public async Task<ActionResult<String>> GenerateJwtToken(QCoreDisplayGenerateJwtDto dto)
+        {
+            var display = await _displayMgr.GetDisplayViaCode(dto.Code);
+
+            if (display == null)
+            {
+                return BadRequest("Invalid Display Code");
+            }
+
+            //await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, QCoreDisplayGenerateJwtDto>(WebAudit.CreateInstance($"Attempting to create jwt token for Display...", AuditTypeEnum.CreationData, _clock, display, KioskTypeEnum.EKiosk), dto);
+
+            var claims = new List<Tuple<string, string>>();
+            claims.Add(Tuple.Create("DisplayGuid", display.Guid.ToString()));
+            var jwtStr = await _jwtTokenMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromDays(3660));
+
+            //await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created for EKiosk of Guid {display.Guid}", AuditTypeEnum.Create, _clock, display, KioskTypeEnum.EKiosk), jwtStr);
+
+            return jwtStr;
+        }
+
         [HttpPost("UploadVideo")]
-        [Authorize]
+        [AllowAnonymous]
         [RequestSizeLimit(2000 * 1024 * 1024)]
         public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
         {
@@ -148,7 +179,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("DeleteVideo")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideo([Required] string filename)
         {
             var deleteDto = new QCoreDisplayVideoDeleteDto { Filename = filename };
@@ -156,19 +187,31 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetCurrentVideo")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayCurrentVideoDto> GetCurrentVideo()
         {
             return await _displayMgr.GetCurrentVideoAsync(GetMediaPath);
         }
 
         [HttpGet("ListVideos")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<QCoreDisplayVideoListResultDto> ListVideos()
         {
             return await _displayMgr.ListVideosAsync(GetMediaPath);
         }
 
+        [NonAction]
+        public async Task<Display> GetDisplayViaHeaderAsync()
+        {
+            var display = HttpContext.Items["display"] as Display;
+
+            if (display == null)
+            {
+                throw new ArgumentException("Invalid Display");
+            }
+
+            return display;
+        }
 
         [NonAction]
         public string? ValidateVideoFile(IFormFile file)

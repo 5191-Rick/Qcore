@@ -12,8 +12,8 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251212212119_Accurate_Datetime_And_Greeter")]
-    partial class Accurate_Datetime_And_Greeter
+    [Migration("20251215074736_Fix_Greeter_In_Queue_Journey")]
+    partial class Fix_Greeter_In_Queue_Journey
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -479,9 +479,6 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("bigint");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<int?>("GreeterId")
-                        .HasColumnType("int");
 
                     b.Property<int?>("KioskId")
                         .HasColumnType("int");

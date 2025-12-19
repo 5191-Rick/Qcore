@@ -20,13 +20,6 @@ namespace QCore
         public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
         {
             //register your services here
-            services.AddDbContext<QCoreContext>(options =>
-            {
-                options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-                options.UseSqlServer(qEngineConnectionString, x => x.UseNodaTime());
-            });
-
-
             services.AddScoped<IQCoreQueueMgr, QCoreQueueMgr>();
             services.AddScoped<IQCoreQueueStatusMgr, QCoreQueueStatusMgr>();
             services.AddScoped<IQCoreDisplayMgr, QCoreDisplayMgr>();
@@ -38,6 +31,7 @@ namespace QCore
             services.AddScoped<IQCoreAuditMgr, QCoreAuditMgr>();
             services.AddScoped<IQCoreGreeterMgr, QCoreGreeterMgr>();
             services.AddScoped<IQCoreModuleMgr, QCoreModuleMgr>();
+            services.AddScoped<IQCoreReportMgr, QCoreReportMgr>();
             services.AddScoped<INodaClock, NodaClock>();
             services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
 

@@ -12,6 +12,7 @@ public partial class Display
     public Guid Guid { get; set; }
 
     public string Name { get; set; } = null!;
+    public string Code { get; set; } = null!;
 
     public bool IsDeleted { get; set; } 
 
