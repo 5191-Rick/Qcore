@@ -10,6 +10,9 @@ namespace QCore.QM.Mapper
         {
             CreateMap<Display, QCoreDisplayDto>()
                 .ForMember(dest => dest.MappedServicePoints, opt => opt.MapFrom(src => src.ServicePoints));
+
+            CreateMap<Display, QCoreDisplayNoCodeDto>()
+                .ForMember(dest => dest.MappedServicePoints, opt => opt.MapFrom(src => src.ServicePoints));
         }
     }
 }

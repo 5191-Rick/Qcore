@@ -57,6 +57,8 @@ namespace QCore.QM.Common
         ServicePoint = 2,
         Configuration = 3,
         Greeter = 4,
+        Report = 5,
+        Display = 6,
     }
 
     public enum KioskTypeEnum
@@ -64,5 +66,11 @@ namespace QCore.QM.Common
         PhysicalKiosk = 1,
         EKiosk = 2,
         AndroidMachineKiosk = 3,
+    }
+
+    public enum QueueReportTypeEnum
+    {
+        WaitingTime = 1,
+        ServingTime = 2,
     }
 }

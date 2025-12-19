@@ -2,7 +2,9 @@
 using NodaTime;
 using QCore.QM.Clock.Implementation;
 using QCore.QM.Clock.Interface;
+using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.DTO.QueueReportByServiceServingTimeDto;
 
 namespace QCore.QM.Mapper
 {
@@ -25,6 +27,18 @@ namespace QCore.QM.Mapper
             //CreateMap<QCore.QM.Database.Queue, QueueDto>()// read from db to queueDTO
             //    .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name));
 
+            CreateMap<QueueJourney, QueueAuditReportQueueJourneyDto>()
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.Name))
+                .ForMember(dest => dest.Timestamp, opt => opt.MapFrom(src => ToLocalTime(src.TimestampUTC, clock)))
+                .ForMember(dest => dest.Action, opt => opt.MapFrom(src => src.QueueJourneyAction.Name))
+                .ForMember(dest => dest.Service, opt => opt.MapFrom(src => src.Service.Name))
+                .ForMember(dest => dest.User, opt => opt.MapFrom(src => (src.User != null) ? src.User.UserName : "-"))
+                .ForMember(dest => dest.ServicePoint, opt => opt.MapFrom(src => (src.ServicePoint != null) ? src.ServicePoint.Name : "-"));
+
+            CreateMap<QCore.QM.Database.Queue, QueueAuditReportQueueDto>()// read from db to queueDTO
+                .ForMember(dest => dest.QueueNumber, opt => opt.MapFrom(src => src.QueueNumber))
+                .ForMember(dest => dest.Remarks, opt => opt.MapFrom(src => src.Remarks))
+                .ForMember(dest => dest.Journeys, opt => opt.MapFrom(src => src.QueueJourneys.OrderBy(qj => qj.TimestampUTC)));
         }
 
         private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)

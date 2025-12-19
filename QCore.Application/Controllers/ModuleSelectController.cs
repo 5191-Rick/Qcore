@@ -41,6 +41,20 @@ namespace QCore.Controllers
             _userMgr = userMgr;
         }
 
+        [HttpGet("GetUserModuleList")]
+        [Authorize]
+        public async Task<List<QCoreModuleDto>> GetUserModuleList()
+        {
+            var user = await GetContextUser();
+
+            List<Module> modules = await _moduleMgr.GetUserAccessibleModulesAsync(user);
+            var dtoList = _mapper.Map<List<QCoreModuleDto>>(modules);
+
+            return dtoList;
+        }
+
+
+        /*
         [HttpGet("GetList")]
         [Authorize]
         public async Task<List<QCoreModuleDto>> GetList()
@@ -60,6 +74,7 @@ namespace QCore.Controllers
 
             return dtoList;
         }
+        */
 
         [NonAction]
         private async Task<User> GetContextUser()

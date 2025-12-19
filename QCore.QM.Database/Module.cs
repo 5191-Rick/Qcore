@@ -9,5 +9,6 @@ public partial class Module
     public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;
+    public bool IsAccessibleInPortal { get; set; } 
     public virtual ICollection<WebAudit> WebAudits { get; set; } = new List<WebAudit>();
 }
