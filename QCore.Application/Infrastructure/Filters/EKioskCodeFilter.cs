@@ -73,6 +73,17 @@ namespace QCore.Infrastructure.Filters
                 return;
             }
 
+            if (kiosk.IsDeleted)
+            {
+                context.Result = new ContentResult
+                {
+                    StatusCode = StatusCodes.Status410Gone,
+                    Content = "This EKiosk is no longer active."
+                };
+                return;
+            }
+
+
             context.HttpContext.Items.Add("eKiosk", kiosk);
 
             await next();
