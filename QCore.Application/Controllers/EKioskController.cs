@@ -86,7 +86,7 @@ namespace QCore.Controllers
             var kiosk = await GetEKioskViaHeaderAsync();
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, EKioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at EKiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.EKiosk), input);
 
-            var totpHelper = new TOTPHelper(_clock);
+            var totpHelper = new TOTPHelper();
 
             var queue = await _kioskMgr.CreateQueueAsync(kiosk.Guid, input.ServiceGuid, string.Empty);
 
@@ -173,7 +173,7 @@ namespace QCore.Controllers
 
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, QCoreEKioskGenerateJwtDto>(KioskAudit.CreateInstance($"Attempting to create jwt token for EKiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.EKiosk), dto);
 
-            TOTPHelper totp = new TOTPHelper(_clock);
+            TOTPHelper totp = new TOTPHelper();
 
             if(!totp.ValidateTOTP(kiosk.SecretKey, dto.Totp.ToString()))
             {
@@ -199,7 +199,7 @@ namespace QCore.Controllers
             //This function should only be for dev purposes
             var kiosk = await GetEKioskViaHeaderAsync();
 
-            TOTPHelper totp = new TOTPHelper(_clock);
+            TOTPHelper totp = new TOTPHelper();
 
             return totp.GenerateTOTP(kiosk.SecretKey);
         }

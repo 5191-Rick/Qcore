@@ -64,7 +64,7 @@ namespace QCore.QM.DAL.Implementation
             var kiosk = await _context.Kiosks
                                         .Include(k => k.Services.Where(s => !s.IsDeleted))
                                             .ThenInclude(s => s.Queues)                 
-                                        .Where(k => k.IsEKiosk && k.Code != null && k.Code != "")
+                                        .Where(k => k.IsEKiosk && k.Code != null && k.Code != "" && !k.IsDeleted)
                                         .SingleOrDefaultAsync(k => k.Code == code);
 
             if(kiosk == null)

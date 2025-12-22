@@ -1,0 +1,133 @@
+import { axiosInstanceDisplay, axiosInstanceKiosk, axiosInstanceService, axiosInstanceServicePoint, axiosInstanceUser} from './axiosInstance';
+
+import { EditServicePointResponse, CreateServiecPointResponse, DeleteResponse, ServiceResponse,
+    KioskResponse, CreateKioskRequest, EditKioskRequest, CreatEditDisplayRequest,DisplayResponse, CreateUserRequest,
+    UserGetList
+} from '../types/Configuration';
+
+
+export async function EditServicePointApi(
+  guid: string,
+  name: string,
+  mappedServicesList: { guid: string; priority: number }[]): Promise<EditServicePointResponse> {
+    const body={
+    guid,
+    name,
+    mappedServicesList
+  };
+  const response = await axiosInstanceServicePoint.put<EditServicePointResponse>('/Edit',body);
+  return response.data;
+  }
+
+export async function createServicePointApi(
+    name: string,
+    mappedServicesList:{guid: string; priority:number} []): Promise<CreateServiecPointResponse> {
+        const body={
+            name,
+            mappedServicesList
+        };
+    const response= await axiosInstanceServicePoint.post<CreateServiecPointResponse>('/Create',body);
+    return response.data;
+    }
+
+
+export async function DeleteServicePointApi(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceServicePoint.delete<DeleteResponse>(`/Delete/${guid}`);
+  return response.data; 
+}
+
+
+
+//For sevice config 
+export async function DeleteServiceApi(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceService.delete<DeleteResponse>(`/Delete/${guid}`);
+  return response.data; 
+}
+
+export async function EditServiceApi(
+    guid:string,
+    name:string,
+    queuePrefix: string,
+    queueStartRange: string,
+    queueEndRange: string,
+): Promise<ServiceResponse> {
+    const body={
+        guid,
+        name,
+        queuePrefix,
+        queueStartRange,
+        queueEndRange
+    };
+    const response = await axiosInstanceService.put<ServiceResponse>('/Edit', body);
+    return response.data;
+}
+
+export async function createServiceApi(
+    name: string,
+    queuePrefix: string,
+    queueStartRange: string,
+    queueEndRange: string,
+): Promise<ServiceResponse> {
+    const body={
+        name,
+        queuePrefix,
+        queueStartRange,
+        queueEndRange
+    };
+    const response= await axiosInstanceService.post<ServiceResponse>('/Create',body);
+    return response.data;
+    }
+
+
+//For kiosk config 
+export async function deleteKioskApi(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceKiosk.delete<DeleteResponse>(`/Delete/${guid}`);
+  return response.data; 
+}
+
+export async function createKioskApi(request: CreateKioskRequest): Promise<KioskResponse> {
+    const response = await axiosInstanceKiosk.post<KioskResponse>('/Create', request);
+    return response.data;
+}
+
+export async function editKioskApi (request: EditKioskRequest): Promise<KioskResponse>{
+    const response= await axiosInstanceKiosk.put<KioskResponse>('/Edit',request);
+    return response.data;
+}
+
+
+//For display config 
+export async function deleteDisplayApi(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceDisplay.delete<DeleteResponse>(`/Delete/${guid}`);
+  return response.data; 
+}
+
+export async function createDisplayApi(request: CreatEditDisplayRequest): Promise<DisplayResponse> {
+  const response = await axiosInstanceDisplay.post<DisplayResponse>('/Create', request);
+  return response.data;
+}
+
+export async function editDisplayApi(request: CreatEditDisplayRequest): Promise<DisplayResponse> {
+  const response = await axiosInstanceDisplay.put<DisplayResponse>('/Edit', request);
+  return response.data;
+}
+
+export async function fetchDisplayListApi(): Promise<DisplayResponse[]> {
+  const response = await axiosInstanceDisplay.get<DisplayResponse[]>('/GetList');
+  return response.data;
+}
+
+//for user config 
+export async function createUserApi(request: CreateUserRequest): Promise<void>{
+    await axiosInstanceUser.post('/create',request)
+}
+export async function fetchUserListApi(): Promise<UserGetList[]> {
+  const response = await axiosInstanceUser.get<UserGetList[]>('/GetList');
+  return response.data;
+}
+
+export async function deleteUserApi(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceUser.delete<DeleteResponse>(`/Delete/${guid}`);
+  return response.data; 
+}
+

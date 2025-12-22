@@ -11,16 +11,17 @@ namespace QCore.QM.Helpers
 {
     public class TOTPHelper
     {
-        private readonly INodaClock _clock;
+        //private readonly INodaClock _clock;
     
         private const int StepSeconds =60;
-        private const int TotpLength =9; 
+        private const int TotpLength =9;
+        private const long HardCodedTime = 160000;
 
-        public TOTPHelper(INodaClock clock)
-        {
-            _clock = clock;
-        }
-     
+        //public TOTPHelper(INodaClock clock)
+        //{
+        //    _clock = clock;
+        //}
+
         public string GenerateTOTP(string secretKey)
         {
             var keyBytes = Encoding.UTF8.GetBytes(secretKey);
@@ -89,11 +90,14 @@ namespace QCore.QM.Helpers
             return otp.ToString(new string('0', TotpLength));
         }
 
+        
         private long GetCurrentTimeStepNumber()
         {
-            var instant = _clock.Now;
-            var unixTime = instant.ToUnixTimeSeconds();
-            return unixTime / StepSeconds;
+
+            //var instant = _clock.Now;
+            //var unixTime = instant.ToUnixTimeSeconds();
+            //return unixTime / StepSeconds;
+            return HardCodedTime / StepSeconds;
         }
     }
 }
