@@ -131,7 +131,7 @@ namespace QCore.Controllers
             }
         }
 
-        [HttpPost("GetSecretKey")]
+        [HttpGet("GetSecretKey")]
         [AllowAnonymous]
         [EKioskCodeFilter]
         [EKioskCodeEnableSwagger]
