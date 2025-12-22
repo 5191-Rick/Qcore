@@ -49,7 +49,7 @@ namespace QCore.QM.DAL.Implementation
                                         .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
                                             .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
                                                 .ThenInclude(s => s.Queues)
-                                        .Where(d => d.Code != null && d.Code != "")
+                                        .Where(d => d.Code != null && d.Code != "" && !d.IsDeleted)
                                         .SingleOrDefaultAsync(k => k.Code == code);
 
             if(kiosk == null)

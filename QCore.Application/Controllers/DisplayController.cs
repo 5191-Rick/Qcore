@@ -14,6 +14,7 @@ using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.Infrastructure.Filters;
 
+
 namespace QCore.Controllers
 {
     [Route("api/[controller]")]
@@ -135,9 +136,12 @@ namespace QCore.Controllers
 
         [HttpPost("GenerateJwtToken")]
         [AllowAnonymous]
-        public async Task<ActionResult<String>> GenerateJwtToken(QCoreDisplayGenerateJwtDto dto)
+        [DisplayCodeFilter]
+        [DisplayCodeEnableSwagger]
+
+        public async Task<ActionResult<string>> GenerateJwtToken()
         {
-            var display = await _displayMgr.GetDisplayViaCode(dto.Code);
+            var display = HttpContext.Items["display"] as Display;
 
             if (display == null)
             {
@@ -146,8 +150,11 @@ namespace QCore.Controllers
 
             //await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, QCoreDisplayGenerateJwtDto>(WebAudit.CreateInstance($"Attempting to create jwt token for Display...", AuditTypeEnum.CreationData, _clock, display, KioskTypeEnum.EKiosk), dto);
 
-            var claims = new List<Tuple<string, string>>();
-            claims.Add(Tuple.Create("DisplayGuid", display.Guid.ToString()));
+            var claims = new List<Tuple<string, string>>
+            {
+                Tuple.Create("DisplayGuid", display.Guid.ToString())
+            };
+
             var jwtStr = await _jwtTokenMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromDays(3660));
 
             //await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<KioskAudit, String>(KioskAudit.CreateInstance($"JWT Token Created for EKiosk of Guid {display.Guid}", AuditTypeEnum.Create, _clock, display, KioskTypeEnum.EKiosk), jwtStr);
