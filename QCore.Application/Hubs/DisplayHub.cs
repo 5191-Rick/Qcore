@@ -14,6 +14,12 @@ namespace EMS.API.Hubs
             await Clients.All.QueueStatusChanged(queueNumber);
         }
 
+        public async Task QueuesArchived()
+        {
+            await Clients.All.QueuesArchived();
+        }
+
+
         public override Task OnConnectedAsync()
         {
             //LogDebug($"({Context.ConnectionId}) connected to notification hub.");
