@@ -11,6 +11,8 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
 using System.Text.RegularExpressions;
+using QCore.QM.Common.QM.Options;
+using Microsoft.Extensions.Options;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -19,28 +21,24 @@ namespace QCore.QM.DAL.Implementation
         private readonly QCoreContext _context;
         private readonly ILogger<QCoreDisplayMgr> _logger;
         private readonly IQCoreServicePointMgr _servicePointMgr;
-        private readonly IConfiguration _configuration;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly INodaClock _clock;
+        private readonly MediaOptions _media;
+
 
         private readonly int _queueNumToRetrieve = 50;
         private readonly int _missedQueueNumToRetrieve = 30;
-        private int _maxVideoFilesToKeep = 10;
+      
 
         public QCoreDisplayMgr(QCoreContext context, ILogger<QCoreDisplayMgr> logger,
-            IQCoreServicePointMgr servicePointMgr, IConfiguration configuration, IQCoreAuditMgr auditMgr, INodaClock clock)
+            IQCoreServicePointMgr servicePointMgr, IOptions<MediaOptions> mediaOptions, IQCoreAuditMgr auditMgr, INodaClock clock)
         {
             _context = context;
             _logger = logger;
             _servicePointMgr = servicePointMgr;
-            _configuration = configuration;
             _auditMgr = auditMgr;
             _clock = clock;
-
-            if (int.TryParse(_configuration["MaxVideoFilesToKeep"], out int maxFiles))
-            {
-                _maxVideoFilesToKeep = maxFiles;
-            }
+            _media = mediaOptions.Value;
         }
 
         public async Task<Display> GetDisplayViaCode(string code)
@@ -169,162 +167,93 @@ namespace QCore.QM.DAL.Implementation
 
 
 
-        public virtual async Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(
-     QCoreDisplayVideoUploadDto data,
-     Func<IFormFile, string?> validateFile,
-     Func<string> getMediaPath,
-     Func<string, string> sanitizeFileName)
+        public async Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(QCoreDisplayVideoUploadDto dto)
+{
+    Directory.CreateDirectory(_media.PhysicalPath);
+
+    var existingCount = Directory.GetFiles(_media.PhysicalPath).Length;
+    if (existingCount + dto.Files.Count > _media.MaxVideoFilesToKeep)
+    {
+        return new QCoreDisplayVideoUploadResultDto
         {
-            if (data.Files == null || data.Files.Count == 0)
-            {
-                return new QCoreDisplayVideoUploadResultDto
-                {
-                    Success = false,
-                    Error = "No files uploaded"
-                };
-            }
+            Success = false,
+            Error = $"Max {_media.MaxVideoFilesToKeep} videos allowed"
+        };
+    }
 
-            var mediaDir = getMediaPath();
+    var uploaded = new List<QCoreDisplayVideoInfoDto>();
 
-            // Create directory if doesn't exist
-            if (!Directory.Exists(mediaDir))
-            {
-                Directory.CreateDirectory(mediaDir);
-            }
-
-            // Check if upload would exceed limit
-            var currentVideoCount = Directory.GetFiles(mediaDir, "*.*").Length;
-            var totalAfterUpload = currentVideoCount + data.Files.Count;
-
-            if (totalAfterUpload > _maxVideoFilesToKeep)
-            {
-                return new QCoreDisplayVideoUploadResultDto
-                {
-                    Success = false,
-                    Error = $"Upload would exceed maximum limit ({_maxVideoFilesToKeep}). Current: {currentVideoCount}, Attempting to upload: {data.Files.Count}"
-                };
-            }
-
-            var uploadedVideos = new List<QCoreDisplayVideoInfoDto>();
-            var errors = new List<string>();
-            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "";
-
-            // Process each file
-            foreach (var file in data.Files)
-            {
-                // Validate file
-                var validationError = validateFile(file);
-                if (validationError != null)
-                {
-                    errors.Add($"{file.FileName}: {validationError}");
-                    continue;
-                }
-
-                // Generate filename
-                var originalFileName = Path.GetFileNameWithoutExtension(file.FileName);
-                var extension = Path.GetExtension(file.FileName);
-                var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff"); // Added milliseconds for uniqueness
-                var safeFileName = sanitizeFileName(originalFileName);
-                var newFileName = $"{safeFileName}_{timestamp}{extension}";
-
-                var filePath = Path.Combine(mediaDir, newFileName);
-
-                // Save file
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                var fileInfo = new FileInfo(filePath);
-                var fullUrl = string.IsNullOrEmpty(mediaBaseUrl)
-                    ? $"/media/display-videos/{newFileName}"
-                    : $"{mediaBaseUrl}/media/display-videos/{newFileName}";
-
-                uploadedVideos.Add(new QCoreDisplayVideoInfoDto
-                {
-                    Filename = newFileName,
-                    Size = fileInfo.Length,
-                    UploadTime = fileInfo.CreationTime.ToString("yyyy-MM-dd HH:mm:ss"),
-                    WebPath = $"/media/display-videos/{newFileName}",
-                    FullUrl = fullUrl
-                });
-
-                _logger.LogInformation("Video uploaded successfully: {FileName}", newFileName);
-            }
-
-            if (uploadedVideos.Count == 0)
-            {
-                return new QCoreDisplayVideoUploadResultDto
-                {
-                    Success = false,
-                    Error = $"No files uploaded successfully. Errors: {string.Join("; ", errors)}"
-                };
-            }
-
-            var message = uploadedVideos.Count == 1
-                ? "1 video uploaded successfully"
-                : $"{uploadedVideos.Count} videos uploaded successfully";
-
-            if (errors.Any())
-            {
-                message += $" ({errors.Count} failed: {string.Join(", ", errors)})";
-            }
-
-            return new QCoreDisplayVideoUploadResultDto
-            {
-                Success = true,
-                UploadedVideos = uploadedVideos,
-                Message = message
-            };
+    foreach (var file in dto.Files)
+    {
+        //Call internal method instead of Func parameter
+        var error = ValidateVideoFile(file);
+        if (error != null)
+        {
+            _logger.LogWarning("File validation failed: {Error}", error);
+            continue;
         }
 
-        public virtual Task<QCoreDisplayVideoListResultDto> ListVideosAsync(Func<string> getMediaPath)
-        {
-            var mediaDir = getMediaPath();
+        //Call internal method instead of Func parameter
+        var safeName = SanitizeFileName(Path.GetFileNameWithoutExtension(file.FileName));
+        var fileName = $"{safeName}_{DateTime.UtcNow:yyyyMMddHHmmssfff}{Path.GetExtension(file.FileName)}";
+        var path = Path.Combine(_media.PhysicalPath, fileName);
 
-            if (!Directory.Exists(mediaDir))
+        await using var fs = new FileStream(path, FileMode.Create);
+        await file.CopyToAsync(fs);
+
+        uploaded.Add(new QCoreDisplayVideoInfoDto
+        {
+            Filename = fileName,
+            Size = new FileInfo(path).Length,
+            UploadTime = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+            WebPath = $"{_media.RequestPath}/{fileName}",
+            FullUrl = _media.GetMediaUrl(fileName) // ✅ Use helper method
+        });
+    }
+
+    return new QCoreDisplayVideoUploadResultDto
+    {
+        Success = uploaded.Any(),
+        UploadedVideos = uploaded,
+        Message = $"{uploaded.Count} video(s) uploaded"
+    };
+}
+
+        public Task<QCoreDisplayVideoListResultDto> ListVideosAsync()
+        {
+            if (!Directory.Exists(_media.PhysicalPath))
             {
                 return Task.FromResult(new QCoreDisplayVideoListResultDto
                 {
                     Success = true,
-                    Files = new List<QCoreDisplayVideoInfoDto>(),
-                    MaxVideosAllowed = _maxVideoFilesToKeep
+                    MaxVideosAllowed = _media.MaxVideoFilesToKeep
                 });
             }
 
-            // Get all video files
-            var videoFiles = Directory.GetFiles(mediaDir, "*.*")
+            var files = Directory.GetFiles(_media.PhysicalPath)
                 .Select(f => new FileInfo(f))
-                .OrderByDescending(f => f.CreationTime)
+                .OrderByDescending(f => f.CreationTimeUtc)
                 .Select(f => new QCoreDisplayVideoInfoDto
                 {
                     Filename = f.Name,
                     Size = f.Length,
-                    UploadTime = f.CreationTime.ToString("yyyy-MM-dd HH:mm:ss"),
-                    WebPath = $"/media/display-videos/{f.Name}"
+                    UploadTime = f.CreationTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
+                    WebPath = $"{_media.RequestPath}/{f.Name}",
+                    FullUrl = $"{_media.BaseUrl}{_media.RequestPath}/{f.Name}"
                 })
                 .ToList();
-
-            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "http://localhost";
-
-            // Add full URLs
-            foreach (var video in videoFiles)
-            {
-                video.FullUrl = $"{mediaBaseUrl}{video.WebPath}";
-            }
 
             return Task.FromResult(new QCoreDisplayVideoListResultDto
             {
                 Success = true,
-                Files = videoFiles,
-                MaxVideosAllowed = _maxVideoFilesToKeep,
-                IsAtLimit = videoFiles.Count >= _maxVideoFilesToKeep
+                Files = files,
+                MaxVideosAllowed = _media.MaxVideoFilesToKeep,
+                IsAtLimit = files.Count >= _media.MaxVideoFilesToKeep
             });
         }
 
-        public virtual async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideoAsync(
-            QCoreDisplayVideoDeleteDto data,
-            Func<string> getMediaPath)
+
+        public virtual async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideoAsync(QCoreDisplayVideoDeleteDto data)
         {
             if (string.IsNullOrEmpty(data.Filename))
             {
@@ -335,9 +264,8 @@ namespace QCore.QM.DAL.Implementation
                 };
             }
 
-            // Get file path in server
-            var mediaDir = getMediaPath();
-            var filePath = Path.Combine(mediaDir, data.Filename);
+            // ✅ Use _media.PhysicalPath directly
+            var filePath = Path.Combine(_media.PhysicalPath, data.Filename);
 
             if (!File.Exists(filePath))
             {
@@ -348,7 +276,6 @@ namespace QCore.QM.DAL.Implementation
                 };
             }
 
-            // Delete file
             File.Delete(filePath);
 
             _logger.LogInformation("Video deleted successfully: {FileName}", data.Filename);
@@ -360,11 +287,9 @@ namespace QCore.QM.DAL.Implementation
             };
         }
 
-        public virtual Task<QCoreDisplayCurrentVideoDto> GetCurrentVideoAsync(Func<string> getMediaPath)
+        public Task<QCoreDisplayCurrentVideoDto> GetCurrentVideoAsync()
         {
-            var mediaDir = getMediaPath();
-
-            if (!Directory.Exists(mediaDir))
+            if (!Directory.Exists(_media.PhysicalPath))
             {
                 return Task.FromResult(new QCoreDisplayCurrentVideoDto
                 {
@@ -373,10 +298,9 @@ namespace QCore.QM.DAL.Implementation
                 });
             }
 
-            // Get the most recent video file
-            var latestFile = Directory.GetFiles(mediaDir, "*.*")
+            var latestFile = Directory.GetFiles(_media.PhysicalPath)
                 .Select(f => new FileInfo(f))
-                .OrderByDescending(f => f.CreationTime)
+                .OrderByDescending(f => f.CreationTimeUtc)
                 .FirstOrDefault();
 
             if (latestFile == null)
@@ -388,15 +312,13 @@ namespace QCore.QM.DAL.Implementation
                 });
             }
 
-            var mediaBaseUrl = _configuration["mediaBaseUrl"] ?? "http://localhost";
-
             return Task.FromResult(new QCoreDisplayCurrentVideoDto
             {
                 Success = true,
                 HasVideo = true,
                 Filename = latestFile.Name,
-                FullUrl = $"{mediaBaseUrl}/media/display-videos/{latestFile.Name}",
-                UploadTime = latestFile.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")
+                UploadTime = latestFile.CreationTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
+                FullUrl = $"{_media.BaseUrl}{_media.RequestPath}/{latestFile.Name}"
             });
         }
 
@@ -576,7 +498,41 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return missQueueSet.Take(_missedQueueNumToRetrieve).ToList();
-        }   
+        }
+
+        private string? ValidateVideoFile(IFormFile file)
+        {
+            const long maxSize = 2000 * 1024 * 1024; // 2GB
+            var allowedExtensions = new[] { ".mp4", ".avi", ".mov", ".wmv", ".mkv" };
+
+            if (file.Length == 0)
+                return "File is empty";
+
+            if (file.Length > maxSize)
+                return $"File exceeds maximum size of {maxSize / (1024 * 1024)}MB";
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!allowedExtensions.Contains(extension))
+                return $"Invalid file type. Allowed: {string.Join(", ", allowedExtensions)}";
+
+            return null;
+        }
+
+        private string SanitizeFileName(string fileName)
+        {
+            // Remove invalid characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+
+            // Remove extra spaces and trim
+            sanitized = Regex.Replace(sanitized, @"\s+", "_").Trim();
+
+            // Limit length
+            if (sanitized.Length > 50)
+                sanitized = sanitized.Substring(0, 50);
+
+            return sanitized;
+        }
     }
 }
 

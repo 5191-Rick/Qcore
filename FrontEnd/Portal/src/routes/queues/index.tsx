@@ -3,7 +3,7 @@ import ServicePointModule from "../../pages/servicepoints/UserModuleList";
 import ServicePoint2 from "../../pages/servicepoints/ServicepointV2";
 import StoreQueue from "../../pages/servicepoints/services/StoreQueue";
 import MissQueue from "../../pages/servicepoints/services/MissQueue";
-import VideoUploader from "../../pages/Display/AdminUploadVideo/UploadVideo";
+import VideoUploader from "../../pages/superAdminConfiguration/pages/UploadVideo";
 import EndedQueue from "../../pages/servicepoints/services/EndedQueue";
 import Configuration from "../../pages/superAdminConfiguration/layout/BaseLayout";
 import ServicePointTable from "../../pages/superAdminConfiguration/pages/ServicePointConfig";
@@ -51,12 +51,20 @@ export const queues = [
             {
                 path: "user",
                 element: <UserTable/>
+            },
+            {
+                path: "video-uploader",
+                element: <VideoUploader/>
             }
         ]
     },
     {
         path:"/ServicePointModule",
         element:<ServicePointModule/>,
+    },
+    {
+        path:"/videouploader",
+        element:<VideoUploader/>,
     },
     {
         path: "/servicepoint",
@@ -73,7 +81,6 @@ export const queues = [
         path:"/servicepoint/SearchQueue",
         element:<SearchQueue/>,
     },
-
     {
         path:"/UploadVideo",
         element:<VideoUploader/>,

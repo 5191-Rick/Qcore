@@ -224,9 +224,7 @@ export default function VideoUploader() {
       <h2 className="text-2xl font-bold mb-4">📺 Upload Display Videos</h2>
 
       <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded">
-        <p className="text-sm text-blue-800">
-          📹 Select one or multiple videos to upload. Videos will play in sequence on all displays.
-        </p>
+      
         <p className="text-xs text-blue-600 mt-1">
           Storage: {existingFiles.length} / {maxVideos} videos
         </p>
@@ -280,7 +278,7 @@ export default function VideoUploader() {
         <button
           onClick={uploadVideos}
           disabled={selectedFiles.length === 0 || isUploading}
-          className="px-6 py-3 bg-green-600 text-white rounded font-semibold disabled:opacity-50 hover:bg-green-700 transition-colors"
+          className="px-6 py-3 bg-green-600 text-white rounded font-semibold disabled:opacity-50 hover:bg-green-700 transition-colors cursor-pointer"
         >
           {isUploading 
             ? `Uploading... ${uploadProgress}%` 
