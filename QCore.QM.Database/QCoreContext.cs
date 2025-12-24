@@ -317,7 +317,8 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", IsAccessibleInPortal = true, Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
                     new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
                     new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
-                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " }
+                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " },
+                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " }
                 );
             });
 

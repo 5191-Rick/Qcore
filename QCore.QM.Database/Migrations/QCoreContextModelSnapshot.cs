@@ -450,6 +450,13 @@ namespace QCore.QM.Database.Migrations
                             Description = "Display module. For recordings audits on a display level. ",
                             IsAccessibleInPortal = false,
                             Name = "Display"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Display Video module. For viewing and uploading videos that appears on a display screen. ",
+                            IsAccessibleInPortal = true,
+                            Name = "DisplayVideo"
                         });
                 });
 
