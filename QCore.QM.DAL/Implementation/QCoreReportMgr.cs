@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
             ValidateDatesForQueueReport(startDate, endDate);
 
             LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
-            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate);
+            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
             var startUtc = _clock.ToInstant(localStart);
             var endUtc= _clock.ToInstant(localEnd);
 
@@ -426,7 +426,7 @@ namespace QCore.QM.DAL.Implementation
             QueueReportByUserDto report = new QueueReportByUserDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByUserInnerValue>($@"CALL queue_report_by_user_with_waiting_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
 
-            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.WaitingTime, startDate, endDate, users.Select(x => x.DisplayName).ToList(), dataset);
 
             return report;
         }
@@ -441,7 +441,7 @@ namespace QCore.QM.DAL.Implementation
             QueueReportByUserDto report = new QueueReportByUserDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByUserInnerValue>($@"CALL queue_report_by_user_with_serving_time_sp({startDate}, {endDate}, {userFilter})").ToListAsync();
 
-            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, users.Select(x => x.UserName).ToList(), dataset);
+            report.FillReport(QueueReportTypeEnum.ServingTime, startDate, endDate, users.Select(x => x.DisplayName).ToList(), dataset);
 
             return report;
         }

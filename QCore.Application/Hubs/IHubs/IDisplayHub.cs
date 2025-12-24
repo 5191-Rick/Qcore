@@ -14,5 +14,6 @@ namespace EMS.API.Hubs.IHubs
         Task VideosUpdated(List<string> videoUrls);
         Task QueueRecalled(string queueNumber);
 
+        Task QueuesArchived();
     }
 }   

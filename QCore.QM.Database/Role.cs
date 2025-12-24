@@ -15,7 +15,6 @@ public partial class Role
     public int Id { get; set; }
 
     [Required]
-    [DefaultValue("NewID()")]
     public Guid Guid { get; set; }
 
 

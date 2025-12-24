@@ -55,6 +55,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<QCoreDisplayDto>> GetList()
         {
@@ -64,6 +65,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)
         {
@@ -78,6 +80,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreDisplayDto> Edit([FromBody] QCoreDisplayEditDto data)
         {
@@ -95,6 +98,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {

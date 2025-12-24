@@ -1,24 +1,35 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.DTO.Identity;
 
 namespace QCore.QM.DAL.Implementation
 {
-    public class QCoreUserMgr : IQCoreUserMgr
+    public class QCoreUserMgr : UserManager<User>, IQCoreUserMgr
     {
         private readonly QCoreContext _context;
         private readonly ILogger<QCoreUserMgr> _logger;
+        private readonly IQCoreModuleMgr _moduleMgr;
 
-        private IUserStore<User> _userStore; 
-
-        public QCoreUserMgr(QCoreContext context, ILogger<QCoreUserMgr> logger, IUserStore<User> userStore)
+        public QCoreUserMgr(QCoreContext context, ILogger<QCoreUserMgr> logger, IUserStore<User> userStore, 
+            IUserStore<User> store,
+            IOptions<IdentityOptions> optionsAccessor,
+            IPasswordHasher<User> passwordHasher,
+            IEnumerable<IUserValidator<User>> userValidators,
+            IEnumerable<IPasswordValidator<User>> passwordValidators,
+            ILookupNormalizer keyNormalizer,
+            IdentityErrorDescriber errors,
+            IServiceProvider services, 
+            IQCoreModuleMgr moduleMgr) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
         {
             _context = context;
             _logger = logger;
-            _userStore = userStore;
+            _moduleMgr = moduleMgr;
         }
 
         public async Task<User> GetAsync(Guid guid)
@@ -42,16 +53,87 @@ namespace QCore.QM.DAL.Implementation
                                     .ToListAsync();
         }
 
-        public virtual async Task<User> CreateAsync(QCoreKioskCreateDto data)
+        public async Task<User?> FindByUsernameAsync(string username)
         {
-            //Use the register API created by identity API instead
-            throw new NotImplementedException();
+            var user = await Store.FindByNameAsync(username, CancellationToken.None);
+
+            return user;
         }
 
-        public virtual async Task<User> EditAsync(QCoreKioskEditDto data)
+        public async Task<bool> HasModulePermissionAsync(Guid guid, ModuleEnum module)
         {
-            //Use the update API created by identity API instead
-            throw new NotImplementedException();
+            var user = await RetrieveUserAsync(guid);
+
+            if (user.IsSuperAdmin)
+            {
+                return true;
+            }
+
+            return user.Modules.Any(m => m.Id == (int)module);
+        }
+
+        public virtual async Task<User> CreateAsync(RegisterRequestDto data)
+        {
+            var username = data.UserName;
+
+            if (string.IsNullOrEmpty(username))
+            {
+                throw new ArgumentException("Invalid user name!");
+            }
+
+            var user = new User();
+            await Store.SetUserNameAsync(user, username, CancellationToken.None);
+            user.DisplayName = data.DisplayName; 
+            user.IsSuperAdmin = data.IsSuperAdmin;
+            user.Modules = await RetrieveMappedModules(data.MappedModulesIdList);
+
+            var result = await CreateAsync(user, data.Password);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(result.ToString());
+            }
+
+            return user;
+        }
+
+        public virtual async Task<User> EditAsync(EditUserRequestDto data)
+        {
+            var user = await RetrieveUserAsync(data.Guid, asTrackable: true);
+            await SetUserNameAsync(user, data.UserName);
+            user.DisplayName = data.DisplayName; 
+            user.IsSuperAdmin = data.IsSuperAdmin;
+            user.Modules = await RetrieveMappedModules(data.MappedModulesIdList);
+
+            await UpdateAsync(user);
+
+            var editedUser = await GetAsync(data.Guid);
+
+            return editedUser;
+        }
+
+        public async Task<User> AdminChangePasswordAsync(AdminChangePasswordDto data)
+        {
+            var user = await GetAsync(data.Guid);
+            var token = await GeneratePasswordResetTokenAsync(user);
+            var result = await ResetPasswordAsync(user, token, data.NewPassword);
+
+            var editedUser = await GetAsync(data.Guid);
+            return editedUser;
+        }
+
+        public async Task<bool> DeleteAsync(Guid guid)
+        {
+            var user = await GetAsync(guid);
+
+            var result = await DeleteAsync(user);
+
+            if (!result.Succeeded)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         protected virtual async Task<User> RetrieveUserAsync(Guid guid, bool throwIfDeleted = true, bool asTrackable = false)
@@ -72,6 +154,7 @@ namespace QCore.QM.DAL.Implementation
             }
 
             var queryString = _context.Users
+                                        .Include(u => u.Modules)
                                         .AsQueryable();
 
             if (asTracking)
@@ -93,6 +176,22 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return user;
+        }
+
+        protected virtual async Task<List<Database.Module>> RetrieveMappedModules(List<int> mappedModulesIdList)
+        {
+            List<Database.Module> moduleList = await _context.Modules
+                                                                .AsTracking()
+                                                                .Where(s => mappedModulesIdList.Contains(s.Id)).ToListAsync();
+
+            if (moduleList.Count != mappedModulesIdList.Count)
+            {
+                var differenceSet = mappedModulesIdList.ExceptBy(moduleList.Select(sp => sp.Id), (guid) => guid);
+
+                throw new ArgumentException($"Unable to find mapped modules with ids {{{String.Join(",", differenceSet)}}}");
+            }
+
+            return moduleList;
         }
     }
 }

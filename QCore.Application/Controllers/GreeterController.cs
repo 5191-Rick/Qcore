@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QCore;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -48,6 +49,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CreateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]GreeterCreateQueueDto input)
         {
             var user = await GetContextUser();
@@ -65,10 +67,44 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Greeter, await GetContextUser()), dto);
 
             return Ok(dto);
         }
+
+        [HttpGet("GetQueueList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
+        public async Task<ActionResult<List<QCoreQueueDto>>> GetQueueList()
+        {
+            var queueList = await _greeterMgr.GetQueueListAsync();
+            var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
+
+            return Ok(dto);
+        }
+
+        [HttpPost("EditQueueRemarks")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
+        public async Task<ActionResult<QCoreQueueDto>> EditQueueRemarks([FromBody]GreeterEditQueueRemarksDto input)
+        {
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, GreeterEditQueueRemarksDto>(WebAudit.CreateInstance($"Attempting to edit remarks for a queue at greeter...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Greeter, await GetContextUser()), input);
+
+            var user = await GetContextUser();
+
+            var queue = await _greeterMgr.EditQueueRemarksAsync(input.QueueGuid, input.Remarks, user);
+            var oldDto = _mapper.Map<QCoreQueueDto>(queue);
+
+            if (queue == null)
+            {
+                return BadRequest("Unable to edit queue remarks");
+            }
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreQueueDto>(WebAudit.CreateInstance("Queue's remark has been modified.", AuditTypeEnum.Modify, _clock, ModuleEnum.Greeter, await GetContextUser()), oldDto, dto);
+
+            return Ok(dto);
+        }
+
 
         [NonAction]
         public int GetNumberOfWaitingQueuesInService(Service service)

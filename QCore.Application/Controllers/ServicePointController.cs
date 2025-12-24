@@ -4,6 +4,7 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -65,6 +66,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetQueueList(Guid guid, int pageNum = 1, int pageSize = 10)
         {
@@ -77,6 +79,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetStoredQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetStoredQueueList(Guid guid)
         {
@@ -87,6 +90,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetMissQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetMissQueueList(Guid guid)
         {
@@ -98,6 +102,7 @@ namespace QCore.Controllers
 
 
         [HttpGet("GetEndedQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetEndedQueueList(Guid guid)
         {
@@ -110,6 +115,7 @@ namespace QCore.Controllers
 
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<QCoreServicePointDto>> GetList()
         {
@@ -120,24 +126,26 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServicePointDto> Create(QCoreServicePointCreateDto data)
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointCreateDto>(WebAudit.CreateInstance("Attempting to create new service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), data);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointCreateDto>(WebAudit.CreateInstance("Attempting to create new service point...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
 
             ServicePoint servicePoint = await _servicePointMgr.CreateAsync(data);
             var dto = _mapper.Map<QCoreServicePointDto>(servicePoint);
 
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Display is created.", AuditTypeEnum.Create, _clock, ModuleEnum.ServicePoint, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Display is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
 
             return dto;
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServicePointDto> Edit([FromBody] QCoreServicePointEditDto data)
         {
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointEditDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.ServicePoint, await GetContextUser()), data);
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, QCoreServicePointEditDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
 
             var oldEntity = await _servicePointMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<QCoreServicePointDto>(oldEntity);
@@ -145,16 +153,17 @@ namespace QCore.Controllers
             ServicePoint servicePoint = await _servicePointMgr.EditAsync(data);
             var dto = _mapper.Map<QCoreServicePointDto>(servicePoint);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance($"Service Point of GUID {servicePoint.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.ServicePoint, await GetContextUser()), oldEntityDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance($"Service Point of GUID {servicePoint.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
 
             return dto;
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
-            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.ServicePoint, await GetContextUser()));
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
 
             var entityToBeDeleted = await _servicePointMgr.GetAsync(guid);
             var entityDeleted =  await _servicePointMgr.DeleteAsync(guid);
@@ -162,7 +171,7 @@ namespace QCore.Controllers
 
             if (entityDeleted)
             {
-                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Service Point has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.ServicePoint, await GetContextUser()), dto);
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreServicePointDto>(WebAudit.CreateInstance("Service Point has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
             }
 
             return entityDeleted;
@@ -170,6 +179,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CreateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]ServicePointCreateQueueDto input)
         {
@@ -195,6 +205,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("EditQueueRemarks")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EditQueueRemarks([FromBody]ServicePointEditQueueRemarksQueueDto input)
         {
@@ -207,7 +218,7 @@ namespace QCore.Controllers
 
             if (queue == null)
             {
-                return BadRequest("Unable to create new queue");
+                return BadRequest("Unable to edit queue remarks");
             }
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
@@ -220,6 +231,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CallNextQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallNextQueue([FromBody] Guid guid)
         {
@@ -242,6 +254,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("CallQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody] ServicePointCallQueueDto input)
         {
@@ -282,6 +295,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("EndQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EndQueue([FromBody]Guid guid)
         {
@@ -299,6 +313,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("MissQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> MissQueue([FromBody]Guid guid)
         {
@@ -315,6 +330,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("StoreQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> StoreQueue([FromBody]Guid guid)
         {
@@ -333,6 +349,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("ReactivateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> ReactivateQueue([FromBody]ServicePointReactivateQueueDto input)
         {
@@ -349,6 +366,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("TransferQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> TransferQueue([FromBody]ServicePointTransferQueueDto input)
         {
@@ -365,6 +383,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("SearchQueues")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<List<QCoreQueueDto>>> SearchQueues(string queueNumberFilter)
         {

@@ -40,9 +40,15 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<List<Module>> GetUserAccessibleModulesAsync(User user)
         {
-            return await _context.Modules
+            var accessibleModulesList =  await _context.Modules
                                   .Where(m => m.IsAccessibleInPortal)
                                   .ToListAsync();
+
+            if (user.IsSuperAdmin)
+                return accessibleModulesList;
+
+            return accessibleModulesList.Where(x => user.Modules.Any(m => m.Id == x.Id)).ToList();
+
         }
     }
 }

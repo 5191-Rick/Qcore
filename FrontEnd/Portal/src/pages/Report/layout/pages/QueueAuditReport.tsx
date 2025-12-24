@@ -216,7 +216,7 @@ const QueueAuditReport: React.FC = () => {
                           {journey.action}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                          {new Date(journey.timestamp).toLocaleTimeString()}
+                          {new Date(journey.timestamp).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                           {journey.status}

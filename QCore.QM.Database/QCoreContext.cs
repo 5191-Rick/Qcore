@@ -317,7 +317,8 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", IsAccessibleInPortal = true, Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
                     new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
                     new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
-                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " }
+                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " },
+                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " }
                 );
             });
 
@@ -442,6 +443,7 @@ namespace QCore.QM.Database
                 b.Property(u => u.NormalizedUserName).HasMaxLength(256);
                 b.Property(u => u.Email).HasMaxLength(256);
                 b.Property(u => u.NormalizedEmail).HasMaxLength(256);
+                b.Property(u => u.IsSuperAdmin).HasDefaultValue(false);
 
                 b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
 
@@ -459,6 +461,10 @@ namespace QCore.QM.Database
 
                 // Each User can have many entries in the UserRole join table
                 b.HasMany<UserRole>().WithOne().HasForeignKey(ur => ur.UserId).IsRequired();
+
+                b.HasMany(d => d.Modules)
+                      .WithMany(m => m.Users)
+                      .UsingEntity(e => e.ToTable("UserModulePermissionMapping"));
             });
 
             modelBuilder.Entity<Role>(b =>
