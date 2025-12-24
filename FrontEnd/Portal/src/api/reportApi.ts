@@ -1,7 +1,7 @@
 import { ServicePoint, TypeofServices } from '../types/Queue';
 import { QueueAuditReportData, QueueReportByDateReport, QueueReportByServicePointReport, QueueReportByServiceReport, QueueReportByUserReport } from '../types/Report';
 import { UserContextType } from '../types/UserContext';
-import { axiosInstanceReport,axiosInstanceServicePoint, axiosInstanceService, axiosInstanceUser } from './axiosInstance';
+import { axiosInstanceReport } from './axiosInstance';
 
 export async function fetchServicePointModulesApi(): Promise<ServicePoint[]> {
   const response = await axiosInstanceReport.get<ServicePoint[]>('/GetServicePointList');
