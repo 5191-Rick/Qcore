@@ -1,4 +1,5 @@
-﻿using System;
+﻿using QCore.QM.DTO.DataModel;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -9,8 +10,12 @@ namespace QCore.QM.DTO.Identity
 {
     public class UserDto
     {
-        public required string Username { get; init; } 
+        public required string Username { get; set; } 
 
-        public required Guid Guid { get; init; }
+        public required Guid Guid { get; set; }
+
+        public required bool IsSuperAdmin { get; set; }
+
+        public List<QCoreModuleDto> MappedModulesList { get; set; } = null!;
     }
 }

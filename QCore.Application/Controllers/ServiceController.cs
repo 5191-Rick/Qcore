@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -53,6 +54,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServiceDto> Create(QCoreServiceCreateDto data)
         {
@@ -67,6 +69,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServiceDto> Edit([FromBody] QCoreServiceEditDto data)
         {
@@ -84,6 +87,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {

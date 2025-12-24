@@ -26,16 +26,12 @@ namespace QCore.Controllers
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly IMapper _mapper;
         private readonly INodaClock _clock;
-        private readonly UserManager<User> _identityUserMgr;
-        private readonly IUserStore<User> _userStore;
        
         public UserController(IQCoreUserMgr userMgr, 
                                   ILogger<UserController> logger, 
                                   IJwtTokenMgr jwtTokenMgr, 
                                   IQCoreAuditMgr auditMgr, 
                                   INodaClock clock,
-                                  UserManager<User> identityUserMgr,
-                                  IUserStore<User> userStore,
                                   IMapper mapper )
         {
             _logger = logger;
@@ -44,8 +40,6 @@ namespace QCore.Controllers
             _auditMgr = auditMgr;
             _mapper = mapper;
             _clock = clock;
-            _identityUserMgr = identityUserMgr;
-            _userStore = userStore;
         }
 
         [HttpGet("Get/{guid}")]
@@ -74,21 +68,7 @@ namespace QCore.Controllers
         {
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, RegisterRequestDto>(WebAudit.CreateInstance("Attempting to create new user...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
 
-            var username = data.UserName;
-
-            if (string.IsNullOrEmpty(username))
-            {
-                throw new ArgumentException("Invalid user name!");
-            }
-
-            var user = new User();
-            await _userStore.SetUserNameAsync(user, username, CancellationToken.None);
-            var result = await _identityUserMgr.CreateAsync(user, data.Password);
-
-            if (!result.Succeeded)
-            {
-                throw new InvalidOperationException(result.ToString());
-            }
+            var user = await _userMgr.CreateAsync(data);
 
             var dto = _mapper.Map<UserDto>(user);
             await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
@@ -105,9 +85,8 @@ namespace QCore.Controllers
 
             var user = await _userMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<UserDto>(user);
-            await _identityUserMgr.SetUserNameAsync(user, data.UserName);
 
-            var editedUser = await _userMgr.GetAsync(data.Guid);
+            var editedUser = await _userMgr.EditAsync(data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
             await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
@@ -123,17 +102,17 @@ namespace QCore.Controllers
 
             var entityToBeDeleted = await _userMgr.GetAsync(guid);
 
-            var user = await _userMgr.GetAsync(guid);
-            var result = await _identityUserMgr.DeleteAsync(user);
+            var success = await _userMgr.DeleteAsync(guid);
 
-            if (!result.Succeeded)
+            var dto = _mapper.Map<UserDto>(entityToBeDeleted);
+            if (success)
             {
-                return false;
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
             }
-
-            var dto = _mapper.Map<UserDto>(user);
-
-            await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            else
+            { 
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("Failed to delete user.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
 
             return true;
         }
@@ -146,10 +125,8 @@ namespace QCore.Controllers
 
             var user = await _userMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<UserDto>(user);
-            var token = await _identityUserMgr.GeneratePasswordResetTokenAsync(user);
-            var result = await _identityUserMgr.ResetPasswordAsync(user, token, data.NewPassword);
 
-            var editedUser = await _userMgr.GetAsync(data.Guid);
+            var editedUser = await _userMgr.AdminChangePasswordAsync(data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
             await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
@@ -165,7 +142,7 @@ namespace QCore.Controllers
             return Ok(new UserContextDto 
             {
                 Guid = user.Guid,
-                Username = user.UserName
+                Username = user.DisplayName
             });
         }
 

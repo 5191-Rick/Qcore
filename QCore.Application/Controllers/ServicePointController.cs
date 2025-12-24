@@ -4,6 +4,7 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -65,6 +66,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetQueueList(Guid guid, int pageNum = 1, int pageSize = 10)
         {
@@ -77,6 +79,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetStoredQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetStoredQueueList(Guid guid)
         {
@@ -87,6 +90,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetMissQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetMissQueueList(Guid guid)
         {
@@ -98,6 +102,7 @@ namespace QCore.Controllers
 
 
         [HttpGet("GetEndedQueueList/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<List<QCoreQueueDto>> GetEndedQueueList(Guid guid)
         {
@@ -120,6 +125,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServicePointDto> Create(QCoreServicePointCreateDto data)
         {
@@ -134,6 +140,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServicePointDto> Edit([FromBody] QCoreServicePointEditDto data)
         {
@@ -151,6 +158,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
@@ -170,6 +178,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CreateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]ServicePointCreateQueueDto input)
         {
@@ -195,6 +204,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("EditQueueRemarks")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EditQueueRemarks([FromBody]ServicePointEditQueueRemarksQueueDto input)
         {
@@ -220,6 +230,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CallNextQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallNextQueue([FromBody] Guid guid)
         {
@@ -242,6 +253,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("CallQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CallQueue([FromBody] ServicePointCallQueueDto input)
         {
@@ -282,6 +294,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("EndQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> EndQueue([FromBody]Guid guid)
         {
@@ -299,6 +312,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("MissQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> MissQueue([FromBody]Guid guid)
         {
@@ -315,6 +329,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("StoreQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> StoreQueue([FromBody]Guid guid)
         {
@@ -333,6 +348,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("ReactivateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> ReactivateQueue([FromBody]ServicePointReactivateQueueDto input)
         {
@@ -349,6 +365,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("TransferQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> TransferQueue([FromBody]ServicePointTransferQueueDto input)
         {
@@ -365,6 +382,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("SearchQueues")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]
         public async Task<ActionResult<List<QCoreQueueDto>>> SearchQueues(string queueNumberFilter)
         {

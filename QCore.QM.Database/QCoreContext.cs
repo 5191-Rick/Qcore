@@ -442,6 +442,7 @@ namespace QCore.QM.Database
                 b.Property(u => u.NormalizedUserName).HasMaxLength(256);
                 b.Property(u => u.Email).HasMaxLength(256);
                 b.Property(u => u.NormalizedEmail).HasMaxLength(256);
+                b.Property(u => u.IsSuperAdmin).HasDefaultValue(false);
 
                 b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
 
@@ -459,6 +460,10 @@ namespace QCore.QM.Database
 
                 // Each User can have many entries in the UserRole join table
                 b.HasMany<UserRole>().WithOne().HasForeignKey(ur => ur.UserId).IsRequired();
+
+                b.HasMany(d => d.Modules)
+                      .WithMany(m => m.Users)
+                      .UsingEntity(e => e.ToTable("UserModulePermissionMapping"));
             });
 
             modelBuilder.Entity<Role>(b =>

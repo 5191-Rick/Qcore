@@ -190,7 +190,7 @@ namespace TestingGrounds.DAL.Identity
             ObjectDisposedException.ThrowIf(_disposed, this);
 
             return await _db.Users
-                           .SingleOrDefaultAsync(p => p.NormalizedEmail == normalizedEmail, cancellationToken);
+                           .SingleOrDefaultAsync(p => p.NormalizedEmail == normalizedEmail && !p.IsDeleted, cancellationToken);
         }
 
         public async Task<string?> GetNormalizedEmailAsync(User user, CancellationToken cancellationToken)

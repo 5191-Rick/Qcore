@@ -70,7 +70,7 @@ namespace QCore.Controllers
             return Ok(new UserContextDto 
             {
                 Guid = user.Guid,
-                Username = user.UserName
+                Username = user.DisplayName
             });
         }
 

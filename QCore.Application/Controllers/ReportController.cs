@@ -10,10 +10,13 @@ using System.Security.Claims;
 using QCore.QM.DTO.DataModel;
 using AutoMapper;
 using QCore.QM.DTO.QueueReportByServiceServingTimeDto;
+using QCore.Infrastructure.Filters;
+using QCore.QM.Common;
 
 namespace QCore.Controllers
 {
     [Route("api/[controller]")]
+    [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Report)]
     [ApiController]
     public class ReportController : ControllerBase
     {

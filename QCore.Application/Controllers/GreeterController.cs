@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QCore;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -48,6 +49,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("CreateQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]GreeterCreateQueueDto input)
         {
             var user = await GetContextUser();
