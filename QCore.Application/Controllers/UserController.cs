@@ -13,6 +13,7 @@ using QCore.QM.Clock.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Diagnostics;
+using QCore.Infrastructure.Filters;
 
 namespace QCore.Controllers
 {
@@ -53,6 +54,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<UserDto>> GetList()
         {

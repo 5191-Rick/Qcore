@@ -55,6 +55,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<QCoreDisplayDto>> GetList()
         {
