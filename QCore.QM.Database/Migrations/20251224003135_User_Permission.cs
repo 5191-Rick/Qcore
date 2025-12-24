@@ -176,7 +176,7 @@ namespace QCore.QM.Database.Migrations
                 table: "UserModulePermissionMapping",
                 column: "UsersId");
 
-            migrationBuilder.Sql("UPDATE Users SET IsSuperAdmin = true;");
+            migrationBuilder.Sql("UPDATE Users SET IsSuperAdmin = true, DisplayName = UserName; ");
         }
 
         /// <inheritdoc />
