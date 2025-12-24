@@ -11,6 +11,7 @@ namespace QCore.QM.DTO.Identity
     public class UserDto
     {
         public required string Username { get; set; } 
+        public required string DisplayName { get; set; } 
 
         public required Guid Guid { get; set; }
 

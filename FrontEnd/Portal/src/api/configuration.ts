@@ -2,8 +2,10 @@ import { axiosInstanceDisplay, axiosInstanceKiosk, axiosInstanceService, axiosIn
 
 import { EditServicePointResponse, CreateServiecPointResponse, DeleteResponse, ServiceResponse,
     KioskResponse, CreateKioskRequest, EditKioskRequest, CreatEditDisplayRequest,DisplayResponse, CreateUserRequest,
-    UserGetList
+    UserDto,
+    EditUserRequest
 } from '../types/Configuration';
+import { UserModule } from '../types/Module';
 
 
 export async function EditServicePointApi(
@@ -121,13 +123,23 @@ export async function fetchDisplayListApi(): Promise<DisplayResponse[]> {
 export async function createUserApi(request: CreateUserRequest): Promise<void>{
     await axiosInstanceUser.post('/create',request)
 }
-export async function fetchUserListApi(): Promise<UserGetList[]> {
-  const response = await axiosInstanceUser.get<UserGetList[]>('/GetList');
+export async function fetchUserListApi(): Promise<UserDto[]> {
+  const response = await axiosInstanceUser.get<UserDto[]>('/GetList');
+  return response.data;
+}
+
+export async function fetchAvailableModulesListApi(): Promise<UserModule[]> {
+  const response = await axiosInstanceUser.get<UserModule[]>('/GetAvailableUserModuleList');
   return response.data;
 }
 
 export async function deleteUserApi(guid: string): Promise<DeleteResponse> {
   const response = await axiosInstanceUser.delete<DeleteResponse>(`/Delete/${guid}`);
   return response.data; 
+}
+
+export async function editUserApi(request: EditUserRequest): Promise<UserDto> {
+  const response = await axiosInstanceUser.put<UserDto>('/Edit', request);
+  return response.data;
 }
 

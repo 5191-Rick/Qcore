@@ -5,7 +5,6 @@ const defaultHeaders = {
 };
 
 function handleErrorResponse(error: any) {
-  console.log("Test");
   if (error.response.status === 401) {
     window.location.href = '/login';
   }

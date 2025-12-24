@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Diagnostics;
 using QCore.Infrastructure.Filters;
+using QCore.QM.DTO.DataModel;
 
 namespace QCore.Controllers
 {
@@ -25,6 +26,7 @@ namespace QCore.Controllers
         private readonly ILogger<UserController> _logger;
         private readonly IJwtTokenMgr _jwtTokenMgr;
         private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IQCoreModuleMgr _moduleMgr;
         private readonly IMapper _mapper;
         private readonly INodaClock _clock;
        
@@ -32,6 +34,7 @@ namespace QCore.Controllers
                                   ILogger<UserController> logger, 
                                   IJwtTokenMgr jwtTokenMgr, 
                                   IQCoreAuditMgr auditMgr, 
+                                  IQCoreModuleMgr moduleMgr, 
                                   INodaClock clock,
                                   IMapper mapper )
         {
@@ -39,6 +42,7 @@ namespace QCore.Controllers
             _userMgr = userMgr;
             _jwtTokenMgr = jwtTokenMgr;
             _auditMgr = auditMgr;
+            _moduleMgr = moduleMgr;
             _mapper = mapper;
             _clock = clock;
         }
@@ -64,7 +68,21 @@ namespace QCore.Controllers
             return dtoList;
         }
 
+        [HttpGet("GetAvailableUserModuleList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
+        [Authorize]
+        public async Task<List<QCoreModuleDto>> GetAvailableUserModuleList()
+        {
+            var user = await GetContextUser();
+
+            List<Module> modules = await _moduleMgr.GetAccessibleModulesAsync();
+            var dtoList = _mapper.Map<List<QCoreModuleDto>>(modules);
+
+            return dtoList;
+        }
+
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<ActionResult<UserDto>> Create([FromBody] RegisterRequestDto data)
         {
@@ -85,6 +103,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<ActionResult<UserDto>> Edit([FromBody] EditUserRequestDto data)
         {
@@ -113,6 +132,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
@@ -136,6 +156,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("AdminChangePassword")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<UserDto> AdminChangePassword([FromBody] AdminChangePasswordDto data)
         {

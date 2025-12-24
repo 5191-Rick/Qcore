@@ -49,6 +49,7 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<User>> GetListAsync()
         {
             return await _context.Users
+                                    .Include(x => x.Modules)
                                     .Where(u => !u.IsDeleted)
                                     .ToListAsync();
         }
@@ -124,14 +125,11 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<bool> DeleteAsync(Guid guid)
         {
-            var user = await GetAsync(guid);
+            var user = await RetrieveUserAsync(guid, asTrackable: true);
 
-            var result = await DeleteAsync(user);
-
-            if (!result.Succeeded)
-            {
-                return false;
-            }
+            user.IsDeleted = true;
+            await UpdateAsync(user);
+            //var result = await DeleteAsync(user);
 
             return true;
         }

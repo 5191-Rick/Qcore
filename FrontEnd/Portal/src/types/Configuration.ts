@@ -1,3 +1,5 @@
+import { UserModule } from "./Module";
+
 export interface EditServicePointResponse {
   guid: string;
   name: string;
@@ -89,15 +91,24 @@ export interface DisplayResponse {
 //For User config 
 export interface CreateUserRequest{
   userName: string;
+  displayName: string;
   password: string;
+  isSuperAdmin: boolean;
+  mappedModulesIdList: number[];
 }
 
-export interface UserGetList {
-  username: string;
+export interface UserDto {
   guid: string;
+  username: string;
+  displayName: string;
+  isSuperAdmin: boolean;
+  mappedModulesList: UserModule[];
 }
 
-
-
-
-
+export interface EditUserRequest {
+  guid: string;
+  userName: string;
+  displayName: string;
+  isSuperAdmin: boolean;
+  mappedModulesIdList: number[];
+}

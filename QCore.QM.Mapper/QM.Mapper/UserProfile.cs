@@ -11,7 +11,6 @@ namespace QCore.QM.Mapper
         public UserProfile()
         {
             CreateMap<User, UserDto>()
-                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.DisplayName))
                 .ForMember(dest => dest.MappedModulesList, opt => opt.MapFrom(src => src.Modules));
             CreateMap<User, UserContextDto>()
                 .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.DisplayName));
