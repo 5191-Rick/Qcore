@@ -23,13 +23,48 @@ namespace QCore.Controllers
         private readonly ILogger<ReportController> _logger;
         private readonly IQCoreReportMgr _reportMgr;
         private readonly IMapper _mapper;
+        private readonly IQCoreUserMgr _userMgr;
+        private readonly IQCoreServiceMgr _serviceMgr;
+        private readonly IQCoreServicePointMgr _servicePointMgr;
        
-        public ReportController(IQCoreReportMgr reportMgr, ILogger<ReportController> logger, IMapper mapper)
+        public ReportController(IQCoreReportMgr reportMgr, ILogger<ReportController> logger, IMapper mapper, IQCoreUserMgr userMgr, IQCoreServiceMgr serviceMgr, IQCoreServicePointMgr servicePointMgr)
         {
             _logger = logger;
             _reportMgr = reportMgr;
             _mapper = mapper;
+            _userMgr = userMgr;
+            _serviceMgr = serviceMgr;
+            _servicePointMgr = servicePointMgr;
         }
+
+        [HttpGet("GetUserList")]
+        public async Task<List<UserDto>> GetUserList()
+        {
+            List<User> users = await _userMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<UserDto>>(users);
+
+            return dtoList;
+        }
+
+        [HttpGet("GetServiceList")]
+        public async Task<List<QCoreServiceDto>> GetServiceList()
+        {
+            List<Service> services = await _serviceMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
+
+            return dtoList;
+        }
+
+        [HttpGet("GetServicePointList")]
+        public async Task<List<QCoreServicePointDto>> GetServicePointList()
+        {
+            List<ServicePoint> servicePoints = await _servicePointMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServicePointDto>>(servicePoints);
+
+            return dtoList;
+        }
+
+
 
         [HttpPost("GetQueueAuditReport")]
         public async Task<QueueAuditReportDto> GetQueueAuditReport(QueueReportAuditReportInput input)

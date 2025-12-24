@@ -22,9 +22,6 @@ import QueueAuditReport from "../../pages/Report/layout/pages/QueueAuditReport";
 import ServicePointLayout from "../../layouts/ServicePointLayout";
 import GreeterTakeQ from "../../Greeter/GreeterTakeQ";
 
-
-
-
 export const queues = [
     {
         path: "/configuration",
@@ -57,41 +54,22 @@ export const queues = [
             }
         ]
     },
-
-
-
-
-
     {
         path:"/ServicePointModule",
         element:<ServicePointModule/>,
     },
-
-   
-
-    
-
-     
-
-     
-    
-
-   
-   
-
     {
-    path: "/servicepoint",
-    element: <ServicePointLayout />,
-    children: [
-      { index: true, element: <ServicePoint2 /> },
-      { path: "stored", element: <StoreQueue /> },
-      { path: "missed", element: <MissQueue /> },
-      { path: "ended", element: <EndedQueue /> },
-      { path: "SearchQueue", element: <SearchQueue /> },
-    ]
-  },
-
-     {
+        path: "/servicepoint",
+        element: <ServicePointLayout />,
+        children: [
+        { index: true, element: <ServicePoint2 /> },
+        { path: "stored", element: <StoreQueue /> },
+        { path: "missed", element: <MissQueue /> },
+        { path: "ended", element: <EndedQueue /> },
+        { path: "SearchQueue", element: <SearchQueue /> },
+        ]
+    },
+    {
         path:"/servicepoint/SearchQueue",
         element:<SearchQueue/>,
     },
@@ -100,27 +78,22 @@ export const queues = [
         path:"/UploadVideo",
         element:<VideoUploader/>,
     },
-
- 
-
-
-   
-
     {
         path:"/Greeter",
         element:<GreeterTakeQ/>,
     },
-
-
     {
         path:"/report",
         element:<ReportLayout/>,
         children: [
             {
                 index: true,
-                element: <Navigate to="queuesbyservice" replace />
+                element: <Navigate to="queueaudits" replace />
             },
-
+            {
+                path: "queueaudits",
+                element: <QueueAuditReport/>
+            },
             {
                 path: "queuesbyservice",
                 element: <QueuesByServiceReport/>
@@ -136,10 +109,6 @@ export const queues = [
             {
                 path: "queuesbydate",
                 element: <QueuesByDateReport/>
-            },
-            {
-                path: "queueaudits",
-                element: <QueueAuditReport/>
             }
         ]
     },

@@ -48,8 +48,8 @@ namespace QCore.Controllers
         [Authorize]
         public async Task<List<QCoreServiceDto>> GetList()
         {
-            List<Service> servicePoint = await _serviceMgr.GetListAsync();
-            var dtoList = _mapper.Map<List<QCoreServiceDto>>(servicePoint);
+            List<Service> services = await _serviceMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
 
             return dtoList;
         }

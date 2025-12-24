@@ -32,7 +32,7 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.Timestamp, opt => opt.MapFrom(src => ToLocalTime(src.TimestampUTC, clock)))
                 .ForMember(dest => dest.Action, opt => opt.MapFrom(src => src.QueueJourneyAction.Name))
                 .ForMember(dest => dest.Service, opt => opt.MapFrom(src => src.Service.Name))
-                .ForMember(dest => dest.User, opt => opt.MapFrom(src => (src.User != null) ? src.User.DisplayName : "-"))
+                .ForMember(dest => dest.User, opt => opt.MapFrom(src => (src.User != null) ? src.User.UserName : "-"))
                 .ForMember(dest => dest.ServicePoint, opt => opt.MapFrom(src => (src.ServicePoint != null) ? src.ServicePoint.Name : "-"));
 
             CreateMap<QCore.QM.Database.Queue, QueueAuditReportQueueDto>()// read from db to queueDTO

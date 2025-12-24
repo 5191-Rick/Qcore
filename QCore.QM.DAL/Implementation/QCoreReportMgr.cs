@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
             ValidateDatesForQueueReport(startDate, endDate);
 
             LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
-            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate);
+            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
             var startUtc = _clock.ToInstant(localStart);
             var endUtc= _clock.ToInstant(localEnd);
 

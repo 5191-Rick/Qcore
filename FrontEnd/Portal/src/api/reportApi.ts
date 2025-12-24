@@ -4,18 +4,18 @@ import { UserContextType } from '../types/UserContext';
 import { axiosInstanceReport,axiosInstanceServicePoint, axiosInstanceService, axiosInstanceUser } from './axiosInstance';
 
 export async function fetchServicePointModulesApi(): Promise<ServicePoint[]> {
-  const response = await axiosInstanceServicePoint.get<ServicePoint[]>('/GetList');
+  const response = await axiosInstanceReport.get<ServicePoint[]>('/GetServicePointList');
   return response.data;
 }
 
 //Deposit or Insurance    
 export async function fetchServicesTypeApi(): Promise<TypeofServices[]>{
-  const response= await axiosInstanceService.get<TypeofServices[]>('/GetList');
+  const response= await axiosInstanceReport.get<TypeofServices[]>('/GetServiceList');
   return response.data;
 }
 
 export async function fetchUsersApi(): Promise<UserContextType[]>{
-  const response= await axiosInstanceUser.get<UserContextType[]>('/GetList');
+  const response= await axiosInstanceReport.get<UserContextType[]>('/GetUserList');
   return response.data;
 }
 
