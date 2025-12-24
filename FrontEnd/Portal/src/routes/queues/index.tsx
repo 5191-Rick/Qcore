@@ -3,7 +3,7 @@ import ServicePointModule from "../../pages/servicepoints/UserModuleList";
 import ServicePoint2 from "../../pages/servicepoints/ServicepointV2";
 import StoreQueue from "../../pages/servicepoints/services/StoreQueue";
 import MissQueue from "../../pages/servicepoints/services/MissQueue";
-import VideoUploader from "../../pages/Display/AdminUploadVideo/UploadVideo";
+import VideoUploader from "../../pages/superAdminConfiguration/pages/UploadVideo";
 import EndedQueue from "../../pages/servicepoints/services/EndedQueue";
 import Configuration from "../../pages/superAdminConfiguration/layout/BaseLayout";
 import ServicePointTable from "../../pages/superAdminConfiguration/pages/ServicePointConfig";
@@ -21,6 +21,7 @@ import QueuesByDateReport from "../../pages/Report/layout/pages/QueuesByDateRepo
 import QueueAuditReport from "../../pages/Report/layout/pages/QueueAuditReport";
 import ServicePointLayout from "../../layouts/ServicePointLayout";
 import GreeterTakeQ from "../../Greeter/GreeterTakeQ";
+
 
 
 
@@ -54,6 +55,10 @@ export const queues = [
             {
                 path: "user",
                 element: <UserTable/>
+            },
+            {
+                path: "video-uploader",
+                element: <VideoUploader/>
             }
         ]
     },
@@ -67,16 +72,12 @@ export const queues = [
         element:<ServicePointModule/>,
     },
 
-   
+     {
+        path:"/videouploader",
+        element:<VideoUploader/>,
+    },
 
-    
 
-     
-
-     
-    
-
-   
    
 
     {
@@ -96,11 +97,7 @@ export const queues = [
         element:<SearchQueue/>,
     },
 
-    {
-        path:"/UploadVideo",
-        element:<VideoUploader/>,
-    },
-
+    
  
 
 
