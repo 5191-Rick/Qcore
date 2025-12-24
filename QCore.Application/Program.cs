@@ -23,6 +23,9 @@ using Microsoft.OpenApi;
 using EMS.API.Hubs.IHubs;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using QCore.QM.Common.QM.Options;
+using Microsoft.Extensions.Options;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +40,12 @@ builder.Services.AddAuthorization(
     }
 );
 builder.Services.AddControllers();
+
+builder.Services.AddOptions<MediaOptions>()
+    .BindConfiguration("Media")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
 
 // Logger Registration
 builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
@@ -105,9 +114,9 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 {
     options.Host_Address = "cloudmail105.zonecybersite.com";
     options.Host_Port = 465;
-    options.Host_Username = "richardliew@Evantek.com";
-    options.Host_Password = "password";
-    options.Sender_EMail = "no-reply@evantek.com";
+    options.Host_Username = "";
+    options.Host_Password = "";
+    options.Sender_EMail = "";
     options.Sender_Name = "My Sender Name";
 });
 */
@@ -169,6 +178,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -211,6 +221,15 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+var mediaOptions = app.Services.GetRequiredService<IOptions<MediaOptions>>().Value;
+
+if (!Directory.Exists(mediaOptions.PhysicalPath))
+{
+    Directory.CreateDirectory(mediaOptions.PhysicalPath);
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Created media directory: {Path}", mediaOptions.PhysicalPath);
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -225,16 +244,18 @@ app.UseCors("AllowFrontend");
 app.UseRateLimiter();
 
 
-var mediaPath = builder.Configuration["FrontendMediaPath"] ?? @"C:\inetpub\backend\media\display-videos";
+
+
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(mediaPath),
-    RequestPath = "/media/display-videos",
+    FileProvider = new PhysicalFileProvider(mediaOptions.PhysicalPath),
+    RequestPath = mediaOptions.RequestPath,
     OnPrepareResponse = ctx =>
     {
         ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
     }
 });
+
 app.UseAuthentication();
 app.UseAuthorization();
 
