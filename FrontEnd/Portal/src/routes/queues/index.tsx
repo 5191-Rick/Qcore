@@ -29,7 +29,7 @@ export const queues = [
         children: [
             {
                 index: true,
-                element: <Navigate to="service-point" replace />
+                element: <Navigate to="display" replace />
             },
             
             {
