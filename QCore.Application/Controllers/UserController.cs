@@ -64,32 +64,48 @@ namespace QCore.Controllers
 
         [HttpPost("Create")]
         [Authorize]
-        public async Task<UserDto> Create([FromBody] RegisterRequestDto data)
+        public async Task<ActionResult<UserDto>> Create([FromBody] RegisterRequestDto data)
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, RegisterRequestDto>(WebAudit.CreateInstance("Attempting to create new user...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            var callingUser = await GetContextUser();
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, RegisterRequestDto>(WebAudit.CreateInstance("Attempting to create new user...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, callingUser), data);
+
+            if (!callingUser.IsSuperAdmin && data.IsSuperAdmin)
+            {
+                return BadRequest("SuperAdmins can only be created if calling user is a SuperAdmin as well.");
+            }
 
             var user = await _userMgr.CreateAsync(data);
 
             var dto = _mapper.Map<UserDto>(user);
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, callingUser), dto);
 
             return dto;
         }
 
         [HttpPut("Edit")]
         [Authorize]
-        public async Task<UserDto> Edit([FromBody] EditUserRequestDto data)
+        public async Task<ActionResult<UserDto>> Edit([FromBody] EditUserRequestDto data)
         {
+            var callingUser = await GetContextUser();
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, EditUserRequestDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, callingUser), data);
 
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, EditUserRequestDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            if (!callingUser.IsSuperAdmin && data.IsSuperAdmin)
+            {
+                return BadRequest("SuperAdmins can only be edited if calling user is a SuperAdmin as well.");
+            }
 
             var user = await _userMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<UserDto>(user);
 
+            if (user.IsSuperAdmin && !data.IsSuperAdmin && !callingUser.IsSuperAdmin)
+            {
+                return BadRequest("SuperAdmin permission can only be removed if calling user is a SuperAdmin.");
+            }
+
             var editedUser = await _userMgr.EditAsync(data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, callingUser), oldEntityDto, dto);
 
             return dto;
         }
