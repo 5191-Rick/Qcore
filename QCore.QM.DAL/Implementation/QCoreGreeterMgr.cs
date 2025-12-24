@@ -27,11 +27,11 @@ namespace QCore.QM.DAL.Implementation
             _queueMgr = queueMgr;
         }
 
-        public virtual async Task<List<Queue>> GetQueueListAsync(Guid guid)
+        public virtual async Task<List<Queue>> GetQueueListAsync()
         {
-            var queueList = _context.Queues
+            var queueList = await _context.Queues
                                         .Where(q => !q.IsArchived)
-                                        .OrderBy(q => q.QueueNumber).ToList();
+                                        .OrderByDescending(q => q.CreateTimeUTC).ToListAsync();
 
             return queueList;
         }
@@ -47,6 +47,15 @@ namespace QCore.QM.DAL.Implementation
             var queue = await _queueMgr.CreateQueueViaGreeterAsync(service, nextQueueNum, remarks, user);
 
             return await RetrieveQueueContentsFromContextAsync(queue);
+        }
+
+        public async Task<Queue?> EditQueueRemarksAsync(Guid queueGuid, string remarks, User user)
+        {
+            var queue = await _queueMgr.GetAsync(queueGuid);
+
+            var editedQueue = await _queueMgr.EditQueueRemarksAsync(queue, remarks, user);
+
+            return editedQueue;
         }
 
         protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
