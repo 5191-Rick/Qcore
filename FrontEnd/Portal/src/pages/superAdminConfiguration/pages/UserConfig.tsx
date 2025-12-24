@@ -1,4 +1,4 @@
-import { useState, useMemo} from 'react';
+import { useState} from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import { deleteUserApi, fetchUserListApi, createUserApi, editUserApi, fetchAvailableModulesListApi } from '../../../api/configuration';

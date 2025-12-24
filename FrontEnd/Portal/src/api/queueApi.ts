@@ -1,5 +1,5 @@
 // src/api/queueApi.ts
-import {axiosInstanceServicePoint} from './axiosInstance';
+import {axiosInstanceModuleSelect, axiosInstanceServicePoint} from './axiosInstance';
 import { axiosInstanceService } from './axiosInstance';
 import { QueueItem,QueueRegistrationResponse,ServicePoint,CreateQueueD,TypeofServices,SearchQueueRespond} from '../types/Queue';
 import axiosInstance from './axiosInstance';
@@ -23,7 +23,7 @@ export async function fetchStoredQueueListApi(guid: string): Promise<QueueItem[]
 
 //teller or superadmin 
 export async function fetchServicePointModulesApi(): Promise<ServicePoint[]> {
-  const response = await axiosInstanceServicePoint.get<ServicePoint[]>('/GetList');
+  const response = await axiosInstanceModuleSelect.get<ServicePoint[]>('/GetServicePointList');
   return response.data;
 }
 

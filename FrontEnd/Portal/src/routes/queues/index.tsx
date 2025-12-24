@@ -1,4 +1,4 @@
-import ServicePointModule from "../../pages/servicepoints/UserModuleList";
+import UserModuleListPage from "../../pages/servicepoints/UserModuleList";
 
 import ServicePoint2 from "../../pages/servicepoints/ServicepointV2";
 import StoreQueue from "../../pages/servicepoints/services/StoreQueue";
@@ -60,7 +60,7 @@ export const queues = [
     },
     {
         path:"/ServicePointModule",
-        element:<ServicePointModule/>,
+        element:<UserModuleListPage/>,
     },
     {
         path:"/videouploader",

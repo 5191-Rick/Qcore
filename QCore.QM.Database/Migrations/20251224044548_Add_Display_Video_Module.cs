@@ -13,7 +13,7 @@ namespace QCore.QM.Database.Migrations
             migrationBuilder.InsertData(
                 table: "Modules",
                 columns: new[] { "Id", "Description", "IsAccessibleInPortal", "Name" },
-                values: new object[] { 7, "Display Video module. For viewing and uploading videos that appears on a display screen. ", true, "DisplayVideo" });
+                values: new object[] { 7, "Display Video module. For viewing and uploading videos that appears on a display screen. ", false, "DisplayVideo" });
         }
 
         /// <inheritdoc />

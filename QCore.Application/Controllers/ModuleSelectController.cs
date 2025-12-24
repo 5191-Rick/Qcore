@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -49,6 +50,17 @@ namespace QCore.Controllers
 
             List<Module> modules = await _moduleMgr.GetUserAccessibleModulesAsync(user);
             var dtoList = _mapper.Map<List<QCoreModuleDto>>(modules);
+
+            return dtoList;
+        }
+
+        [HttpGet("GetServicePointList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
+        [Authorize]
+        public async Task<List<QCoreServicePointDto>> GetServicePointList()
+        {
+            List<ServicePoint> servicePoint = await _servicePointMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServicePointDto>>(servicePoint);
 
             return dtoList;
         }
