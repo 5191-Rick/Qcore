@@ -5,10 +5,8 @@ export const useUserContext = () => {
   const { data: userContext, isLoading, error } = useQuery({
     queryKey: ['userContext'],
     queryFn: fetchUserContextApi,
-    staleTime: Infinity, // Data never becomes stale - won't refetch
-    gcTime: Infinity, // Cache persists forever (formerly cacheTime in v4)
     refetchOnWindowFocus: false, 
-    refetchOnMount: false, 
+    refetchOnMount: true, 
     refetchOnReconnect: false, 
     retry: 1, 
   });
