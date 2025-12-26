@@ -20,6 +20,11 @@ namespace QCore.Infrastructure.Filters
             var userMgr = context.HttpContext.RequestServices.GetService<IQCoreUserMgr>();
             var user = await GetContextUser(context, userMgr);
 
+            if (user == null)
+            {
+                return;
+            }
+
             if (!(await userMgr.HasModulePermissionAsync(user.Guid, ModulePermission)))
             {
                 context.Result = new ContentResult
@@ -33,15 +38,29 @@ namespace QCore.Infrastructure.Filters
             await next();
         }
 
-        private async Task<User> GetContextUser(FilterContext context, IQCoreUserMgr userMgr)
+        private async Task<User?> GetContextUser(ActionExecutingContext context, IQCoreUserMgr userMgr)
         {
             var claims = context.HttpContext?.User?.Claims;
             if (claims == null)
-                throw new ArgumentException("Claims is null!", nameof(claims));
+            {
+                context.Result = new ContentResult
+                {
+                    StatusCode = 401,
+                    Content = "Claims is null!"
+                };
+                return null;
+            }
             
             var idClaim = claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier);
             if (idClaim == null)
-                throw new ArgumentException("Claims do not contain User Id!", nameof(claims));
+            {
+                context.Result = new ContentResult
+                {
+                    StatusCode = 401,
+                    Content = "Claims do not contain User Id!"
+                };
+                return null;
+            }
             
             int id = int.Parse(idClaim.Value);
             return await userMgr.GetAsync(id);
