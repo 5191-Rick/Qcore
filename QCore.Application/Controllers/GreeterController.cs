@@ -74,9 +74,9 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueList")]
         [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
-        public async Task<ActionResult<List<QCoreQueueDto>>> GetQueueList()
+        public async Task<ActionResult<List<QCoreQueueDto>>> GetQueueList(string queueNumberFilter = "")
         {
-            var queueList = await _greeterMgr.GetQueueListAsync();
+            var queueList = await _greeterMgr.GetQueueListAsync(queueNumberFilter);
             var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
 
             return Ok(dto);

@@ -6,7 +6,7 @@ namespace QCore.QM.DAL.Interface
     public interface IQCoreGreeterMgr
     {
         Task<Queue?> CreateQueueAsync(Guid serviceGuid, string remarks, User user);
-        public Task<List<Queue>> GetQueueListAsync();
+        public Task<List<Queue>> GetQueueListAsync(string queueNumberFilter);
         Task<Queue?> EditQueueRemarksAsync(Guid queueGuid, string remarks, User user);
     }
 }

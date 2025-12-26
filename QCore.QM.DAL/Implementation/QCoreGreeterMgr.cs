@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
@@ -27,12 +28,17 @@ namespace QCore.QM.DAL.Implementation
             _queueMgr = queueMgr;
         }
 
-        public virtual async Task<List<Queue>> GetQueueListAsync()
+        public virtual async Task<List<Queue>> GetQueueListAsync(string queueNumberFilter)
         {
-            var queueList = await _context.Queues
+            var queueListQuery = _context.Queues
                                         .Where(q => !q.IsArchived)
-                                        .OrderByDescending(q => q.CreateTimeUTC).ToListAsync();
+                                        .OrderByDescending(q => q.CreateTimeUTC).AsQueryable();
 
+            if (!queueNumberFilter.IsNullOrEmpty())
+                queueListQuery = queueListQuery.Where(q => q.QueueNumber.Contains(queueNumberFilter));
+
+            var queueList = await queueListQuery.ToListAsync();
+                                        
             return queueList;
         }
 
