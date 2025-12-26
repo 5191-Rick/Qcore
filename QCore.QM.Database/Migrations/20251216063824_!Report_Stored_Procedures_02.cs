@@ -373,7 +373,7 @@ namespace QCore.QM.Database.Migrations
                          INNER JOIN QueueJourneys qj ON qj.QueueId = q.Id
                          INNER JOIN QueueStatuses qs ON qj.QueueStatusId = qs.Id
                          INNER JOIN QueueStatustype qst ON qs.QueueStatusTypeId = qst.Id
-                         INNER JOIN ServicePoints sp ON qj.ServiceId = sp.Id
+                         INNER JOIN ServicePoints sp ON qj.ServicePointId = sp.Id
                          WHERE (qst.Id = @waitingQueueStatusType OR qst.Id = @servingQueueStatusType)
                                AND (q.CreateTimeUTC >= @StartDateUTC AND q.CreateTimeUTC < @EndDateUTC)
                                AND ((SELECT COUNT(*) FROM t_FilterTable) = 0 OR sp.Guid IN (SELECT guid FROM t_FilterTable))
