@@ -31,6 +31,10 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<List<Queue>> GetQueueListAsync(string queueNumberFilter)
         {
             var queueListQuery = _context.Queues
+                                        .Include(x => x.QueueJourneys)
+                                        .Include(x => x.Status)
+                                        .Include(x => x.Service)
+                                        .Include(x => x.CurrentServicePoint)
                                         .Where(q => !q.IsArchived)
                                         .OrderByDescending(q => q.CreateTimeUTC).AsQueryable();
 
