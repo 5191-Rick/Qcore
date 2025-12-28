@@ -115,7 +115,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<User> AdminChangePasswordAsync(AdminChangePasswordDto data)
         {
-            var user = await GetAsync(data.Guid);
+            var user = await RetrieveUserAsync(data.Guid, asTrackable: true);
             var token = await GeneratePasswordResetTokenAsync(user);
             var result = await ResetPasswordAsync(user, token, data.NewPassword);
 
