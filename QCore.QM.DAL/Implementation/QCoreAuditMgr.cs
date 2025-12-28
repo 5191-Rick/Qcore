@@ -32,6 +32,7 @@ namespace QCore.QM.DAL.Implementation
         public async Task<T> RecordActivityAuditAsync<T>(T audit) where T: AuditBase
         {
             var auditEntity = (await _context.Set<T>().AddAsync(audit)).Entity;
+            _logger.LogDebug(audit.Description);
 
             return auditEntity;
         }
