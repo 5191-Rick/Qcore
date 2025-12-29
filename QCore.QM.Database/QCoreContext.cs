@@ -217,7 +217,7 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
                 entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
-
+                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(256);
 
                 entity.HasMany(d => d.ServicePoints)
                       .WithMany(p => p.Displays)

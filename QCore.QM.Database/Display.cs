@@ -14,6 +14,11 @@ public partial class Display
     public string Name { get; set; } = null!;
     public string Code { get; set; } = null!;
 
+    /// <summary>
+    /// Scrolling text 
+    /// </summary>
+    public string Marquee { get; set; } = null!;
+
     public bool IsDeleted { get; set; } 
 
     public virtual ICollection<ServicePoint> ServicePoints { get; set; } = new List<ServicePoint>();

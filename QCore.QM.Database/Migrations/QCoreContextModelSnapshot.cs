@@ -222,6 +222,11 @@ namespace QCore.QM.Database.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Marquee")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -324,6 +329,9 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<DateTime>("TimestampUTC")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("TrackingGuid")
+                        .HasColumnType("char(36)");
 
                     b.HasKey("Id");
 
@@ -1085,6 +1093,9 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<DateTime>("TimestampUTC")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("TrackingGuid")
+                        .HasColumnType("char(36)");
 
                     b.Property<int?>("UserId")
                         .HasColumnType("int");
