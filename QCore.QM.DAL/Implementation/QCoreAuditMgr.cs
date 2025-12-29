@@ -20,6 +20,8 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreAuditMgr> _logger;
         private readonly IConfiguration _configuration;
 
+        private readonly Guid _trackingGuid; //Used to track which set of audits belong to a single request
+
         public QCoreAuditMgr(QCoreContext context, 
             ILogger<QCoreAuditMgr> logger,
             IConfiguration configuration)
@@ -27,10 +29,14 @@ namespace QCore.QM.DAL.Implementation
             _context = context;
             _logger = logger;
             _configuration = configuration;
+
+            _trackingGuid = Guid.NewGuid();
         }
 
         public async Task<T> RecordActivityAuditAsync<T>(T audit) where T: AuditBase
         {
+            audit.SetTrackingGuid(_trackingGuid);
+
             var auditEntity = (await _context.Set<T>().AddAsync(audit)).Entity;
             _logger.LogDebug(audit.Description);
 
