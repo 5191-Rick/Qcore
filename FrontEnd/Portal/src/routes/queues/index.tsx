@@ -20,8 +20,10 @@ import QueuesByUserReport from "../../pages/Report/layout/pages/QueuesByUserRepo
 import QueuesByDateReport from "../../pages/Report/layout/pages/QueuesByDateReport";
 import QueueAuditReport from "../../pages/Report/layout/pages/QueueAuditReport";
 import ServicePointLayout from "../../layouts/ServicePointLayout";
-import GreeterTakeQ from "../../Greeter/GreeterTakeQ";
-
+import GreeterTakeQ from "../../pages/Greeter/pages/GreeterTakeQ";
+import GreeterConfiguration from "../../pages/Greeter/layout/BaseLayout";
+import QueueTable from "../../pages/Greeter/pages/QueueTable";
+import DisplayLayout from "../../layouts/DisplayLayout";
 export const queues = [
     {
         path: "/configuration",
@@ -59,7 +61,7 @@ export const queues = [
         ]
     },
     {
-        path:"/ServicePointModule",
+        path:"/select-module",
         element:<UserModuleListPage/>,
     },
     {
@@ -85,10 +87,7 @@ export const queues = [
         path:"/UploadVideo",
         element:<VideoUploader/>,
     },
-    {
-        path:"/Greeter",
-        element:<GreeterTakeQ/>,
-    },
+    
     {
         path:"/report",
         element:<ReportLayout/>,
@@ -119,4 +118,31 @@ export const queues = [
             }
         ]
     },
+
+    {
+    path: "/greeter",
+    element: <DisplayLayout/>,
+    children: [
+        {
+            index: true,
+            element: <Navigate to="take-queue" replace />
+        },
+        {
+            path: "/greeter",
+            element: <GreeterConfiguration/>,
+            children: [
+                {
+                    path: "take-queue",
+                    element: <GreeterTakeQ/>
+                }, 
+                {
+                    path: "queue-list",
+                    element: <QueueTable/>
+                }
+            ]
+        }
+    ]
+}
+
+
 ];

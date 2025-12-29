@@ -9,7 +9,7 @@ function handleErrorResponse(error: any) {
     window.location.href = '/login';
   }
   else if (error.response.status === 403) {
-    window.location.href = '/ServicePointModule';
+    window.location.href = '/select-module';
   }
 
   return error;

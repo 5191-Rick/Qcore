@@ -28,7 +28,7 @@ const UserMenu: React.FC<UserDropdownProps> = ({ username }) => {
 
   const handleConfiguration = () => {
     setShowUserDropdown(false);
-    navigate('/ServicePointModule');
+    navigate('/select-module');
   };
 
   return (

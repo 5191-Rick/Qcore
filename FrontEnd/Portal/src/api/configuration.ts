@@ -143,3 +143,13 @@ export async function editUserApi(request: EditUserRequest): Promise<UserDto> {
   return response.data;
 }
 
+export async function changePasswordApi(guid: string, newPassword: string): Promise<void> {
+ await axiosInstanceUser.put(
+    '/AdminChangePassword',
+    {
+      guid: guid,
+      newPassword: newPassword,
+    }, 
+  );
+}
+

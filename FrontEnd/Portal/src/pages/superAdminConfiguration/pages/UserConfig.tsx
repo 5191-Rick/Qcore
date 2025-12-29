@@ -1,8 +1,8 @@
 import { useState} from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { deleteUserApi, fetchUserListApi, createUserApi, editUserApi, fetchAvailableModulesListApi } from '../../../api/configuration';
-import { Pencil, Trash2 } from 'lucide-react';
+import { deleteUserApi, fetchUserListApi, createUserApi, editUserApi, fetchAvailableModulesListApi, changePasswordApi} from '../../../api/configuration';
+import { Pencil, Trash2, RotateCcwKey } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import AddModal, { FormField as AddFormField } from '../components/AddModal';
 import Pagination from '../components/pagination';
@@ -50,23 +50,147 @@ const PasswordFieldWithToggle = ({ value, onChange, disabled }: { value: string,
   );
 };
 
+// Change Password Modal Component
+const ChangePasswordModal = ({ 
+  isOpen, 
+  onClose, 
+  username, 
+  onConfirm 
+}: { 
+  isOpen: boolean;
+  onClose: () => void;
+  username: string;
+  onConfirm: (password: string) => Promise<void>;
+}) => {
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleClose = () => {
+    setNewPassword('');
+    setShowPassword(false);
+    setError('');
+    onClose();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (newPassword.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      await onConfirm(newPassword);
+      handleClose();
+    } catch (err: any) {
+      setError(err.message || 'Failed to change password');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h2 className="text-xl font-semibold text-gray-800">
+            Change Password
+          </h2>
+          <p className="text-sm text-gray-600 mt-1">
+            User: <span className="font-medium">{username}</span>
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="px-6 py-4">
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+              <p className="text-sm text-red-600">{error}</p>
+            </div>
+          )}
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                New Password <span className="text-red-500">*</span>
+              </label>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter new password"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="show-password-change"
+                checked={showPassword}
+                onChange={(e) => setShowPassword(e.target.checked)}
+                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                disabled={isSubmitting}
+              />
+              <label
+                htmlFor="show-password-change"
+                className="text-sm text-gray-700 cursor-pointer select-none"
+              >
+                Show passwords
+              </label>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 disabled:opacity-50 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting ? 'Changing...' : 'Change Password'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 const UserTable = () => {
   const queryClient = useQueryClient();
   const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserDto | null>(null);
 
   const { data: users, isLoading, error } = useQuery({
     queryKey: ['users'],
     queryFn: fetchUserListApi,
+    refetchOnWindowFocus: false,
   });
 
   const { data: availableModules } = useQuery({
     queryKey: ['availableModules'],
     queryFn: fetchAvailableModulesListApi,
+    refetchOnWindowFocus: false,
   });
-
 
   // Use pagination hook
   const {
@@ -87,6 +211,11 @@ const UserTable = () => {
     setIsEditOpen(true);
   };
 
+  const handleChangePasswordClick = (user: UserDto) => {
+    setSelectedUser(user);
+    setIsChangePasswordOpen(true);
+  };
+
   const handleDeleteConfirm = async () => {
     if (!selectedUser) return;
     try {
@@ -99,14 +228,30 @@ const UserTable = () => {
         || error.message 
         || 'Failed to delete user';
       
-      alert(errorMessage); // You can replace this with a toast notification
+      alert(errorMessage);
+    }
+  };
+
+  const handleChangePasswordConfirm = async (newPassword: string) => {
+    if (!selectedUser) return;
+    
+    try {
+      await changePasswordApi(selectedUser.guid, newPassword);
+      alert('Password changed successfully');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message 
+        || error.response?.data 
+        || error.message 
+        || 'Failed to change password';
+      
+      throw new Error(errorMessage);
     }
   };
 
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedUser) return;
 
-      const isSuperAdmin = formData.isSuperAdmin === 'true' || formData.isSuperAdmin === true;
+    const isSuperAdmin = formData.isSuperAdmin === 'true' || formData.isSuperAdmin === true;
     
     await editUserApi({
       guid: selectedUser.guid,
@@ -416,6 +561,13 @@ return (
                 <td className="px-6 py-4">
                   <div className="p-0.5 flex items-center justify-center gap-x-0.5">
                     <button
+                      onClick={() => handleChangePasswordClick(user)}
+                      className="btn-icon btn-icon-edit cursor-pointer"
+                      title="Change Password"
+                    >
+                      <RotateCcwKey size={23} />
+                    </button>
+                    <button
                       onClick={() => handleEditClick(user)}
                       className="btn-icon btn-icon-edit cursor-pointer"
                       title="Edit"
@@ -447,8 +599,6 @@ return (
       </>
     )}
 
-      {/* Pagination */}
-     
       <DeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
@@ -470,6 +620,13 @@ return (
         title="Add User"
         fields={getAddFields()}
         onConfirm={handleAddConfirm}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
+        username={selectedUser?.username || ''}
+        onConfirm={handleChangePasswordConfirm}
       />
     </>
   );

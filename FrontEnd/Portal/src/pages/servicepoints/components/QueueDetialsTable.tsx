@@ -77,7 +77,7 @@ const QueueDetailsCard: React.FC<QueueDetailsCardProps> = ({
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
           <textarea 
-            className="w-full border border-gray-300 rounded-md px-3 py-2 resize-none" 
+            className="w-full border border-gray-300 rounded-md px-3 py-2 resize-y max-h-[200px]" 
             rows={3}
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
@@ -85,11 +85,11 @@ const QueueDetailsCard: React.FC<QueueDetailsCardProps> = ({
           />
         </div>
 
-        <div>
-          <button
+          <div>
+            <button
             onClick={handleEditRemarks}
             disabled={isUpdatingRemarks || !selectedQueue}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-md transition-colors"
+            className="w-full bg-[#FF0008] hover:bg-[#f77a7a] disabled:opacity-30 text-white font-medium py-2 px-4 rounded-md transition-colors cursor-pointer"
           >
             {isUpdatingRemarks ? 'Updating...' : 'Update Remarks'}
           </button>

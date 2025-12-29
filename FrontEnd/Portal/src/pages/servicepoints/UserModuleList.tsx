@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchServicePointModulesApi } from '../../api/queueApi';
 import { fetchUserModuleListApi } from '../../api/moduleApi.ts';
@@ -27,8 +27,29 @@ const UserModuleListPage: React.FC = () => {
   const [selectedServicePointGuid, setSelectedServicePointGuid] = useState('');
   const [loadingModules, setLoadingModules] = useState(true);
   const [loadingServicePoints, setLoadingServicePoints] = useState(false);
+  const [isModuleDropdownOpen, setIsModuleDropdownOpen] = useState(false);
+  const [isServicePointDropdownOpen, setIsServicePointDropdownOpen] = useState(false);
+  
+  const moduleDropdownRef = useRef<HTMLDivElement>(null);
+  const servicePointDropdownRef = useRef<HTMLDivElement>(null);
+  
   const { username } = useUserContext();
   const navigate = useNavigate();
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moduleDropdownRef.current && !moduleDropdownRef.current.contains(event.target as Node)) {
+        setIsModuleDropdownOpen(false);
+      }
+      if (servicePointDropdownRef.current && !servicePointDropdownRef.current.contains(event.target as Node)) {
+        setIsServicePointDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Prevent back navigation
   useEffect(() => {
@@ -84,10 +105,16 @@ const UserModuleListPage: React.FC = () => {
     fetchServicePoints();
   }, [selectedModuleId]);
 
-  // Handle module selection change
-  const handleModuleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSelectedModuleId(value === '' ? '' : Number(value));
+  // Handle module selection
+  const handleModuleSelect = (moduleId: number) => {
+    setSelectedModuleId(moduleId);
+    setIsModuleDropdownOpen(false);
+  };
+
+  // Handle service point selection
+  const handleServicePointSelect = (guid: string) => {
+    setSelectedServicePointGuid(guid);
+    setIsServicePointDropdownOpen(false);
   };
 
   // Handle form submission and navigation
@@ -129,6 +156,12 @@ const UserModuleListPage: React.FC = () => {
   // Check if Service Point module is selected
   const isServicePointSelected = selectedModuleId === MODULE_IDS.SERVICE_POINT;
 
+  // Get selected module name
+  const selectedModuleName = userModules.find(m => m.id === selectedModuleId)?.name || '-- Select Module --';
+  
+  // Get selected service point name
+  const selectedServicePointName = servicePoints.find(sp => sp.guid === selectedServicePointGuid)?.name || '-- Select Service Point --';
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* White Header Bar with UserMenu */}
@@ -148,9 +181,6 @@ const UserModuleListPage: React.FC = () => {
           backgroundRepeat: 'no-repeat',
         }}
       >
-      
-        
-
         {/* Module Selection Form */}
         <form
           onSubmit={handleSubmit}
@@ -159,23 +189,45 @@ const UserModuleListPage: React.FC = () => {
           <h2 className="text-2xl font-semibold mb-6 text-gray-800">Select a Module</h2>
           
           {/* User Module Dropdown */}
-          <div className="mb-4">
+          <div className="mb-4" ref={moduleDropdownRef}>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Module
             </label>
-            <select
-              value={selectedModuleId}
-              onChange={handleModuleChange}
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 cursor-pointer focus:ring-blue-500"
-              disabled={loadingModules}
-            >
-              <option value="">-- Select Module --</option>
-              {userModules.map((module) => (
-                <option key={module.id} value={module.id}>
-                  {module.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => !loadingModules && setIsModuleDropdownOpen(!isModuleDropdownOpen)}
+                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-100 text-left flex justify-between items-center"
+                disabled={loadingModules}
+              >
+                <span className={selectedModuleId === '' ? 'text-gray-400' : 'text-gray-900'}>
+                  {selectedModuleName}
+                </span>
+                <svg 
+                  className={`w-5 h-5 text-gray-400 transition-transform ${isModuleDropdownOpen ? 'rotate-180' : ''}`}
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {isModuleDropdownOpen && !loadingModules && (
+                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                  {userModules.map((module) => (
+                    <button
+                      key={module.id}
+                      type="button"
+                      onClick={() => handleModuleSelect(module.id)}
+                      className="w-full text-left px-4 py-3 hover:bg-blue-50 cursor-pointer transition-colors"
+                    >
+                      {module.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             {loadingModules && (
               <p className="text-sm text-gray-500 mt-1">Loading modules...</p>
             )}
@@ -183,23 +235,45 @@ const UserModuleListPage: React.FC = () => {
 
           {/* Service Point Dropdown - Only shown when Service Point is selected */}
           {isServicePointSelected && (
-            <div className="mb-4 animate-fadeIn">
+            <div className="mb-4 animate-fadeIn" ref={servicePointDropdownRef}>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Service Point
               </label>
-              <select
-                value={selectedServicePointGuid}
-                onChange={(e) => setSelectedServicePointGuid(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                disabled={loadingServicePoints}
-              >
-                <option value="">-- Select Service Point --</option>
-                {servicePoints.map((sp) => (
-                  <option key={sp.guid} value={sp.guid}>
-                    {sp.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => !loadingServicePoints && setIsServicePointDropdownOpen(!isServicePointDropdownOpen)}
+                  className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-100 text-left flex justify-between items-center"
+                  disabled={loadingServicePoints}
+                >
+                  <span className={selectedServicePointGuid === '' ? 'text-gray-400' : 'text-gray-900'}>
+                    {selectedServicePointName}
+                  </span>
+                  <svg 
+                    className={`w-5 h-5 text-gray-400 transition-transform ${isServicePointDropdownOpen ? 'rotate-180' : ''}`}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                
+                {isServicePointDropdownOpen && !loadingServicePoints && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                    {servicePoints.map((sp) => (
+                      <button
+                        key={sp.guid}
+                        type="button"
+                        onClick={() => handleServicePointSelect(sp.guid)}
+                        className="w-full text-left px-4 py-3 hover:bg-blue-50 cursor-pointer transition-colors"
+                      >
+                        {sp.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               {loadingServicePoints && (
                 <p className="text-sm text-gray-500 mt-1">Loading service points...</p>
               )}
@@ -209,7 +283,7 @@ const UserModuleListPage: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium disabled:bg-gray-400 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full bg-[#FF0008] text-white py-3 rounded-lg hover:bg-[#f77a7a] transition-colors duration-200 font-medium disabled:bg-gray-400 disabled:cursor-not-allowed cursor-pointer"
             disabled={loadingModules || (isServicePointSelected && loadingServicePoints)}
           >
             {loadingModules ? 'Loading...' : 'Submit'}

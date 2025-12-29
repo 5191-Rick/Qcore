@@ -57,7 +57,7 @@ const QueueTable: React.FC<QueueTableProps> = ({
       return {
         status: 'Missed',
         statusColor: 'text-red-600 font-medium',
-        selectedBg: 'bg-red-100 border-red-300',
+        selectedBg: 'border-3 border-black font-semibold',
         timeLabel: 'Missed Time',
         emptyMessage: 'No missed queues at the moment.',
         countLabel: 'missed queues'
@@ -66,7 +66,7 @@ const QueueTable: React.FC<QueueTableProps> = ({
       return {
         status: 'Stored',
         statusColor: 'text-gray-600 font-medium',
-        selectedBg: 'bg-yellow-100 border-yellow-300',
+        selectedBg: 'border-3 border-black font-semibold',
         timeLabel: 'Stored Time',
         emptyMessage: 'No stored queues at the moment.',
         countLabel: 'stored queues'
@@ -75,7 +75,7 @@ const QueueTable: React.FC<QueueTableProps> = ({
       return {
         status: 'Ended',
         statusColor: 'text-green-600 font-medium',
-        selectedBg: 'bg-green-100 border-green-300',
+        selectedBg: 'border-3 border-black font-semibold',
         timeLabel: 'Ended Time',
         emptyMessage: 'No ended queues at the moment.',
         countLabel: 'ended queues'
@@ -84,7 +84,7 @@ const QueueTable: React.FC<QueueTableProps> = ({
       return {
         status: 'Waiting',
         statusColor: 'text-blue-600 font-medium',
-        selectedBg: 'bg-yellow-100 border-yellow-300',
+        selectedBg: 'border-3 border-black font-semibold',
         timeLabel: 'Waiting Time',
         emptyMessage: 'No waiting queues at the moment.',
         countLabel: 'active queues'
@@ -115,18 +115,28 @@ const QueueTable: React.FC<QueueTableProps> = ({
           </div>
         ) : (
           <div className="space-y-2">
-            {pagedQueues.map((q) => (
-              <div
-                key={q.guid}
-                className={`grid grid-cols-5 gap-4 p-3 rounded-md cursor-pointer transition-colors ${
-                  tableType === 'waiting' && q.statusId === 2
-                    ? 'bg-green-100 border border-green-300 font-semibold'
-                    : selectedQueue?.guid === q.guid
-                    ? `${config.selectedBg} border font-semibold`
-                    : 'bg-gray-50 hover:bg-gray-100 border border-transparent'
-                }`}
-                onClick={() => onQueueSelect(q)}
-              >
+            {pagedQueues.map((q) => {
+              const isServing = tableType === 'waiting' && q.statusId === 2;
+              const isSelected = selectedQueue?.guid === q.guid;
+              let className = 'grid grid-cols-5 gap-4 p-3 rounded-md cursor-pointer transition-colors ';
+              
+              if (isServing && isSelected) {
+                className += 'bg-green-100 border-3 border-black font-semibold';
+              } else if (isServing) {
+                className += 'bg-green-100 border border-green-300 font-semibold';
+              } else if (isSelected) {
+              
+                className += `${config.selectedBg} border font-semibold`;
+              } else {
+                className += 'bg-gray-50 hover:bg-gray-100 border border-transparent';
+              }
+              
+              return (
+                <div
+                  key={q.guid}
+                  className={className}
+                  onClick={() => onQueueSelect(q)}
+                >
                 <div className="font-medium">{q.queueNumber}</div>
                 <div className="text-gray-600">
                   {new Date(q.createTime).toLocaleTimeString([], {
@@ -155,7 +165,8 @@ const QueueTable: React.FC<QueueTableProps> = ({
                   }
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

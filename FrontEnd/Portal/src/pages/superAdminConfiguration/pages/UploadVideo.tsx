@@ -87,7 +87,7 @@ export default function VideoUploader() {
 
   const validateFile = (f: File): string | null => {
     if (!f.type.startsWith("video/")) return "Please select a valid video file.";
-    if (f.size > 500 * 1024 * 1024) return "File too large (max 500MB).";
+    
     return null;
   };
 
@@ -220,7 +220,7 @@ export default function VideoUploader() {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto bg-white shadow rounded">
+    <div className=" w-full bg-white shadow rounded">
       <h2 className="text-2xl font-bold mb-4">📺 Upload Display Videos</h2>
 
       <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded">
@@ -246,7 +246,7 @@ export default function VideoUploader() {
             <button
               onClick={handleClearAll}
               disabled={isUploading}
-              className="text-sm px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 disabled:opacity-50"
+              className="text-sm px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 disabled:opacity-50 cursor-pointer"
             >
               Clear All
             </button>

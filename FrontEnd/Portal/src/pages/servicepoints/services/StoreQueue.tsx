@@ -162,7 +162,7 @@ const StoreQueue: React.FC = () => {
                 <div className="flex justify-center">
                   <button
                     disabled={!selectedQueue}
-                    className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                     onClick={() => {
                       if (guid && selectedQueue?.guid) {
                         reactivateQueue(guid, selectedQueue.guid);
