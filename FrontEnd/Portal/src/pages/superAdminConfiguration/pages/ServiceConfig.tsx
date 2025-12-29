@@ -12,6 +12,9 @@ import Pagination from '../components/pagination';
 import { usePagination } from '../hooks/usePagination';
 
 
+const SERVICE_NAME_LENGTH: number = 256;
+const SERVICE_QUEUE_PREFIX_LENGTH: number = 4;
+const SERVICE_QUEUE_NUMBERS_LENGTH: number = 4;
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -89,6 +92,7 @@ const ServiceTable = () => {
         label: 'Service Name',
         type: 'text',
         value: selectedService.name,
+        maxLength: SERVICE_NAME_LENGTH,
         required: true,
         placeholder: 'Enter service name'
       },
@@ -97,6 +101,7 @@ const ServiceTable = () => {
         label: 'Queue Prefix',
         type: 'text',
         value: selectedService.queuePrefix,
+        maxLength: SERVICE_QUEUE_PREFIX_LENGTH,
         required: true,
         placeholder: 'e.g., A, B, C'
       },
@@ -105,6 +110,7 @@ const ServiceTable = () => {
         label: 'Queue Start Range',
         type: 'text',
         value: selectedService.queueStartRange,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         required: true,
         placeholder: 'e.g., 1'
       },
@@ -113,6 +119,7 @@ const ServiceTable = () => {
         label: 'Queue End Range',
         type: 'text',
         value: selectedService.queueEndRange,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         required: true,
         placeholder: 'e.g., 999'
       }
@@ -126,6 +133,7 @@ const ServiceTable = () => {
         label: 'Service Name',
         type: 'text',
         required: true,
+        maxLength: SERVICE_NAME_LENGTH,
         placeholder: 'Enter service name',
         defaultValue: ''
       },
@@ -134,6 +142,7 @@ const ServiceTable = () => {
         label: 'Queue Prefix',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_PREFIX_LENGTH,
         placeholder: 'e.g., A, B, C',
         defaultValue: ''
       },
@@ -142,6 +151,7 @@ const ServiceTable = () => {
         label: 'Queue Start Range',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         placeholder: 'e.g., 1',
         defaultValue: ''
       },
@@ -150,6 +160,7 @@ const ServiceTable = () => {
         label: 'Queue End Range',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         placeholder: 'e.g., 999',
         defaultValue: ''
       }

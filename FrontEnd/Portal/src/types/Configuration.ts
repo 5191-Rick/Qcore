@@ -71,6 +71,7 @@ export interface CreatEditDisplayRequest {
   name: string;
   mappedServicePointsGuidList: string[];
   code: string;
+  marquee: string;
 }
 
 export interface DisplayResponse {
@@ -85,6 +86,7 @@ export interface DisplayResponse {
       priority: number;
     }[];
   }[];
+  marquee: string ;
   code: string ;
 }
 

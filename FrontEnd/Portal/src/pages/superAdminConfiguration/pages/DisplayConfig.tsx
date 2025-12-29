@@ -18,6 +18,10 @@ interface OutletContext {
   setIsAddModalOpen: (open: boolean) => void;
 }
 
+const DISPLAY_NAME_LENGTH: number = 256;
+const DISPLAY_CODE_LENGTH: number = 64;
+const DISPLAY_MARQUEE_LENGTH: number = 256;
+
 const DisplayTable = () => {
   const queryClient = useQueryClient();
   const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
@@ -66,6 +70,7 @@ const DisplayTable = () => {
       guid: selectedDisplay.guid,
       name: formData.name,
       code: formData.code,
+      marquee: formData.marquee,
       mappedServicePointsGuidList: formData.mappedServicePointsGuidList || [],
     });
     
@@ -76,6 +81,7 @@ const DisplayTable = () => {
     await createDisplayApi({
       name: formData.name,
       code: formData.code,
+      marquee: formData.marquee,
       mappedServicePointsGuidList: formData.mappedServicePointsGuidList || [],
     });
     
@@ -95,16 +101,27 @@ const DisplayTable = () => {
         label: 'Display Name',
         type: 'text',
         value: selectedDisplay.name,
+        maxLength: DISPLAY_NAME_LENGTH,
         required: true,
         placeholder: 'Enter display name'
       },
-       {
+      {
         name: 'code',
         label: 'Display Code',
         type: 'text',
         value: selectedDisplay.code,
+        maxLength: DISPLAY_CODE_LENGTH,
         required: true,
-        placeholder: 'Enter display code *Code must be unique *less than 10 characters'
+        placeholder: 'Enter unique display code'
+      },
+      {
+        name: 'marquee',
+        label: 'Marquee',
+        type: 'text',
+        value: selectedDisplay.marquee,
+        maxLength: DISPLAY_MARQUEE_LENGTH,
+        required: true,
+        placeholder: 'Enter Scrolling Text'
       },
       {
         name: 'mappedServicePointsGuidList',
@@ -166,6 +183,7 @@ const DisplayTable = () => {
         name: 'name',
         label: 'Display Name',
         type: 'text',
+        maxLength: DISPLAY_NAME_LENGTH,
         required: true,
         placeholder: 'Enter display name',
         defaultValue: ''
@@ -174,8 +192,18 @@ const DisplayTable = () => {
         name: 'code',
         label: 'Display Code',
         type: 'text',
+        maxLength: DISPLAY_CODE_LENGTH,
         required: true,
-        placeholder: 'Enter display code *Code must be unique *less than 10 characters',
+        placeholder: 'Enter unique display code',
+        defaultValue: ''
+      },
+      {
+        name: 'marquee',
+        label: 'Marquee',
+        type: 'text',
+        maxLength: DISPLAY_MARQUEE_LENGTH,
+        required: true,
+        placeholder: 'Enter Scrolling Text',
         defaultValue: ''
       },
       {
@@ -265,6 +293,9 @@ const DisplayTable = () => {
                     Mapped Service Points
                   </th>
                   <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Marquee
+                  </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                     Code
                   </th>
                   <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
@@ -298,6 +329,9 @@ const DisplayTable = () => {
                       ) : (
                         <span className="text-gray-400 text-sm">No service points mapped</span>
                       )}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {display.marquee}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       {display.code}

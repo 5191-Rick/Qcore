@@ -43,7 +43,7 @@ export const queues = [
                 element: <KioskTable/>
             },
             {
-                path: "service-category",
+                path: "service",
                 element: <ServiceTable/>
             },
             {

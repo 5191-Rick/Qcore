@@ -24,6 +24,15 @@ export async function fetchMissedQueueApi(jwtToken: string): Promise<DisplayQueu
   return response.data;
 }
 
+export async function fetchMarqueeApi(jwtToken: string): Promise<string> {
+  const response = await axiosInstanceDisplay.get<string>(`/GetMarquee`, {
+    headers: {
+      'Display-Jwt': jwtToken,
+    },
+  }); 
+  return response.data;
+}
+
 export async function uploadVideoApi(file: File, title: string) {
   const formData = new FormData();
   formData.append("file", file);

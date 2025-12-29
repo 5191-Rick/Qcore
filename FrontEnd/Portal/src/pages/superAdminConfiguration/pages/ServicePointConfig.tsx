@@ -16,6 +16,8 @@ interface OutletContext {
   setIsAddModalOpen: (open: boolean) => void;
 }
 
+const SERVICEPOINT_NAME_LENGTH: number = 256;
+
 const ServicePointTable = () => {
   const queryClient = useQueryClient();
   const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
@@ -98,6 +100,7 @@ const ServicePointTable = () => {
         label: 'Service Point Name',
         type: 'text',
         value: selectedServicePoint.name,
+        maxLength: SERVICEPOINT_NAME_LENGTH,
         required: true,
         placeholder: 'Enter service point name'
       },
@@ -208,6 +211,7 @@ const ServicePointTable = () => {
         label: 'Service Point Name',
         type: 'text',
         required: true,
+        maxLength: SERVICEPOINT_NAME_LENGTH,
         placeholder: 'Enter service point name',
         defaultValue: ''
       },

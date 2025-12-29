@@ -90,6 +90,7 @@ namespace QCore.QM.DAL.Implementation
                 IsDeleted = false,
                 ServicePoints = servicePointList,
                 Code = data.Code.Trim(),
+                Marquee = data.Marquee.Trim()
             };
             await ValidateDisplayBeforeUpdateInsert(newDisplay);
 
@@ -107,6 +108,7 @@ namespace QCore.QM.DAL.Implementation
 
             display.Name = data.Name.Trim();
             display.Code = data.Code.Trim();
+            display.Marquee = data.Marquee.Trim();
 
             display.ServicePoints = await RetrieveMappedServicePoints(data.MappedServicePointsGuidList);
 

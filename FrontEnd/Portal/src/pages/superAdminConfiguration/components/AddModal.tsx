@@ -7,6 +7,7 @@ export interface FormField {
   placeholder?: string;
   required?: boolean;
   defaultValue?: any;
+  maxLength?: number;
   options?: { label: string; value: any }[];
   disabled?: boolean;
   renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean) => React.ReactNode;
@@ -124,6 +125,7 @@ const AddModal: React.FC<AddModalProps> = ({
             onChange={(e) => handleChange(field.name, e.target.value)}
             placeholder={field.placeholder}
             disabled={field.disabled || isSubmitting}
+            maxLength={field.maxLength}
             rows={4}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none ${
               hasError
@@ -137,6 +139,7 @@ const AddModal: React.FC<AddModalProps> = ({
         return (
           <input
             type={field.type}
+            maxLength={field.maxLength}
             value={formData[field.name] || ''}
             onChange={(e) =>
               handleChange(

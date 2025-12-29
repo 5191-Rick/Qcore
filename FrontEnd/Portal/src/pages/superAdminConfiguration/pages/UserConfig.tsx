@@ -10,6 +10,9 @@ import { usePagination } from '../hooks/usePagination';
 import { UserDto } from '../../../types/Configuration';
 import EditModal, { FormField } from '../components/EditModal';
 
+const USER_USERNAME_LENGTH: number = 256;
+const USER_DISPLAY_NAME_LENGTH: number = 256;
+const USER_PASSWORD_NAME_LENGTH: number = 256;
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -296,6 +299,7 @@ const UserTable = () => {
         label: 'Username',
         type: 'text',
         required: true,
+        maxLength: USER_USERNAME_LENGTH,
         placeholder: 'Enter username',
         defaultValue: ''
       },
@@ -304,6 +308,7 @@ const UserTable = () => {
         label: 'Display Name',
         type: 'text',
         required: true,
+        maxLength: USER_DISPLAY_NAME_LENGTH,
         placeholder: 'Enter Name to display with',
         defaultValue: ''
       },
@@ -312,6 +317,7 @@ const UserTable = () => {
         label: 'Password',
         type: 'text',
         required: true,
+        maxLength: USER_PASSWORD_NAME_LENGTH,
         placeholder: 'Enter password',
         defaultValue: '',
         renderCustom: (value, onChange, disabled) => (
@@ -397,6 +403,7 @@ const UserTable = () => {
         label: 'Username',
         type: 'text',
         required: true,
+        maxLength: USER_USERNAME_LENGTH,
         placeholder: 'Enter username',
         value: selectedUser?.username
       },
@@ -405,6 +412,7 @@ const UserTable = () => {
         label: 'Display Name',
         type: 'text',
         required: true,
+        maxLength: USER_DISPLAY_NAME_LENGTH,
         placeholder: 'Enter Name to display with',
         value: selectedUser?.displayName
       },

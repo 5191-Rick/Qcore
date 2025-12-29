@@ -13,12 +13,14 @@ namespace QCore.QM.DTO.DataModel
         public string Name { get; set; } = null!;
         public List<QCoreServicePointDto> MappedServicePoints { get; set; } = null!;
         public string Code { get; set; } = null!;
+        public string Marquee { get; set; } = null!;
     }
 
     public class QCoreDisplayNoCodeDto
     {
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
+        public string Marquee { get; set; } = null!;
         public List<QCoreServicePointDto> MappedServicePoints { get; set; } = null!;
     }
 
@@ -27,6 +29,7 @@ namespace QCore.QM.DTO.DataModel
         public string Name { get; set; } = null!;
         public List<Guid> MappedServicePointsGuidList { get; set; } = null!;
         public string Code { get; set; } = null!;
+        public string Marquee { get; set; } = null!;
     }
     public class QCoreDisplayEditDto
     {
@@ -34,6 +37,7 @@ namespace QCore.QM.DTO.DataModel
         public string Name { get; set; } = null!;
         public List<Guid> MappedServicePointsGuidList { get; set; } = null!;
         public string Code { get; set; } = null!;
+        public string Marquee { get; set; } = null!;
     }
 
     public class QCoreDisplayGenerateJwtDto

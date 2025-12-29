@@ -5,6 +5,7 @@ export interface FormField {
   label: string;
   type: 'text' | 'number' | 'email' | 'select' | 'textarea' | 'multi-select';
   value: any;
+  maxLength?: number;
   placeholder?: string;
   required?: boolean;
   options?: { label: string; value: any }[]; // For select fields
@@ -123,6 +124,7 @@ const EditModal: React.FC<EditModalProps> = ({
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
             rows={4}
+            maxLength={field.maxLength}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none ${
               hasError
                 ? 'border-red-500 focus:ring-red-500'
@@ -142,6 +144,7 @@ const EditModal: React.FC<EditModalProps> = ({
                 field.type === 'number' ? Number(e.target.value) : e.target.value
               )
             }
+            maxLength={field.maxLength}
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${

@@ -127,6 +127,16 @@ namespace QCore.Controllers
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
+        [HttpGet("GetMarquee")]
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<string> GetMarquee()
+        {
+            var display = await GetDisplayViaHeaderAsync();
+            return display.Marquee;
+        }
+
         [HttpGet("GetMissedQueues")]
         [DisplayActionFilter]
         [DisplayActionEnableSwagger]
@@ -220,11 +230,6 @@ namespace QCore.Controllers
 
             return display;
         }
-
-
-        
-
-
 
         [NonAction]
         private async Task<User> GetContextUser()

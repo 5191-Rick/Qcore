@@ -17,6 +17,10 @@ interface OutletContext {
   setIsAddModalOpen: (open: boolean) => void;
 }
 
+const KIOSK_NAME_LENGTH: number = 256;
+const KIOSK_CODE_LENGTH: number = 64;
+const KIOSK_IP_ADDRESS_LENGTH: number = 45;
+
 const KioskTable = () => {
   const queryClient = useQueryClient();
   const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
@@ -106,6 +110,7 @@ const KioskTable = () => {
         label: 'Kiosk Name',
         type: 'text',
         value: selectedKiosk.name,
+        maxLength: KIOSK_NAME_LENGTH,
         required: true,
         placeholder: 'Enter kiosk name'
       },
@@ -114,6 +119,7 @@ const KioskTable = () => {
         label: 'Kiosk Code',
         type: 'text',
         value: selectedKiosk.code,
+        maxLength: KIOSK_CODE_LENGTH,
         required: true,
         placeholder: 'Enter kiosk code'
       },
@@ -121,6 +127,7 @@ const KioskTable = () => {
         name: 'ipAddress',
         label: 'IP Address',
         type: 'text',
+        maxLength: KIOSK_IP_ADDRESS_LENGTH,
         value: selectedKiosk.ipAddress,
         placeholder: 'Enter IP address'
       },
@@ -207,6 +214,7 @@ const KioskTable = () => {
         label: 'Kiosk Name',
         type: 'text',
         required: true,
+        maxLength: KIOSK_NAME_LENGTH,
         placeholder: 'Enter kiosk name',
         defaultValue: ''
       },
@@ -215,6 +223,7 @@ const KioskTable = () => {
         label: 'Kiosk Code',
         type: 'text',
         required: true,
+        maxLength: KIOSK_CODE_LENGTH,
         placeholder: 'Enter kiosk code',
         defaultValue: ''
       },
@@ -222,6 +231,7 @@ const KioskTable = () => {
         name: 'ipAddress',
         label: 'IP Address',
         type: 'text',
+        maxLength: KIOSK_IP_ADDRESS_LENGTH,
         placeholder: 'Enter IP address',
         defaultValue: ''
       },

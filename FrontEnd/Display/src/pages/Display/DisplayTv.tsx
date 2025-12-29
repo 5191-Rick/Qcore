@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { fetchServingQueueApi, fetchMissedQueueApi } from '../../api/displayApi';
+import { fetchServingQueueApi, fetchMissedQueueApi, fetchMarqueeApi } from '../../api/displayApi';
 import { DisplayQueueItem } from '../../types/Queue';
 import { useDisplaySignalR } from '../../context/SignalRContextDisplay';
 import { axiosInstanceDisplay } from '../../api/axiosInstance';
@@ -139,6 +139,7 @@ DefaultWelcomeScreen.displayName = 'DefaultWelcomeScreen';
 const DisplayTv: React.FC = () => {
   const navigate = useNavigate();
   const [missQueuePage, setMissQueuePage] = useState(0);
+  const [marqueeText, setMarqueeText] = useState("Loading...");
   const [flash, setFlash] = useState<string[]>([]);
   const [servingQueue, setServingQueue] = useState<DisplayQueueItem[]>([]);
   const [missedQueue, setMissedQueue] = useState<DisplayQueueItem[]>([]);
@@ -203,11 +204,33 @@ useEffect(() => {
     }
   };
 
-    useEffect(() => {
+  const loadMarquee = async () => {
+    try {
+      const jwt = getJwtToken();
+      if (!jwt) throw new Error('No token');
+
+      const [marquee] = await Promise.all([
+        fetchMarqueeApi(jwt)
+      ]);
+
+      setMarqueeText(marquee);
+    } catch {
+      setMarqueeText("Failed to load text...");
+    } 
+  };
+
+  useEffect(() => {
     if (!checkingAuth) {
       loadQueues();
     }
   }, [checkingAuth]);
+
+  useEffect(() => {
+    if (!checkingAuth) {
+      loadMarquee();
+    }
+  }, [checkingAuth]);
+
 
   useEffect(() => {
     const fetchInitialPlaylist = async () => {
@@ -337,7 +360,7 @@ useEffect(() => {
 
       {/* Bottom Marquee */}
       <div className="fixed bottom-0 w-full bg-red-600 text-white overflow-hidden h-16 flex items-center">
-        <div className="marquee text-3xl font-bold">&nbsp;&nbsp;&nbsp;Welcome to Singlife, please wait for your number to be called.&nbsp;&nbsp;&nbsp;</div>
+        <div className="marquee text-3xl font-bold">{marqueeText}</div>
       </div>
     </div>
   );

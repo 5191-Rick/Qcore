@@ -12,8 +12,8 @@ using QCore.QM.Database;
 namespace QCore.QM.Database.Migrations
 {
     [DbContext(typeof(QCoreContext))]
-    [Migration("20251229094543_marquee_audit_trace")]
-    partial class marquee_audit_trace
+    [Migration("20251229114711_Marquee_Audit_Trace")]
+    partial class Marquee_Audit_Trace
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -987,7 +987,8 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
