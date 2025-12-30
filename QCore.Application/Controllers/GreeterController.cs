@@ -26,11 +26,13 @@ namespace QCore.Controllers
         private readonly INodaClock _clock;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IQCoreGreeterMgr _greeterMgr;
+        private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
         public GreeterController(IMapper mapper, 
                                 IQCoreAuditMgr auditMgr, 
+                                IQCoreServiceMgr serviceMgr, 
                                 INodaClock clock, 
                                 IQCoreUserMgr userMgr, 
                                 IQCoreGreeterMgr greeterMgr, 
@@ -43,6 +45,7 @@ namespace QCore.Controllers
             _clock = clock;
             _userMgr = userMgr;
             _greeterMgr = greeterMgr;
+            _serviceMgr = serviceMgr;
             _kioskHub = kioskHub;
             _displayHub = displayHub;
         }
@@ -80,6 +83,16 @@ namespace QCore.Controllers
             var dto = _mapper.Map<List<QCoreQueueDto>>(queueList);
 
             return Ok(dto);
+        }
+
+        [HttpGet("GetServiceList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
+        public async Task<ActionResult<List<QCoreServiceDto>>> GetServiceList()
+        {
+            List<Service> services = await _serviceMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
+
+            return dtoList;
         }
 
         [HttpPost("EditQueueRemarks")]

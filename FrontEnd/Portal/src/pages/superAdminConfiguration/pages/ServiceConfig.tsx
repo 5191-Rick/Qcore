@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicesTypeApi } from '../../../api/queueApi';
-import { DeleteServiceApi, EditServiceApi, createServiceApi } from '../../../api/configuration';
+import { fetchServiceListApi, DeleteServiceApi, EditServiceApi, createServiceApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -31,7 +30,7 @@ const ServiceTable = () => {
  
   const { data: services, isLoading, error } = useQuery({
     queryKey: ['services'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
   const {

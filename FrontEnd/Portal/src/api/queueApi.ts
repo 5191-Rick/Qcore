@@ -29,7 +29,7 @@ export async function fetchServicePointModulesApi(): Promise<ServicePoint[]> {
 
 //Deposit or Insurance    
 export async function fetchServicesTypeApi(): Promise<TypeofServices[]>{
-  const response= await axiosInstanceService.get<TypeofServices[]>('/GetList');
+  const response= await axiosInstanceServicePoint.get<TypeofServices[]>('/GetServiceList');
   return response.data;
 }
 

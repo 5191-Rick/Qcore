@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicesTypeApi } from '../../../api/queueApi';
-import { fetchKioskListApi } from '../../../api/kioskApi';
-import { deleteKioskApi, editKioskApi, createKioskApi } from '../../../api/configuration';
+import { fetchServiceListApi, fetchKioskListApi, deleteKioskApi, editKioskApi, createKioskApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -35,7 +33,7 @@ const KioskTable = () => {
 
   const { data: availableServices } = useQuery({
     queryKey: ['servicesType'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
    const { 

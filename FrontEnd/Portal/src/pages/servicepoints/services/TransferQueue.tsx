@@ -70,7 +70,7 @@ try {
         onChange={(e) => setSelectedServiceGuid(e.target.value)}
         className="w-full border rounded px-2 py-1 mb-4 cursor-pointer"
       >
-        <option value="">--Select Service to Transfer--</option>
+        <option value="">-- Select Service to Transfer to --</option>
         
         {availableServices.map((service) => (
           <option key={service.guid} value={service.guid} className="cursor-pointer">

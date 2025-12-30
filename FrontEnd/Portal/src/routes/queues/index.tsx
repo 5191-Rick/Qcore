@@ -72,16 +72,12 @@ export const queues = [
         path: "/servicepoint",
         element: <ServicePointLayout />,
         children: [
-        { index: true, element: <ServicePoint2 /> },
-        { path: "stored", element: <StoreQueue /> },
-        { path: "missed", element: <MissQueue /> },
-        { path: "ended", element: <EndedQueue /> },
-        { path: "SearchQueue", element: <SearchQueue /> },
+            { index: true, element: <ServicePoint2 /> },
+            { path: "stored", element: <StoreQueue /> },
+            { path: "missed", element: <MissQueue /> },
+            { path: "ended", element: <EndedQueue /> },
+            { path: "SearchQueue", element: <SearchQueue /> },
         ]
-    },
-    {
-        path:"/servicepoint/SearchQueue",
-        element:<SearchQueue/>,
     },
     {
         path:"/UploadVideo",

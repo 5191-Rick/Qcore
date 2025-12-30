@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicePointModulesApi } from '../../../api/queueApi';
-import { fetchDisplayListApi } from '../../../api/configuration';
+import { fetchDisplayListApi, fetchServicePointListApi } from '../../../api/configuration';
 import { deleteDisplayApi, editDisplayApi, createDisplayApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
@@ -36,7 +35,7 @@ const DisplayTable = () => {
 
   const { data: availableServicePoints } = useQuery({
     queryKey: ['servicePointModules'],
-    queryFn: fetchServicePointModulesApi,
+    queryFn: fetchServicePointListApi,
   });
 
   const { 

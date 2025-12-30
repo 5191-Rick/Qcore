@@ -55,7 +55,7 @@ const UserMenu: React.FC<UserDropdownProps> = ({ username }) => {
             onClick={handleConfiguration}
             className="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
           >
-            Configuration Module
+            Select Module
           </button>
           <hr className="my-1 border-gray-200" />
           <button

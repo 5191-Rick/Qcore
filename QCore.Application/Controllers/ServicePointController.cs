@@ -20,6 +20,7 @@ namespace QCore.Controllers
     public class ServicePointController : ControllerBase
     {
         private readonly IQCoreServicePointMgr _servicePointMgr;
+        private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreUserMgr _userMgr;
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
@@ -33,6 +34,7 @@ namespace QCore.Controllers
 
         public ServicePointController( 
                                         IQCoreServicePointMgr servicePointMgr, 
+                                        IQCoreServiceMgr serviceMgr, 
                                         IQCoreUserMgr userMgr, 
                                         IMapper mapper, 
                                         IQCoreAuditMgr auditMgr, 
@@ -44,6 +46,7 @@ namespace QCore.Controllers
                                         ILogger<ServicePointController> logger)
         {
             _servicePointMgr = servicePointMgr;
+            _serviceMgr = serviceMgr;
             _mapper = mapper;
             _displayHub = displayHub;
             _kioskHub = kioskHub;
@@ -112,7 +115,16 @@ namespace QCore.Controllers
             return dto;
         }
 
+        [HttpGet("GetServiceList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
+        [Authorize]
+        public async Task<List<QCoreServiceDto>> GetServiceList()
+        {
+            List<Service> services = await _serviceMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
 
+            return dtoList;
+        }
 
         [HttpGet("GetList")]
         [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]

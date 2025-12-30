@@ -24,11 +24,6 @@ export async function fetchKiosk(guid: string): Promise<KioskService | KioskServ
   return response.data;
 }
 
-export async function fetchKioskListApi(): Promise<KioskResponse[]> {
-  const response = await axiosInstanceKiosk.get<KioskResponse[]>('/GetList');
-  return response.data;
-}
-
 export interface KioskCreateQueueRequest {
   kioskGuid: string;
   serviceGuid: string;
