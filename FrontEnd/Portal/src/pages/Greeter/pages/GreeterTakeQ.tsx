@@ -139,6 +139,31 @@ const GreeterTakeQ: React.FC = () => {
                 <h1 className="text-6xl font-bold tracking-wider">{createdQueue.queueNumber}</h1>
               </div>
 
+               {/* QR Code Section */}
+              <div className="bg-gray-50 rounded-lg p-6 text-center border border-gray-200">
+                <p className="text-sm font-semibold text-gray-700 mb-4">
+                  Scan to view your queue status
+                </p>
+                <div className="flex justify-center">
+                  <QRCodeSVG 
+                    value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
+                    size={256}
+                    level="H"
+                  />
+                </div>
+                {/* <div className="mt-4">
+                  <p className="text-xs font-medium text-gray-600 mb-2">QR URL:</p>
+                  <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-md p-3">
+                    <input
+                      type="text"
+                     value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
+                      readOnly
+                      className="flex-1 text-sm text-gray-700 bg-transparent outline-none"
+                    />
+                  </div>
+                </div> */}
+              </div>
+
               {/* Queue Details */}
               <div className="space-y-1 mb-3">
                 <div className="flex justify-between py-2 border-b border-gray-200">
@@ -163,30 +188,7 @@ const GreeterTakeQ: React.FC = () => {
                 )}
               </div>
 
-              {/* QR Code Section */}
-              <div className="bg-gray-50 rounded-lg p-6 text-center border border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-4">
-                  Scan to view your queue status
-                </p>
-                <div className="flex justify-center">
-                  <QRCodeSVG 
-                    value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
-                    size={256}
-                    level="H"
-                  />
-                </div>
-                {/* <div className="mt-4">
-                  <p className="text-xs font-medium text-gray-600 mb-2">QR URL:</p>
-                  <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-md p-3">
-                    <input
-                      type="text"
-                     value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
-                      readOnly
-                      className="flex-1 text-sm text-gray-700 bg-transparent outline-none"
-                    />
-                  </div>
-                </div> */}
-              </div>
+             
             </div>
           </div>
         </div>

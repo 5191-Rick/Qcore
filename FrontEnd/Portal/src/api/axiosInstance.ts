@@ -107,4 +107,13 @@ export const axiosInstanceReport= axios.create({
 })
 axiosInstanceReport.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
+export const axiosInstanceAccount= axios.create({
+  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/Account/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+})
+axiosInstanceAccount.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
+
+
 export default axiosInstance;
+

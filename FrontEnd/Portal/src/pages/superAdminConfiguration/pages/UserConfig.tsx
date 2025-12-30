@@ -9,6 +9,7 @@ import Pagination from '../components/pagination';
 import { usePagination } from '../hooks/usePagination';
 import { UserDto } from '../../../types/Configuration';
 import EditModal, { FormField } from '../components/EditModal';
+import { fetchIsSuperAdminApi } from '../../../api/userContextApi';
 
 const USER_USERNAME_LENGTH: number = 256;
 const USER_DISPLAY_NAME_LENGTH: number = 256;
@@ -192,6 +193,12 @@ const UserTable = () => {
   const { data: availableModules } = useQuery({
     queryKey: ['availableModules'],
     queryFn: fetchAvailableModulesListApi,
+    refetchOnWindowFocus: false,
+  });
+
+  const { data: isCurrentUserSuperAdmin = false } = useQuery({
+    queryKey: ['isSuperAdmin'],
+    queryFn: fetchIsSuperAdminApi,
     refetchOnWindowFocus: false,
   });
 
@@ -519,9 +526,12 @@ return (
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200 w-150">
                 Permissions
               </th>
-              <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                Actions
-              </th>
+            
+              {isCurrentUserSuperAdmin && (
+                <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
+                  Actions
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -566,31 +576,34 @@ return (
                       <span className="text-gray-400 text-sm">No permission added</span>
                     )))}
                 </td>
-                <td className="px-6 py-4">
-                  <div className="p-0.5 flex items-center justify-center gap-x-0.5">
-                    <button
-                      onClick={() => handleChangePasswordClick(user)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Change Password"
-                    >
-                      <RotateCcwKey size={23} />
-                    </button>
-                    <button
-                      onClick={() => handleEditClick(user)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Edit"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(user)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Delete"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
+          
+                {isCurrentUserSuperAdmin && (
+                  <td className="px-6 py-4">
+                    <div className="p-0.5 flex items-center justify-center gap-x-0.5">
+                      <button
+                        onClick={() => handleChangePasswordClick(user)}
+                        className="btn-icon btn-icon-edit cursor-pointer"
+                        title="Change Password"
+                      >
+                        <RotateCcwKey size={23} />
+                      </button>
+                      <button
+                        onClick={() => handleEditClick(user)}
+                        className="btn-icon btn-icon-edit cursor-pointer"
+                        title="Edit"
+                      >
+                        <Pencil size={18} />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClick(user)}
+                        className="btn-icon btn-icon-edit cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

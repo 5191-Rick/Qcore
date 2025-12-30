@@ -112,9 +112,10 @@ const UserModuleListPage: React.FC = () => {
   };
 
   // Handle service point selection
-  const handleServicePointSelect = (guid: string) => {
+  const handleServicePointSelect = (guid: string, name:string) => {
     setSelectedServicePointGuid(guid);
     setIsServicePointDropdownOpen(false);
+  localStorage.setItem('selectedServicePointName', name);
   };
 
   // Handle form submission and navigation
@@ -265,7 +266,7 @@ const UserModuleListPage: React.FC = () => {
                       <button
                         key={sp.guid}
                         type="button"
-                        onClick={() => handleServicePointSelect(sp.guid)}
+                        onClick={() => handleServicePointSelect(sp.guid, sp.name)}
                         className="w-full text-left px-4 py-3 hover:bg-blue-50 cursor-pointer transition-colors"
                       >
                         {sp.name}

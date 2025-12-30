@@ -88,45 +88,7 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
             <h1 className="text-6xl font-bold tracking-wider">{selectedQueue.queueNumber}</h1>
           </div>
 
-          {/* Queue Details */}
-          <div className="space-y-3 mb-6">
-            <div className="flex justify-between py-2 border-b border-gray-200">
-              <span className="text-sm font-medium text-gray-700">Status:</span>
-              <span className="text-sm font-semibold text-gray-900">{selectedQueue.statusName}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-gray-200">
-              <span className="text-sm font-medium text-gray-700">Position:</span>
-              <span className="text-sm font-semibold text-gray-900">{selectedQueue.currentPosition}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-gray-200">
-              <span className="text-sm font-medium text-gray-700">Service Point:</span>
-              <span className="text-sm font-semibold text-gray-900">{selectedQueue.servicePointName || 'N/A'}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-gray-200">
-              <span className="text-sm font-medium text-gray-700">Created:</span>
-              <span className="text-sm font-semibold text-gray-900">
-                {new Date(selectedQueue.createTime).toLocaleString()}
-              </span>
-            </div>
-          </div>
-
-          {/* Edit Remarks Section (only shown in edit mode) */}
-          {mode === 'edit' && (
-            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Edit Remarks
-              </label>
-              <textarea 
-                className="w-full border border-gray-300 rounded-md px-3 py-2 resize-y max-h-[200px]" 
-                rows={4}
-                value={remarks}
-                onChange={(e) => setRemarks(e.target.value)}
-                placeholder="Enter remarks here..."
-              />
-            </div>
-          )}
-
-          {/* QR Code Section (only shown in view mode) */}
+{/* QR Code Section (only shown in view mode) */}
           {mode === 'view' && (
             <>
               {selectedQueue.remarks && (
@@ -162,6 +124,42 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
               </div>
             </>
           )}
+          
+          {/* Queue Details */}
+          <div className="space-y-3 mb-6">
+            <div className="flex justify-between py-2 border-b border-gray-200">
+              <span className="text-sm font-medium text-gray-700">Status:</span>
+              <span className="text-sm font-semibold text-gray-900">{selectedQueue.statusName}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-200">
+              <span className="text-sm font-medium text-gray-700">Service Point:</span>
+              <span className="text-sm font-semibold text-gray-900">{selectedQueue.servicePointName || 'N/A'}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-200">
+              <span className="text-sm font-medium text-gray-700">Created:</span>
+              <span className="text-sm font-semibold text-gray-900">
+                {new Date(selectedQueue.createTime).toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          {/* Edit Remarks Section (only shown in edit mode) */}
+          {mode === 'edit' && (
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Edit Remarks
+              </label>
+              <textarea 
+                className="w-full border border-gray-300 rounded-md px-3 py-2 resize-y max-h-[200px]" 
+                rows={4}
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Enter remarks here..."
+              />
+            </div>
+          )}
+
+          
         </div>
 
         {/* Footer */}

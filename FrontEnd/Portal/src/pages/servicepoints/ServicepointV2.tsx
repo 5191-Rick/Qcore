@@ -36,9 +36,7 @@ const ServicePoint2: React.FC = () => {
   const [activeTab] = useState('Active');
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [remarks, setRemarks] = useState('');
-
-
-
+  const [servicePointName] = useState<string>(localStorage.getItem('selectedServicePointName') || '');
 
   const queuesPerPage = QueuesPerPageSOT;
   const guid = localStorage.getItem('selectedModuleGuid');
@@ -455,7 +453,7 @@ const LoadingPage = () => (
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold">Active Queues</h1>
+          <h1 className="text-3xl font-bold">Active Queues ({servicePointName})</h1>
             <UserMenu username={username} />
           </div>
         </header>
