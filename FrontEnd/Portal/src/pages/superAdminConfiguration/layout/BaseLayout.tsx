@@ -112,7 +112,7 @@ const Configuration = () => {
                 {shouldShowAddButton() &&
                 <button
                   onClick={() => setIsAddModalOpen(true)}
-                  className="w-9 h-9 rounded-full bg-red-600 text-white hover:bg-red-700 flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#FF0008] text-white hover:bg-red-700 flex items-center justify-center cursor-pointer"
                 >
                   <Plus size={18} />
                 </button>

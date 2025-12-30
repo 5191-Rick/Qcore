@@ -261,7 +261,7 @@ export default function VideoUploader() {
                 </div>
                 <button
                   onClick={() => deleteVideo(filename)}
-                  className="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"
+                  className="px-3 py-1 bg-[#FF0008] text-white rounded text-xs hover:bg-red-700"
                 >
                   Delete
                 </button>
@@ -297,7 +297,7 @@ export default function VideoUploader() {
                   </div>
                   <button
                     onClick={() => deleteVideo(v.filename)}
-                    className="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
+                    className="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-[#FF0008]"
                   >
                     Delete
                   </button>

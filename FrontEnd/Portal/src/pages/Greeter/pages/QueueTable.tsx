@@ -106,7 +106,7 @@ const GreeterQueueTable: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-red-600 border-b border-gray-200">
+                <tr className="bg-[#FF0008] border-b border-gray-200">
                   <th className="table-header-cell px-1 py-3 text-middle text-sm border-r border-gray-200">
                     Queue Number
                   </th>

@@ -68,7 +68,7 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     <div className="fixed inset-0 bg-white bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-red-600 flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="bg-[#FF0008] flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-white">
             {mode === 'edit' ? 'Edit Queue Remarks' : 'Queue Details'}
           </h2>
@@ -175,7 +175,7 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
               <button
                 onClick={handleEditRemarks}
                 disabled={isUpdatingRemarks}
-                className="px-4 py-2 text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="px-4 py-2 text-white bg-[#FF0008] rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {isUpdatingRemarks ? 'Updating...' : 'Update Remarks'}
               </button>

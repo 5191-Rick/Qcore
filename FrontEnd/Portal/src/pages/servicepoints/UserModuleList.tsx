@@ -284,7 +284,7 @@ const UserModuleListPage: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-[#FF0008] text-white py-3 rounded-lg hover:bg-[#f77a7a] transition-colors duration-200 font-medium disabled:bg-gray-400 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full bg-[#FF0008] text-white py-3 rounded-lg hover:bg-[#f77a7a] transition-colors duration-200 font-medium disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
             disabled={loadingModules || (isServicePointSelected && loadingServicePoints)}
           >
             {loadingModules ? 'Loading...' : 'Submit'}
