@@ -298,7 +298,7 @@ namespace QCore.QM.Database
 
 
                 entity.HasData(
-                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "00:05", Description = "24H Clock Time at which queues are archived daily" }
+                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
                 );
             });
 
@@ -425,7 +425,7 @@ namespace QCore.QM.Database
                 b.HasKey(u => u.Id);
 
                 // Indexes for "normalized" username and email, to allow efficient lookups
-                b.HasIndex(u => u.NormalizedUserName).HasDatabaseName("UserNameIndex").IsUnique();
+                b.HasIndex(u => u.NormalizedUserName).HasDatabaseName("UserNameIndex");
                 b.HasIndex(u => u.NormalizedEmail).HasDatabaseName("EmailIndex");
 
                 // Maps to the Users table

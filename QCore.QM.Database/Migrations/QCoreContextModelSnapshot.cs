@@ -856,9 +856,9 @@ namespace QCore.QM.Database.Migrations
                         new
                         {
                             Id = 1,
-                            Description = "24H Clock Time at which queues are archived daily",
+                            Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day.",
                             Name = "Archiving Time",
-                            Value = "00:05"
+                            Value = "23:55"
                         });
                 });
 
@@ -1048,7 +1048,6 @@ namespace QCore.QM.Database.Migrations
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
-                        .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("Users", (string)null);
