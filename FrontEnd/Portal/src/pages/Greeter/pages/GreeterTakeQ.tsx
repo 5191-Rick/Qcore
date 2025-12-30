@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchServicesTypeApi } from '../../../api/queueApi';
-import { GreeterCreateQueueApi } from '../../../api/greeterApi';
+import { GreeterCreateQueueApi, GetServiceListApi } from '../../../api/greeterApi';
 import { GreeterQueueResponse } from '../../../types/greeter';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -22,7 +21,7 @@ const GreeterTakeQ: React.FC = () => {
 
   const { data: services = [], isLoading: loadingServices } = useQuery<ServiceOption[]>({
     queryKey: ['services'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: GetServiceListApi,
      refetchOnWindowFocus: false, 
   });
 

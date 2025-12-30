@@ -94,6 +94,8 @@ builder.Services
 builder.Services.AddEndpointsApiExplorer();
 
 
+//Add support for Problem Details
+builder.Services.AddProblemDetails();
 
 //builder.Services.ConfigureApplicationCookie(options =>
 //{
@@ -243,9 +245,6 @@ app.UseCors("AllowFrontend");
 
 app.UseRateLimiter();
 
-
-
-
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(mediaOptions.PhysicalPath),
@@ -258,6 +257,8 @@ app.UseStaticFiles(new StaticFileOptions
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseExceptionHandler();
 
 app.MapControllers();
 

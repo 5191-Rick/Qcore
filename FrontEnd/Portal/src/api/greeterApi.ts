@@ -1,5 +1,6 @@
 import {  axiosInstanceGreeter } from './axiosInstance';
 import { GreeterQueueResponse,Service, EditRemarksRequest} from '../types/greeter';
+import { TypeofServices } from '../types/Queue';
 
 
 
@@ -17,6 +18,12 @@ export async function GetQueueListApi(queueNumberFilter?: string): Promise<Greet
     const response = await axiosInstanceGreeter.get<GreeterQueueResponse[]>('/GetQueueList', {
         params
     });
+    
+    return response.data;
+}     
+
+export async function GetServiceListApi(): Promise<TypeofServices[]> {
+    const response = await axiosInstanceGreeter.get<TypeofServices[]>('/GetServiceList');
     
     return response.data;
 }     

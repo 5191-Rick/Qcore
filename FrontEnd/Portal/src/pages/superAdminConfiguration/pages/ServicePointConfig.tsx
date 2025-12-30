@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicePointModulesApi, fetchServicesTypeApi } from '../../../api/queueApi';
-import { DeleteServicePointApi, EditServicePointApi, createServicePointApi } from '../../../api/configuration';
+import { fetchServiceListApi, fetchServicePointListApi, DeleteServicePointApi, EditServicePointApi, createServicePointApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -27,7 +26,7 @@ const ServicePointTable = () => {
 
   const { data: servicePoints, isLoading, error } = useQuery({
     queryKey: ['servicePoints'],
-    queryFn: fetchServicePointModulesApi,
+    queryFn: fetchServicePointListApi,
   });
 
    const {
@@ -40,7 +39,7 @@ const ServicePointTable = () => {
 
   const { data: availableServices } = useQuery({
     queryKey: ['servicesType'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
   const handleDeleteClick = (servicePoint: ServicePoint) => {
