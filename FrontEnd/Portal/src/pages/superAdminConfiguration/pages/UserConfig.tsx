@@ -300,193 +300,227 @@ const UserTable = () => {
   };
 
   const getAddFields = (): AddFormField[] => {
-    return [
-      {
-        name: 'userName',
-        label: 'Username',
-        type: 'text',
-        required: true,
-        maxLength: USER_USERNAME_LENGTH,
-        placeholder: 'Enter username',
-        defaultValue: ''
-      },
-      {
-        name: 'displayName',
-        label: 'Display Name',
-        type: 'text',
-        required: true,
-        maxLength: USER_DISPLAY_NAME_LENGTH,
-        placeholder: 'Enter Name to display with',
-        defaultValue: ''
-      },
-      {
-        name: 'password',
-        label: 'Password',
-        type: 'text',
-        required: true,
-        maxLength: USER_PASSWORD_NAME_LENGTH,
-        placeholder: 'Enter password',
-        defaultValue: '',
-        renderCustom: (value, onChange, disabled) => (
-          <PasswordFieldWithToggle 
-            value={value} 
-            onChange={onChange} 
-            disabled={disabled} 
-          />
-        )
-      },
-      {
-        name: 'isSuperAdmin',
-        label: 'Super Admin Permissions',
-        type: 'select',
-        required: true,
-        defaultValue: true,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
-      {
-        name: 'mappedModulesList',
-        label: 'Module Permissions',
-        type: 'text',
-        required: true,
-        defaultValue: [],
-        renderCustom: (value, onChange, disabled) => {
-          const selectedModulesIds = Array.isArray(value) ? value : [];
-          
-          return (
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600 mb-2">Modules</p>
-              {availableModules?.map((availableModule) => {
-                const isChecked = selectedModulesIds.includes(availableModule.id);
+  return [
+    {
+      name: 'userName',
+      label: 'Username',
+      type: 'text',
+      required: true,
+      maxLength: USER_USERNAME_LENGTH,
+      placeholder: 'Enter username',
+      defaultValue: ''
+    },
+    {
+      name: 'displayName',
+      label: 'Display Name',
+      type: 'text',
+      required: true,
+      maxLength: USER_DISPLAY_NAME_LENGTH,
+      placeholder: 'Enter Name to display with',
+      defaultValue: ''
+    },
+    {
+      name: 'password',
+      label: 'Password',
+      type: 'text',
+      required: true,
+      maxLength: USER_PASSWORD_NAME_LENGTH,
+      placeholder: 'Enter password',
+      defaultValue: '',
+      renderCustom: (value, onChange, disabled) => (
+        <PasswordFieldWithToggle 
+          value={value} 
+          onChange={onChange} 
+          disabled={disabled} 
+        />
+      )
+    },
+    {
+      name: 'isSuperAdmin',
+      label: 'Super Admin Permissions',
+      type: 'select',
+      required: true,
+      defaultValue: true,
+      options: [
+        { label: 'Yes', value: true },
+        { label: 'No', value: false }
+      ]
+    },
+    {
+      name: 'mappedModulesList',
+      label: 'Module Permissions',
+      type: 'text',
+      required: true,
+      defaultValue: [],
+      renderCustom: (value, onChange, disabled, formData) => {
+        const isSuperAdmin = formData?.isSuperAdmin === 'true' || formData?.isSuperAdmin === true;
+        
+     
+        const selectedModulesIds = Array.isArray(value) ? value : [];
+        if (isSuperAdmin && availableModules && selectedModulesIds.length !== availableModules.length) {
+          const allModuleIds = availableModules.map(m => m.id);
+          setTimeout(() => onChange(allModuleIds), 0);
+        }
 
-                return (
-                  <div 
-                    key={availableModule.id} 
-                    className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
-                  >
-                    <input
-                      type="checkbox"
-                      id={`add-module-${availableModule.id}`}
-                      checked={isChecked}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          onChange([...selectedModulesIds, availableModule.id]);
-                        } else {
-                          onChange(selectedModulesIds.filter((id: number) => id !== availableModule.id));
-                        }
-                      }}
-                      disabled={disabled}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                    />
-                    <label
-                      htmlFor={`add-servicepoint-${availableModule.id}`}
-                      className="ml-3 text-sm text-gray-800 cursor-pointer"
-                    >
-                      {availableModule.name}
-                    </label>
-                  </div>
-                );
-              })}
-              
-              {!availableModules || availableModules.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No modules available</p>
-              ) : null}
+        
+        if (isSuperAdmin) {
+          return (
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
+              <p className="text-sm text-blue-800 font-medium">
+              Super Admin are granted access to all modules
+              </p>
             </div>
           );
         }
-      }
-    ];
-  }
 
-  const getEditFields = (): FormField[] => {
-    const selectedModules = selectedUser?.mappedModulesList.map(sp => sp.id);
-    const isSuperAdmin = selectedUser?.isSuperAdmin === true;
+        return (
+          <div className="space-y-3">
+            <p className="text-sm text-gray-600 mb-2">Select Modules</p>
+            {availableModules?.map((availableModule) => {
+              const isChecked = selectedModulesIds.includes(availableModule.id);
 
-    return [
-      {
-        name: 'userName',
-        label: 'Username',
-        type: 'text',
-        required: true,
-        maxLength: USER_USERNAME_LENGTH,
-        placeholder: 'Enter username',
-        value: selectedUser?.username
-      },
-      {
-        name: 'displayName',
-        label: 'Display Name',
-        type: 'text',
-        required: true,
-        maxLength: USER_DISPLAY_NAME_LENGTH,
-        placeholder: 'Enter Name to display with',
-        value: selectedUser?.displayName
-      },
-      {
-        name: 'isSuperAdmin',
-        label: 'Is Super Admin',
-        type: 'select',
-        required: true,
-        value: isSuperAdmin,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
-      {
-        name: 'mappedModulesList',
-        label: 'Module Permissions',
-        type: 'text',
-        required: true,
-        value: selectedModules,
-        renderCustom: (value, onChange, disabled) => {
-          const selectedModulesIds = Array.isArray(value) ? value : [];
-
-          return (
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600 mb-2">Modules</p>
-              {availableModules?.map((availableModule) => {
-                const isChecked = selectedModulesIds.includes(availableModule.id);
-
-                return (
-                  <div 
-                    key={availableModule.id} 
-                    className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
+              return (
+                <div 
+                  key={availableModule.id} 
+                  className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
+                >
+                  <input
+                    type="checkbox"
+                    id={`add-module-${availableModule.id}`}
+                    checked={isChecked}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        onChange([...selectedModulesIds, availableModule.id]);
+                      } else {
+                        onChange(selectedModulesIds.filter((id: number) => id !== availableModule.id));
+                      }
+                    }}
+                    disabled={disabled}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                  />
+                  <label
+                    htmlFor={`add-module-${availableModule.id}`}
+                    className="ml-3 text-sm text-gray-800 cursor-pointer"
                   >
-                    <input
-                      type="checkbox"
-                      id={`add-module-${availableModule.id}`}
-                      checked={isChecked}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          onChange([...selectedModulesIds, availableModule.id]);
-                        } else {
-                          onChange(selectedModulesIds.filter((id: number) => id !== availableModule.id));
-                        }
-                      }}
-                      disabled={disabled}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                    />
-                    <label
-                      htmlFor={`add-servicepoint-${availableModule.id}`}
-                      className="ml-3 text-sm text-gray-800 cursor-pointer"
-                    >
-                      {availableModule.name}
-                    </label>
-                  </div>
-                );
-              })}
-              
-              {!availableModules || availableModules.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No modules available</p>
-              ) : null}
+                    {availableModule.name}
+                  </label>
+                </div>
+              );
+            })}
+            
+            {!availableModules || availableModules.length === 0 ? (
+              <p className="text-sm text-gray-400 italic">No modules available</p>
+            ) : null}
+          </div>
+        );
+      }
+    }
+  ];
+}
+
+const getEditFields = (): FormField[] => {
+  const selectedModules = selectedUser?.mappedModulesList.map(sp => sp.id);
+  const isSuperAdmin = selectedUser?.isSuperAdmin === true;
+
+  return [
+    {
+      name: 'userName',
+      label: 'Username',
+      type: 'text',
+      required: true,
+      maxLength: USER_USERNAME_LENGTH,
+      placeholder: 'Enter username',
+      value: selectedUser?.username
+    },
+    {
+      name: 'displayName',
+      label: 'Display Name',
+      type: 'text',
+      required: true,
+      maxLength: USER_DISPLAY_NAME_LENGTH,
+      placeholder: 'Enter Name to display with',
+      value: selectedUser?.displayName
+    },
+    {
+      name: 'isSuperAdmin',
+      label: 'Is Super Admin',
+      type: 'select',
+      required: true,
+      value: isSuperAdmin,
+      options: [
+        { label: 'Yes', value: true },
+        { label: 'No', value: false }
+      ]
+    },
+    {
+      name: 'mappedModulesList',
+      label: 'Module Permissions',
+      type: 'text',
+      required: true,
+      value: selectedModules,
+      renderCustom: (value, onChange, disabled, formData) => {
+        const isSuperAdminEdit = formData?.isSuperAdmin === 'true' || formData?.isSuperAdmin === true;
+
+        const selectedModulesIds = Array.isArray(value) ? value : [];
+        if (isSuperAdminEdit && availableModules && selectedModulesIds.length !== availableModules.length) {
+          const allModuleIds = availableModules.map(m => m.id);
+          setTimeout(() => onChange(allModuleIds), 0);
+        }
+
+        if (isSuperAdminEdit) {
+          return (
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
+              <p className="text-sm text-blue-800 font-medium">
+               Super Admin are granted access to all modules
+              </p>
             </div>
           );
         }
+
+        return (
+          <div className="space-y-3">
+            <p className="text-sm text-gray-600 mb-2">Select Modules</p>
+            {availableModules?.map((availableModule) => {
+              const isChecked = selectedModulesIds.includes(availableModule.id);
+
+              return (
+                <div 
+                  key={availableModule.id} 
+                  className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
+                >
+                  <input
+                    type="checkbox"
+                    id={`edit-module-${availableModule.id}`}
+                    checked={isChecked}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        onChange([...selectedModulesIds, availableModule.id]);
+                      } else {
+                        onChange(selectedModulesIds.filter((id: number) => id !== availableModule.id));
+                      }
+                    }}
+                    disabled={disabled}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                  />
+                  <label
+                    htmlFor={`edit-module-${availableModule.id}`}
+                    className="ml-3 text-sm text-gray-800 cursor-pointer"
+                  >
+                    {availableModule.name}
+                  </label>
+                </div>
+              );
+            })}
+            
+            {!availableModules || availableModules.length === 0 ? (
+              <p className="text-sm text-gray-400 italic">No modules available</p>
+            ) : null}
+          </div>
+        );
       }
-    ];
-  }; 
+    }
+  ];
+};
 
 return (
   <>
@@ -513,7 +547,7 @@ return (
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-red-600 border-b border-gray-200">
+            <tr className="bg-[#FF0008] border-b border-gray-200">
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Username
               </th>
@@ -556,7 +590,7 @@ return (
                     (user.isSuperAdmin ? 
                       <div className="flex flex-wrap gap-2">
                         <span 
-                          className="inline-flex items-center px-2 py-1 rounded bg-red-600 text-white text-bold text-xs"
+                          className="inline-flex items-center px-2 py-1 rounded bg-[#FF0008] text-white text-bold text-xs"
                         >
                           Super Admin
                         </span>

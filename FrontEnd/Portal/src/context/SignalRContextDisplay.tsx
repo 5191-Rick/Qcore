@@ -26,8 +26,7 @@ export const DisplaySignalRProvider: React.FC<{ children: React.ReactNode }> = (
   const [isConnected, setIsConnected] = useState(false);
   const [reconnectTick, setReconnectTick] = useState(0);
   const displayRef = useRef<HubConnection | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isManuallyClosedRef = useRef(false);
+  const reconnectIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const initDisplayConnection = async () => {
@@ -37,50 +36,23 @@ export const DisplaySignalRProvider: React.FC<{ children: React.ReactNode }> = (
 
       const displayConn = new HubConnectionBuilder()
         .withUrl(`${baseURL}/displayHub`, { withCredentials: true })
-        .withAutomaticReconnect([0, 2000, 5000, 10000, 30000]) // Custom retry delays
+        .withAutomaticReconnect()
         .build();
 
-    
-      const attemptReconnect = async () => {
-        if (isManuallyClosedRef.current) return;
-        
-        if (reconnectTimeoutRef.current) {
-          clearTimeout(reconnectTimeoutRef.current);
-        }
-
-        if (displayRef.current?.state === HubConnectionState.Disconnected) {
-          try {
-            console.log('Attempting manual reconnection...');
-            await displayRef.current.start();
-            setIsConnected(true);
-            setReconnectTick(t => t + 1);
-            console.log('Display SignalR manually reconnected');
-          } catch (err) {
-            console.error('Manual reconnection failed:', err);
-            // Retry after 5 seconds
-            reconnectTimeoutRef.current = setTimeout(attemptReconnect, 5000);
-          }
-        }
-      };
-
-      displayConn.onclose((error) => {
+      displayConn.onclose(() => {
         setIsConnected(false);
-        console.log('Display SignalR disconnected', error);
-        
-        if (!isManuallyClosedRef.current) {
-          reconnectTimeoutRef.current = setTimeout(attemptReconnect, 5000);
-        }
+        console.log('Display SignalR disconnected');
       });
 
-      displayConn.onreconnecting((error) => {
+      displayConn.onreconnecting(() => {
         setIsConnected(false);
-        console.log('Display SignalR reconnecting...', error);
+        console.log('Display SignalR reconnecting...');
       });
 
-      displayConn.onreconnected((connectionId) => {
+      displayConn.onreconnected(() => {
         setIsConnected(true);
         setReconnectTick(t => t + 1);
-        console.log('Display SignalR reconnected', connectionId);
+        console.log('Display SignalR reconnected');
       });
 
       try {
@@ -92,17 +64,28 @@ export const DisplaySignalRProvider: React.FC<{ children: React.ReactNode }> = (
       } catch (err) {
         console.error('Display SignalR connection error:', err);
         setIsConnected(false);
-        // Attempt reconnection
-        reconnectTimeoutRef.current = setTimeout(attemptReconnect, 5000);
       }
     };
 
     initDisplayConnection();
+    
+    reconnectIntervalRef.current = setInterval(async () => {
+      if (displayRef.current?.state === HubConnectionState.Disconnected) {
+        console.log('Attempting manual reconnection...');
+        try {
+          await displayRef.current.start();
+          setIsConnected(true);
+          setReconnectTick(t => t + 1);
+          console.log('Display SignalR manually reconnected');
+        } catch (err) {
+          console.error('Manual reconnection failed:', err);
+        }
+      }
+    }, 3000);
 
     return () => {
-      isManuallyClosedRef.current = true;
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
+      if (reconnectIntervalRef.current) {
+        clearInterval(reconnectIntervalRef.current);
       }
       displayRef.current?.stop();
       displayRef.current = null;
