@@ -453,7 +453,7 @@ const LoadingPage = () => (
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Active Queues ({servicePointName})</h1>
+          <h1 className="text-3xl font-bold">Active Queues Service Point({servicePointName})</h1>
             <UserMenu username={username} />
           </div>
         </header>

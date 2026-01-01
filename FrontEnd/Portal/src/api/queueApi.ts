@@ -1,6 +1,5 @@
 // src/api/queueApi.ts
 import {axiosInstanceModuleSelect, axiosInstanceServicePoint} from './axiosInstance';
-import { axiosInstanceService } from './axiosInstance';
 import { QueueItem,QueueRegistrationResponse,ServicePoint,CreateQueueD,TypeofServices,SearchQueueRespond} from '../types/Queue';
 import axiosInstance from './axiosInstance';
 

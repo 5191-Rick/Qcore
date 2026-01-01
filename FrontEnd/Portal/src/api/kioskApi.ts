@@ -1,5 +1,5 @@
 import { axiosInstanceKiosk } from './axiosInstance';
-import { KioskCreate,KioskResponse,KioskService,KioskGetQueuePosition } from '../types/Queue';
+import { KioskCreate,KioskService,KioskGetQueuePosition } from '../types/Queue';
 
 
 
