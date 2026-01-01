@@ -17,6 +17,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class ServicePointController : ControllerBase
     {
         private readonly IQCoreServicePointMgr _servicePointMgr;

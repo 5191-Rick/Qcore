@@ -18,6 +18,7 @@ namespace QCore.Controllers
     [Route("api/[controller]")]
     [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Report)]
     [ApiController]
+    [Produces("application/json")]
     public class ReportController : ControllerBase
     {
         private readonly ILogger<ReportController> _logger;

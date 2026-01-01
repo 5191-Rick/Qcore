@@ -25,6 +25,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QCore.QM.Common.QM.Options;
 using Microsoft.Extensions.Options;
+using QCore.Infrastructure.ExceptionHandlers;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -95,7 +96,8 @@ builder.Services.AddEndpointsApiExplorer();
 
 
 //Add support for Problem Details
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(); 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 //builder.Services.ConfigureApplicationCookie(options =>
 //{
@@ -209,6 +211,7 @@ builder.Services.AddSwaggerGen(c =>
             new List<string>()
           }
         });
+
 
     c.OperationFilter<EKioskCodeFilter>();
     c.OperationFilter<EKioskActionFilter>();

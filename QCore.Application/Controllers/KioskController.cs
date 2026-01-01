@@ -16,6 +16,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class KioskController : ControllerBase
     {
         private readonly IQCoreKioskMgr _kioskMgr;

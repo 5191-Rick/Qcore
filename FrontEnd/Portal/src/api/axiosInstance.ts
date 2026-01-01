@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 const defaultHeaders = {
   'Content-Type': 'application/json',
@@ -10,6 +11,10 @@ function handleErrorResponse(error: any) {
   }
   else if (error.response.status === 403) {
     window.location.href = '/select-module';
+  }
+  else {
+    console.log(error);
+    toast.error(error.response.data.detail, {autoClose: 10000});
   }
 
   return error;

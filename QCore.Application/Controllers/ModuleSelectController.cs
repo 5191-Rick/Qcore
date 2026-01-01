@@ -15,6 +15,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class ModuleSelectController : ControllerBase
     {
         private readonly IMapper _mapper;

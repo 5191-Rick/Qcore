@@ -16,6 +16,7 @@ namespace QCore.Controllers
 {
     [Route("/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class AccountController : ControllerBase
     {
         private readonly IQCoreUserMgr _userMgr;
