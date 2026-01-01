@@ -33,7 +33,7 @@ namespace QCore.Infrastructure.ExceptionHandlers {
             };
             httpContext.Response.StatusCode = status;   
 
-            // 3) Build ProblemDetails (don’t leak internals in prod)
+            // 3) Build ProblemDetails
             var problem = new ProblemDetails
             {
                 Status = status,

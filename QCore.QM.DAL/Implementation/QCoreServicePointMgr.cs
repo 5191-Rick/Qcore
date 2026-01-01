@@ -201,21 +201,32 @@ namespace QCore.QM.DAL.Implementation
             if(nextQueue == null)
                 return null;
 
-            using (var transaction = _context.Database.BeginTransaction())
+            try
             {
-                //End any queue currently being served
-                var endedQueue = await EndServingQueuesAsync(user, servicePoint);
+                using (var transaction = _context.Database.BeginTransaction())
+                {
+                    //End any queue currently being served
+                    var endedQueue = await EndServingQueuesAsync(user, servicePoint);
 
-                if(endedQueue != null)
-                    _context.Update(endedQueue);
+                    if(endedQueue != null)
+                        _context.Update(endedQueue);
 
-                nextQueue = await _queueMgr.CallQueueAsync(nextQueue, user, servicePoint);
+                    nextQueue = await _queueMgr.CallQueueAsync(nextQueue, user, servicePoint);
 
-                AttachServingQueue(ref servicePoint, nextQueue);
+                    AttachServingQueue(ref servicePoint, nextQueue);
 
-                await _context.SaveChangesAsync();
+                    await _context.SaveChangesAsync();
 
-                await transaction.CommitAsync();
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (DbUpdateException db)
+            {
+                throw new DbUpdateException("There was a conflict when attempting to call queue. Please try again.");
+            }
+            catch (Exception)
+            {
+                throw;
             }
 
             return await RetrieveQueueContentsFromContextAsync(nextQueue);
@@ -226,25 +237,37 @@ namespace QCore.QM.DAL.Implementation
             var servicePoint = await RetrieveServicePointAsync(guid, asTrackable: true);
             var queueToCall = await _queueMgr.GetAsync(queueGuid);
 
-            using (var transaction = _context.Database.BeginTransaction())
+            try
             {
-                //End any queue currently being served (Unless it's the same queue being called)
-                Queue? endedQueue = null;
+                using (var transaction = _context.Database.BeginTransaction())
+                {
+                    //End any queue currently being served (Unless it's the same queue being called)
+                    Queue? endedQueue = null;
 
-                if(servicePoint?.ServingQueue?.Guid != queueGuid)
-                    endedQueue = await EndServingQueuesAsync(user, servicePoint);
+                    if (servicePoint?.ServingQueue?.Guid != queueGuid)
+                        endedQueue = await EndServingQueuesAsync(user, servicePoint);
 
-                if(endedQueue != null)
-                    _context.Update(endedQueue);
+                    if (endedQueue != null)
+                        _context.Update(endedQueue);
 
-                queueToCall = await _queueMgr.CallQueueAsync(queueToCall, user, servicePoint);
+                    queueToCall = await _queueMgr.CallQueueAsync(queueToCall, user, servicePoint);
 
-                AttachServingQueue(ref servicePoint, queueToCall);
+                    AttachServingQueue(ref servicePoint, queueToCall);
 
-                await _context.SaveChangesAsync();
+                    await _context.SaveChangesAsync();
 
-                await transaction.CommitAsync();
+                    await transaction.CommitAsync();
+                }
             }
+            catch (DbUpdateException db)
+            {
+                throw new DbUpdateException("There was a conflict when attempting to call queue. Please try again.");
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
             return await RetrieveQueueContentsFromContextAsync(queueToCall);
         }
 
