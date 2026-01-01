@@ -109,9 +109,11 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
-        public async Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
+        public async Task<Queue> CallQueueAsync(Queue q, User? user, ServicePoint servicePoint)
         {
-            _logger.LogTrace($"Calling queue for queue {queue.Guid} with queue number {queue.QueueNumber}");
+            _logger.LogTrace($"Calling queue for queue {q.Guid} with queue number {q.QueueNumber}");
+
+            var queue = await RetrieveQueueAsync(q.Id, asTracking: true);
 
             //Validate that queue has not been ended yet
             if (queue.Status.QueueStatusTypeId == (int)QueueStatusTypeEnum.QueueIsCompleted)

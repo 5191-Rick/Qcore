@@ -284,11 +284,10 @@ namespace QCore.Controllers
             // Check if queue is already serving
             if (currentQueue.StatusId == (int)QueueStatusEnum.Serving)
             {
-               
+                var queue = await _servicePointMgr.CallQueueAsync(input.ServicePointGuid, input.QueueGuid, user);
                 await _displayHub.Clients.All.QueueRecalled(currentQueue.QueueNumber);
 
 
-              
                 var dtoRecall = _mapper.Map<QCoreQueueDto>(currentQueue);
                 return Ok(dtoRecall);
             }

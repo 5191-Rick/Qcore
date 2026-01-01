@@ -223,13 +223,16 @@ namespace QCore.QM.DAL.Implementation
 
         public virtual async Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid, User user)
         {
-            var servicePoint = await RetrieveServicePointAsync(guid);
+            var servicePoint = await RetrieveServicePointAsync(guid, asTrackable: true);
             var queueToCall = await _queueMgr.GetAsync(queueGuid);
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //End any queue currently being served
-                var endedQueue = await EndServingQueuesAsync(user, servicePoint);
+                //End any queue currently being served (Unless it's the same queue being called)
+                Queue? endedQueue = null;
+
+                if(servicePoint?.ServingQueue?.Guid != queueGuid)
+                    endedQueue = await EndServingQueuesAsync(user, servicePoint);
 
                 if(endedQueue != null)
                     _context.Update(endedQueue);
@@ -536,7 +539,7 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual ServicePoint AttachServingQueue(ref ServicePoint sp, Queue queue)
         {
-            if(sp.ServingQueue != null)
+            if(sp.ServingQueue != null && sp.ServingQueue.Guid != queue.Guid)
             {
                 throw new InvalidOperationException("Attempting to attach serving queue to a service point that is still serving a queue!");
             }
