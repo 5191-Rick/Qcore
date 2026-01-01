@@ -13,6 +13,7 @@ using QCore.QM.DTO.DataModel;
 using System.Text.RegularExpressions;
 using QCore.QM.Common.QM.Options;
 using Microsoft.Extensions.Options;
+using QCore.QM.Common.QM.Helper;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -137,6 +138,8 @@ namespace QCore.QM.DAL.Implementation
                 if(servingQueue != null)
                     queues.Add(servingQueue);
             }
+
+            queues.OrderByDescending(q => q.ServingTimeUTC);
 
             /*
             //Use this to retrieve queues of specific statuses from services mapped to service points
