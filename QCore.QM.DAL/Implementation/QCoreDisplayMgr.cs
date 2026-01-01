@@ -139,7 +139,7 @@ namespace QCore.QM.DAL.Implementation
                     queues.Add(servingQueue);
             }
 
-            queues.OrderByDescending(q => q.ServingTimeUTC);
+            queues = queues.OrderByDescending(q => q.ServingTimeUTC).ToList();
 
             /*
             //Use this to retrieve queues of specific statuses from services mapped to service points
