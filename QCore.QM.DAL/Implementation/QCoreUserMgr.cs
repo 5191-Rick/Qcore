@@ -180,7 +180,7 @@ namespace QCore.QM.DAL.Implementation
         {
             List<Database.Module> moduleList = await _context.Modules
                                                                 .AsTracking()
-                                                                .Where(s => mappedModulesIdList.Contains(s.Id)).ToListAsync();
+                                                                .Where(s => mappedModulesIdList.Contains(s.Id) && s.IsAccessibleInPortal).ToListAsync();
 
             if (moduleList.Count != mappedModulesIdList.Count)
             {
