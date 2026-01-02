@@ -99,15 +99,16 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddProblemDetails(); 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-//builder.Services.ConfigureApplicationCookie(options =>
-//{
+builder.Services.ConfigureApplicationCookie(options =>
+{
 //    options.Cookie.Name = "QCoreAuthCookie";
 //    options.Cookie.HttpOnly = true;
 //    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; 
 //    options.Cookie.SameSite = SameSiteMode.None; // allow diff port to get cookie
 //    options.LoginPath = "/account/login";
 //    options.SlidingExpiration = true;
-//});
+      options.ExpireTimeSpan = TimeSpan.FromHours(12);
+});
 
 
 

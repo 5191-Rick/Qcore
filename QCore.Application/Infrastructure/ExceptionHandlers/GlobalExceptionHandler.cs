@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using QCore.QM.Clock.Interface;
+using QCore.QM.Common.Exceptions;
 
 namespace QCore.Infrastructure.ExceptionHandlers { 
     public sealed class GlobalExceptionHandler : IExceptionHandler
@@ -29,6 +30,7 @@ namespace QCore.Infrastructure.ExceptionHandlers {
             {
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource Not Found"),
                 ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Request"),
+                ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Forbidden Request"),
                 _ => (StatusCodes.Status500InternalServerError, "Server Error")
             };
             httpContext.Response.StatusCode = status;   

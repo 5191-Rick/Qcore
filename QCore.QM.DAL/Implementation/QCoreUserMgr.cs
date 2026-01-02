@@ -113,6 +113,21 @@ namespace QCore.QM.DAL.Implementation
             return editedUser;
         }
 
+        public async Task<User> ChangePasswordAsync(User user, ChangePasswordDto data)
+        {
+            var trackedUser = await RetrieveUserAsync(user.Guid, asTrackable: true);
+
+            var verifyPasswordResult = await CheckPasswordAsync(trackedUser, data.OldPassword);
+            if (!verifyPasswordResult)
+                throw new InvalidOperationException("Unable to process user");
+
+            var token = await GeneratePasswordResetTokenAsync(trackedUser);
+            var result = await ResetPasswordAsync(trackedUser, token, data.NewPassword);
+
+            var editedUser = await GetAsync(user.Guid);
+            return editedUser;
+        }
+
         public async Task<User> AdminChangePasswordAsync(AdminChangePasswordDto data)
         {
             var user = await RetrieveUserAsync(data.Guid, asTrackable: true);
@@ -163,13 +178,13 @@ namespace QCore.QM.DAL.Implementation
 
             if(user == null)
             {
-                var errorMsg = $"Unable to find user with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
+                var errorMsg = $"Unable to find user";
                 throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
             if(throwIfDeleted && user.IsDeleted)
             {
-                var errorMsg = $"Attempting to access a deleted user of {(id.HasValue ? "id " + id : "guid " + guid)}";
+                var errorMsg = $"Attempting to access a deleted user";
                 throw new InvalidOperationException(errorMsg);
             }
 

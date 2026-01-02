@@ -14,6 +14,7 @@ namespace QCore.QM.DAL.Interface
         public Task<bool> HasModulePermissionAsync(Guid guid, ModuleEnum module);
         public Task<User> CreateAsync(RegisterRequestDto data);
         public Task<User> EditAsync(EditUserRequestDto data);
+        public Task<User> ChangePasswordAsync(User user, ChangePasswordDto data);
         public Task<User> AdminChangePasswordAsync(AdminChangePasswordDto data);
         public Task<bool> DeleteAsync(Guid guid);
     }

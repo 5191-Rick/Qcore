@@ -15,6 +15,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Diagnostics;
 using QCore.Infrastructure.Filters;
 using QCore.QM.DTO.DataModel;
+using System.Net;
+using QCore.QM.Common.Exceptions;
 
 namespace QCore.Controllers
 {
@@ -156,12 +158,34 @@ namespace QCore.Controllers
             return true;
         }
 
-        [HttpPut("AdminChangePassword")]
-        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
+        [HttpPut("ChangePassword")]
         [Authorize]
-        public async Task<UserDto> AdminChangePassword([FromBody] AdminChangePasswordDto data)
+        public async Task<UserDto> ChangePassword([FromBody] ChangePasswordDto data)
         {
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, AdminChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            var contextUser = await GetContextUser();
+            //await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, ChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, contextUser), data);
+
+            var oldEntityDto = _mapper.Map<UserDto>(contextUser);
+
+            var editedUser = await _userMgr.ChangePasswordAsync(contextUser, data);
+            var dto = _mapper.Map<UserDto>(editedUser);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+
+            return dto;
+        }
+
+        [HttpPut("AdminChangePassword")]
+        [Authorize]
+        public async Task<ActionResult<UserDto>> AdminChangePassword([FromBody] AdminChangePasswordDto data)
+        {
+            var contextUser = await GetContextUser();
+            if (!contextUser.IsSuperAdmin)
+            {
+                throw new ForbiddenAccessException("Only Super Admin can use this feature");
+            }
+
+            //await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, AdminChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password as a superadmin...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, contextUser), data);
 
             var user = await _userMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<UserDto>(user);
@@ -169,7 +193,7 @@ namespace QCore.Controllers
             var editedUser = await _userMgr.AdminChangePasswordAsync(data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited by a superadmin.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, contextUser), oldEntityDto, dto);
 
             return dto;
         }
