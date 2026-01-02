@@ -17,7 +17,7 @@ function handleErrorResponse(error: any) {
     toast.error(error.response.data.detail, {autoClose: 10000});
   }
 
-  return error;
+   return Promise.reject(error); 
 }
 
 export const axiosInstance = axios.create({
