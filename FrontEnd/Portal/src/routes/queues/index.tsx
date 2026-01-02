@@ -24,6 +24,8 @@ import GreeterTakeQ from "../../pages/Greeter/pages/GreeterTakeQ";
 import GreeterConfiguration from "../../pages/Greeter/layout/BaseLayout";
 import QueueTable from "../../pages/Greeter/pages/QueueTable";
 import DisplayLayout from "../../layouts/DisplayLayout";
+import ResetUserPassword from "../../pages/servicepoints/ResetUserPassword";
+
 export const queues = [
     {
         path: "/configuration",
@@ -113,6 +115,11 @@ export const queues = [
                 element: <QueuesByDateReport/>
             }
         ]
+    },
+
+    {
+     path: "reset-password",
+     element: <ResetUserPassword/>   
     },
 
     {

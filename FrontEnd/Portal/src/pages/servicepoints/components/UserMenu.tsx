@@ -31,6 +31,11 @@ const UserMenu: React.FC<UserDropdownProps> = ({ username }) => {
     navigate('/select-module');
   };
 
+  const handleResetPassword = () => {
+    setShowUserDropdown(false);
+    navigate('/reset-password');
+  };
+
   return (
     <div className="relative">
       <button
@@ -56,6 +61,13 @@ const UserMenu: React.FC<UserDropdownProps> = ({ username }) => {
             className="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
           >
             Select Module
+          </button>
+           <hr className="my-1 border-gray-200" />
+          <button
+            onClick={handleResetPassword}
+            className="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            Reset Password
           </button>
           <hr className="my-1 border-gray-200" />
           <button
