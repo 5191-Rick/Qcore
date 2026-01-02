@@ -124,6 +124,16 @@ namespace QCore.QM.DAL.Implementation
             var token = await GeneratePasswordResetTokenAsync(trackedUser);
             var result = await ResetPasswordAsync(trackedUser, token, data.NewPassword);
 
+            if (!result.Succeeded)
+            {
+                string errorMsg = "";
+                foreach (var e in result.Errors)
+                {
+                    errorMsg += e.Description + "\n";
+                }
+                throw new InvalidOperationException(errorMsg);
+            }
+
             var editedUser = await GetAsync(user.Guid);
             return editedUser;
         }
@@ -133,6 +143,16 @@ namespace QCore.QM.DAL.Implementation
             var user = await RetrieveUserAsync(data.Guid, asTrackable: true);
             var token = await GeneratePasswordResetTokenAsync(user);
             var result = await ResetPasswordAsync(user, token, data.NewPassword);
+
+            if (!result.Succeeded)
+            {
+                string errorMsg = "";
+                foreach (var e in result.Errors)
+                {
+                    errorMsg += e.Description + "\n";
+                }
+                throw new InvalidOperationException(errorMsg);
+            }
 
             var editedUser = await GetAsync(data.Guid);
             return editedUser;
