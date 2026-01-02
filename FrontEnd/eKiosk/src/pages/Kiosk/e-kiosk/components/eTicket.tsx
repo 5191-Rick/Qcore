@@ -33,6 +33,10 @@ function Eticket() {
         setTicket(ticketData);
         setError('');
         
+        if (!localStorage.getItem('eticket_jwt_token')) {
+          localStorage.setItem('eticket_jwt_token', jwtToken);
+        }
+        
       } catch (err) {
         console.error('Error loading ticket:', err);
         const errorMessage = err instanceof Error 
@@ -193,7 +197,7 @@ function Eticket() {
                         ? 'You have missed your queue. Please approach the staff for more assistance'
                         : isNextInLine
                         ? 'You are next! Please proceed to the waiting area now.'
-                        : `${peopleAhead} people ahead of you`}
+                        : peopleAhead}
                     </p>
  
                 </div>

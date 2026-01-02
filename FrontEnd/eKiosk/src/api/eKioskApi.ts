@@ -49,8 +49,3 @@ export async function getETicketApi(jwtToken: string): Promise<EticketRespond>{
   return response.data; 
 }
 
-export async function fetchETicketJwtApi(queueGuid: string): Promise<string> {
-    const response = await axiosInstanceEticket.get<string>('/GetEticketJwt', {params: {queueGuid}});
-    return response.data;
-}
-  
