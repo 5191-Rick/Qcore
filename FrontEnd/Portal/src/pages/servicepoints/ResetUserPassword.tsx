@@ -20,6 +20,16 @@ const ResetUserPassword = () => {
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  const navigationItems = [
+    { 
+      id: 'account', 
+      label: 'Account',
+      submenu: [
+        { label: 'Reset Password', path: 'reset-password' },
+      ]
+    }
+  ];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -50,7 +60,7 @@ const ResetUserPassword = () => {
       setConfirmPassword('');
       
     } catch (err: any) {
-     
+      setError(err?.response?.data?.message || 'Failed to reset password');
     } finally {
       setIsLoading(false);
     }
@@ -62,9 +72,32 @@ const ResetUserPassword = () => {
         <div className="flex items-center justify-center h-20 border-b border-gray-200 px-4">
           <img src="/images/singlife.png" alt="Logo" />
         </div>
+        
+        <nav className="py-4 space-y-1">
+          {navigationItems.map((item) => (
+            <div key={item.id}>
+              <div className="px-4 py-3 font-sm text-black">
+                {item.label}
+              </div>
+
+              {item.submenu && (
+                <div className="px-2 space-y-1">
+                  {item.submenu.map((subItem) => (
+                    <div
+                      key={subItem.path}
+                      className="w-full flex items-center px-3 py-2 text-left rounded-md bg-[#FF0008] text-white text-sm"
+                    >
+                      {subItem.label}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </nav>
       </div>
 
-
+    
       <div className="flex-1 flex flex-col">
         <header className="bg-white border-b border-gray-200 px-3 py-2">
           <div className="flex flex-col gap-2">
