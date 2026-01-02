@@ -50,7 +50,7 @@ const ResetUserPassword = () => {
       setConfirmPassword('');
       
     } catch (err: any) {
-      setError(err.response?.data?.message || 'User cannot be processed. Please try again.');
+     
     } finally {
       setIsLoading(false);
     }

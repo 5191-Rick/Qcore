@@ -22,7 +22,6 @@ const Configuration = () => {
         { label: 'Service', path: 'service' },
         { label: 'Service Point', path: 'service-point' },
         { label: 'User', path: 'user' },
-        { label: 'Video Uploader', path: 'video-uploader' }
       ]
     }
   ];
@@ -34,7 +33,7 @@ const Configuration = () => {
     if (path.includes('kiosk')) return 'Kiosk Configuration';
     if (path.includes('service')) return 'Service Configuration';
     if (path.includes('user')) return 'User Configuration';
-    if (path.includes('video-uploader')) return 'Video Uploader'; 
+    
 
     return 'Configuration';
   };
