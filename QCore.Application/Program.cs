@@ -26,6 +26,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using QCore.QM.Common.QM.Options;
 using Microsoft.Extensions.Options;
 using QCore.Infrastructure.ExceptionHandlers;
+using static NodaTime.TimeZones.ZoneEqualityComparer;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -80,9 +81,9 @@ IdentityOptions identityOptions = new();
     //Temporarily set password requirements as weak for dev purposes, change for actual
     identityOptions.Password.RequiredLength = 6;
     identityOptions.User.RequireUniqueEmail = true;
-    identityOptions.Password.RequireNonAlphanumeric = false;
-    identityOptions.Password.RequireDigit = false;
-    identityOptions.Password.RequireUppercase = false;
+    identityOptions.Password.RequireNonAlphanumeric = true;
+    identityOptions.Password.RequireDigit = true;
+    identityOptions.Password.RequireUppercase = true;
 }
 builder.Services
     .AddIdentityApiEndpoints<User>(opt => opt = identityOptions)
