@@ -14,6 +14,7 @@ export const useUserContext = () => {
   return {
     userContext,
     username: userContext?.username || '',
+    guid: userContext?.guid || '', 
     isLoading,
     error,
   };

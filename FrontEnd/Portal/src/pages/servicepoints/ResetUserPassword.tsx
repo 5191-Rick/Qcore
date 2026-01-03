@@ -1,8 +1,53 @@
 import { useState } from 'react';
 import { useUserContext } from '../hooks/useUserContext';
 import UserMenu from './components/UserMenu';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaCheck, FaTimes } from 'react-icons/fa';
 import { changePasswordApi } from '../../api/CredentialApi';
+
+const PasswordRequirements = ({ password }: { password: string }) => {
+  const requirements = [
+    {
+      label: 'At least 6 characters',
+      met: password.length >= 6,
+      required: true
+    },
+    {
+      label: 'Contains a number (0-9)',
+      met: /\d/.test(password),
+      required: true
+    },
+    {
+      label: 'Contains an uppercase letter (A-Z)',
+      met: /[A-Z]/.test(password),
+      required: true
+    },
+  
+    {
+      label: 'Contains a special character (!@#$%^&*)',
+      met: /[^a-zA-Z0-9]/.test(password),
+      required: true
+    }
+  ];
+
+  return (
+    <div className="mt-3 space-y-2">
+      <p className="text-sm font-medium text-gray-700">Password Requirements:</p>
+      {requirements.map((req, index) => (
+        <div key={index} className="flex items-center gap-2">
+          {req.met ? (
+            <FaCheck className="text-green-500 text-sm flex-shrink-0" />
+          ) : (
+            <FaTimes className="text-gray-300 text-sm flex-shrink-0" />
+          )}
+          <span className={`text-sm ${req.met ? 'text-green-600' : 'text-gray-500'}`}>
+            {req.label}
+            {req.required && <span className="text-red-500 ml-1">*</span>}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const ResetUserPassword = () => {
   const [isSidebarOpen] = useState(true);
@@ -30,6 +75,13 @@ const ResetUserPassword = () => {
     }
   ];
 
+  const validatePassword = (password: string): string | null => {
+    if (password.length < 6) {
+      return 'Password must be at least 6 characters long';
+    }
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -40,13 +92,14 @@ const ResetUserPassword = () => {
       return;
     }
 
-    if (newPassword !== confirmPassword) {
-      setError('New password and confirm password do not match');
+    const passwordError = validatePassword(newPassword);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters long');
+    if (newPassword !== confirmPassword) {
+      setError('New password and confirm password do not match');
       return;
     }
 
@@ -97,7 +150,6 @@ const ResetUserPassword = () => {
         </nav>
       </div>
 
-    
       <div className="flex-1 flex flex-col">
         <header className="bg-white border-b border-gray-200 px-3 py-2">
           <div className="flex flex-col gap-2">
@@ -199,8 +251,26 @@ const ResetUserPassword = () => {
                       {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                     </button>
                   </div>
+       
+                  {confirmPassword && (
+                    <div className="mt-2 flex items-center gap-2">
+                      {newPassword === confirmPassword ? (
+                        <>
+                          <FaCheck className="text-green-500 text-sm" />
+                          <span className="text-sm text-green-600">Passwords match</span>
+                        </>
+                      ) : (
+                        <>
+                          <FaTimes className="text-red-500 text-sm" />
+                          <span className="text-sm text-red-600">Passwords do not match</span>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
 
+                <PasswordRequirements password={newPassword} />
+                
                 <button
                   type="submit"
                   disabled={isLoading}
@@ -222,4 +292,4 @@ const ResetUserPassword = () => {
   );
 };
 
-export default ResetUserPassword;
+export default ResetUserPassword;   

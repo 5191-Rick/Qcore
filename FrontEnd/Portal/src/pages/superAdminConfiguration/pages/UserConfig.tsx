@@ -10,6 +10,8 @@ import { usePagination } from '../hooks/usePagination';
 import { UserDto } from '../../../types/Configuration';
 import EditModal, { FormField } from '../components/EditModal';
 import { fetchIsSuperAdminApi } from '../../../api/userContextApi';
+import { useUserContext } from '../../hooks/useUserContext';
+import { FaCheck,FaEye,FaEyeSlash,FaTimes } from 'react-icons/fa';
 
 const USER_USERNAME_LENGTH: number = 256;
 const USER_DISPLAY_NAME_LENGTH: number = 256;
@@ -20,12 +22,59 @@ interface OutletContext {
   setIsAddModalOpen: (open: boolean) => void;
 }
 
+const PasswordRequirements = ({ password }: { password: string }) => {
+  const requirements = [
+    {
+      label: 'At least 6 characters',
+      met: password.length >= 6,
+      required: true
+    },
+    {
+      label: 'Contains a number (0-9)',
+      met: /\d/.test(password),
+      required: true
+    },
+    {
+      label: 'Contains an uppercase letter (A-Z)',
+      met: /[A-Z]/.test(password),
+      required: true
+    },
+  
+    {
+      label: 'Contains a special character (!@#$%^&*)',
+      met: /[^a-zA-Z0-9]/.test(password),
+      required: true
+    }
+  ];
+
+  return (
+    <div className="mt-3 space-y-2">
+      <p className="text-sm font-medium text-gray-700">Password Requirements:</p>
+      {requirements.map((req, index) => (
+        <div key={index} className="flex items-center gap-2">
+          {req.met ? (
+            <FaCheck className="text-green-500 text-sm flex-shrink-0" />
+          ) : (
+            <FaTimes className="text-gray-300 text-sm flex-shrink-0" />
+          )}
+          <span className={`text-sm ${req.met ? 'text-green-600' : 'text-gray-500'}`}>
+            {req.label}
+            {req.required && <span className="text-red-500 ml-1">*</span>}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+
 // Password field component that manages its own show/hide state
 const PasswordFieldWithToggle = ({ value, onChange, disabled }: { value: string, onChange: (val: string) => void, disabled: boolean }) => {
   const [showPassword, setShowPassword] = useState(false);
   
   return (
     <div className="space-y-2">
+      <div className="relative">
       <input
         type={showPassword ? 'text' : 'password'}
         value={value || ''}
@@ -35,21 +84,17 @@ const PasswordFieldWithToggle = ({ value, onChange, disabled }: { value: string,
         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         required
       />
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="show-password"
-          checked={showPassword}
-          onChange={(e) => setShowPassword(e.target.checked)}
-          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-        />
-        <label
-          htmlFor="show-password"
-          className="text-sm text-gray-700 cursor-pointer select-none"
+      <button
+          type="button"
+          onClick={() => setShowPassword(!showPassword)}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+          disabled={disabled}
         >
-          Show password
-        </label>
+          {showPassword ? <FaEyeSlash /> : <FaEye />}
+        </button>
       </div>
+        <PasswordRequirements password={value || ''} />
+          
     </div>
   );
 };
@@ -141,7 +186,7 @@ const ChangePasswordModal = ({
                 id="show-password-change"
                 checked={showPassword}
                 onChange={(e) => setShowPassword(e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                className="w-4 h-4 text-blue-600 border-gray-300 rounded  cursor-pointer"
                 disabled={isSubmitting}
               />
               <label
@@ -151,6 +196,7 @@ const ChangePasswordModal = ({
                 Show passwords
               </label>
             </div>
+            <PasswordRequirements password={newPassword} />
           </div>
 
           <div className="flex justify-end gap-3 mt-6">
@@ -165,7 +211,7 @@ const ChangePasswordModal = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#FF0008] rounded-md hover:bg-[#f19c9e] disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? 'Changing...' : 'Change Password'}
             </button>
@@ -183,6 +229,7 @@ const UserTable = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserDto | null>(null);
+  const { guid: currentUserGuid } = useUserContext();
 
   const { data: users, isLoading, error } = useQuery({
     queryKey: ['users'],
@@ -612,32 +659,38 @@ return (
                 </td>
           
                 {isCurrentUserSuperAdmin && (
-                  <td className="px-6 py-4">
-                    <div className="p-0.5 flex items-center justify-center gap-x-0.5">
-                      <button
-                        onClick={() => handleChangePasswordClick(user)}
-                        className="btn-icon btn-icon-edit cursor-pointer"
-                        title="Change Password"
-                      >
-                        <RotateCcwKey size={23} />
-                      </button>
-                      <button
-                        onClick={() => handleEditClick(user)}
-                        className="btn-icon btn-icon-edit cursor-pointer"
-                        title="Edit"
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteClick(user)}
-                        className="btn-icon btn-icon-edit cursor-pointer"
-                        title="Delete"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
-                )}
+                        <td className="px-6 py-4">
+                          <div className="p-0.5 flex items-center justify-center gap-x-0.5">
+                            {user.guid !== currentUserGuid && (
+                              <button
+                                onClick={() => handleChangePasswordClick(user)}
+                                className="btn-icon btn-icon-edit cursor-pointer"
+                                title="Change Password"
+                              >
+                                <RotateCcwKey size={23} />
+                              </button>
+                            )}
+                     
+                            <button
+                              onClick={() => handleEditClick(user)}
+                              className="btn-icon btn-icon-edit cursor-pointer"
+                              title="Edit"
+                            >
+                              <Pencil size={18} />
+                            </button>
+               
+                            {user.guid !== currentUserGuid && (
+                              <button
+                                onClick={() => handleDeleteClick(user)}
+                                className="btn-icon btn-icon-edit cursor-pointer"
+                                title="Delete"
+                              >
+                                <Trash2 size={18} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      )}
               </tr>
             ))}
           </tbody>

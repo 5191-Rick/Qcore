@@ -17,7 +17,6 @@ interface OutletContext {
 
 const KIOSK_NAME_LENGTH: number = 256;
 const KIOSK_CODE_LENGTH: number = 64;
-const KIOSK_IP_ADDRESS_LENGTH: number = 45;
 
 const KioskTable = () => {
   const queryClient = useQueryClient();
@@ -64,7 +63,6 @@ const KioskTable = () => {
     
     // Convert boolean string values to actual booleans
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
-    const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' || formData.shouldVerifyViaIpAddress === true;
     
     
     await editKioskApi({
@@ -73,8 +71,6 @@ const KioskTable = () => {
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
       code: formData.code,
       isEKiosk: isEKiosk,
-      ipAddress: formData.ipAddress || '',
-      shouldVerifyViaIpAddress: shouldVerifyViaIpAddress
     });
     
     queryClient.invalidateQueries({ queryKey: ['kiosks'] });
@@ -122,29 +118,10 @@ const KioskTable = () => {
         placeholder: 'Enter kiosk code'
       },
       {
-        name: 'ipAddress',
-        label: 'IP Address',
-        type: 'text',
-        maxLength: KIOSK_IP_ADDRESS_LENGTH,
-        value: selectedKiosk.ipAddress,
-        placeholder: 'Enter IP address'
-      },
-      {
         name: 'isEKiosk',
         label: 'Is E-Kiosk',
         type: 'select',
         value: selectedKiosk.isEKiosk,
-        required: true,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify Via IP Address',
-        type: 'select',
-        value: selectedKiosk.shouldVerifyViaIpAddress,
         required: true,
         options: [
           { label: 'Yes', value: true },
@@ -225,14 +202,7 @@ const KioskTable = () => {
         placeholder: 'Enter kiosk code',
         defaultValue: ''
       },
-      {
-        name: 'ipAddress',
-        label: 'IP Address',
-        type: 'text',
-        maxLength: KIOSK_IP_ADDRESS_LENGTH,
-        placeholder: 'Enter IP address',
-        defaultValue: ''
-      },
+      
       {
         name: 'isEKiosk',
         label: 'Is E-Kiosk',
@@ -244,17 +214,7 @@ const KioskTable = () => {
           { label: 'No', value: false }
         ]
       },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify Via IP Address',
-        type: 'select',
-        required: true,
-        defaultValue: false,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
+     
       {
         name: 'mappedServicesGuidList',
         label: 'Mapped Services',
@@ -342,9 +302,6 @@ const KioskTable = () => {
                 Code
               </th>
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                IP Address
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 E-Kiosk
               </th>
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
@@ -368,9 +325,6 @@ const KioskTable = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {kiosk.code}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {kiosk.ipAddress || '-'}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${

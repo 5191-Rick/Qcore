@@ -77,8 +77,7 @@ const AddModal: React.FC<AddModalProps> = ({
       await onConfirm(formData);
       onClose();
     } catch (err) {
-      console.error('Create failed', err);
-      alert('Create failed. Please try again.');
+      console.error('Create failed', err);  
     } finally {
       setIsSubmitting(false);
     }

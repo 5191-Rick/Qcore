@@ -60,8 +60,6 @@ export interface EditKioskRequest {
   mappedServicesGuidList: string[];  
   code: string;
   isEKiosk: boolean;
-  ipAddress: string;
-  shouldVerifyViaIpAddress: boolean;
 }
 
 
