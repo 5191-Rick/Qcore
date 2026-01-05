@@ -53,6 +53,7 @@ namespace QCore.Infrastructure.Filters
             if (!hasHeader)
             {
                 context.HttpContext.Items.Add(ResultClaim, false);
+                await next();
                 return;
             }
 
@@ -67,6 +68,7 @@ namespace QCore.Infrastructure.Filters
                 if (TicketGuidObj == null)
                 {
                     context.HttpContext.Items.Add(ResultClaim, false);
+                    await next();
                     return;
                 }
 
@@ -79,12 +81,14 @@ namespace QCore.Infrastructure.Filters
                     queue.StatusId == (int)QueueStatusEnum.Missed || queue.StatusId == (int)QueueStatusEnum.Ended)
                 {
                     context.HttpContext.Items.Add(ResultClaim, false);
+                    await next();
                     return;
                 }
             }
             catch (Exception ex)
             {
                 context.HttpContext.Items.Add(ResultClaim, false);
+                await next();
                 return;
             }
 
