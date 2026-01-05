@@ -219,6 +219,7 @@ builder.Services.AddSwaggerGen(c =>
     c.OperationFilter<EKioskActionFilter>();
     c.OperationFilter<AndroidKioskCodeFilter>();
     c.OperationFilter<ETicketActionFilter>();
+    c.OperationFilter<ETicketHasActiveActionFilter>();
     c.OperationFilter<DisplayActionFilter>();
     c.OperationFilter<DisplayCodeFilter>();
 });

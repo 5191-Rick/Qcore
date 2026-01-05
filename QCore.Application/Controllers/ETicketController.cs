@@ -65,6 +65,22 @@ namespace QCore.Controllers
             return dto;
         }
 
+        [HttpGet("HasActiveETicket/")]
+        [ETicketHasActiveActionFilter]
+        [ETicketHasActiveActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<bool> HasActiveETicket()
+        {
+            bool? hasActiveTicket = HttpContext.Items["HasActiveTicket"] as bool?;
+
+            if(!hasActiveTicket.HasValue || !hasActiveTicket.Value)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         [HttpGet("GetETicketJwt")]
         [AllowAnonymous]
         public async Task<ActionResult<QCoreQueueDto>> GetETicketJwt(Guid queueGuid)
