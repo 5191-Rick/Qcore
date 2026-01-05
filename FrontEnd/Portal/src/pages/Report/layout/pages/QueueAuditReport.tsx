@@ -107,7 +107,7 @@ const QueueAuditReport: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={loadingReport}
-              className="px-8 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="px-8 py-2 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               {loadingReport ? "Loading..." : "View Report"}
             </button>
@@ -135,7 +135,7 @@ const QueueAuditReport: React.FC = () => {
 
         <div className="overflow-auto flex-1">
           <table className="w-full">
-            <thead className="sticky top-0 bg-red-600">
+            <thead className="sticky top-0 bg-[#FF0008]">
               <tr className="border-b border-gray-200">
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
                   Queue Number
@@ -216,7 +216,7 @@ const QueueAuditReport: React.FC = () => {
                           {journey.action}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                          {new Date(journey.timestamp).toLocaleTimeString()}
+                          {new Date(journey.timestamp).toLocaleString()}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                           {journey.status}

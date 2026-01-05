@@ -1,4 +1,4 @@
-import {axiosInstanceAuth} from './axiosInstance';
+import {axiosInstanceAuth, axiosInstanceUser} from './axiosInstance';
 
 
 export async function loginApi(username: string, password: string): Promise<void> {
@@ -17,6 +17,16 @@ export async function logoutApi(): Promise<void> {
     '/logout',
     {},
    
+  );
+}
+
+export async function changePasswordApi( oldPassword: string, newPassword: string): Promise<void> {
+  await axiosInstanceUser.put(
+    '/ChangePassword',
+    {
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    }, 
   );
 }
 

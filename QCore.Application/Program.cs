@@ -23,6 +23,11 @@ using Microsoft.OpenApi;
 using EMS.API.Hubs.IHubs;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using QCore.QM.Common.QM.Options;
+using Microsoft.Extensions.Options;
+using QCore.Infrastructure.ExceptionHandlers;
+using static NodaTime.TimeZones.ZoneEqualityComparer;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +42,12 @@ builder.Services.AddAuthorization(
     }
 );
 builder.Services.AddControllers();
+
+builder.Services.AddOptions<MediaOptions>()
+    .BindConfiguration("Media")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
 
 // Logger Registration
 builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
@@ -70,9 +81,9 @@ IdentityOptions identityOptions = new();
     //Temporarily set password requirements as weak for dev purposes, change for actual
     identityOptions.Password.RequiredLength = 6;
     identityOptions.User.RequireUniqueEmail = true;
-    identityOptions.Password.RequireNonAlphanumeric = false;
-    identityOptions.Password.RequireDigit = false;
-    identityOptions.Password.RequireUppercase = false;
+    identityOptions.Password.RequireNonAlphanumeric = true;
+    identityOptions.Password.RequireDigit = true;
+    identityOptions.Password.RequireUppercase = true;
 }
 builder.Services
     .AddIdentityApiEndpoints<User>(opt => opt = identityOptions)
@@ -85,16 +96,20 @@ builder.Services
 builder.Services.AddEndpointsApiExplorer();
 
 
+//Add support for Problem Details
+builder.Services.AddProblemDetails(); 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-//builder.Services.ConfigureApplicationCookie(options =>
-//{
+builder.Services.ConfigureApplicationCookie(options =>
+{
 //    options.Cookie.Name = "QCoreAuthCookie";
 //    options.Cookie.HttpOnly = true;
 //    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; 
 //    options.Cookie.SameSite = SameSiteMode.None; // allow diff port to get cookie
 //    options.LoginPath = "/account/login";
 //    options.SlidingExpiration = true;
-//});
+      options.ExpireTimeSpan = TimeSpan.FromHours(12);
+});
 
 
 
@@ -105,9 +120,9 @@ builder.Services.Configure<MailKitEmailSenderOptions>(options =>
 {
     options.Host_Address = "cloudmail105.zonecybersite.com";
     options.Host_Port = 465;
-    options.Host_Username = "richardliew@Evantek.com";
-    options.Host_Password = "password";
-    options.Sender_EMail = "no-reply@evantek.com";
+    options.Host_Username = "";
+    options.Host_Password = "";
+    options.Sender_EMail = "";
     options.Sender_Name = "My Sender Name";
 });
 */
@@ -169,6 +184,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -198,6 +214,7 @@ builder.Services.AddSwaggerGen(c =>
           }
         });
 
+
     c.OperationFilter<EKioskCodeFilter>();
     c.OperationFilter<EKioskActionFilter>();
     c.OperationFilter<AndroidKioskCodeFilter>();
@@ -210,6 +227,15 @@ builder.Services.AddSwaggerGen(c =>
 
 
 var app = builder.Build();
+
+var mediaOptions = app.Services.GetRequiredService<IOptions<MediaOptions>>().Value;
+
+if (!Directory.Exists(mediaOptions.PhysicalPath))
+{
+    Directory.CreateDirectory(mediaOptions.PhysicalPath);
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Created media directory: {Path}", mediaOptions.PhysicalPath);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -224,19 +250,20 @@ app.UseCors("AllowFrontend");
 
 app.UseRateLimiter();
 
-
-var mediaPath = builder.Configuration["FrontendMediaPath"] ?? @"C:\inetpub\backend\media\display-videos";
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(mediaPath),
-    RequestPath = "/media/display-videos",
+    FileProvider = new PhysicalFileProvider(mediaOptions.PhysicalPath),
+    RequestPath = mediaOptions.RequestPath,
     OnPrepareResponse = ctx =>
     {
         ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
     }
 });
+
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseExceptionHandler();
 
 app.MapControllers();
 

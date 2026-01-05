@@ -1,7 +1,6 @@
-
 import DisplayTv from "../../pages/Display/DisplayTv";
 
-import VideoUploader from "../../pages/Display/AdminUploadVideo/UploadVideo";
+
 
 import DisplaySignin from "../../pages/Display/DisplayHome";
 
@@ -19,12 +18,7 @@ export const queues = [
   },
  
   
-     
-    {
-        path:"/UploadVideo",
-        element:<VideoUploader/>,
-    },
-
+    
  
      {
         path:"/DisplayHome",

@@ -1,9 +1,8 @@
-import ServicePointModule from "../../pages/servicepoints/UserModuleList";
+import UserModuleListPage from "../../pages/servicepoints/UserModuleList";
 
 import ServicePoint2 from "../../pages/servicepoints/ServicepointV2";
 import StoreQueue from "../../pages/servicepoints/services/StoreQueue";
 import MissQueue from "../../pages/servicepoints/services/MissQueue";
-import VideoUploader from "../../pages/Display/AdminUploadVideo/UploadVideo";
 import EndedQueue from "../../pages/servicepoints/services/EndedQueue";
 import Configuration from "../../pages/superAdminConfiguration/layout/BaseLayout";
 import ServicePointTable from "../../pages/superAdminConfiguration/pages/ServicePointConfig";
@@ -20,10 +19,11 @@ import QueuesByUserReport from "../../pages/Report/layout/pages/QueuesByUserRepo
 import QueuesByDateReport from "../../pages/Report/layout/pages/QueuesByDateReport";
 import QueueAuditReport from "../../pages/Report/layout/pages/QueueAuditReport";
 import ServicePointLayout from "../../layouts/ServicePointLayout";
-import GreeterTakeQ from "../../Greeter/GreeterTakeQ";
-
-
-
+import GreeterTakeQ from "../../pages/Greeter/pages/GreeterTakeQ";
+import GreeterConfiguration from "../../pages/Greeter/layout/BaseLayout";
+import QueueTable from "../../pages/Greeter/pages/QueueTable";
+import DisplayLayout from "../../layouts/DisplayLayout";
+import ResetUserPassword from "../../pages/servicepoints/ResetUserPassword";
 
 export const queues = [
     {
@@ -32,7 +32,7 @@ export const queues = [
         children: [
             {
                 index: true,
-                element: <Navigate to="service-point" replace />
+                element: <Navigate to="display" replace />
             },
             
             {
@@ -44,7 +44,7 @@ export const queues = [
                 element: <KioskTable/>
             },
             {
-                path: "service-category",
+                path: "service",
                 element: <ServiceTable/>
             },
             {
@@ -54,73 +54,39 @@ export const queues = [
             {
                 path: "user",
                 element: <UserTable/>
-            }
+            },
+            
         ]
     },
-
-
-
-
-
     {
-        path:"/ServicePointModule",
-        element:<ServicePointModule/>,
+        path:"/select-module",
+        element:<UserModuleListPage/>,
     },
-
-   
-
     
-
-     
-
-     
-    
-
-   
-   
-
     {
-    path: "/servicepoint",
-    element: <ServicePointLayout />,
-    children: [
-      { index: true, element: <ServicePoint2 /> },
-      { path: "stored", element: <StoreQueue /> },
-      { path: "missed", element: <MissQueue /> },
-      { path: "ended", element: <EndedQueue /> },
-      { path: "SearchQueue", element: <SearchQueue /> },
-    ]
-  },
-
-     {
-        path:"/servicepoint/SearchQueue",
-        element:<SearchQueue/>,
+        path: "/servicepoint",
+        element: <ServicePointLayout />,
+        children: [
+            { index: true, element: <ServicePoint2 /> },
+            { path: "stored", element: <StoreQueue /> },
+            { path: "missed", element: <MissQueue /> },
+            { path: "ended", element: <EndedQueue /> },
+            { path: "SearchQueue", element: <SearchQueue /> },
+        ]
     },
-
-    {
-        path:"/UploadVideo",
-        element:<VideoUploader/>,
-    },
-
  
-
-
-   
-
-    {
-        path:"/Greeter",
-        element:<GreeterTakeQ/>,
-    },
-
-
     {
         path:"/report",
         element:<ReportLayout/>,
         children: [
             {
                 index: true,
-                element: <Navigate to="queuesbyservice" replace />
+                element: <Navigate to="queueaudits" replace />
             },
-
+            {
+                path: "queueaudits",
+                element: <QueueAuditReport/>
+            },
             {
                 path: "queuesbyservice",
                 element: <QueuesByServiceReport/>
@@ -136,11 +102,39 @@ export const queues = [
             {
                 path: "queuesbydate",
                 element: <QueuesByDateReport/>
-            },
-            {
-                path: "queueaudits",
-                element: <QueueAuditReport/>
             }
         ]
     },
+
+    {
+     path: "reset-password",
+     element: <ResetUserPassword/>   
+    },
+
+    {
+    path: "/greeter",
+    element: <DisplayLayout/>,
+    children: [
+        {
+            index: true,
+            element: <Navigate to="take-queue" replace />
+        },
+        {
+            path: "/greeter",
+            element: <GreeterConfiguration/>,
+            children: [
+                {
+                    path: "take-queue",
+                    element: <GreeterTakeQ/>
+                }, 
+                {
+                    path: "queue-list",
+                    element: <QueueTable/>
+                }
+            ]
+        }
+    ]
+}
+
+
 ];

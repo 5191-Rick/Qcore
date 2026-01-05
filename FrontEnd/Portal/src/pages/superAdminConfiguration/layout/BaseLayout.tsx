@@ -19,7 +19,7 @@ const Configuration = () => {
       submenu: [
         { label: 'Display', path: 'display' },
         { label: 'Kiosk', path: 'kiosk' },
-        { label: 'Service Category', path: 'service-category' },
+        { label: 'Service', path: 'service' },
         { label: 'Service Point', path: 'service-point' },
         { label: 'User', path: 'user' },
       ]
@@ -31,14 +31,21 @@ const Configuration = () => {
     if (path.includes('service-point')) return 'Service Point Configuration';
     if (path.includes('display')) return 'Display Configuration';
     if (path.includes('kiosk')) return 'Kiosk Configuration';
-    if (path.includes('service-category')) return 'Service Category Configuration';
+    if (path.includes('service')) return 'Service Configuration';
     if (path.includes('user')) return 'User Configuration';
+    
+
     return 'Configuration';
   };
 
   const isActiveRoute = (path: string) => {
     return location.pathname.endsWith(path);
   };
+
+  const shouldShowAddButton = () => {
+  const path = location.pathname;
+  return !path.includes('video-uploader');
+};
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -68,7 +75,7 @@ const Configuration = () => {
                 onClick={() => navigate(subItem.path)}
                 className={`w-full flex items-center px-3 py-2 text-left rounded-md transition-colors cursor-pointer text-sm ${
                   isActive
-                    ? 'bg-red-600 text-white'
+                    ? 'bg-[#FF0008]  text-white'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
@@ -101,12 +108,14 @@ const Configuration = () => {
                   {getPageTitle()}
                 </h1>
 
+                {shouldShowAddButton() &&
                 <button
                   onClick={() => setIsAddModalOpen(true)}
-                  className="w-9 h-9 rounded-full bg-red-600 text-white hover:bg-red-700 flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#FF0008] text-white hover:bg-red-700 flex items-center justify-center cursor-pointer"
                 >
                   <Plus size={18} />
                 </button>
+                }
               </div>
 
             </div>

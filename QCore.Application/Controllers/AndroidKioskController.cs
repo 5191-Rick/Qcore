@@ -23,6 +23,7 @@ namespace QCore.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [AllowAnonymous]
+    [Produces("application/json")]
     public class AndroidKioskController : ControllerBase
     {
         private readonly IQCoreKioskMgr _kioskMgr;

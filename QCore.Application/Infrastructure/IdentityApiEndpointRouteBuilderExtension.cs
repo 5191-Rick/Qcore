@@ -101,6 +101,7 @@ namespace QCore.Infrastructure
             });
             */
 
+            /*
             routeGroup.MapPost("/login", async Task<Results<Ok<AccessTokenResponse>, EmptyHttpResult, ProblemHttpResult>>
                 ([FromBody] LoginRequestDto login, [FromQuery] bool? useSessionCookies, [FromServices] IServiceProvider sp) =>
             {
@@ -149,6 +150,7 @@ namespace QCore.Infrastructure
                 // The signInManager already produced the needed response in the form of a cookie or bearer token.
                 return TypedResults.Empty;
             });
+            */
 
             /*
             routeGroup.MapPost("/forgotPassword", async Task<Results<Ok, ValidationProblem>>

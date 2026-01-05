@@ -27,8 +27,8 @@ type QueueActionFormData = {
 
 const ServicePoint2: React.FC = () => {
   const queryClient = useQueryClient(); 
-  const { displayHub } = useDisplaySignalR();
-  const { kioskHub } = useKioskSignalR(); 
+  const { displayHub, isConnected: isDisplayConnected } = useDisplaySignalR();
+  const { kioskHub, isConnected: isKioskConnected } = useKioskSignalR();
   const {username} =useUserContext();
   const [selectedQueue, setSelectedQueue] = useState<QueueItem | null>(null);
   const [showTransferModal, setShowTransferModal] = useState(false);
@@ -36,8 +36,7 @@ const ServicePoint2: React.FC = () => {
   const [activeTab] = useState('Active');
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [remarks, setRemarks] = useState('');
- 
-
+  const [servicePointName] = useState<string>(localStorage.getItem('selectedServicePointName') || '');
 
   const queuesPerPage = QueuesPerPageSOT;
   const guid = localStorage.getItem('selectedModuleGuid');
@@ -59,9 +58,9 @@ const ServicePoint2: React.FC = () => {
     queryFn: () => fetchQueuesApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: storedQueues = [] } = useQuery<QueueItem[], Error>({
@@ -69,9 +68,9 @@ const ServicePoint2: React.FC = () => {
     queryFn: () => fetchStoredQueueListApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: missQueues = [] } = useQuery<QueueItem[], Error>({
@@ -79,9 +78,9 @@ const ServicePoint2: React.FC = () => {
     queryFn: () => fetchMissQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: endedQueues = [] } = useQuery<QueueItem[], Error>({
@@ -89,9 +88,9 @@ const ServicePoint2: React.FC = () => {
     queryFn: () => fetchEndedQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
 
@@ -201,11 +200,17 @@ const handleEditRemarks = () => {
     })();
   };
 
+    // Check if all critical connections/data are ready
+  
   // Computed values for button states
   const existingServingQueue = queues.find(q => q.statusId === 2);
   const waitingQueues = queues.filter(q => q.statusId === 1 && q.guid !== existingServingQueue?.guid);
+  const isQueriesLoading = isFetchingQueues;
   const isAnyActionInProgress = isSubmitting || queueActionMutation.isPending;
   const isRefreshing = isFetchingQueues;
+  const isSignalRReady = isDisplayConnected && isKioskConnected ; 
+  const isAppReady = isSignalRReady && isQueriesLoading;
+
 
 
   const isSelectedQueueServing = () => {
@@ -215,7 +220,9 @@ const handleEditRemarks = () => {
   // Button state helpers
   const getButtonState = (actionType: string, additionalCondition: boolean = true) => {
     const isCurrentAction = queueActionMutation.variables?.actionType === actionType;
-    const isLoading = isCurrentAction && queueActionMutation.isPending;
+    const isMutationLoading = isCurrentAction && queueActionMutation.isPending;
+    const isLoading = isMutationLoading || isQueriesLoading || !isSignalRReady;
+    
     
     // Special handling for callSelected action
     let isDisabled;
@@ -421,6 +428,21 @@ const handleEditRemarks = () => {
   }
 }, [selectedQueue]);
 
+const LoadingPage = () => (
+  <div className="fixed inset-0 bg-opacity-60 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div className="bg-white rounded-2xl p-8 flex flex-col items-center gap-6 shadow-2xl max-w-sm">
+      <div className="relative">
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-200"></div>
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-t-red-600 absolute top-0 left-0" ></div>
+      </div>
+      <div className="text-center">
+        <h3 className="text-xl font-bold text-gray-900 mb-2">Loading Queues</h3>
+        <p className="text-sm text-gray-600">Page is loading due to connection issue...</p>
+      </div>
+     </div>
+    </div>
+ 
+);
 
   return (
     <div className="w-full min-h-screen bg-gray-50 flex">
@@ -431,7 +453,7 @@ const handleEditRemarks = () => {
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold">Active Queues</h1>
+          <h1 className="text-3xl font-bold">Active Queues Service Point({servicePointName})</h1>
             <UserMenu username={username} />
           </div>
         </header>
@@ -473,7 +495,7 @@ const handleEditRemarks = () => {
                         <button
                           type="button"
                           disabled={isDisabled}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           onClick={() => executeQueueAction('callNext')}
                         >
                           {isLoading ? 'Calling...' : 'Next'}
@@ -490,7 +512,7 @@ const handleEditRemarks = () => {
                         <button
                           type="button"
                           disabled={isDisabled}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer "
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer "
                           onClick={() => executeQueueAction('callSelected', selectedQueue?.guid)}
                         >
                           {isLoading ? 'Calling...' : 'Call'}
@@ -508,7 +530,7 @@ const handleEditRemarks = () => {
                           type="button"
                           disabled={isDisabled}
                           onClick={() => executeQueueAction('endQueue')}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {isLoading ? 'Ending...' : 'End'}
                         </button>
@@ -525,7 +547,7 @@ const handleEditRemarks = () => {
                           type="button"
                           disabled={isDisabled}
                           onClick={() => executeQueueAction('storeQueue')}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {isLoading ? 'Storing...' : 'Store'}
                         </button>
@@ -542,7 +564,7 @@ const handleEditRemarks = () => {
                           type="button"
                           disabled={isDisabled}
                           onClick={() => executeQueueAction('missQueue')}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {isLoading ? 'Missing...' : 'Miss'}
                         </button>
@@ -558,7 +580,7 @@ const handleEditRemarks = () => {
                           type="button"
                           disabled={isDisabled}
                           onClick={() => setShowTransferModal(true)}
-                          className="bg-gray-800 text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                          className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-[#f77a7a]   transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           Transfer
                         </button>
@@ -588,11 +610,11 @@ const handleEditRemarks = () => {
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
                       <textarea 
-                        className="w-full border border-gray-300 rounded-md px-3 py-2 resize-none" 
-                        rows={3}
+                        className={`w-full border border-gray-300 rounded-md px-3 py-2 resize-y max-h-[200px] ${!selectedQueue ? 'bg-gray-100 ' : ''}`}
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
                         placeholder="Enter remarks here..."
+                        disabled={!selectedQueue}
                       />
                     </div>
 
@@ -600,7 +622,7 @@ const handleEditRemarks = () => {
                     <button
                       onClick={handleEditRemarks}
                       disabled={editRemarksMutation.isPending || !selectedQueue}
-                      className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-md transition-colors"
+                      className="w-full bg-[#FF0008] hover:bg-[#f77a7a] disabled:opacity-30  text-white font-medium py-2 px-4 rounded-md transition-colors cursor-pointer"
                     >
                       {editRemarksMutation.isPending ? 'Updating...' : 'Update Remarks'}
                     </button>
@@ -617,9 +639,12 @@ const handleEditRemarks = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
           <TransferQueue
             onClose={() => setShowTransferModal(false)}
+            currentServiceGuid={existingServingQueue?.service?.guid} 
           />
         </div>
       )}
+
+      {isAppReady  && <LoadingPage />}
     </div>
   );
 };

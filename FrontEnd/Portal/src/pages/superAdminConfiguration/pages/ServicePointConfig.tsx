@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicePointModulesApi, fetchServicesTypeApi } from '../../../api/queueApi';
-import { DeleteServicePointApi, EditServicePointApi, createServicePointApi } from '../../../api/configuration';
+import { fetchServiceListApi, fetchServicePointListApi, DeleteServicePointApi, EditServicePointApi, createServicePointApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -16,6 +15,8 @@ interface OutletContext {
   setIsAddModalOpen: (open: boolean) => void;
 }
 
+const SERVICEPOINT_NAME_LENGTH: number = 256;
+
 const ServicePointTable = () => {
   const queryClient = useQueryClient();
   const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
@@ -25,7 +26,7 @@ const ServicePointTable = () => {
 
   const { data: servicePoints, isLoading, error } = useQuery({
     queryKey: ['servicePoints'],
-    queryFn: fetchServicePointModulesApi,
+    queryFn: fetchServicePointListApi,
   });
 
    const {
@@ -38,7 +39,7 @@ const ServicePointTable = () => {
 
   const { data: availableServices } = useQuery({
     queryKey: ['servicesType'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
   const handleDeleteClick = (servicePoint: ServicePoint) => {
@@ -98,6 +99,7 @@ const ServicePointTable = () => {
         label: 'Service Point Name',
         type: 'text',
         value: selectedServicePoint.name,
+        maxLength: SERVICEPOINT_NAME_LENGTH,
         required: true,
         placeholder: 'Enter service point name'
       },
@@ -208,6 +210,7 @@ const ServicePointTable = () => {
         label: 'Service Point Name',
         type: 'text',
         required: true,
+        maxLength: SERVICEPOINT_NAME_LENGTH,
         placeholder: 'Enter service point name',
         defaultValue: ''
       },
@@ -336,7 +339,7 @@ const ServicePointTable = () => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-red-600 border-b border-gray-200">
+            <tr className="bg-[#FF0008] border-b border-gray-200">
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Service Point Name
               </th>

@@ -21,9 +21,9 @@ const SearchQueue: React.FC = () => {
     queryFn: () => fetchQueuesApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: missQueues = [] } = useQuery<QueueItem[], Error>({
@@ -31,9 +31,9 @@ const SearchQueue: React.FC = () => {
     queryFn: () => fetchMissQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: storedQueues = [] } = useQuery<QueueItem[], Error>({
@@ -41,9 +41,9 @@ const SearchQueue: React.FC = () => {
     queryFn: () => fetchStoredQueueListApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   const { data: endedQueues = [] } = useQuery<QueueItem[], Error>({
@@ -51,25 +51,22 @@ const SearchQueue: React.FC = () => {
     queryFn: () => fetchEndedQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
   });
 
   
-  const { data: searchResults, isLoading, error } = useQuery<SearchQueueRespond[], Error>({
+  const { data: searchResults = [], isLoading, error } = useQuery<SearchQueueRespond[], Error>({
     queryKey: ['searchQueue', searchTrigger],
     queryFn: () => SearchQueueApi(searchTrigger!),
     enabled: !!searchTrigger, 
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: true,
     
   });
-
-  // Get the first result (if any)
-  const searchResult = searchResults && searchResults.length > 0 ? searchResults[0] : null;
 
   const sidebarItems = useSidebarItems({ queues, missQueues, storedQueues, endedQueues });
 
@@ -122,7 +119,7 @@ const SearchQueue: React.FC = () => {
                 <button
                   onClick={handleSearch}
                   disabled={!queueNumber.trim() || isLoading}
-                  className="bg-red-600 text-white py-2 px-6 rounded-md hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer font-medium"
+                  className="bg-[#FF0008] text-white py-2 px-6 rounded-md hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
                 >
                   {isLoading ? 'Searching...' : 'Search'}
                 </button>
@@ -153,7 +150,7 @@ const SearchQueue: React.FC = () => {
                 )}
 
                 {/* Error State */}
-                {!isLoading && !error && searchTrigger && !searchResult &&  (
+                {!isLoading && !error && searchTrigger && searchResults.length === 0 &&  (
                   <div className="text-center py-8 text-red-600">
                     Queue not found. Please check the queue number and try again.
                   </div>
@@ -166,34 +163,37 @@ const SearchQueue: React.FC = () => {
                   </div>
                 )}
 
-                {/* Result Display */}
-                {searchResult && !isLoading && !error && (
-                  <div className="bg-gray-50 border border-gray-200 rounded-md p-4">
-                    <div className="grid grid-cols-[1fr_1.5fr_1fr_1fr_2fr] gap-1">
-                      <div className="font-medium text-gray-600">
-                        {searchResult.queueNumber}
-                      </div>  
-                      <div className="text-gray-600">
-                        {new Date(searchResult.createTime).toLocaleString([], {
-                          year: 'numeric',
-                          month: '2-digit',
-                          day: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true,
-                        })}
+                {/* Results Display*/}
+                {searchResults.length > 0 && !isLoading && !error && (
+                  <div className="space-y-2">
+                    {searchResults.map((result, index) => (
+                      <div key={index} className="bg-gray-50 border border-gray-200 rounded-md p-4">
+                        <div className="grid grid-cols-[1fr_1.5fr_1fr_1fr_2fr] gap-1">
+                          <div className="font-medium text-gray-600">
+                            {result.queueNumber}
+                          </div>  
+                          <div className="text-gray-600">
+                            {new Date(result.createTime).toLocaleString([], {
+                              year: 'numeric',
+                              month: '2-digit',
+                              day: '2-digit',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              hour12: true,
+                            })}
+                          </div>
+                          <div className="text-gray-600">
+                            {result.service?.name ?? '-'}
+                          </div>
+                          <div className="text-gray-600 text-lg">
+                            {result.statusName || '-'}
+                          </div>
+                          <div className="text-gray-600 text-lg">
+                            {result.remarks || '-'}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-gray-600">
-                        {searchResult.service?.name ?? '-'}
-                      </div>
-                       <div className="text-gray-600 text-lg">
-                        {searchResult.statusName || '-'}
-                      </div>
-                      <div className="text-gray-600 text-lg">
-                        {searchResult.remarks || '-'}
-                      </div>
-                     
-                    </div>
+                    ))}
                   </div>
                 )}
               </div>

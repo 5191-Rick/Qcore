@@ -1,5 +1,5 @@
 import { axiosInstanceKiosk } from './axiosInstance';
-import { KioskCreate,KioskResponse,KioskService,KioskGetQueuePosition } from '../types/Queue';
+import { KioskCreate,KioskService,KioskGetQueuePosition } from '../types/Queue';
 
 
 
@@ -21,11 +21,6 @@ export async function fetchQueuePosition(queueNumber: string): Promise<KioskGetQ
 
 export async function fetchKiosk(guid: string): Promise<KioskService | KioskService[]> {
   const response = await axiosInstanceKiosk.get<KioskService | KioskService[]>(`/GetServiceList/${guid}`);
-  return response.data;
-}
-
-export async function fetchKioskListApi(): Promise<KioskResponse[]> {
-  const response = await axiosInstanceKiosk.get<KioskResponse[]>('/GetList');
   return response.data;
 }
 

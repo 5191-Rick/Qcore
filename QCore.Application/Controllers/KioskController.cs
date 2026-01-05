@@ -4,6 +4,7 @@ using EMS.API.Hubs.IHubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -15,6 +16,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class KioskController : ControllerBase
     {
         private readonly IQCoreKioskMgr _kioskMgr;
@@ -67,6 +69,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetList")]
         [Authorize]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         public async Task<List<QCoreKioskDto>> GetList()
         {
             List<Kiosk> servicePoint = await _kioskMgr.GetListAsync();
@@ -76,6 +79,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreKioskDto> Create(QCoreKioskCreateDto data)
         {
@@ -91,6 +95,7 @@ namespace QCore.Controllers
 
         [HttpPut("Edit")]
         [Authorize]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         public async Task<QCoreKioskDto> Edit([FromBody] QCoreKioskEditDto data)
         {
 
@@ -109,6 +114,7 @@ namespace QCore.Controllers
 
         [HttpDelete("Delete/{guid}")]
         [Authorize]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         public async Task<bool> Delete(Guid guid)
         {
             await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to delete service point of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
@@ -128,7 +134,6 @@ namespace QCore.Controllers
 
         [HttpPost("CreateQueue")]
         [AllowAnonymous]
-        [Authorize]
         public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]KioskCreateQueueDto input)
         {
             var kiosk = await _kioskMgr.GetAsync(input.KioskGuid);

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicesTypeApi } from '../../../api/queueApi';
-import { DeleteServiceApi, EditServiceApi, createServiceApi } from '../../../api/configuration';
+import { fetchServiceListApi, DeleteServiceApi, EditServiceApi, createServiceApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -12,6 +11,9 @@ import Pagination from '../components/pagination';
 import { usePagination } from '../hooks/usePagination';
 
 
+const SERVICE_NAME_LENGTH: number = 256;
+const SERVICE_QUEUE_PREFIX_LENGTH: number = 4;
+const SERVICE_QUEUE_NUMBERS_LENGTH: number = 4;
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -28,7 +30,7 @@ const ServiceTable = () => {
  
   const { data: services, isLoading, error } = useQuery({
     queryKey: ['services'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
   const {
@@ -89,6 +91,7 @@ const ServiceTable = () => {
         label: 'Service Name',
         type: 'text',
         value: selectedService.name,
+        maxLength: SERVICE_NAME_LENGTH,
         required: true,
         placeholder: 'Enter service name'
       },
@@ -97,6 +100,7 @@ const ServiceTable = () => {
         label: 'Queue Prefix',
         type: 'text',
         value: selectedService.queuePrefix,
+        maxLength: SERVICE_QUEUE_PREFIX_LENGTH,
         required: true,
         placeholder: 'e.g., A, B, C'
       },
@@ -105,6 +109,7 @@ const ServiceTable = () => {
         label: 'Queue Start Range',
         type: 'text',
         value: selectedService.queueStartRange,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         required: true,
         placeholder: 'e.g., 1'
       },
@@ -113,6 +118,7 @@ const ServiceTable = () => {
         label: 'Queue End Range',
         type: 'text',
         value: selectedService.queueEndRange,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         required: true,
         placeholder: 'e.g., 999'
       }
@@ -126,6 +132,7 @@ const ServiceTable = () => {
         label: 'Service Name',
         type: 'text',
         required: true,
+        maxLength: SERVICE_NAME_LENGTH,
         placeholder: 'Enter service name',
         defaultValue: ''
       },
@@ -134,6 +141,7 @@ const ServiceTable = () => {
         label: 'Queue Prefix',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_PREFIX_LENGTH,
         placeholder: 'e.g., A, B, C',
         defaultValue: ''
       },
@@ -142,6 +150,7 @@ const ServiceTable = () => {
         label: 'Queue Start Range',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         placeholder: 'e.g., 1',
         defaultValue: ''
       },
@@ -150,6 +159,7 @@ const ServiceTable = () => {
         label: 'Queue End Range',
         type: 'text',
         required: true,
+        maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         placeholder: 'e.g., 999',
         defaultValue: ''
       }
@@ -181,7 +191,7 @@ const ServiceTable = () => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-red-600 border-b border-gray-200">
+            <tr className="bg-[#FF0008] border-b border-gray-200">
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Service Name
               </th>

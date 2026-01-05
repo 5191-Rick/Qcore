@@ -37,7 +37,7 @@ const ActionSidebar: React.FC<ActionSidebarProps> = ({ activeTab, sidebarItems }
               onClick={() => navigate(item.path)}
               className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-md transition-colors cursor-pointer ${
                 item.id === activeTab
-                  ? 'bg-red-600 text-white'
+                  ? 'bg-[#FF0008] text-white'
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >

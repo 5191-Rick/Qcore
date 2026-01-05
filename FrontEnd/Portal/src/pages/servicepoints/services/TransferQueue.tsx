@@ -7,9 +7,11 @@ import { toast } from 'react-toastify';
 
 interface TransferQueueProps {
   onClose: () => void;
+  currentServiceGuid?: string; 
+  
 }
 
-const TransferQueue: React.FC<TransferQueueProps> = ({onClose }) => {
+const TransferQueue: React.FC<TransferQueueProps> = ({onClose, currentServiceGuid }) => {
   const [services, setServices] = useState<TypeofServices[]>([]);
   const [selectedServiceGuid, setSelectedServiceGuid] = useState('');
   const [loading, setLoading] = useState(false);
@@ -22,6 +24,8 @@ const TransferQueue: React.FC<TransferQueueProps> = ({onClose }) => {
       .then(setServices)
       .catch(() => setError('Failed to fetch services'));
   }, []);
+
+    const availableServices = services.filter((service) => service.guid !== currentServiceGuid);
 
   const handleTransfer = async () => {
     if (!selectedServiceGuid || !servicePointGuid) {
@@ -52,14 +56,24 @@ try {
 
       {error && <div className="text-red-500 mb-2 text-sm">{error}</div>}
 
+      {currentServiceGuid && (
+        <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded text-sm">
+          <span className="text-gray-700">Current Service: </span>
+          <span className="font-semibold text-blue-900">
+            {services.find(s => s.guid === currentServiceGuid)?.name || 'Loading...'}
+          </span>
+        </div>
+      )}
+      
       <select
         value={selectedServiceGuid}
         onChange={(e) => setSelectedServiceGuid(e.target.value)}
-        className="w-full border rounded px-2 py-1 mb-4"
+        className="w-full border rounded px-2 py-1 mb-4 cursor-pointer"
       >
-        <option value="">--Select Service to Transfer--</option>
-        {services.map((service) => (
-          <option key={service.guid} value={service.guid}>
+        <option value="">-- Select Service to Transfer to --</option>
+        
+        {availableServices.map((service) => (
+          <option key={service.guid} value={service.guid} className="cursor-pointer">
             {service.name}
           </option>
         ))}
@@ -68,14 +82,14 @@ try {
       <div className="flex justify-end space-x-2">
         <button
           onClick={onClose}
-          className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded"
+          className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded cursor-pointer"
         >
           Cancel
         </button>
         <button
           onClick={handleTransfer}
           disabled={loading || !selectedServiceGuid}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded disabled:opacity-50"
+          className="bg-[#FF0008] hover:bg-[#f77a7a] text-white px-4 py-2 rounded disabled:opacity-30 cursor-pointer"
         >
           {loading ? 'Transferring...' : 'Transfer'}
         </button>

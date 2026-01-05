@@ -9,6 +9,7 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Module>> GetListAsync();
         public Task<Module> GetAsync(ModuleEnum e);
 
+        public Task<List<Module>> GetAccessibleModulesAsync();
         public Task<List<Module>> GetUserAccessibleModulesAsync(User user);
     }
 }

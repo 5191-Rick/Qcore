@@ -14,6 +14,15 @@ export interface GreeterQueueResponse {
   statusName: string;
   servicePointGuid: string;
   servicePointName: string;
-  service: Service;
+  service:{
+    guid: string;
+    name: string;
+  }
   currentPosition: number;
+  
+}
+
+export interface EditRemarksRequest {
+  queueGuid: string;
+  remarks: string;
 }

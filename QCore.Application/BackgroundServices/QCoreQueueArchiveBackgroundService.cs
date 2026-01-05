@@ -15,6 +15,9 @@ using NodaTime;
 using NodaTime.Text;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
+using EMS.API.Hubs;
+using EMS.API.Hubs.IHubs;
+using Microsoft.AspNetCore.SignalR;
 
 namespace QCore.BackgroundServices
 {
@@ -22,6 +25,7 @@ namespace QCore.BackgroundServices
     {
         private readonly ILogger<QCoreQueueArchiveBackgroundService> _logger;
         private readonly IServiceScopeFactory _serviceScopedFactory;
+        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
 
         private bool _recheckVariables;
         private Instant _nextRecheckTime;
@@ -31,11 +35,13 @@ namespace QCore.BackgroundServices
         //private bool _recheckSystemVariablesTime = true;
 
         public QCoreQueueArchiveBackgroundService(
+            IHubContext<DisplayHub, IDisplayHub> displayHub,
             ILogger<QCoreQueueArchiveBackgroundService> logger, 
             IServiceScopeFactory serviceScopeFactory)
         {
             _logger = logger;
             _serviceScopedFactory = serviceScopeFactory;
+            _displayHub = displayHub;
         }
 
         private async Task RetrieveArchivingTimeAsync(IQCoreServerConfigMgr serverConfigMgr, INodaClock clock)
@@ -111,6 +117,7 @@ namespace QCore.BackgroundServices
                         try
                         {
                             await queueMgr.ArchiveQueuesAsync();
+                            await _displayHub.Clients.All.QueuesArchived();
                         }
                         catch (Exception ex) {
                             _logger.LogError(ex.Message);

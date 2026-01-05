@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using QCore;
+using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
@@ -14,6 +15,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class ServiceController : ControllerBase
     {
         private readonly IQCoreServiceMgr _serviceMgr;
@@ -43,16 +45,18 @@ namespace QCore.Controllers
 
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<QCoreServiceDto>> GetList()
         {
-            List<Service> servicePoint = await _serviceMgr.GetListAsync();
-            var dtoList = _mapper.Map<List<QCoreServiceDto>>(servicePoint);
+            List<Service> services = await _serviceMgr.GetListAsync();
+            var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
 
             return dtoList;
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServiceDto> Create(QCoreServiceCreateDto data)
         {
@@ -67,6 +71,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreServiceDto> Edit([FromBody] QCoreServiceEditDto data)
         {
@@ -84,6 +89,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {

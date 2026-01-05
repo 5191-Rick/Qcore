@@ -5,11 +5,12 @@ export interface FormField {
   label: string;
   type: 'text' | 'number' | 'email' | 'select' | 'textarea' | 'multi-select';
   value: any;
+  maxLength?: number;
   placeholder?: string;
   required?: boolean;
   options?: { label: string; value: any }[]; // For select fields
   disabled?: boolean;
-  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean) => React.ReactNode; 
+  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean, formData: Record<string, any>) => React.ReactNode; 
 }
 
 interface EditModalProps {
@@ -89,7 +90,8 @@ const EditModal: React.FC<EditModalProps> = ({
       return field.renderCustom(
         formData[field.name],
         (value) => handleChange(field.name, value),
-        field.disabled || isSaving
+        field.disabled || isSaving,
+        formData
       );
     }
 
@@ -123,6 +125,7 @@ const EditModal: React.FC<EditModalProps> = ({
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
             rows={4}
+            maxLength={field.maxLength}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none ${
               hasError
                 ? 'border-red-500 focus:ring-red-500'
@@ -142,6 +145,7 @@ const EditModal: React.FC<EditModalProps> = ({
                 field.type === 'number' ? Number(e.target.value) : e.target.value
               )
             }
+            maxLength={field.maxLength}
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
@@ -160,7 +164,7 @@ const EditModal: React.FC<EditModalProps> = ({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-red-600 flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="bg-[#FF0008] flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-white">{title}</h2>
           <button
             onClick={onClose}
@@ -201,7 +205,7 @@ const EditModal: React.FC<EditModalProps> = ({
           <button
             onClick={handleSubmit}
             disabled={isSaving}
-            className="px-4 py-2 text-white bg-red-600 rounded hover:bg-red-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-4 py-2 text-white bg-[#FF0008] rounded hover:bg-red-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {isSaving ? 'Saving...' : 'Save Changes'}
           </button>

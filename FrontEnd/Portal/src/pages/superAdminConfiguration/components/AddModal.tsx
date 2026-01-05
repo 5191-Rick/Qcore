@@ -7,9 +7,10 @@ export interface FormField {
   placeholder?: string;
   required?: boolean;
   defaultValue?: any;
+  maxLength?: number;
   options?: { label: string; value: any }[];
   disabled?: boolean;
-  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean) => React.ReactNode;
+  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean, formData: Record<string, any>) => React.ReactNode;
 }
 
 interface AddModalProps {
@@ -76,8 +77,7 @@ const AddModal: React.FC<AddModalProps> = ({
       await onConfirm(formData);
       onClose();
     } catch (err) {
-      console.error('Create failed', err);
-      alert('Create failed. Please try again.');
+      console.error('Create failed', err);  
     } finally {
       setIsSubmitting(false);
     }
@@ -91,7 +91,8 @@ const AddModal: React.FC<AddModalProps> = ({
       return field.renderCustom(
         formData[field.name],
         (value) => handleChange(field.name, value),
-        field.disabled || isSubmitting
+        field.disabled || isSubmitting,
+        formData
       );
     }
 
@@ -124,6 +125,7 @@ const AddModal: React.FC<AddModalProps> = ({
             onChange={(e) => handleChange(field.name, e.target.value)}
             placeholder={field.placeholder}
             disabled={field.disabled || isSubmitting}
+            maxLength={field.maxLength}
             rows={4}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none ${
               hasError
@@ -137,6 +139,7 @@ const AddModal: React.FC<AddModalProps> = ({
         return (
           <input
             type={field.type}
+            maxLength={field.maxLength}
             value={formData[field.name] || ''}
             onChange={(e) =>
               handleChange(
@@ -146,7 +149,7 @@ const AddModal: React.FC<AddModalProps> = ({
             }
             placeholder={field.placeholder}
             disabled={field.disabled || isSubmitting}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 cursor-pointer ${
+            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2${
               hasError
                 ? 'border-red-500 focus:ring-red-500'
                 : 'border-gray-300 focus:ring-blue-500'
@@ -162,7 +165,7 @@ const AddModal: React.FC<AddModalProps> = ({
     <div className="fixed inset-0 bg-white bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-red-600 flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="bg-[#FF0008] flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-white">{title}</h2>
           <button
             onClick={onClose}
@@ -203,7 +206,7 @@ const AddModal: React.FC<AddModalProps> = ({
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-4 py-2 text-white bg-blue-600 rounded hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-4 py-2 text-white bg-[#FF0008] rounded hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {isSubmitting ? 'Creating...' : 'Create'}
           </button>

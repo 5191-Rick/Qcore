@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
-import { fetchServicesTypeApi } from '../../../api/queueApi';
-import { fetchKioskListApi } from '../../../api/kioskApi';
-import { deleteKioskApi, editKioskApi, createKioskApi } from '../../../api/configuration';
+import { fetchServiceListApi, fetchKioskListApi, deleteKioskApi, editKioskApi, createKioskApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import DeleteModal from '../components/DeleteModal';
 import EditModal, { FormField } from '../components/EditModal';
@@ -16,6 +14,9 @@ interface OutletContext {
   isAddModalOpen: boolean;
   setIsAddModalOpen: (open: boolean) => void;
 }
+
+const KIOSK_NAME_LENGTH: number = 256;
+const KIOSK_CODE_LENGTH: number = 64;
 
 const KioskTable = () => {
   const queryClient = useQueryClient();
@@ -31,7 +32,7 @@ const KioskTable = () => {
 
   const { data: availableServices } = useQuery({
     queryKey: ['servicesType'],
-    queryFn: fetchServicesTypeApi,
+    queryFn: fetchServiceListApi,
   });
 
    const { 
@@ -62,7 +63,6 @@ const KioskTable = () => {
     
     // Convert boolean string values to actual booleans
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
-    const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' || formData.shouldVerifyViaIpAddress === true;
     
     
     await editKioskApi({
@@ -71,8 +71,6 @@ const KioskTable = () => {
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
       code: formData.code,
       isEKiosk: isEKiosk,
-      ipAddress: formData.ipAddress || '',
-      shouldVerifyViaIpAddress: shouldVerifyViaIpAddress
     });
     
     queryClient.invalidateQueries({ queryKey: ['kiosks'] });
@@ -106,6 +104,7 @@ const KioskTable = () => {
         label: 'Kiosk Name',
         type: 'text',
         value: selectedKiosk.name,
+        maxLength: KIOSK_NAME_LENGTH,
         required: true,
         placeholder: 'Enter kiosk name'
       },
@@ -114,32 +113,15 @@ const KioskTable = () => {
         label: 'Kiosk Code',
         type: 'text',
         value: selectedKiosk.code,
+        maxLength: KIOSK_CODE_LENGTH,
         required: true,
         placeholder: 'Enter kiosk code'
-      },
-      {
-        name: 'ipAddress',
-        label: 'IP Address',
-        type: 'text',
-        value: selectedKiosk.ipAddress,
-        placeholder: 'Enter IP address'
       },
       {
         name: 'isEKiosk',
         label: 'Is E-Kiosk',
         type: 'select',
         value: selectedKiosk.isEKiosk,
-        required: true,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify Via IP Address',
-        type: 'select',
-        value: selectedKiosk.shouldVerifyViaIpAddress,
         required: true,
         options: [
           { label: 'Yes', value: true },
@@ -207,6 +189,7 @@ const KioskTable = () => {
         label: 'Kiosk Name',
         type: 'text',
         required: true,
+        maxLength: KIOSK_NAME_LENGTH,
         placeholder: 'Enter kiosk name',
         defaultValue: ''
       },
@@ -215,16 +198,11 @@ const KioskTable = () => {
         label: 'Kiosk Code',
         type: 'text',
         required: true,
+        maxLength: KIOSK_CODE_LENGTH,
         placeholder: 'Enter kiosk code',
         defaultValue: ''
       },
-      {
-        name: 'ipAddress',
-        label: 'IP Address',
-        type: 'text',
-        placeholder: 'Enter IP address',
-        defaultValue: ''
-      },
+      
       {
         name: 'isEKiosk',
         label: 'Is E-Kiosk',
@@ -236,17 +214,7 @@ const KioskTable = () => {
           { label: 'No', value: false }
         ]
       },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify Via IP Address',
-        type: 'select',
-        required: true,
-        defaultValue: false,
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
-        ]
-      },
+     
       {
         name: 'mappedServicesGuidList',
         label: 'Mapped Services',
@@ -326,15 +294,12 @@ const KioskTable = () => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-red-600 border-b border-gray-200">
+            <tr className="bg-[#FF0008] border-b border-gray-200">
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Kiosk Name
               </th>
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Code
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                IP Address
               </th>
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 E-Kiosk
@@ -360,9 +325,6 @@ const KioskTable = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {kiosk.code}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {kiosk.ipAddress || '-'}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${

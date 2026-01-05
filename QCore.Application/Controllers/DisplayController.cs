@@ -19,6 +19,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class DisplayController : ControllerBase
     {
         private readonly IQCoreDisplayMgr _displayMgr;
@@ -55,6 +56,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<QCoreDisplayDto>> GetList()
         {
@@ -64,6 +66,7 @@ namespace QCore.Controllers
         }
 
         [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreDisplayDto> Create(QCoreDisplayCreateDto data)
         {
@@ -78,6 +81,7 @@ namespace QCore.Controllers
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<QCoreDisplayDto> Edit([FromBody] QCoreDisplayEditDto data)
         {
@@ -95,6 +99,7 @@ namespace QCore.Controllers
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
@@ -121,6 +126,16 @@ namespace QCore.Controllers
             var display = await GetDisplayViaHeaderAsync();
             var queues = await _displayMgr.GetQueuesAsync(display.Guid);
             return _mapper.Map<List<QCoreQueueDto>>(queues);
+        }
+
+        [HttpGet("GetMarquee")]
+        [DisplayActionFilter]
+        [DisplayActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<string> GetMarquee()
+        {
+            var display = await GetDisplayViaHeaderAsync();
+            return display.Marquee;
         }
 
         [HttpGet("GetMissedQueues")]
@@ -168,12 +183,9 @@ namespace QCore.Controllers
         public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
         {
             var uploadDto = new QCoreDisplayVideoUploadDto { Files = files };
+
             var result = await _displayMgr.UploadVideoAsync(
-                uploadDto,
-                ValidateVideoFile,
-                GetMediaPath,
-                SanitizeFileName
-            );
+                uploadDto);
 
             // Notify all displays via SignalR
             if (result.Success)
@@ -190,21 +202,21 @@ namespace QCore.Controllers
         public async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideo([Required] string filename)
         {
             var deleteDto = new QCoreDisplayVideoDeleteDto { Filename = filename };
-            return await _displayMgr.DeleteVideoAsync(deleteDto, GetMediaPath);
+            return await _displayMgr.DeleteVideoAsync(deleteDto);
         }
 
         [HttpGet("GetCurrentVideo")]
         [AllowAnonymous]
         public async Task<QCoreDisplayCurrentVideoDto> GetCurrentVideo()
         {
-            return await _displayMgr.GetCurrentVideoAsync(GetMediaPath);
+            return await _displayMgr.GetCurrentVideoAsync();
         }
 
         [HttpGet("ListVideos")]
         [AllowAnonymous]
         public async Task<QCoreDisplayVideoListResultDto> ListVideos()
         {
-            return await _displayMgr.ListVideosAsync(GetMediaPath);
+            return await _displayMgr.ListVideosAsync();
         }
 
         [NonAction]
@@ -219,63 +231,6 @@ namespace QCore.Controllers
 
             return display;
         }
-
-        [NonAction]
-        public string? ValidateVideoFile(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-            {
-                return "No file uploaded or file is empty";
-            }
-
-            var allowedMimeTypes = new[]
-            {
-         "video/mp4", "video/webm", "video/mov", "video/avi",
-         "video/quicktime", "video/x-msvideo", "video/mpeg"
-     };
-
-            var isValidVideo = allowedMimeTypes.Any(mimeType =>
-                file.ContentType.StartsWith(mimeType, StringComparison.OrdinalIgnoreCase)) ||
-                file.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
-
-            if (!isValidVideo)
-            {
-                return "File must be a video (MP4, WebM, MOV, AVI, etc.)";
-            }
-
-            return null;
-        }
-
-        [NonAction]
-        public string GetMediaPath()
-        {
-            var configPath = _configuration["FrontendMediaPath"];
-            if (!string.IsNullOrEmpty(configPath))
-            {
-                return configPath;
-            }
-
-            return @"C:\inetpub\backend\media\display-videos\";
-        }
-
-        [NonAction]
-        public string SanitizeFileName(string fileName)
-        {
-            if (string.IsNullOrEmpty(fileName))
-                return "video";
-
-            var invalidChars = Path.GetInvalidFileNameChars().Concat(Path.GetInvalidPathChars()).ToArray();
-            foreach (var c in invalidChars)
-            {
-                fileName = fileName.Replace(c, '_');
-            }
-
-            // Remove multiple underscores and trim
-            fileName = System.Text.RegularExpressions.Regex.Replace(fileName, "_+", "_").Trim('_');
-
-            return string.IsNullOrEmpty(fileName) ? "video" : fileName;
-        }
-
 
         [NonAction]
         private async Task<User> GetContextUser()

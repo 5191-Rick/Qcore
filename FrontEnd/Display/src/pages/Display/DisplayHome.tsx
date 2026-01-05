@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TvLayout from './TvLayout';
 import { generateJwtTokenApi } from '../../api/displayApi';
-import { saveDisplayConfig, isDisplayAuthenticated } from './utils/displayStorage';
+import { saveDisplayConfig } from './utils/displayStorage';
 
 export default function DisplayHome() {
   const navigate = useNavigate();
@@ -12,47 +12,41 @@ export default function DisplayHome() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (isDisplayAuthenticated()) {
-      navigate('/Display', { replace: true });
-    }
-  }, [navigate]);
-
 // autofocus
-  useEffect(() => {
+  useEffect(() => {  
     const timer = setTimeout(() => {
       inputRef.current?.focus();
     }, 300);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [loading,error]);
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!code.trim()) {
-      setError('Please enter a display code');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const token = await generateJwtTokenApi(code);
-      saveDisplayConfig(token);
-      navigate('/display', { replace: true });
-    } catch {
-      setError('Invalid display code. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+  if (!code.trim()) {
+    setError('Please enter a display code');
+    return;
   }
+
+  setLoading(true);
+  setError('');
+
+  try {
+    const token = await generateJwtTokenApi(code);
+    saveDisplayConfig(token);
+    navigate(`/display?code=${code}`, { replace: true });
+  } catch {
+    setError('Invalid display code. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <TvLayout>
       <div className="flex flex-col gap-8">
-        <div className="text-center">
+        <div className="text-center"> 
           <h1 className="text-4xl font-bold text-gray-900">Display Setup</h1>
           <p className="text-xl text-gray-600 mt-4">
             Enter the display code shown in the admin panel

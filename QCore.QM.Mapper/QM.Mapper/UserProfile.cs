@@ -10,8 +10,10 @@ namespace QCore.QM.Mapper
     {
         public UserProfile()
         {
-            CreateMap<User, UserDto>();
-            CreateMap<User, UserContextDto>();
+            CreateMap<User, UserDto>()
+                .ForMember(dest => dest.MappedModulesList, opt => opt.MapFrom(src => src.Modules.Where(m => m.IsAccessibleInPortal)));
+            CreateMap<User, UserContextDto>()
+                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.DisplayName));
         }
     }
 }

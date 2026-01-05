@@ -167,7 +167,7 @@ useEffect(() => {
           <span className="font-semibold text-lg text-gray-700">{username}</span>
           <button
             onClick={handleLogout}
-            className="ml-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            className="ml-4 px-4 py-2 bg-[#FF0008] text-white rounded hover:bg-red-700"
           >
             Logout
           </button>

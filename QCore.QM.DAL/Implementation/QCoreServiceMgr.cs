@@ -181,6 +181,24 @@ namespace QCore.QM.DAL.Implementation
                 throw new ArgumentException(errorMsg);
             }
 
+            //Try to find for Queue number collisions
+            var samePrefixServices = await _context.Services.Where(s => s.QueuePrefix == service.QueuePrefix &&
+                                                                                !s.IsDeleted &&
+                                                                                s.Guid != service.Guid).ToListAsync();
+            foreach (var row in samePrefixServices) {
+                var rowStartRange = int.Parse(row.QueueStartRange);
+                var rowEndRange = int.Parse(row.QueueEndRange);
+
+                if(rowStartRange <= endRange &&
+                   startRange <= rowEndRange)
+                {
+                    //Number collision has occured
+                    var errorMsg = $"Queue number range colided with another service";
+                    throw new ArgumentException(errorMsg);
+                }
+            }
+
+
             //Reset generated queue number if it falls out of range
             if (service.GeneratedQueueNumber != null)
             {

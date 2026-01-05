@@ -59,6 +59,7 @@ namespace QCore.QM.Common
         Greeter = 4,
         Report = 5,
         Display = 6,
+        DisplayVideo = 7,
     }
 
     public enum KioskTypeEnum

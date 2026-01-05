@@ -13,39 +13,41 @@ using QCore.QM.Clock.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Diagnostics;
+using QCore.Infrastructure.Filters;
+using QCore.QM.DTO.DataModel;
+using System.Net;
+using QCore.QM.Common.Exceptions;
 
 namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class UserController : ControllerBase
     {
         private readonly IQCoreUserMgr _userMgr;
         private readonly ILogger<UserController> _logger;
         private readonly IJwtTokenMgr _jwtTokenMgr;
         private readonly IQCoreAuditMgr _auditMgr;
+        private readonly IQCoreModuleMgr _moduleMgr;
         private readonly IMapper _mapper;
         private readonly INodaClock _clock;
-        private readonly UserManager<User> _identityUserMgr;
-        private readonly IUserStore<User> _userStore;
        
         public UserController(IQCoreUserMgr userMgr, 
                                   ILogger<UserController> logger, 
                                   IJwtTokenMgr jwtTokenMgr, 
                                   IQCoreAuditMgr auditMgr, 
+                                  IQCoreModuleMgr moduleMgr, 
                                   INodaClock clock,
-                                  UserManager<User> identityUserMgr,
-                                  IUserStore<User> userStore,
                                   IMapper mapper )
         {
             _logger = logger;
             _userMgr = userMgr;
             _jwtTokenMgr = jwtTokenMgr;
             _auditMgr = auditMgr;
+            _moduleMgr = moduleMgr;
             _mapper = mapper;
             _clock = clock;
-            _identityUserMgr = identityUserMgr;
-            _userStore = userStore;
         }
 
         [HttpGet("Get/{guid}")]
@@ -59,6 +61,7 @@ namespace QCore.Controllers
         }
 
         [HttpGet("GetList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<List<UserDto>> GetList()
         {
@@ -68,54 +71,71 @@ namespace QCore.Controllers
             return dtoList;
         }
 
-        [HttpPost("Create")]
+        [HttpGet("GetAvailableUserModuleList")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
-        public async Task<UserDto> Create([FromBody] RegisterRequestDto data)
+        public async Task<List<QCoreModuleDto>> GetAvailableUserModuleList()
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, RegisterRequestDto>(WebAudit.CreateInstance("Attempting to create new user...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            var user = await GetContextUser();
 
-            var username = data.UserName;
+            List<Module> modules = await _moduleMgr.GetAccessibleModulesAsync();
+            var dtoList = _mapper.Map<List<QCoreModuleDto>>(modules);
 
-            if (string.IsNullOrEmpty(username))
+            return dtoList;
+        }
+
+        [HttpPost("Create")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
+        [Authorize]
+        public async Task<ActionResult<UserDto>> Create([FromBody] RegisterRequestDto data)
+        {
+            var callingUser = await GetContextUser();
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, RegisterRequestDto>(WebAudit.CreateInstance("Attempting to create new user...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Configuration, callingUser), data);
+
+            if (!callingUser.IsSuperAdmin && data.IsSuperAdmin)
             {
-                throw new ArgumentException("Invalid user name!");
+                return BadRequest("SuperAdmins can only be created if calling user is a SuperAdmin as well.");
             }
 
-            var user = new User();
-            await _userStore.SetUserNameAsync(user, username, CancellationToken.None);
-            var result = await _identityUserMgr.CreateAsync(user, data.Password);
-
-            if (!result.Succeeded)
-            {
-                throw new InvalidOperationException(result.ToString());
-            }
+            var user = await _userMgr.CreateAsync(data);
 
             var dto = _mapper.Map<UserDto>(user);
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User is created.", AuditTypeEnum.Create, _clock, ModuleEnum.Configuration, callingUser), dto);
 
             return dto;
         }
 
         [HttpPut("Edit")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
-        public async Task<UserDto> Edit([FromBody] EditUserRequestDto data)
+        public async Task<ActionResult<UserDto>> Edit([FromBody] EditUserRequestDto data)
         {
+            var callingUser = await GetContextUser();
+            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, EditUserRequestDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, callingUser), data);
 
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, EditUserRequestDto>(WebAudit.CreateInstance("Attempting to edit service point...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            if (!callingUser.IsSuperAdmin && data.IsSuperAdmin)
+            {
+                return BadRequest("SuperAdmins can only be edited if calling user is a SuperAdmin as well.");
+            }
 
             var user = await _userMgr.GetAsync(data.Guid);
             var oldEntityDto = _mapper.Map<UserDto>(user);
-            await _identityUserMgr.SetUserNameAsync(user, data.UserName);
 
-            var editedUser = await _userMgr.GetAsync(data.Guid);
+            if (user.IsSuperAdmin && !data.IsSuperAdmin && !callingUser.IsSuperAdmin)
+            {
+                return BadRequest("SuperAdmin permission can only be removed if calling user is a SuperAdmin.");
+            }
+
+            var editedUser = await _userMgr.EditAsync(data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
-            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, callingUser), oldEntityDto, dto);
 
             return dto;
         }
 
         [HttpDelete("Delete/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
         [Authorize]
         public async Task<bool> Delete(Guid guid)
         {
@@ -123,36 +143,57 @@ namespace QCore.Controllers
 
             var entityToBeDeleted = await _userMgr.GetAsync(guid);
 
-            var user = await _userMgr.GetAsync(guid);
-            var result = await _identityUserMgr.DeleteAsync(user);
+            var success = await _userMgr.DeleteAsync(guid);
 
-            if (!result.Succeeded)
+            var dto = _mapper.Map<UserDto>(entityToBeDeleted);
+            if (success)
             {
-                return false;
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
             }
-
-            var dto = _mapper.Map<UserDto>(user);
-
-            await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("User has been deleted.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            else
+            { 
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance("Failed to delete user.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
 
             return true;
         }
 
-        [HttpPut("AdminChangePassword")]
+        [HttpPut("ChangePassword")]
         [Authorize]
-        public async Task<UserDto> AdminChangePassword([FromBody] AdminChangePasswordDto data)
+        public async Task<UserDto> ChangePassword([FromBody] ChangePasswordDto data)
         {
-            await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, AdminChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, await GetContextUser()), data);
+            var contextUser = await GetContextUser();
+            //await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, ChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, contextUser), data);
 
-            var user = await _userMgr.GetAsync(data.Guid);
-            var oldEntityDto = _mapper.Map<UserDto>(user);
-            var token = await _identityUserMgr.GeneratePasswordResetTokenAsync(user);
-            var result = await _identityUserMgr.ResetPasswordAsync(user, token, data.NewPassword);
+            var oldEntityDto = _mapper.Map<UserDto>(contextUser);
 
-            var editedUser = await _userMgr.GetAsync(data.Guid);
+            var editedUser = await _userMgr.ChangePasswordAsync(contextUser, data);
             var dto = _mapper.Map<UserDto>(editedUser);
 
             await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, await GetContextUser()), oldEntityDto, dto);
+
+            return dto;
+        }
+
+        [HttpPut("AdminChangePassword")]
+        [Authorize]
+        public async Task<ActionResult<UserDto>> AdminChangePassword([FromBody] AdminChangePasswordDto data)
+        {
+            var contextUser = await GetContextUser();
+            if (!contextUser.IsSuperAdmin)
+            {
+                throw new ForbiddenAccessException("Only Super Admin can use this feature");
+            }
+
+            //await _auditMgr.RecordDataForModificationAuditAsyncAndSaveAsync<WebAudit, AdminChangePasswordDto>(WebAudit.CreateInstance("Attempting to change user password as a superadmin...", AuditTypeEnum.ModificationData, _clock, ModuleEnum.Configuration, contextUser), data);
+
+            var user = await _userMgr.GetAsync(data.Guid);
+            var oldEntityDto = _mapper.Map<UserDto>(user);
+
+            var editedUser = await _userMgr.AdminChangePasswordAsync(data);
+            var dto = _mapper.Map<UserDto>(editedUser);
+
+            await _auditMgr.RecordModifiedActivityAuditAndSaveAsync<WebAudit, UserDto>(WebAudit.CreateInstance($"Password of User of GUID {editedUser.Guid} has been edited by a superadmin.", AuditTypeEnum.Modify, _clock, ModuleEnum.Configuration, contextUser), oldEntityDto, dto);
 
             return dto;
         }
@@ -165,7 +206,7 @@ namespace QCore.Controllers
             return Ok(new UserContextDto 
             {
                 Guid = user.Guid,
-                Username = user.UserName
+                Username = user.DisplayName
             });
         }
 

@@ -217,7 +217,7 @@ namespace QCore.QM.Database
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
                 entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
-
+                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(256);
 
                 entity.HasMany(d => d.ServicePoints)
                       .WithMany(p => p.Displays)
@@ -298,7 +298,7 @@ namespace QCore.QM.Database
 
 
                 entity.HasData(
-                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "00:05", Description = "24H Clock Time at which queues are archived daily" }
+                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
                 );
             });
 
@@ -317,7 +317,8 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Configuration, Name = "Configuration", IsAccessibleInPortal = true, Description = "Configuration module. For users to be able to view, add, edit and delete configurations relevant to the system. " },
                     new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
                     new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
-                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " }
+                    new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " },
+                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " }
                 );
             });
 
@@ -424,7 +425,7 @@ namespace QCore.QM.Database
                 b.HasKey(u => u.Id);
 
                 // Indexes for "normalized" username and email, to allow efficient lookups
-                b.HasIndex(u => u.NormalizedUserName).HasDatabaseName("UserNameIndex").IsUnique();
+                b.HasIndex(u => u.NormalizedUserName).HasDatabaseName("UserNameIndex");
                 b.HasIndex(u => u.NormalizedEmail).HasDatabaseName("EmailIndex");
 
                 // Maps to the Users table
@@ -439,9 +440,11 @@ namespace QCore.QM.Database
 
                 // Limit the size of columns to use efficient database types
                 b.Property(u => u.UserName).HasMaxLength(256);
+                b.Property(u => u.DisplayName).HasMaxLength(256);
                 b.Property(u => u.NormalizedUserName).HasMaxLength(256);
                 b.Property(u => u.Email).HasMaxLength(256);
                 b.Property(u => u.NormalizedEmail).HasMaxLength(256);
+                b.Property(u => u.IsSuperAdmin).HasDefaultValue(false);
 
                 b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
 
@@ -459,6 +462,10 @@ namespace QCore.QM.Database
 
                 // Each User can have many entries in the UserRole join table
                 b.HasMany<UserRole>().WithOne().HasForeignKey(ur => ur.UserId).IsRequired();
+
+                b.HasMany(d => d.Modules)
+                      .WithMany(m => m.Users)
+                      .UsingEntity(e => e.ToTable("UserModulePermissionMapping"));
             });
 
             modelBuilder.Entity<Role>(b =>

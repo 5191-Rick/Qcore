@@ -12,6 +12,7 @@ namespace QCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Produces("application/json")]
     public class QCoreController : ControllerBase
     {
         private readonly IQCoreUserMgr _userMgr;
@@ -70,7 +71,7 @@ namespace QCore.Controllers
             return Ok(new UserContextDto 
             {
                 Guid = user.Guid,
-                Username = user.UserName
+                Username = user.DisplayName
             });
         }
 

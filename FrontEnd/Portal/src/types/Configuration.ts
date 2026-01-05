@@ -1,3 +1,5 @@
+import { UserModule } from "./Module";
+
 export interface EditServicePointResponse {
   guid: string;
   name: string;
@@ -58,8 +60,6 @@ export interface EditKioskRequest {
   mappedServicesGuidList: string[];  
   code: string;
   isEKiosk: boolean;
-  ipAddress: string;
-  shouldVerifyViaIpAddress: boolean;
 }
 
 
@@ -69,6 +69,7 @@ export interface CreatEditDisplayRequest {
   name: string;
   mappedServicePointsGuidList: string[];
   code: string;
+  marquee: string;
 }
 
 export interface DisplayResponse {
@@ -83,21 +84,31 @@ export interface DisplayResponse {
       priority: number;
     }[];
   }[];
+  marquee: string ;
   code: string ;
 }
 
 //For User config 
 export interface CreateUserRequest{
   userName: string;
+  displayName: string;
   password: string;
+  isSuperAdmin: boolean;
+  mappedModulesIdList: number[];
 }
 
-export interface UserGetList {
-  username: string;
+export interface UserDto {
   guid: string;
+  username: string;
+  displayName: string;
+  isSuperAdmin: boolean;
+  mappedModulesList: UserModule[];
 }
 
-
-
-
-
+export interface EditUserRequest {
+  guid: string;
+  userName: string;
+  displayName: string;
+  isSuperAdmin: boolean;
+  mappedModulesIdList: number[];
+}
