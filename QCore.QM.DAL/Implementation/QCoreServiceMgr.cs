@@ -1,7 +1,7 @@
-﻿using AutoMapper;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit.Text;
+using QCore.QM.Common;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
@@ -104,7 +104,22 @@ namespace QCore.QM.DAL.Implementation
 
                 return service;
             }
+        }
 
+        public async Task<int> GetWaitingQueuesCountAsync(Service service)
+        {
+            var relevantServices = await _context.Services.Include(s => s.Queues.Where(q => !q.IsArchived &&
+                                                                                            q.StatusId == (int)QueueStatusEnum.Waiting))
+                                                          .Where(s => s.QueuePrefix == service.QueuePrefix)
+                                                          .ToListAsync();
+
+            var queuesWaiting = 0;
+            foreach(var s in relevantServices)
+            {
+                queuesWaiting += s.Queues.Count();
+            }
+
+            return queuesWaiting;
 
         }
 

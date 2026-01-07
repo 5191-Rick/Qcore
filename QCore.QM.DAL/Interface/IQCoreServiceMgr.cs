@@ -12,6 +12,7 @@ namespace QCore.QM.DAL.Interface
         public Task<Service> EditAsync(QCoreServiceEditDto data);
         public Task<bool> DeleteAsync(Guid guid);
 
+        public Task<int> GetWaitingQueuesCountAsync(Service service);
 
         public Task<string> GenerateNextQueueNumber(Service service);
         public Task<string> GenerateNextQueueNumberAndSaveAsync(Service service);
