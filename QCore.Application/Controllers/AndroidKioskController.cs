@@ -27,6 +27,7 @@ namespace QCore.Controllers
     public class AndroidKioskController : ControllerBase
     {
         private readonly IQCoreKioskMgr _kioskMgr;
+        private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IJwtTokenMgr _jwtMgr;
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
@@ -36,6 +37,7 @@ namespace QCore.Controllers
         public AndroidKioskController( 
                                         IJwtTokenMgr jwtMgr,
                                         IQCoreKioskMgr kioskMgr, 
+                                        IQCoreServiceMgr serviceMgr, 
                                         IQCoreAuditMgr auditMgr,
                                         IMapper mapper,
                                         IHubContext<KioskHub,IKioskHub> kioskHub,
@@ -43,6 +45,7 @@ namespace QCore.Controllers
         {
             _jwtMgr = jwtMgr;
             _kioskMgr = kioskMgr;
+            _serviceMgr = serviceMgr;
             _mapper = mapper;
             _kioskHub = kioskHub;
             _clock = clock;
@@ -112,8 +115,8 @@ namespace QCore.Controllers
         [NonAction]
         public async Task UpdateKioskSignalRHubs(Service service)
         {
-            await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
-                                                                 GetNumberOfWaitingQueuesInService(service));
+            await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(),
+                                                                 await _serviceMgr.GetWaitingQueuesCountAsync(service));
         }
     }
 }
