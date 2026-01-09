@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { config } from '../config';
 
 const defaultHeaders = {
   'Content-Type': 'application/json',
@@ -21,70 +22,70 @@ function handleErrorResponse(error: any) {
 }
 
 export const axiosInstance = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Qcore/`,
+  baseURL: `${config.apiUrl}/api/Qcore/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 axiosInstance.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceAuth = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/account/`,
+  baseURL: `${config.apiUrl}/account/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 //axiosInstanceAuth.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceServicePoint = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/ServicePoint/`,
+  baseURL: `${config.apiUrl}/api/ServicePoint/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 axiosInstanceServicePoint.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceService = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Service/`,
+  baseURL: `${config.apiUrl}/api/Service/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 axiosInstanceService.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceDisplay = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Display/`,
+  baseURL: `${config.apiUrl}/api/Display/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 axiosInstanceDisplay.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceKiosk = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Kiosk/`,
+  baseURL: `${config.apiUrl}/api/Kiosk/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 axiosInstanceKiosk.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceQcore= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/QCore/`,
+  baseURL: `${config.apiUrl}/api/QCore/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceQcore.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceEKiosk= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/EKiosk/`,
+  baseURL: `${config.apiUrl}/api/EKiosk/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceEKiosk.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceEticket= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/ETicket/`,
+  baseURL: `${config.apiUrl}/api/ETicket/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceEticket.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceUser=axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/User/`,
+  baseURL: `${config.apiUrl}/api/User/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
@@ -92,28 +93,28 @@ axiosInstanceUser.interceptors.response.use(response => { return response; }, er
 
 
 export const axiosInstanceGreeter=axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Greeter/`,
+  baseURL: `${config.apiUrl}/api/Greeter/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceGreeter.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceModuleSelect=axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/ModuleSelect/`,
+  baseURL: `${config.apiUrl}/api/ModuleSelect/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceModuleSelect.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceReport= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Report/`,
+  baseURL: `${config.apiUrl}/api/Report/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 axiosInstanceReport.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export const axiosInstanceAccount= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/Account/`,
+  baseURL: `${config.apiUrl}/Account/`,
   headers: defaultHeaders,
   withCredentials: true,
 })

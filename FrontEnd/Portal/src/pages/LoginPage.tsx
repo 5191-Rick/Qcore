@@ -4,6 +4,7 @@ import { loginApi } from '../api/CredentialApi';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { config } from '../config';
 
 const BACKGROUND_IMAGE_PATH = '/images/module.png';
 
@@ -22,7 +23,7 @@ function LoginPage() {
     const checkAuthentication = async () => {
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL || ''}/api/ModuleSelect/GetUserModuleList`,
+          `${config.apiUrl}/api/ModuleSelect/GetUserModuleList`,
           {
             headers: { 'Content-Type': 'application/json' },
             withCredentials: true,

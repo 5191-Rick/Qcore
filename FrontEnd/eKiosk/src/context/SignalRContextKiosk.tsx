@@ -1,6 +1,7 @@
 // src/context/KioskSignalRContext.tsx
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { config } from '../config';
 
 interface KioskSignalRContextType {
   kioskHub: HubConnection | null;
@@ -31,7 +32,7 @@ export const KioskSignalRProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const initKioskConnection = async () => {
       if (kioskRef.current) return;
 
-      const baseURL = import.meta.env.VITE_SIGNALR_URL;
+      const baseURL = config.signalRUrl;
 
       try {
         const kioskConn = new HubConnectionBuilder()

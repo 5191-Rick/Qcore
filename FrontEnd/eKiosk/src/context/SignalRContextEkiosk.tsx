@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { config } from '../config';
 
 interface ETicketSignalRContextType {
   eTicketHub: HubConnection | null;
@@ -29,7 +30,7 @@ export const ETicketSignalRProvider: React.FC<{ children: React.ReactNode }> = (
     const initETicketConnection = async () => {
       if (eTicketRef.current) return;
 
-      const baseURL = import.meta.env.VITE_SIGNALR_URL;
+      const baseURL = config.signalRUrl;
 
       try {
         const eTicketConn = new HubConnectionBuilder()

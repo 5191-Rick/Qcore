@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
+import { config } from '../config';
 
 interface DisplaySignalRContextType {
   displayHub: HubConnection | null;
@@ -32,7 +33,7 @@ export const DisplaySignalRProvider: React.FC<{ children: React.ReactNode }> = (
     const initDisplayConnection = async () => {
       if (displayRef.current) return;
 
-      const baseURL = import.meta.env.VITE_SIGNALR_URL;
+      const baseURL = config.signalRUrl;
 
       const displayConn = new HubConnectionBuilder()
         .withUrl(`${baseURL}/displayHub`, { withCredentials: true })
