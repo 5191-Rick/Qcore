@@ -60,6 +60,7 @@ namespace QCore.QM.Common
         Report = 5,
         Display = 6,
         DisplayVideo = 7,
+        Appointment = 8,
     }
 
     public enum KioskTypeEnum
@@ -73,5 +74,21 @@ namespace QCore.QM.Common
     {
         WaitingTime = 1,
         ServingTime = 2,
+    }
+
+    public enum RegisterAppointmentStatusTypeEnum
+    {
+        Created = 1,
+        OtpVerified = 2,
+        ServiceSelected = 3,
+        TimeslotSelected = 4,
+
+        AppointmentConfirmed 
+    }
+
+    public enum OtpMethodEnum
+    {
+        Email = 1,
+        SMS = 2,
     }
 }

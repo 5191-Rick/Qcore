@@ -50,6 +50,13 @@ namespace QCore.QM.DAL.Implementation
                                     .ToListAsync();
         }
 
+        public async Task<List<Service>> GetAppointmentServiceListAsync()
+        {
+            return await _context.Services
+                                    .Where(s => !s.IsDeleted)
+                                    .ToListAsync();
+        }
+
 
         public virtual async Task<Service> CreateAsync(QCoreServiceCreateDto data)
         {

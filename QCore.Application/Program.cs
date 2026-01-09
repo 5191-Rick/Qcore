@@ -168,7 +168,16 @@ builder.Services.AddRateLimiter(options =>
     options.AddFixedWindowLimiter("EKioskRequestViaQrLimiter", limiterOptions =>
     {
         limiterOptions.PermitLimit = 10;                     
-        limiterOptions.Window = TimeSpan.FromMinutes(1);    
+        limiterOptions.Window = TimeSpan.FromSeconds(1);    
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 0;                      
+    });
+
+    // Configure a Fixed Window limiter
+    options.AddFixedWindowLimiter("AppointmentOtpRequestLimiter", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 10;                     
+        limiterOptions.Window = TimeSpan.FromSeconds(5);    
         limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiterOptions.QueueLimit = 0;                      
     });
@@ -222,6 +231,8 @@ builder.Services.AddSwaggerGen(c =>
     c.OperationFilter<ETicketHasActiveActionFilter>();
     c.OperationFilter<DisplayActionFilter>();
     c.OperationFilter<DisplayCodeFilter>();
+    c.OperationFilter<RegisterAppointmentActionFilter>();
+    c.OperationFilter<AppointmentActionFilter>();
 });
 
 
