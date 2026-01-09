@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { generateJwtTokenApi, getServiceListApi, createQueueApi} from '../../../../api/eKioskApi';
+import { generateJwtTokenApi, getServiceListApi, createQueueApi, fetchHasActiveETicketApi } from '../../../../api/eKioskApi';
 import { EKioskService } from '../../../../types/EKiosk';
 
-interface EKioskTakeQueueProps {
-  
-}
+interface EKioskTakeQueueProps {}
 
 function EKioskTakeQueue({}: EKioskTakeQueueProps) {
   const navigate = useNavigate();
@@ -13,7 +11,6 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
   
   // Authentication state
   const [jwtToken, setKioskJwtToken] = useState<string>('');
-  
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string>('');
 
@@ -26,12 +23,34 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
   // Queue creation state
   const [isCreatingQueue, setIsCreatingQueue] = useState<boolean>(false);
 
- 
+  useEffect(() => {
+    const checkExistingTicket = async () => {
+      const existingToken = localStorage.getItem('eticket_jwt_token');
+      
+      if (existingToken) {
+        try {
+          const hasActiveTicket = await fetchHasActiveETicketApi(existingToken);
+          
+          if (hasActiveTicket) {
+            navigate('/eticket', { replace: true });
+            return;
+          } else {
+            localStorage.removeItem('eticket_jwt_token');
+          }
+        } catch (err) {
+          console.error('Error checking existing ticket:', err);
+          localStorage.removeItem('eticket_jwt_token');
+        }
+      }
+    };
+
+    checkExistingTicket();
+  }, [navigate]);
+
   useEffect(() => {
     const authenticate = async () => {
       const code = searchParams.get('guid');
       const totp = searchParams.get('totp');
-   
 
       if (!code || !totp) {
         setAuthError('Invalid QR code. Missing required parameters.');
@@ -39,13 +58,8 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
         return;
       }
 
-     
-
       try {
-     
         const token = await generateJwtTokenApi(code, totp);
-        
-        // Store JWT token in state
         setKioskJwtToken(token);
         setAuthError('');
         await loadServices(token);
@@ -94,14 +108,9 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
     setIsCreatingQueue(true);
 
     try {
-      const ticketJwtToken: string  = await createQueueApi(selectedServiceGuid,jwtToken);
-
-       localStorage.setItem('eticket_jwt_token', ticketJwtToken);
-      
-      // Navigate to eTicket page with ticket JWT
-      navigate(`/eticket?token=${ticketJwtToken}`);
-
-      
+      const ticketJwtToken: string = await createQueueApi(selectedServiceGuid, jwtToken);
+      localStorage.setItem('eticket_jwt_token', ticketJwtToken);
+      navigate('/eticket', { replace: true });
     } catch (err) {
       console.error('Error creating queue:', err);
       const errorMessage = err instanceof Error 

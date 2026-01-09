@@ -101,13 +101,13 @@ function EKioskQRGenerator({
           </div>
         )}
         
-           {/* <div className="fixed bottom-4 left-4 bg-black/80 backdrop-blur text-white p-4 rounded-lg text-xs font-mono max-w-md">
+           <div className="fixed bottom-4 left-4 bg-black/80 backdrop-blur text-white p-4 rounded-lg text-xs font-mono max-w-md">
           <p className="mb-1"><strong>TOTP:</strong> {totp}</p>
           <p className="mb-1"><strong>EKiosk-Code:</strong> {getKioskGuid()}</p>
         <p className="break-all whitespace-pre-wrap">
           <strong>QR URL:</strong> {qrUrl}
         </p>
-        </div> */}
+        </div>
       </div>
 
 
