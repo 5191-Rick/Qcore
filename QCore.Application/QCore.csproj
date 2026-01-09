@@ -35,6 +35,7 @@
     <ProjectReference Include="..\QCore.QM.Common\QCore.QM.Common.csproj" />
     <ProjectReference Include="..\QCore.QM.DAL\QCore.QM.DAL.csproj" />
     <ProjectReference Include="..\QCore.QM.Database\QCore.QM.Database.csproj" />
+    <ProjectReference Include="..\QCore.QM.Mapper\QCore.QM.Mapper.csproj" />
   </ItemGroup>
 
   <ItemGroup>

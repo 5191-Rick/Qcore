@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using QCore.QM.Database;
@@ -25,14 +24,12 @@ namespace QCore.QM.DAL.Implementation
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreServicePointMgr _servicePointMgr;
         private readonly IQCoreUserMgr _userMgr;
-        private readonly IMapper _mapper;
         private readonly INodaClock _clock;
 
         public QCoreReportMgr(QCoreContext context, 
                               ILogger<QCoreReportMgr> logger, 
                               IQCoreServiceMgr serviceMgr, 
                               IQCoreServicePointMgr servicePointMgr, 
-                              IMapper mapper,
                               INodaClock clock,
                               IQCoreUserMgr userMgr)
         {
@@ -41,7 +38,6 @@ namespace QCore.QM.DAL.Implementation
             _serviceMgr = serviceMgr;
             _servicePointMgr = servicePointMgr;
             _userMgr = userMgr;
-            _mapper = mapper;
             _clock = clock;
         }
 
@@ -70,11 +66,43 @@ namespace QCore.QM.DAL.Implementation
                                             .AsSplitQuery()
                                             .ToListAsync();
 
-            var dto = _mapper.Map<List<QueueAuditReportQueueDto>>(queues);
+            var dto = MapToQueueAuditListDto(queues);
             report.FillReport(startDate, endDate, dto);
 
             return report;
         }
+
+        private List<QueueAuditReportQueueDto> MapToQueueAuditListDto(List<Queue> queues)
+        {
+            List<QueueAuditReportQueueDto> list = new List<QueueAuditReportQueueDto>();
+            foreach (var q in queues)
+            {
+                QueueAuditReportQueueDto dto = new QueueAuditReportQueueDto
+                {
+                    Remarks = q.Remarks,
+                    QueueNumber = q.QueueNumber,
+                };
+
+                dto.Journeys = new List<QueueAuditReportQueueJourneyDto>();
+
+                foreach (var j in q.QueueJourneys.OrderBy(qj => qj.TimestampUTC))
+                {
+                    dto.Journeys.Add(new QueueAuditReportQueueJourneyDto
+                    {
+                        Action = j.QueueJourneyAction.Name,
+                        Status = j.Status.Name,
+                        Timestamp = ToLocalTime(j.TimestampUTC, _clock).GetValueOrDefault(),
+                        Service = j.Service.Name,
+                        User = j.User?.UserName ?? "-",
+                        ServicePoint = j.ServicePoint?.Name ?? "-",
+                    });
+                }
+
+                list.Add(dto);
+            }
+            return list;
+        }
+
 
         public async Task<MemoryStream> GetExcelAuditReportAsync(DateTime startDate, DateTime endDate)
         {
@@ -754,6 +782,11 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return userList;
+        }
+
+        private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)
+        {
+            return clock.ToLocal(utcTime)?.ToDateTimeUnspecified();
         }
 
     }

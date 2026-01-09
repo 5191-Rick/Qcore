@@ -20,6 +20,7 @@ namespace QCore.Controllers
     public class KioskController : ControllerBase
     {
         private readonly IQCoreKioskMgr _kioskMgr;
+        private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly IQCoreUserMgr _userMgr;
@@ -30,6 +31,7 @@ namespace QCore.Controllers
         public KioskController(
                                         IQCoreKioskMgr kioskMgr, 
                                         IQCoreAuditMgr auditMgr, 
+                                        IQCoreServiceMgr serviceMgr, 
                                         INodaClock clock,
                                         IMapper mapper, 
                                         IQCoreUserMgr userMgr,
@@ -37,6 +39,7 @@ namespace QCore.Controllers
         {
             _kioskMgr = kioskMgr;
             _auditMgr = auditMgr;
+            _serviceMgr = serviceMgr;
             _clock = clock;
             _mapper = mapper;
             _kioskHub = kioskHub;
@@ -175,18 +178,10 @@ namespace QCore.Controllers
         }
 
         [NonAction]
-        public int GetNumberOfWaitingQueuesInService(Service service)
-        {
-            int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
-
-            return waitingQueuesCount;
-        }
-
-        [NonAction]
         public async Task UpdateKioskSignalRHubs(Service service)
         {
             await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
-                                                                 GetNumberOfWaitingQueuesInService(service));
+                                                                 await _serviceMgr.GetWaitingQueuesCountAsync(service));
         }
 
         [NonAction]

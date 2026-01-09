@@ -61,8 +61,23 @@ namespace QCore.Controllers
 
             var dto = _mapper.Map<QCoreQueueDto>(queue);
 
-            dto.CurrentPosition = await _queueMgr.GetQueuePositionAsync(queue);
             return dto;
+        }
+
+        [HttpGet("HasActiveETicket/")]
+        [ETicketHasActiveActionFilter]
+        [ETicketHasActiveActionEnableSwagger]
+        [AllowAnonymous]
+        public async Task<bool> HasActiveETicket()
+        {
+            bool? hasActiveTicket = HttpContext.Items["HasActiveTicket"] as bool?;
+
+            if(!hasActiveTicket.HasValue || !hasActiveTicket.Value)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         [HttpGet("GetETicketJwt")]

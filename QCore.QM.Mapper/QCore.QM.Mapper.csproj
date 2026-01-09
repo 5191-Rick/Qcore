@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\QCore.QM.Clock\QCore.QM.Clock.csproj" />
+    <ProjectReference Include="..\QCore.QM.DAL\QCore.QM.DAL.csproj" />
     <ProjectReference Include="..\QCore.QM.Database\QCore.QM.Database.csproj" />
     <ProjectReference Include="..\QCore.QM.DTO\QCore.QM.DTO.csproj" />
   </ItemGroup>

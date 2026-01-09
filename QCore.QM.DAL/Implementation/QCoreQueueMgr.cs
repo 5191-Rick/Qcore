@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using QCore.QM.Database;
@@ -22,7 +21,7 @@ namespace QCore.QM.DAL.Implementation
         private readonly INodaClock _clock;
         private readonly IQCoreQueueStatusMgr _queueStatusMgr;
 
-        public QCoreQueueMgr(QCoreContext context, IQCoreQueueStatusMgr queueStatusMgr, ILogger<QCoreQueueMgr> logger, IMapper mapper, INodaClock clock)
+        public QCoreQueueMgr(QCoreContext context, IQCoreQueueStatusMgr queueStatusMgr, ILogger<QCoreQueueMgr> logger, INodaClock clock)
         {
             _context = context;
             _logger = logger;
@@ -361,11 +360,19 @@ namespace QCore.QM.DAL.Implementation
                 return 0;
             }
 
-            var queuesAhead = await _context.Queues
-                .CountAsync(q => !q.IsArchived &&
-                                q.ServiceId == queue.ServiceId &&
-                                q.StatusId == (int)QueueStatusEnum.Waiting &&
-                                q.CreateTimeUTC < queue.CreateTimeUTC);
+            //Find all services with the same service prefix as the current queue
+            //Use the queues within as part of the count
+            var relevantServices = await _context.Services.Include(s => s.Queues.Where(q => !q.IsArchived &&
+                                                                                            q.StatusId == (int)QueueStatusEnum.Waiting &&
+                                                                                            q.WaitingTimeUTC < queue.WaitingTimeUTC))
+                                                          .Where(s => s.QueuePrefix == queue.Service.QueuePrefix)
+                                                          .ToListAsync();
+
+            var queuesAhead = 0;
+            foreach(var service in relevantServices)
+            {
+                queuesAhead += service.Queues.Count();
+            }
 
             return queuesAhead + 1;
         }

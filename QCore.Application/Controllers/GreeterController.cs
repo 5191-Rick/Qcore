@@ -119,21 +119,12 @@ namespace QCore.Controllers
             return Ok(dto);
         }
 
-
-        [NonAction]
-        public int GetNumberOfWaitingQueuesInService(Service service)
-        {
-            int waitingQueuesCount = service.Queues.Count(q => q.StatusId == (int)QueueStatusEnum.Waiting);
-
-            return waitingQueuesCount;
-        }
-
         [NonAction]
         public async Task UpdateKioskSignalRHubs(Service? service)
         {
             if (service != null)
                 await _kioskHub.Clients.All.ServiceWaitingNumChanged(service.Guid.ToString(), 
-                                                                     GetNumberOfWaitingQueuesInService(service));
+                                                                    await _serviceMgr.GetWaitingQueuesCountAsync(service));
         }
 
 
