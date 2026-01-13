@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace QCore.QM.Common.Helper
 {
@@ -23,5 +24,27 @@ namespace QCore.QM.Common.Helper
             return Sb.ToString();
         }
         */
+        public static bool IsValidEmail(string emailString)
+        {
+            bool isEmail = Regex.IsMatch(emailString, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
+
+            return isEmail;
+        }
+
+        public static bool IsValidEmailList(string emailListString)
+        {
+            bool isEmailList = Regex.IsMatch(emailListString, @"^[\W]*([\w+\-.%]+@[\w\-.]+\.[A-Za-z]{2,4}[\W]*,{1}[\W]*)*([\w+\-.%]+@[\w\-.]+\.[A-Za-z]{2,4})[\W]*$", RegexOptions.IgnoreCase);
+
+            return isEmailList;
+        }
+
+        public static bool IsSingaporeMobileNumber(string handphoneString)
+        {
+            bool isMobileNumber = Regex.IsMatch(handphoneString.Trim(), @"^(8|9)\d{7}$", RegexOptions.IgnoreCase);
+
+            return isMobileNumber;
+        }
+
+
     }
 }
