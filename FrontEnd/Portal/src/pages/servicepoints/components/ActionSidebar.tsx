@@ -4,8 +4,9 @@ import { useNavigate } from 'react-router-dom';
 interface SidebarItem {
   id: string;
   label: string;
-  count: number | null;
-  path: string;
+  count?: number | null;
+  path?: string;
+  isHeader?: boolean;
 }
 
 interface ActionSidebarProps {
@@ -31,26 +32,35 @@ const ActionSidebar: React.FC<ActionSidebarProps> = ({ activeTab, sidebarItems }
         </div> */}
         
         <nav className="space-y-1">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => navigate(item.path)}
-              className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-md transition-colors cursor-pointer ${
-                item.id === activeTab
-                  ? 'bg-[#FF0008] text-white'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <span>{item.label}</span>
-              {item.count !== null && (
-                <span className={`text-sm px-2 py-0.5 rounded-full ${
-                  item.id === activeTab ? 'bg-gray-400' : 'bg-gray-200'
-                }`}>
-                  {item.count}
-                </span>
-              )}
-            </button>
-          ))}
+        {sidebarItems.map((item) => {
+         if (item.isHeader) {
+            return (
+              <div key={item.id}
+                className="px-3 py-1 font-bold text-black text-lg cursor-default">
+                {item.label}
+            </div>
+          );}
+            return (
+              <button
+                key={item.id}
+                onClick={() => item.path && navigate(item.path)}
+                className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-md transition-colors ${
+                  item.id === activeTab
+                    ? 'bg-[#FF0008] text-white'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.count !== null && (
+                  <span
+                    className={`text-sm px-2 py-0.5 rounded-full ${
+                      item.id === activeTab ? 'bg-gray-400' : 'bg-gray-200' }`}>
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
       </div>
     </div>
