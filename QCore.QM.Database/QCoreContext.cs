@@ -12,10 +12,6 @@ namespace QCore.QM.Database
     public partial class QCoreContext : DbContext
     {
 
-        private readonly int maxKeyLength = 100;
-        private readonly int maxCodeLength = 64;
-        private readonly int maxIpAddressLength = 45; //Ipv4 mapped IPv6
-
         public QCoreContext(DbContextOptions<QCoreContext> options) : base(options)
         {
         }
@@ -35,6 +31,8 @@ namespace QCore.QM.Database
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
+        public virtual DbSet<SmsAudit> SmsAudits { get; set; }
+        public virtual DbSet<EmailAudit> EmailAudits { get; set; }
 
 
         public virtual DbSet<User> Users { get; set; }
@@ -43,8 +41,16 @@ namespace QCore.QM.Database
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
 
 
-        protected static int QUEUE_NUMBER_MAX_LENGTH = 20;
-        protected static int QUEUE_REMARKS_MAX_LENGTH = 2048;
+        private readonly int MAX_KEY_LENGTH = 100;
+        private readonly int MAX_CODE_LENGTH = 64;
+        private readonly int MAX_IP_ADDRESS_LENGTH = 45; //Ipv4 mapped IPv6
+        private readonly int QUEUE_NUMBER_MAX_LENGTH = 20;
+        private readonly int QUEUE_REMARKS_MAX_LENGTH = 2048;
+        private readonly int EMAIL_TITLE_MAX_LENGTH = 256;
+        private readonly int EMAIL_ADDRESS_LIST_MAX_LENGTH = 1024;
+        private readonly int EMAIL_CONTENT_MAX_LENGTH = 65536;
+        private readonly int SMS_CONTENT_MAX_LENGTH = 256;
+        private readonly int PHONE_NUMBER_MAX_LENGTH = 15;
         //protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
@@ -216,7 +222,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
-                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
+                entity.Property(e => e.Code).HasMaxLength(MAX_CODE_LENGTH).HasDefaultValue(null);
                 entity.Property(e => e.Marquee).IsRequired().HasMaxLength(256);
 
                 entity.HasMany(d => d.ServicePoints)
@@ -264,9 +270,9 @@ namespace QCore.QM.Database
                       .WithMany(p => p.Kiosks)
                       .UsingEntity(e => e.ToTable("KioskServiceMapping"));
 
-                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
+                entity.Property(e => e.Code).HasMaxLength(MAX_CODE_LENGTH).HasDefaultValue(null);
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
-                entity.Property(e => e.IpAddress).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
+                entity.Property(e => e.IpAddress).HasMaxLength(MAX_IP_ADDRESS_LENGTH).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
                 entity.Property(e => e.SecretKey).HasDefaultValueSql("uuid()");
             });
@@ -338,7 +344,10 @@ namespace QCore.QM.Database
                     new AuditType { Id = (int)AuditTypeEnum.Modify, Name = "Modify", Description = "When the user modify an existing resource that is in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.CreationData, Name = "Creation Data", Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). " },
-                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " }
+                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " },
+
+                    new AuditType { Id = (int)AuditTypeEnum.SendSms, Name = "Sms Sending", Description = "When an SMS is sent (Beware Sensitive Info!). " },
+                    new AuditType { Id = (int)AuditTypeEnum.SendEmail, Name = "Email Sending", Description = "When an Email is sent (Beware Sensitive Info!) " }
                 );
             });
 
@@ -355,6 +364,8 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.TrackingGuid);
+
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.KioskAudits)
@@ -388,6 +399,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.TrackingGuid);
 
 
                 entity.HasOne(d => d.AuditType)
@@ -408,9 +420,54 @@ namespace QCore.QM.Database
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_WebAudit_User");
             });
-            
+
+            modelBuilder.Entity<EmailAudit>(entity => 
+            {
+                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
+
+                entity.ToTable("EmailAudits");
+
+                entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("uuid()");
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.TrackingGuid);
+
+                entity.Property(e => e.IsSent).IsRequired();
+                entity.Property(e => e.Title).HasMaxLength(EMAIL_TITLE_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Content).HasMaxLength(EMAIL_CONTENT_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.ToList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.CcList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH);
+                entity.Property(e => e.BccList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH);
+            });
+
+
+            modelBuilder.Entity<SmsAudit>(entity => 
+            {
+                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
+
+                entity.ToTable("SmsAudits");
+
+                entity.HasKey(e => e.Id);
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .IsRequired()
+                    .HasDefaultValueSql("uuid()");
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.TrackingGuid);
+
+                entity.Property(e => e.IsSent).IsRequired();
+                entity.Property(e => e.Handphone).HasMaxLength(PHONE_NUMBER_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Content).HasMaxLength(SMS_CONTENT_MAX_LENGTH).IsRequired();
+            });
+
             BuildIdentityTables(modelBuilder);
         }
+
 
         protected virtual void BuildIdentityTables(ModelBuilder modelBuilder)
         {
@@ -528,8 +585,8 @@ namespace QCore.QM.Database
                 b.HasKey(t => new { t.UserId, t.LoginProvider, t.Name });
 
                 // Limit the size of the composite key columns due to common DB restrictions
-                b.Property(t => t.LoginProvider).HasMaxLength(maxKeyLength);
-                b.Property(t => t.Name).HasMaxLength(maxKeyLength);
+                b.Property(t => t.LoginProvider).HasMaxLength(MAX_KEY_LENGTH);
+                b.Property(t => t.Name).HasMaxLength(MAX_KEY_LENGTH);
 
 
                 b.ToTable("UserTokens");

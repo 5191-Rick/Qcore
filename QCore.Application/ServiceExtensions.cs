@@ -19,6 +19,13 @@ namespace QCore
     {
         public static void QCoreServicesInit(this IServiceCollection services, string qEngineConnectionString)
         {
+            //var helloTechBaseAddress = builder.Configuration.GetValue<string>("HelloTech:BaseAddress");
+            services.AddHttpClient<ISmsMgr, HelloTechSmsMgr>(client =>
+            {
+                //client.BaseAddress = new Uri(helloTechBaseAddress);
+            });
+
+
             //register your services here
             services.AddScoped<IQCoreQueueMgr, QCoreQueueMgr>();
             services.AddScoped<IQCoreQueueStatusMgr, QCoreQueueStatusMgr>();
@@ -34,6 +41,8 @@ namespace QCore
             services.AddScoped<IQCoreReportMgr, QCoreReportMgr>();
             services.AddScoped<INodaClock, NodaClock>();
             services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
+            services.AddScoped<IEmailMgr, SmtpEmailMgr>();
+            services.AddScoped<ISmsMgr, HelloTechSmsMgr>();
 
             services.AddAutoMapper(typeof(QueueProfile));
             services.AddAutoMapper(typeof(DisplayProfile));

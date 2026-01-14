@@ -204,6 +204,24 @@ namespace QCore.QM.DAL.Implementation
 
             return auditEntity;
         }
+
+        public async Task<T> RecordNotificationAuditAsync<T>(T audit) where T: NotificationAuditBase
+        {
+            audit.SetTrackingGuid(_trackingGuid);
+
+            var auditEntity = (await _context.Set<T>().AddAsync(audit)).Entity;
+            _logger.LogDebug(audit.Description);
+
+            return auditEntity;
+        }
+
+        public async Task<T> RecordNotificationAuditAndSaveAsync<T>(T audit) where T: NotificationAuditBase
+        {
+            var auditEntity = await RecordNotificationAuditAsync<T>(audit);
+            await _context.SaveChangesAsync();
+
+            return auditEntity;
+        }
     }
 }
 

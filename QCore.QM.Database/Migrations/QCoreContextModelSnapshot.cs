@@ -198,6 +198,18 @@ namespace QCore.QM.Database.Migrations
                             Id = 7,
                             Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) ",
                             Name = "Modification Data"
+                        },
+                        new
+                        {
+                            Id = 100,
+                            Description = "When an SMS is sent (Beware Sensitive Info!). ",
+                            Name = "Sms Sending"
+                        },
+                        new
+                        {
+                            Id = 101,
+                            Description = "When an Email is sent (Beware Sensitive Info!) ",
+                            Name = "Email Sending"
                         });
                 });
 
@@ -247,6 +259,69 @@ namespace QCore.QM.Database.Migrations
                     b.HasIndex("ServiceId");
 
                     b.ToTable("Displays", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.EmailAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BccList")
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<string>("CcList")
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(65536)
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<bool>("IsSent")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("TimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<string>("ToList")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<Guid?>("TrackingGuid")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AuditTypeId");
+
+                    b.ToTable("EmailAudits", (string)null);
+
+                    b.UseTpcMappingStrategy();
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Kiosk", b =>
@@ -963,6 +1038,56 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("ServicePointServiceMapping");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.SmsAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<string>("Handphone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<bool>("IsSent")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("TimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("TrackingGuid")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AuditTypeId");
+
+                    b.ToTable("SmsAudits", (string)null);
+
+                    b.UseTpcMappingStrategy();
+                });
+
             modelBuilder.Entity("QCore.QM.Database.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1213,6 +1338,17 @@ namespace QCore.QM.Database.Migrations
                         .HasForeignKey("ServiceId");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.EmailAudit", b =>
+                {
+                    b.HasOne("QCore.QM.Database.AuditType", "AuditType")
+                        .WithMany()
+                        .HasForeignKey("AuditTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AuditType");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.KioskAudit", b =>
                 {
                     b.HasOne("QCore.QM.Database.AuditType", "AuditType")
@@ -1372,6 +1508,17 @@ namespace QCore.QM.Database.Migrations
                     b.Navigation("Service");
 
                     b.Navigation("ServicePoint");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.SmsAudit", b =>
+                {
+                    b.HasOne("QCore.QM.Database.AuditType", "AuditType")
+                        .WithMany()
+                        .HasForeignKey("AuditTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AuditType");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.UserRole", b =>

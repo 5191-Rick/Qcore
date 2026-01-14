@@ -26,5 +26,8 @@ namespace QCore.QM.DAL.Interface
 
         Task<T> RecordDeletedActivityAuditAsync<T, ObjectType>(T audit, ObjectType deletedObject) where T: AuditBase;
         Task<T> RecordDeletedActivityAuditAndSaveAsync<T, ObjectType>(T audit, ObjectType deletedObject) where T: AuditBase;
+
+        Task<T> RecordNotificationAuditAsync<T>(T notificationAudit) where T: NotificationAuditBase;
+        Task<T> RecordNotificationAuditAndSaveAsync<T>(T notificationAudit) where T: NotificationAuditBase;
     }
 }

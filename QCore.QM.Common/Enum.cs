@@ -49,6 +49,10 @@ namespace QCore.QM.Common
         Delete = 5,
         CreationData = 6,
         ModificationData = 7,
+
+
+        SendSms = 100,
+        SendEmail = 101,
     }
 
     public enum ModuleEnum
@@ -70,10 +74,18 @@ namespace QCore.QM.Common
         AndroidMachineKiosk = 3,
     }
 
+
     public enum QueueReportTypeEnum
     {
         WaitingTime = 1,
         ServingTime = 2,
+    }
+
+    public enum NotificationTypeEnum
+    {
+        Email = 1,
+        SMS = 2,
+        Push = 3,
     }
 
     public enum RegisterAppointmentStatusTypeEnum

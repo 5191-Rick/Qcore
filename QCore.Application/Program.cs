@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using QCore.QM.Database;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using QCore.Infrastructure.Email;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Configuration;
 using TestingGrounds.DAL.Identity;
