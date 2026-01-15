@@ -43,6 +43,8 @@ namespace QCore
             services.AddScoped<IJwtTokenMgr, JwtTokenMgr>();
             services.AddScoped<IEmailMgr, SmtpEmailMgr>();
             services.AddScoped<ISmsMgr, HelloTechSmsMgr>();
+            services.AddScoped<IOtpMgr, OtpMgr>();
+            services.AddScoped<IPhoneNumberMgr, PhoneNumberMgr>();
 
             services.AddAutoMapper(typeof(QueueProfile));
             services.AddAutoMapper(typeof(DisplayProfile));
@@ -51,6 +53,7 @@ namespace QCore
             services.AddAutoMapper(typeof(ServicePointProfile));
             services.AddAutoMapper(typeof(ModuleProfile));
             services.AddAutoMapper(typeof(UserProfile));
+            services.AddAutoMapper(typeof(OtpProfile));
 
             // Add background services that runs automatically
             //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made

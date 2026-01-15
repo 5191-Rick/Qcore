@@ -28,6 +28,7 @@ namespace QCore.QM.Database
         public virtual DbSet<KioskType> KioskTypes { get; set; }
         public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
         public virtual DbSet<Module> Modules { get; set; }
+        public virtual DbSet<OTP> Otps { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
@@ -329,7 +330,49 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
                     new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
                     new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " },
-                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " }
+                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " },
+                    new Module { Id = (int)ModuleEnum.Appointment, Name = "Display", IsAccessibleInPortal = false, Description = "Appointment module. For recordings audits on an Appoinment level. " }
+                );
+            });
+
+            modelBuilder.Entity<OTP>(entity =>
+            {
+                entity.ToTable("OTPs");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.OtpPurpose)
+                      .WithMany(p => p.OTPs)
+                      .HasForeignKey(d => d.OtpPurposeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_OTP_OtpType");
+
+                entity.Property(e => e.Tries);
+                entity.Property(e => e.IsSuccessful);
+                entity.Property(e => e.Contact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Value).HasMaxLength(OTP_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ExpiryTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.SuccessTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsInvalidated);
+                entity.Property(e => e.InvalidatedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+            });
+
+            modelBuilder.Entity<OtpPurpose>(entity =>
+            {
+                entity.ToTable("OtpPurpose");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+
+                entity.HasData(
+                    new OtpPurpose { Id = (int)OtpPurposeEnum.Appointment, Name = "Appointment" ,Description = "OTP is used to validate phone/email for the purpose of managing appointments." }
                 );
             });
 
@@ -350,6 +393,7 @@ namespace QCore.QM.Database
                     new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.CreationData, Name = "Creation Data", Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). " },
                     new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " },
+                    new AuditType { Id = (int)AuditTypeEnum.Verify, Name = "Verify", Description = "Input is used to verify against the server (Beware Sensitive Info!) " },
 
                     new AuditType { Id = (int)AuditTypeEnum.SendSms, Name = "Sms Sending", Description = "When an SMS is sent (Beware Sensitive Info!). " },
                     new AuditType { Id = (int)AuditTypeEnum.SendEmail, Name = "Email Sending", Description = "When an Email is sent (Beware Sensitive Info!) " }

@@ -237,6 +237,12 @@ namespace QCore.QM.Database.Migrations
                         },
                         new
                         {
+                            Id = 8,
+                            Description = "Input is used to verify against the server (Beware Sensitive Info!) ",
+                            Name = "Verify"
+                        },
+                        new
+                        {
                             Id = 100,
                             Description = "When an SMS is sent (Beware Sensitive Info!). ",
                             Name = "Sms Sending"
@@ -466,6 +472,104 @@ namespace QCore.QM.Database.Migrations
                             Description = "Display Video module. For viewing and uploading videos that appears on a display screen. ",
                             IsAccessibleInPortal = true,
                             Name = "DisplayVideo"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Appointment module. For recordings audits on an Appoinment level. ",
+                            IsAccessibleInPortal = false,
+                            Name = "Display"
+                        });
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.OTP", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Contact")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<DateTime>("CreateTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ExpiryTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<DateTime?>("InvalidatedTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsInvalidated")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("OtpPurposeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("SuccessTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Tries")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("OtpPurposeId");
+
+                    b.ToTable("OTPs", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.OtpPurpose", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OtpPurpose", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "OTP is used to validate phone/email for the purpose of managing appointments.",
+                            Name = "Appointment"
                         });
                 });
 
@@ -1269,6 +1373,18 @@ namespace QCore.QM.Database.Migrations
                         .HasForeignKey("ServiceId");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.OTP", b =>
+                {
+                    b.HasOne("QCore.QM.Database.OtpPurpose", "OtpPurpose")
+                        .WithMany("OTPs")
+                        .HasForeignKey("OtpPurposeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_OTP_OtpType");
+
+                    b.Navigation("OtpPurpose");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>
                 {
                     b.HasOne("QCore.QM.Database.Service", "Service")
@@ -1533,6 +1649,11 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.Module", b =>
                 {
                     b.Navigation("WebAudits");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.OtpPurpose", b =>
+                {
+                    b.Navigation("OTPs");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>

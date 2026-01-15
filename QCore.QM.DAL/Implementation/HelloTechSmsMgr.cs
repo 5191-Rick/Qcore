@@ -25,15 +25,17 @@ namespace QCore.QM.DAL.Implementation
         private readonly IConfiguration _configuration;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly HttpClient _client;
+        private readonly HttpClient _altClient;
 
         private readonly bool _sendSms;
         private readonly string _hellotechBaseAddress;
+        private readonly string _hellotechAltBaseAddress;
         private readonly string _hellotechSenderId;
         private readonly string _hellotechPassword;
 
         private string _accessToken;
 
-        public HelloTechSmsMgr(ILogger<HelloTechSmsMgr> logger, IConfiguration configuration, IQCoreAuditMgr auditMgr, INodaClock clock, HttpClient client)
+        public HelloTechSmsMgr(ILogger<HelloTechSmsMgr> logger, IConfiguration configuration, IQCoreAuditMgr auditMgr, INodaClock clock, HttpClient client, HttpClient altClient)
         {
             _logger = logger;
             _clock = clock;
@@ -41,12 +43,15 @@ namespace QCore.QM.DAL.Implementation
 
             _sendSms = _configuration.GetValue<bool>("NotificationChecks:SendSms");
             _hellotechBaseAddress = _configuration.GetValue<string>("HelloTechData:BaseAddress") ?? "Missing HelloTech Base Address";
+            _hellotechAltBaseAddress = _configuration.GetValue<string>("HelloTechData:AltBaseAddress") ?? "Missing Alt HelloTech Base Address";
             _hellotechSenderId = _configuration.GetValue<string>("HelloTechData:SenderId") ?? "Missing HelloTech Sender Id";
             _hellotechPassword = _configuration.GetValue<string>("HelloTechData:Password") ?? "Missing HelloTech Password";
             _client = client;
+            _altClient = altClient;
             _auditMgr = auditMgr;
 
             _client.BaseAddress = new Uri(_hellotechBaseAddress);
+            _altClient.BaseAddress = new Uri(_hellotechAltBaseAddress);
         }
 
         public async Task SendSmsAsync(SendSmsDto model)
@@ -83,7 +88,17 @@ namespace QCore.QM.DAL.Implementation
                 var jsonString = JObject.FromObject(contentBody).ToString();
 
                 var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-                var response = await _client.PostAsync("accesstoken", content);
+
+                HttpResponseMessage? response;
+                try
+                {
+                    response = await HttpPostViaClient(_client, "accesstoken", content);
+                }
+                catch
+                {
+                    //Try alternate site if error occured for above
+                    response = await HttpPostViaClient(_altClient, "accesstoken", content);
+                }
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -104,23 +119,7 @@ namespace QCore.QM.DAL.Implementation
 
         private async Task<bool> SendSmsViaHelloTech(SendSmsDto model)
         {
-            //TODO After HelloTech updates, retrieve accessToken whenever it 
-            //returns a bad access token failure instead
-            var internationPhoneNumber = "+65" + model.To.Trim();
-
-            //Check if mobile num is e164 compliant
-            if (!HelperFunctions.IsSingaporeMobileNumber(model.To))
-            {
-                await _auditMgr.RecordNotificationAuditAndSaveAsync(SmsAudit.CreateInstance(
-                    $"Mobile number {model.To} is not a Singapore number.",
-                    Common.AuditTypeEnum.SendSms,
-                    _clock,
-                    internationPhoneNumber,
-                    model.Body,
-                    false
-                ));
-                return false;
-            }
+            var internationalPhoneNumber = model.To.Trim();
 
             try
             {
@@ -131,7 +130,7 @@ namespace QCore.QM.DAL.Implementation
                         $"Access token for SMS system is null",
                         Common.AuditTypeEnum.SendSms,
                         _clock,
-                        internationPhoneNumber,
+                        internationalPhoneNumber,
                         model.Body,
                         false
                     ));
@@ -144,7 +143,7 @@ namespace QCore.QM.DAL.Implementation
                     $"Failed to retrieve HelloTech Access Token. {ex.Message}",
                     Common.AuditTypeEnum.SendSms,
                     _clock,
-                    internationPhoneNumber,
+                    internationalPhoneNumber,
                     model.Body,
                     false
                 ));
@@ -162,14 +161,24 @@ namespace QCore.QM.DAL.Implementation
                 },
                 messageContact = new
                 {
-                    userContact = internationPhoneNumber
+                    userContact = internationalPhoneNumber
                 }
             };
 
             var jsonString = JObject.FromObject(contentBody).ToString();
             var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
             _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
-            var response = await _client.PostAsync("messages", content);
+            HttpResponseMessage? response;
+            try
+            {
+                response = await HttpPostViaClient(_client, "messages", content);
+            }
+            catch
+            {
+                //Try alternate site if error occured for above
+                _altClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+                response = await HttpPostViaClient(_altClient, "messages", content);
+            }
 
             if (response.IsSuccessStatusCode)
             {
@@ -184,7 +193,7 @@ namespace QCore.QM.DAL.Implementation
                             $"HelloTech failed to send: {accessTokenBody["failureReason"].ToString()}",
                             Common.AuditTypeEnum.SendSms,
                             _clock,
-                            internationPhoneNumber,
+                            internationalPhoneNumber,
                             model.Body,
                             false
                         ));
@@ -195,7 +204,7 @@ namespace QCore.QM.DAL.Implementation
                             $"HelloTech failed to send but did not provide a reason.",
                             Common.AuditTypeEnum.SendSms,
                             _clock,
-                            internationPhoneNumber,
+                            internationalPhoneNumber,
                             model.Body,
                             false
                         ));
@@ -210,7 +219,7 @@ namespace QCore.QM.DAL.Implementation
                     $"Unable to send SMS to HelloTech API.",
                     Common.AuditTypeEnum.SendSms,
                     _clock,
-                    internationPhoneNumber,
+                    internationalPhoneNumber,
                     model.Body,
                     false
                 ));
@@ -219,6 +228,11 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return true;
+        }
+
+        private async Task<HttpResponseMessage> HttpPostViaClient(HttpClient httpClient, string requestUrl, StringContent? content)
+        {
+            return await httpClient.PostAsync(requestUrl, content);
         }
     }
 }

@@ -15,9 +15,11 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.DTO.ServicePoint;
 using QCore.QM.Helpers;
 using Swashbuckle.AspNetCore.Annotations;
 using System.Buffers.Text;
+using System.Reflection.Metadata.Ecma335;
 
 namespace QCore.Controllers
 {
@@ -31,71 +33,76 @@ namespace QCore.Controllers
         private readonly IMapper _mapper;
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly IQCoreServiceMgr _serviceMgr;
+        private readonly IOtpMgr _otpMgr;
         private readonly INodaClock _clock;
 
         public RegisterAppointmentController( 
                                         IJwtTokenMgr jwtMgr,
                                         IQCoreAuditMgr auditMgr,
                                         IQCoreServiceMgr serviceMgr,
+                                        IOtpMgr otpMgr,
                                         IMapper mapper,
                                         INodaClock clock)
         {
             _jwtMgr = jwtMgr;
             _mapper = mapper;
             _serviceMgr = serviceMgr;
+            _otpMgr = otpMgr;   
             _clock = clock;
             _auditMgr = auditMgr;
         }
 
         [HttpPost("RequestOtp")]
         [EnableRateLimiting("AppointmentOtpRequestLimiter")]
-        public async Task<ActionResult<RegisterAppointmentRequestOtpResponseDto>> RequestOtp(RegisterAppointmentRequestOtpDto dto)
+        public async Task<ActionResult<OtpDto>> RequestOtp(RegisterAppointmentRequestOtpDto input)
         {
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Creating OTP for Appointment...", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null));
 
-            await _auditMgr.RecordActivityAuditAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to create JWT Token for Preappointment...", AuditTypeEnum.Access, _clock, ModuleEnum.Appointment, null));
+            var otp = await _otpMgr.CreateOtpAsync(input.Contact, OtpPurposeEnum.Appointment);
 
-            //TODO Find active appointment/preappointment
-            //If found, send jwt and request to redirect
-            var preApptGuid = Guid.NewGuid().ToString();
-            var claims = new List<Tuple<string, string>>();
-            claims.Add(Tuple.Create(RegisterAppointmentActionFilter.RegisterAppointmentGuidClaimName(), preApptGuid));
-            claims.Add(Tuple.Create("Contact", dto.Contact));
-            var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
+            var dto = _mapper.Map<OtpDto>(otp);
 
-            RegisterAppointmentRequestOtpResponseDto response = new RegisterAppointmentRequestOtpResponseDto
-            {
-                AlreadyHasActiveAppointment = false,
-                AlreadyHasActivePreappointment = false,
-                AppointmentJwt = null,
-                PreappointmentJwt = jwtStr,
-            };
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"OTP Created for Appointment of Guid {otp.Guid}", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null));
 
-            await _auditMgr.RecordActivityAuditAsync<WebAudit>(WebAudit.CreateInstance($"JWT Token Created for Preappointment of Guid {preApptGuid}", AuditTypeEnum.Access, _clock, ModuleEnum.Appointment, null));
-
-            return Ok(response);
+            return Ok(dto);
         }
 
 
         [HttpPost("VerifyOtp")]
-        [RegisterAppointmentActionFilter]
-        [RegisterAppointmentActionEnableSwagger]
-        public async Task<ActionResult<RegisterAppointmentDto>> VerifyOtp(RegisterAppointmentVerifyOtpDto input)
+        public async Task<ActionResult<string>> VerifyOtp(RegisterAppointmentVerifyOtpDto input)
         {
-            if (input.Otp != "111111")
-                return BadRequest("Verification Failed");
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Verifying OTP for Appointment with OTP GUID of {input.Otp}...", AuditTypeEnum.Verify, _clock, ModuleEnum.Appointment, null));
+            var success = await _otpMgr.VerifyOtpAsync(input.OtpGuid, input.Otp);
 
-            return new RegisterAppointmentDto { RegisterAppointmentStatus = "VerifiedOtp", 
-                                            RegisterAppointmentStatusId = (int)RegisterAppointmentStatusTypeEnum.OtpVerified, 
-                                            Guid = (await GetPreappointmentGuidAsync()).Value, 
-                                            RegisteredTimestamp = DateTime.Now };
+            if (!success)
+            {
+                var otp = await _otpMgr.GetOtpAsync(input.OtpGuid);
+                var dto = _mapper.Map<OtpDto>(otp);
+                return BadRequest(dto);
+            }
+
+            var preApptGuid = Guid.NewGuid().ToString();
+            var claims = new List<Tuple<string, string>>();
+            claims.Add(Tuple.Create(RegisterAppointmentActionFilter.RegisterAppointmentGuidClaimName(), preApptGuid));
+            var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
+
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"OTP Verified for OTP GUID of {input.Otp}. JWT for Appointment has been generated.", AuditTypeEnum.Verify, _clock, ModuleEnum.Appointment, null));
+
+            return jwtStr;
         }
 
         [HttpPost("ResendOtp")]
-        [RegisterAppointmentActionFilter]
-        [RegisterAppointmentActionEnableSwagger]
-        public async Task<bool> ResendOtp()
+        public async Task<ActionResult<OtpDto>> ResendOtp(Guid guid)
         {
-            return true;
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Resending OTP for Appointment with OTP GUID of {guid}...", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null));
+
+            var otp = await _otpMgr.ResendOtpAsync(guid, OtpPurposeEnum.Appointment);
+
+            var dto = _mapper.Map<OtpDto>(otp);
+
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"OTP Resent for OTP of Guid {otp.Guid}", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null));
+
+            return dto;
         }
 
         [HttpGet("GetAppointmentServiceList")]

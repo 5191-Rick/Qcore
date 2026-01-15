@@ -31,6 +31,11 @@ namespace QCore.Infrastructure.ExceptionHandlers {
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource Not Found"),
                 ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Request"),
                 ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Forbidden Request"),
+
+                OtpInvalidatedException => (StatusCodes.Status410Gone, "Otp Invalidated"),
+                OtpExpiredException => (StatusCodes.Status410Gone, "Otp Expired"),
+                OtpExceedsMaxTriesException => (StatusCodes.Status410Gone, "Otp Exceeded Max Tries"),
+
                 _ => (StatusCodes.Status500InternalServerError, "Server Error")
             };
             httpContext.Response.StatusCode = status;   

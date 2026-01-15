@@ -50,6 +50,7 @@ namespace QCore.QM.Common
         Delete = 5,
         CreationData = 6,
         ModificationData = 7,
+        Verify = 8,
 
 
         SendSms = 100,
@@ -103,5 +104,10 @@ namespace QCore.QM.Common
     {
         Email = 1,
         SMS = 2,
+    }
+
+    public enum OtpPurposeEnum
+    {
+        Appointment = 1,
     }
 }

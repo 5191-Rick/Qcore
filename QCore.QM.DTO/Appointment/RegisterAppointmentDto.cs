@@ -38,6 +38,7 @@ namespace QCore.QM.DTO.DataModel
 
     public class RegisterAppointmentVerifyOtpDto
     {
+        public Guid OtpGuid { get; set; }
         public string Otp { get; set; } = null!;
     }
 
