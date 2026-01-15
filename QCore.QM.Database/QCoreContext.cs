@@ -56,7 +56,7 @@ namespace QCore.QM.Database
         private readonly int SMS_CONTENT_MAX_LENGTH = 256;
         private readonly int PHONE_NUMBER_MAX_LENGTH = 15;
         private readonly int OTP_MAX_LENGTH = 16;
-        //protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
+        private readonly int AUDIT_DESCRIPTION_MAX_LENGTH = 8192;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -356,21 +356,24 @@ namespace QCore.QM.Database
                 );
             });
 
-            modelBuilder.Entity<KioskAudit>(entity => 
+            modelBuilder.Entity<AuditBase>(entity =>
             {
                 entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
 
-                entity.ToTable("KioskAudits");
-
                 entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH).IsRequired();
                 entity.Property(e => e.TrackingGuid);
+            });
 
+            modelBuilder.Entity<KioskAudit>(entity => 
+            {
+                entity.ToTable("KioskAudits");
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.KioskAudits)
@@ -393,19 +396,7 @@ namespace QCore.QM.Database
 
             modelBuilder.Entity<WebAudit>(entity =>
             {
-                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
-
                 entity.ToTable("WebAudits");
-
-                entity.HasKey(e => e.Id);
-                entity.HasAlternateKey(e => e.Guid);
-                entity.Property(e => e.Guid)
-                    .IsRequired()
-                    .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
-                entity.Property(e => e.TrackingGuid);
-
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.WebAudits)
@@ -428,18 +419,7 @@ namespace QCore.QM.Database
 
             modelBuilder.Entity<EmailAudit>(entity => 
             {
-                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
-
                 entity.ToTable("EmailAudits");
-
-                entity.HasKey(e => e.Id);
-                entity.HasAlternateKey(e => e.Guid);
-                entity.Property(e => e.Guid)
-                    .IsRequired()
-                    .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
-                entity.Property(e => e.TrackingGuid);
 
                 entity.Property(e => e.IsSent).IsRequired();
                 entity.Property(e => e.Title).HasMaxLength(EMAIL_TITLE_MAX_LENGTH).IsRequired();
@@ -452,18 +432,7 @@ namespace QCore.QM.Database
 
             modelBuilder.Entity<SmsAudit>(entity => 
             {
-                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
-
                 entity.ToTable("SmsAudits");
-
-                entity.HasKey(e => e.Id);
-                entity.HasAlternateKey(e => e.Guid);
-                entity.Property(e => e.Guid)
-                    .IsRequired()
-                    .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
-                entity.Property(e => e.TrackingGuid);
 
                 entity.Property(e => e.IsSent).IsRequired();
                 entity.Property(e => e.Handphone).HasMaxLength(PHONE_NUMBER_MAX_LENGTH).IsRequired();
