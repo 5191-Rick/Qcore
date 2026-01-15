@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { QueueItem } from '../../../types/Queue';
 
+
 interface SidebarItem {
   id: string;
   label: string;
-  count: number | null;
-  path: string;
+  count?: number | null;
+  path?: string;
+  isHeader?: boolean;
 }
 
 interface UseSidebarItemsProps {
@@ -21,7 +23,15 @@ export const useSidebarItems = ({
   storedQueues,
   endedQueues,
 }: UseSidebarItemsProps): SidebarItem[] => {
+    const servicePointName =localStorage.getItem('selectedServicePointName') || '';
+
   return useMemo(() => [
+  {
+      id: 'service-point-name',
+      label: `Service Point (${servicePointName})`,
+      isHeader: true,
+    },
+    
     { 
       id: 'Active', 
       label: 'Active', 
@@ -52,5 +62,5 @@ export const useSidebarItems = ({
       count: null, 
       path: '/servicepoint/searchQueue'  
     }
-  ], [queues, missQueues, storedQueues, endedQueues]);
+  ], [servicePointName,queues, missQueues, storedQueues, endedQueues]);
 };
