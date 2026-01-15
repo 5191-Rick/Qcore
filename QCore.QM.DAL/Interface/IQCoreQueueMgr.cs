@@ -27,6 +27,7 @@ namespace QCore.QM.DAL.Interface
         Task<Queue> ReactivateQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
         Task<int> GetQueuePositionAsync(Queue queue);
         Task ArchiveQueuesAsync();  
+        Task CleanupQueuesAndServicesAsync();  
         public Task<List<Queue>> SearchActiveQueues(string queueNumberFilter);
     }
 }

@@ -41,16 +41,21 @@ namespace QCore.QM.Database
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
 
 
+        private readonly int NAME_MAX_LENGTH = 256;
+        private readonly int DESCRIPTION_MAX_LENGTH = 1024;
+        private readonly int MARQUEE_MAX_LENGTH = 256;
         private readonly int MAX_KEY_LENGTH = 100;
         private readonly int MAX_CODE_LENGTH = 64;
         private readonly int MAX_IP_ADDRESS_LENGTH = 45; //Ipv4 mapped IPv6
         private readonly int QUEUE_NUMBER_MAX_LENGTH = 20;
         private readonly int QUEUE_REMARKS_MAX_LENGTH = 2048;
         private readonly int EMAIL_TITLE_MAX_LENGTH = 256;
+        private readonly int EMAIL_ADDRESS_MAX_LENGTH = 256;
         private readonly int EMAIL_ADDRESS_LIST_MAX_LENGTH = 1024;
         private readonly int EMAIL_CONTENT_MAX_LENGTH = 65536;
         private readonly int SMS_CONTENT_MAX_LENGTH = 256;
         private readonly int PHONE_NUMBER_MAX_LENGTH = 15;
+        private readonly int OTP_MAX_LENGTH = 16;
         //protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
@@ -99,8 +104,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasOne(d => d.QueueStatusType)
                       .WithMany(p => p.QueueStatuses)
@@ -124,8 +129,7 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(256);
-
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
 
                 entity.HasData(
                     new QueueStatusType { Id = (int)QueueStatusTypeEnum.QueueIsWaiting, Description = "Queue is waiting" },
@@ -179,8 +183,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Create, Name = "Create", Description = "Queue is created" },
@@ -204,7 +208,7 @@ namespace QCore.QM.Database
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(NAME_MAX_LENGTH);
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueStartRange).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueEndRange).IsRequired().HasMaxLength(4);
@@ -221,9 +225,9 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(NAME_MAX_LENGTH);
                 entity.Property(e => e.Code).HasMaxLength(MAX_CODE_LENGTH).HasDefaultValue(null);
-                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(MARQUEE_MAX_LENGTH);
 
                 entity.HasMany(d => d.ServicePoints)
                       .WithMany(p => p.Displays)
@@ -240,7 +244,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.ServicePoints)
@@ -264,7 +268,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.Kiosks)
@@ -283,8 +287,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new KioskType { Id = (int)KioskTypeEnum.PhysicalKiosk, Name = "Physical Kiosk", Description = "Physical kiosk which is setup onsite." },
@@ -300,11 +304,12 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
 
 
                 entity.HasData(
-                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
+                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "00:05", Description = "24H Clock Time at which queues are archived daily. Should fall after midnight to allow checks to archive all queues outside of current day." },
+                    new ServerConfig { Id = (int)ServerConfigEnum.EndOutstandingQueuesTime, Name = "End Outstanding Queues Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
                 );
             });
 
@@ -314,8 +319,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new Module { Id = (int)ModuleEnum.Login, Name = "Login", IsAccessibleInPortal=false, Description = "Not a module per say. This records when users login to the system." },
@@ -334,8 +339,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new AuditType { Id = (int)AuditTypeEnum.Login, Name = "Login", Description = "When the user login to the system." },
@@ -496,11 +501,11 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 // Limit the size of columns to use efficient database types
-                b.Property(u => u.UserName).HasMaxLength(256);
-                b.Property(u => u.DisplayName).HasMaxLength(256);
-                b.Property(u => u.NormalizedUserName).HasMaxLength(256);
-                b.Property(u => u.Email).HasMaxLength(256);
-                b.Property(u => u.NormalizedEmail).HasMaxLength(256);
+                b.Property(u => u.UserName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.DisplayName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.NormalizedUserName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.Email).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH);
+                b.Property(u => u.NormalizedEmail).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH);
                 b.Property(u => u.IsSuperAdmin).HasDefaultValue(false);
 
                 b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
@@ -544,8 +549,8 @@ namespace QCore.QM.Database
                 b.Property(r => r.ConcurrencyStamp).IsConcurrencyToken();
 
                 // Limit the size of columns to use efficient database types
-                b.Property(u => u.Name).HasMaxLength(256);
-                b.Property(u => u.NormalizedName).HasMaxLength(256);
+                b.Property(u => u.Name).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.NormalizedName).HasMaxLength(NAME_MAX_LENGTH);
 
                 // The relationships between Role and other entity types
                 // Note that these relationships are configured with no navigation properties

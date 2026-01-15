@@ -56,6 +56,7 @@ namespace QCore
             //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made
             //services.AddHostedService(p => p.GetRequiredService<DailyEndOfDayCheckerBackgroundService>());
             services.AddHostedService<QCoreQueueArchiveBackgroundService>();
+            services.AddHostedService<QCoreCleanupQueuesAndServicesAtEodBackgroundService>();
         }
 
 

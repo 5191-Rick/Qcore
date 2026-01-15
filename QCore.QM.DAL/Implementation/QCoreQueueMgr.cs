@@ -255,7 +255,9 @@ namespace QCore.QM.DAL.Implementation
         {
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var queueList = _context.Queues.Where(q => !q.IsArchived).ToList();
+                var queueList = _context.Queues.Where(q => !q.IsArchived)
+                                                .AsTracking()
+                                                .ToList();
 
                 var day = _clock.LocalNow;
                 foreach (var queue in queueList)
@@ -273,6 +275,16 @@ namespace QCore.QM.DAL.Implementation
                     }
                 }
 
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+        }
+
+        public async Task CleanupQueuesAndServicesAsync()
+        {
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
                 //Clean up queues that are left unserved in service points
                 var servicePointList = _context.ServicePoints.Include(sp => sp.ServingQueue)
                                                                 .ThenInclude(q => q.Status)

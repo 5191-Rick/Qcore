@@ -814,8 +814,8 @@ namespace QCore.QM.Database.Migrations
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
 
                     b.HasKey("Id");
 
@@ -912,8 +912,8 @@ namespace QCore.QM.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -931,8 +931,15 @@ namespace QCore.QM.Database.Migrations
                         new
                         {
                             Id = 1,
-                            Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day.",
+                            Description = "24H Clock Time at which queues are archived daily. Should fall after midnight to allow checks to archive all queues outside of current day.",
                             Name = "Archiving Time",
+                            Value = "00:05"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day.",
+                            Name = "End Outstanding Queues Time",
                             Value = "23:55"
                         });
                 });

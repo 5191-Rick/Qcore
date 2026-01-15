@@ -79,6 +79,20 @@ namespace QCore.QM.DAL.Implementation
             return time;
         }
 
+        public async Task<TimeOnly> GetCleanupQueuesAndServicesTime()
+        {
+            var timeStr = (await GetAsync(ServerConfigEnum.EndOutstandingQueuesTime)).Value;
+            TimeOnly time = new TimeOnly();
+
+            if(!TimeOnly.TryParse(timeStr, out time))
+            {
+                var errorMsg = $"Unable to parse End Outstanding Queues Time: {timeStr}!";
+                throw new InvalidOperationException(errorMsg);
+            }
+
+            return time;
+        }
+
         protected virtual async Task ValidateServerConfigBeforeUpdate(ServerConfig serverConfig)
         {
             //Try to find duplicate names in the system

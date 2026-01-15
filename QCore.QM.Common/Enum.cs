@@ -37,7 +37,8 @@ namespace QCore.QM.Common
 
     public enum ServerConfigEnum
     {
-        ArchivingTime = 1
+        ArchivingTime = 1,
+        EndOutstandingQueuesTime = 2
     }
 
     public enum AuditTypeEnum
