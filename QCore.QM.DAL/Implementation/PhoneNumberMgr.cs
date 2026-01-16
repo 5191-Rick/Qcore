@@ -42,8 +42,8 @@ namespace QCore.QM.DAL.Implementation
         {
             try
             {
-                PhoneNumberUtil.GetInstance().Parse(phoneNumber, "SG");
-                return true;
+                var pn = PhoneNumberUtil.GetInstance().Parse(phoneNumber, "SG");
+                return PhoneNumberUtil.GetInstance().IsValidNumber(pn);
             }
             catch
             {

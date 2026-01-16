@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<OTP> CreateOtpAsync(string contact, OtpPurposeEnum purpose)
         {
-            if (!_phoneNumberMgr.IsValidSgPhoneNumber(contact))
+            if (!_phoneNumberMgr.IsSingaporeMobileNumber(contact))
             {
                 throw new ArgumentException("Invalid Mobile Number", nameof(contact));
             }

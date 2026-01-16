@@ -50,8 +50,8 @@ namespace QCore.QM.DAL.Implementation
             _altClient = altClient;
             _auditMgr = auditMgr;
 
-            _client.BaseAddress = new Uri(_hellotechBaseAddress);
-            _altClient.BaseAddress = new Uri(_hellotechAltBaseAddress);
+            _client.BaseAddress = new Uri(Uri.IsWellFormedUriString(_hellotechBaseAddress, UriKind.Absolute) ? _hellotechBaseAddress : "https://invalidbaseadress.com" );
+            _altClient.BaseAddress = new Uri(Uri.IsWellFormedUriString(_hellotechAltBaseAddress, UriKind.Absolute) ? _hellotechAltBaseAddress : "https://invalidaltbaseadress.com" );
         }
 
         public async Task SendSmsAsync(SendSmsDto model)
@@ -71,7 +71,6 @@ namespace QCore.QM.DAL.Implementation
                 return;
             }
 
-            var smsSuccess = true;
             var mimeMessage = new MimeMessage();
 
             await SendSmsViaHelloTech(model);
