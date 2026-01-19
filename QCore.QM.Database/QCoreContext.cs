@@ -210,6 +210,7 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(NAME_MAX_LENGTH);
+                entity.Property(e => e.AllowAppointments).HasDefaultValue(false);
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueStartRange).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueEndRange).IsRequired().HasMaxLength(4);

@@ -19,10 +19,9 @@ public partial class Service
     public string QueueStartRange { get; set; } = null!;
 
     public string QueueEndRange { get; set; } = null!;
-
-
     public string? GeneratedQueueNumber { get; set; } = null!;
 
+    public bool AllowAppointments { get; set; } 
     public bool IsDeleted { get; set; } 
 
     public virtual ICollection<Queue> Queues { get; set; } = new List<Queue>();

@@ -16,6 +16,8 @@
         public string StatusName { get; set; } = null!;
         public string? ServicePointGuid { get; set; }
 
+        public bool IsFromAppointment { get; set; }
+
         public string? ServicePointName { get; set; } = null!;
         public QCoreServiceCompactDto Service { get; set; } = null!;
         public int CurrentPosition { get; set; }

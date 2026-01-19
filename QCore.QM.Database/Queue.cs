@@ -22,6 +22,8 @@ public partial class Queue
     public int StatusId { get; set; }
     public int ServiceId { get; set; }
 
+    public bool IsFromAppointment { get; set; }
+
     public bool IsArchived { get; set; }
     public Instant? ArchivalTimeUTC { get; set; }
 

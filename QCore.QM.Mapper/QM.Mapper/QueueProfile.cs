@@ -20,6 +20,7 @@ namespace QCore.QM.Mapper
         {
             CreateMap<QCore.QM.Database.Queue, QCoreQueueDto>()// read from db to queueDTO
                 .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name))
+                .ForMember(dest => dest.IsFromAppointment, opt => opt.MapFrom(src => src.IsFromAppointment))
                 .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => ToLocalTime(src.WaitingTimeUTC, clock)))
                 .ForMember(dest => dest.ServingTime, opt => opt.MapFrom(src => ToLocalTime(src.ServingTimeUTC, clock)))
                 .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => ToLocalTime(src.EndTimeUTC, clock)))
