@@ -32,8 +32,8 @@ namespace QCore.QM.DTO.DataModel
     {
         public bool AlreadyHasActiveAppointment { get; set; }
         public string? AppointmentJwt { get; set; } = null!;
-        public bool AlreadyHasActivePreappointment { get; set; }
-        public string? PreappointmentJwt { get; set; } = null!;
+        public bool AlreadyHasActiveRegisterAppointment { get; set; }
+        public string? RegisterAppointmentJwt { get; set; } = null!;
     }
 
     public class RegisterAppointmentVerifyOtpDto

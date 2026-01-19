@@ -69,7 +69,7 @@ namespace QCore.Controllers
 
 
         [HttpPost("VerifyOtp")]
-        public async Task<ActionResult<string>> VerifyOtp(RegisterAppointmentVerifyOtpDto input)
+        public async Task<ActionResult<RegisterAppointmentRequestOtpResponseDto>> VerifyOtp(RegisterAppointmentVerifyOtpDto input)
         {
             await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Verifying OTP for Appointment with OTP GUID of {input.Otp}...", AuditTypeEnum.Verify, _clock, ModuleEnum.Appointment, null));
             var success = await _otpMgr.VerifyOtpAsync(input.OtpGuid, input.Otp);
@@ -81,14 +81,20 @@ namespace QCore.Controllers
                 return BadRequest(dto);
             }
 
+            RegisterAppointmentRequestOtpResponseDto response = new RegisterAppointmentRequestOtpResponseDto();
+
+            //Search for existing appointments/register appointments
+
             var preApptGuid = Guid.NewGuid().ToString();
             var claims = new List<Tuple<string, string>>();
             claims.Add(Tuple.Create(RegisterAppointmentActionFilter.RegisterAppointmentGuidClaimName(), preApptGuid));
             var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
 
+            response.RegisterAppointmentJwt = jwtStr;
+
             await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"OTP Verified for OTP GUID of {input.Otp}. JWT for Appointment has been generated.", AuditTypeEnum.Verify, _clock, ModuleEnum.Appointment, null));
 
-            return jwtStr;
+            return response;
         }
 
         [HttpPost("ResendOtp")]

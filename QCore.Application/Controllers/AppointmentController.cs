@@ -67,7 +67,7 @@ namespace QCore.Controllers
         [AppointmentActionEnableSwagger]
         public async Task<ActionResult<AppointmentDto>> GetAppointmentDetails()
         {
-            return new AppointmentDto { Guid = Guid.NewGuid(), ClientContact = "TODO", HasCheckedIn = false, Timeslot = DateTime.Now };
+            return new AppointmentDto { Guid = Guid.NewGuid(), ClientContact = "TODO", CanCheckInNow = true, HasCheckedIn = false, Timeslot = DateTime.Now };
         }
 
         [HttpPost("CheckinAppointment")]

@@ -40,7 +40,7 @@ namespace QCore.QM.Common.Helper
 
         public static bool IsSingaporeMobileNumber(string handphoneString)
         {
-            bool isMobileNumber = Regex.IsMatch(handphoneString.Trim(), @"^(8|9)\d{7}$", RegexOptions.IgnoreCase);
+            bool isMobileNumber = Regex.IsMatch(handphoneString.Trim(), @"^(\+65)?(8|9)\d{7}$", RegexOptions.IgnoreCase);
 
             return isMobileNumber;
         }
