@@ -598,6 +598,9 @@ namespace QCore.QM.Database.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("IsFromAppointment")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("QueueNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -981,6 +984,11 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowAppointments")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("GeneratedQueueNumber")
                         .HasMaxLength(4)

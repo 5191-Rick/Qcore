@@ -230,7 +230,7 @@ builder.Services.AddSwaggerGen(c =>
     c.OperationFilter<ETicketHasActiveActionFilter>();
     c.OperationFilter<DisplayActionFilter>();
     c.OperationFilter<DisplayCodeFilter>();
-    c.OperationFilter<RegisterAppointmentActionFilter>();
+    c.OperationFilter<ManageAppointmentActionFilter>();
     c.OperationFilter<AppointmentActionFilter>();
 });
 

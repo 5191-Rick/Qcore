@@ -10,7 +10,9 @@ namespace QCore.QM.DTO.DataModel
     {
         public Guid Guid { get; set; }
         public string ClientContact { get; set; } = null!;
+        public string ServiceName { get; set; } = null!;
         public DateTime Timeslot { get; set; }
+        public DateTime CreatedTimestamp { get; set; }
         public bool CanCheckInNow { get; set; }
         public bool HasCheckedIn { get; set; }
         public DateTime? CheckedInTime { get; set; }

@@ -7,9 +7,9 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace QCore.Infrastructure.Filters
 {
-    public class RegisterAppointmentActionFilter : ActionFilterAttribute, IOperationFilter
+    public class ManageAppointmentActionFilter : ActionFilterAttribute, IOperationFilter
     {
-        public readonly string HeaderName = "Register-Appointment-Jwt";
+        public readonly string HeaderName = "Manage-Appointment-Jwt";
         
         /// <summary>
         /// For allowing header input in swagger, add this filter to swagger gen in Program.cs
@@ -22,7 +22,7 @@ namespace QCore.Infrastructure.Filters
             var methodAttributes = context.MethodInfo?.GetCustomAttributes(true);
             var produceAttributes = (controllerAttributes?? throw new InvalidOperationException())
                 .Union(methodAttributes)
-                .OfType<RegisterAppointmentActionEnableSwaggerAttribute>()
+                .OfType<ManageAppointmentActionEnableSwaggerAttribute>()
                 .ToList();
             if (produceAttributes.Count == 0)
             {
@@ -62,10 +62,10 @@ namespace QCore.Infrastructure.Filters
             var claims = await jwtTokenMgr.VerifyJwtTokenAsync(jwtString);
 
 
-            object registerAppointmentGuidObj;
-            claims.TryGetValue(RegisterAppointmentGuidClaimName(), out registerAppointmentGuidObj);
+            object manageAppointmentContactObj;
+            claims.TryGetValue(ManageAppointmentContactClaimName(), out manageAppointmentContactObj);
 
-            if (registerAppointmentGuidObj == null)
+            if (manageAppointmentContactObj == null)
             {
                 context.Result = new ContentResult
                 {
@@ -75,26 +75,9 @@ namespace QCore.Infrastructure.Filters
                 return;
             }
 
-            Guid preappointmentGuid = Guid.Parse(registerAppointmentGuidObj as String);
+            String manageAppointmentContactStr = manageAppointmentContactObj as String;
 
-            /*
-            var preApptMgr = context.HttpContext.RequestServices.GetService<IQCorePreAppointmentMgr>();
-            var preAppt = await preApptMgr.GetPreappointmentAsync(preappointmentGuid);
-
-            if (preAppt == null)
-            {
-                context.Result = new ContentResult
-                {
-                    StatusCode = StatusCodes.Status410Gone,
-                    Content = "Resource does not exist or has already expired."
-                };
-                return;
-            }
-            
-            context.HttpContext.Items.Add("preappointment", preAppt);
-            */
-            context.HttpContext.Items.Add(RegisterAppointmentResultName(), null);
-            context.HttpContext.Items.Add("RegisterAppointmentGuid", preappointmentGuid);
+            context.HttpContext.Items.Add(ManageAppointmentContactResultName(), manageAppointmentContactStr);
 
             await next();
         }
@@ -102,21 +85,20 @@ namespace QCore.Infrastructure.Filters
         public override void OnActionExecuting(ActionExecutingContext context)
         {
             base.OnActionExecuting(context);
-
         }
 
-        public static string RegisterAppointmentGuidClaimName()
+        public static string ManageAppointmentContactClaimName()
         {
-            return "RegisterAppointmentGuid";
+            return "ClientContact";
         }
 
-        public static string RegisterAppointmentResultName()
+        public static string ManageAppointmentContactResultName()
         {
-            return "RegisterAppointment";
+            return "ClientContactInternational";
         }
     }
 
-    public class RegisterAppointmentActionEnableSwaggerAttribute : Attribute
+    public class ManageAppointmentActionEnableSwaggerAttribute : Attribute
     {
     }
 }

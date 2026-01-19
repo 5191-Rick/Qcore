@@ -53,7 +53,7 @@ namespace QCore.QM.DAL.Implementation
         public async Task<List<Service>> GetAppointmentServiceListAsync()
         {
             return await _context.Services
-                                    .Where(s => !s.IsDeleted)
+                                    .Where(s => !s.IsDeleted && s.AllowAppointments)
                                     .ToListAsync();
         }
 

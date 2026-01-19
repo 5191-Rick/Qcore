@@ -6,45 +6,15 @@ using System.Threading.Tasks;
 
 namespace QCore.QM.DTO.DataModel
 {
-    public class RegisterAppointmentDto
-    {
-        public Guid Guid { get; set; }
-        public string ClientContact { get; set; } = null!;
-        public int RegisterAppointmentStatusId { get; set; }
-        public string RegisterAppointmentStatus { get; set; } = null!;
-        public DateTime ExpiryTimestamp { get; set; }
-        public DateTime RegisteredTimestamp { get; set; }
-        public string? SelectedServiceName { get; set; }
-        public DateTime? SelectedTimeslot { get; set; }
-        public bool IsCompleted { get; set; }
-        public DateTime? CompletedTimestamp { get; set; }
-        public Guid? AppointmentRef { get; set; }
-        public bool IsCanceled { get; set; }
-        public DateTime? CanceledTimestamp { get; set; }
-    }
-
-    public class RegisterAppointmentRequestOtpDto
+    public class ManageAppointmentRequestOtpDto
     {
         public string Contact { get; set; } = null!;
     }
 
-    public class RegisterAppointmentRequestOtpResponseDto
-    {
-        public bool AlreadyHasActiveAppointment { get; set; }
-        public string? AppointmentJwt { get; set; } = null!;
-        public bool AlreadyHasActiveRegisterAppointment { get; set; }
-        public string? RegisterAppointmentJwt { get; set; } = null!;
-    }
-
-    public class RegisterAppointmentVerifyOtpDto
+    public class ManageAppointmentVerifyOtpDto
     {
         public Guid OtpGuid { get; set; }
         public string Otp { get; set; } = null!;
-    }
-
-    public class RegisterAppointmentSelectServiceDto
-    {
-        public Guid ServiceGuid { get; set; }
     }
 
     public class RegisterAppointmentOpenTimeslotsDto
@@ -66,9 +36,10 @@ namespace QCore.QM.DTO.DataModel
         public int AvailableSlots { get; set; }
     }
 
-    public class RegisterAppointmentSelectTimeslotDto
+    public class RegisterAppointmentConfirmAppointmentDto
     {
-        public DateTime Timestamp { get; set; }
+        public Guid ServiceGuid { get; set; }
+        public DateTime Timeslot { get; set; }
     }
 
     public class RegisterAppointmentConfirmAppointmentResponseDto
