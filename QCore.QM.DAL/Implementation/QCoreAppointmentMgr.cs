@@ -355,7 +355,7 @@ namespace QCore.QM.DAL.Implementation
                                                                     t.Timeslot.Value.PlusMinutes(setting.IntervalMins.Value) > startTimeslot)
                                                         .Sum(a => a.Count);
 
-            return clashingTimeslotsCount > setting.TimeslotNumber;
+            return clashingTimeslotsCount > setting.AppointmentPerSlot;
         }
 
         private async Task<int> CountNumberOfPreexistingAppointmentsAsync(Service service, LocalDateTime timeslot, AppointmentSetting setting)
