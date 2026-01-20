@@ -29,17 +29,27 @@ namespace QCore.QM.Database
         public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
         public virtual DbSet<Module> Modules { get; set; }
         public virtual DbSet<OTP> Otps { get; set; }
+        public virtual DbSet<OtpPurpose> OtpPurposes { get; set; }
+        public virtual DbSet<Appointment> Appointments { get; set; }
+        public virtual DbSet<AppointmentSetting> AppointmentSettings { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
         public virtual DbSet<SmsAudit> SmsAudits { get; set; }
         public virtual DbSet<EmailAudit> EmailAudits { get; set; }
 
+        //Identity Framework
 
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
+
+        //Custom Functions
+        public DateTime ConvertSgtToUtcTime(DateTime datetime)
+            => throw new NotSupportedException();
+        public DateTime ConvertUtcToSgtTime(DateTime datetime)
+            => throw new NotSupportedException();
 
 
         private readonly int NAME_MAX_LENGTH = 256;
@@ -66,6 +76,10 @@ namespace QCore.QM.Database
             var instantConverter = new ValueConverter<Instant, DateTime>(
                 v => v.ToDateTimeUtc(),
                 v => Instant.FromDateTimeUtc(DateTime.SpecifyKind(v, DateTimeKind.Utc)));
+
+            var localTimeConverter = new ValueConverter<LocalTime, TimeOnly>(
+                v => v.ToTimeOnly(),
+                v => LocalTime.FromTimeOnly(v));
 
             modelBuilder.Entity<Queue>(entity =>
             {
@@ -377,6 +391,72 @@ namespace QCore.QM.Database
                 );
             });
 
+            modelBuilder.Entity<Appointment>(entity =>
+            {
+                entity.ToTable("Appointments");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.Service)
+                      .WithMany(p => p.Appointments)
+                      .HasForeignKey(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Appointment_Service");
+
+                entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CanceledTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CheckinTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsCanceled);
+                entity.Property(e => e.IsCheckedIn);
+            });
+
+            modelBuilder.Entity<AppointmentSetting>(entity =>
+            {
+                entity.ToTable("AppointmentSettings");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.StartTimeSG).HasColumnType("time").HasConversion(localTimeConverter);
+
+                entity.HasOne(d => d.Service)
+                      .WithOne(p => p.AppointmentSetting)
+                      .HasForeignKey<AppointmentSetting>(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Appointment_Service");
+
+                entity.HasData(
+                    new AppointmentSetting { Id = 1, 
+                                             StartTimeSG = new LocalTime(8, 30), 
+                                             IntervalMins = 60, 
+                                             AppointmentPerSlot = 2, 
+                                             TimeslotNumber = 10, 
+                                             AvailableDaysAhead = 14, 
+                                             BlockOutDays = 1,
+                                             EarlyThresholdMins = 30, 
+                                             LateThresholdMins = 60, 
+
+                                             FilterMondays = false,
+                                             FilterTuedays = false,
+                                             FilterWednesdays = false,
+                                             FilterThurdays = false,
+                                             FilterFridays = false,
+                                             FilterSaturdays = true,
+                                             FilterSundays = true,
+
+                                             IsGlobalSetting = true,
+                                             Service = null,
+                                             ServiceId = null
+                    }
+                );
+            });
+
+
             modelBuilder.Entity<AuditType>(entity =>
             {
                 entity.ToTable("AuditTypes");
@@ -626,9 +706,14 @@ namespace QCore.QM.Database
 
                 b.ToTable("UserRoles");
             });
+        }
 
-
-
+        protected virtual void BuildCustomFunctions(ModelBuilder modelBuilder)
+        {
+            modelBuilder.HasDbFunction(typeof(QCoreContext).GetMethod(nameof(ConvertSgtToUtcTime), [typeof(DateTime)]))
+                .HasName("ConvertSgtToUtcTime");
+            modelBuilder.HasDbFunction(typeof(QCoreContext).GetMethod(nameof(ConvertUtcToSgtTime), [typeof(DateTime)]))
+                .HasName("ConvertUtcToSgtTime");
         }
 
     }

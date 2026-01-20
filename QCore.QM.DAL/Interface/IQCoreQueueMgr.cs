@@ -19,6 +19,7 @@ namespace QCore.QM.DAL.Interface
         Task<Queue> CreateQueueViaServicePointAsync(Service service, string queueNumber, string remarks, User? user, ServicePoint servicePoint);
         Task<Queue> CreateQueueViaKioskAsync(Service service, string queueNumber, string remarks, Kiosk kiosk);
         Task<Queue> CreateQueueViaGreeterAsync(Service service, string queueNumber, string remarks, User user);
+        Task<Queue> CreateQueueViaAppointmentCheckinAsync(Appointment appt, string queueNumber, string remarks);
         Task<Queue> CallQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  
         Task<Queue> EndQueueAsync(Queue queue, User? user, ServicePoint servicePoint);
         Task<Queue> MissQueueAsync(Queue queue, User? user, ServicePoint servicePoint);  

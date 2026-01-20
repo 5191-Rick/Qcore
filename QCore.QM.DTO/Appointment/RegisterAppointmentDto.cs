@@ -17,6 +17,11 @@ namespace QCore.QM.DTO.DataModel
         public string Otp { get; set; } = null!;
     }
 
+    public class GetOpenTimeslotsInputDto
+    {
+        public Guid ServiceGuid { get; set; }
+    }
+
     public class RegisterAppointmentOpenTimeslotsDto
     {
         public DateTime StartDateRange { get; set; }

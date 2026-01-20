@@ -34,6 +34,7 @@ namespace QCore.Controllers
         private readonly IQCoreAuditMgr _auditMgr;
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IOtpMgr _otpMgr;
+        private readonly IQCoreAppointmentMgr _apptMgr;
         private readonly INodaClock _clock;
 
         public AppointmentController( 
@@ -41,6 +42,7 @@ namespace QCore.Controllers
                                         IQCoreAuditMgr auditMgr,
                                         IQCoreServiceMgr serviceMgr,
                                         IOtpMgr otpMgr,
+                                        IQCoreAppointmentMgr apptMgr,
                                         IMapper mapper,
                                         INodaClock clock)
         {
@@ -49,6 +51,7 @@ namespace QCore.Controllers
             _serviceMgr = serviceMgr;
             _otpMgr = otpMgr;   
             _clock = clock;
+            _apptMgr = apptMgr;
             _auditMgr = auditMgr;
         }
 
@@ -112,7 +115,11 @@ namespace QCore.Controllers
         [ManageAppointmentActionEnableSwagger]
         public async Task<List<AppointmentDto>> GetActiveAppointments()
         {
-            List<AppointmentDto> dtoList = new List<AppointmentDto>();
+            var contact = await GetManageAppointmentClientContactFromHeaderAsync();
+
+            var apptList =  await _apptMgr.GetActiveListAsync(contact);
+
+            var dtoList = _mapper.Map<List<AppointmentDto>>(apptList);
 
             return dtoList;
         }
@@ -133,48 +140,11 @@ namespace QCore.Controllers
         [HttpGet("GetOpenAppointmentList")]
         [ManageAppointmentActionFilter]
         [ManageAppointmentActionEnableSwagger]
-        public async Task<RegisterAppointmentOpenTimeslotsDto> GetOpenAppointmentList()
+        public async Task<RegisterAppointmentOpenTimeslotsDto> GetOpenAppointmentList(Guid serviceGuid)
         {
-            RegisterAppointmentOpenTimeslotsDto dto = new RegisterAppointmentOpenTimeslotsDto()
-            {
-                StartDateRange = DateTime.Now.Date.AddDays(1),
-                EndDateRange = DateTime.Now.Date.AddDays(14),
-                OpenTimeSlotDates = new List<RegisterAppointmentTimeslotDateDto>(),
-            };
+            var service = await _serviceMgr.GetAsync(serviceGuid);
 
-            Random r = new Random();
-            for (var date = dto.StartDateRange; date <= dto.EndDateRange; date = date.AddDays(1))
-            {
-
-                if (r.Next(0, 10) >= 5)
-                {
-                    var day = date.Date;
-                    day = day.AddHours(8);
-                    day = day.AddMinutes(30);
-
-                    var timeslotDateDto = new RegisterAppointmentTimeslotDateDto()
-                    {
-                        Date = day.Date,
-                        OpenTimeSlots = new List<RegisterAppointmentTimeslotDto>()
-                    };
-
-                    for (var startTime = day; startTime <= day.AddHours(10); startTime = startTime.AddHours(1))
-                    {
-                        var timeslotDto = new RegisterAppointmentTimeslotDto();
-                        timeslotDto.Timestamp = startTime;
-                        timeslotDto.AvailableSlots = r.Next(0, 3);
-
-                        if (timeslotDto.AvailableSlots > 0)
-                            timeslotDateDto.OpenTimeSlots.Add(timeslotDto);
-                    }
-
-                    if(timeslotDateDto.OpenTimeSlots.Count > 0)
-                        dto.OpenTimeSlotDates.Add(timeslotDateDto);
-                        
-                }
-            }
-
-            return dto;
+            return await _apptMgr.GetAvailableTimeslots(service);
         }
 
         [HttpPost("ConfirmAppointment")]
@@ -182,21 +152,21 @@ namespace QCore.Controllers
         [ManageAppointmentActionEnableSwagger]
         public async Task<ActionResult<AppointmentDto>> ConfirmAppointment(RegisterAppointmentConfirmAppointmentDto input)
         {
-            return new AppointmentDto { Guid = Guid.NewGuid(), 
-                                            ClientContact = "TODO",
-                                            ServiceName = "TODO",
-                                            Timeslot = input.Timeslot,
-                                            CanCheckInNow = false,
-                                            HasCheckedIn = false,
-                                            CheckedInTime = null,
-                                            CreatedTimestamp = DateTime.Now };
+            var service = await _serviceMgr.GetAsync(input.ServiceGuid);
+            var contact = await GetManageAppointmentClientContactFromHeaderAsync();
+
+            var appt = await _apptMgr.CreateAppointment(service, input.Timeslot, contact);
+            var dto = _mapper.Map<AppointmentDto>(appt);
+
+            return dto;
         }
 
         [HttpGet("GetAppointmentJwt")]
         public async Task<ActionResult<string>> GetAppointmentDetails(Guid apptGuid)
         {
+            var appt = await _apptMgr.GetAsync(apptGuid);
             var claims = new List<Tuple<string, string>>();
-            claims.Add(Tuple.Create(AppointmentActionFilter.AppointmentIdClaimName(), "1"));
+            claims.Add(Tuple.Create(AppointmentActionFilter.AppointmentIdClaimName(), appt.Id.ToString()));
             var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
 
             RegisterAppointmentConfirmAppointmentResponseDto response = new RegisterAppointmentConfirmAppointmentResponseDto
@@ -212,7 +182,11 @@ namespace QCore.Controllers
         [AppointmentActionEnableSwagger]
         public async Task<ActionResult<AppointmentDto>> GetAppointmentDetails()
         {
-            return new AppointmentDto { Guid = Guid.NewGuid(), ClientContact = "TODO", CanCheckInNow = true, HasCheckedIn = false, Timeslot = DateTime.Now };
+            var appt = await GetAppointmentFromHeaderAsync();
+
+            var dto = _mapper.Map<AppointmentDto>(appt);
+
+            return dto;
         }
 
         [HttpPost("CheckinAppointment")]
@@ -220,13 +194,18 @@ namespace QCore.Controllers
         [AppointmentActionEnableSwagger]
         public async Task<ActionResult<QCoreQueueDto>> CheckinAppointment()
         {
-            return new QCoreQueueDto { Guid = Guid.NewGuid(), QueueNumber = "TODO", Remarks="TODO",CreateTime = DateTime.Now, StatusId = (int)QueueStatusEnum.Waiting, StatusName = "Waiting" };
+            var appt = await GetAppointmentFromHeaderAsync();
+
+            var queue = await _apptMgr.CheckinAsync(appt.Guid);
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            return dto;
         }
 
         [NonAction]
-        public async Task<string?> GetManageAppointmentClientContactAsync()
+        public async Task<string?> GetManageAppointmentClientContactFromHeaderAsync()
         {
-            string? clientContact = HttpContext.Items[ManageAppointmentActionFilter.ManageAppointmentContactClaimName()] as string;
+            string? clientContact = HttpContext.Items[ManageAppointmentActionFilter.ManageAppointmentContactResultName()] as string;
 
             if(clientContact is null)
             {
@@ -237,16 +216,16 @@ namespace QCore.Controllers
         }
 
         [NonAction]
-        public async Task<Guid?> GetAppointmentGuidAsync()
+        public async Task<Appointment> GetAppointmentFromHeaderAsync()
         {
-            Guid? guid = HttpContext.Items[AppointmentActionFilter.AppointmentResultName()] as Guid?;
+            Appointment? appt = HttpContext.Items[AppointmentActionFilter.AppointmentResultName()] as Appointment;
 
-            if(guid is null)
+            if(appt is null)
             {
-                throw new InvalidOperationException("Missing/Invalid Appointment GUID header");
+                throw new InvalidOperationException("Missing/Invalid Appointment header");
             }
 
-            return guid;
+            return appt;
         }
 
     }

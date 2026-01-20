@@ -135,6 +135,143 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("UserModulePermissionMapping", (string)null);
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.Appointment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("CanceledTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("CheckinTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ClientContact")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<DateTime>("CreateTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<bool>("IsCanceled")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsCheckedIn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TimeslotUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("Appointments", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.AppointmentSetting", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("AppointmentPerSlot")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AvailableDaysAhead")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BlockOutDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EarlyThresholdMins")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("FilterFridays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterMondays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterSaturdays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterSundays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterThurdays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterTuedays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("FilterWednesdays")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("IntervalMins")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsGlobalSetting")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("LateThresholdMins")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly?>("StartTimeSG")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("TimeslotNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("AppointmentSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            AppointmentPerSlot = 2,
+                            AvailableDaysAhead = 14,
+                            BlockOutDays = 1,
+                            EarlyThresholdMins = 30,
+                            FilterFridays = false,
+                            FilterMondays = false,
+                            FilterSaturdays = true,
+                            FilterSundays = true,
+                            FilterThurdays = false,
+                            FilterTuedays = false,
+                            FilterWednesdays = false,
+                            IntervalMins = 60,
+                            IsGlobalSetting = true,
+                            LateThresholdMins = 60,
+                            StartTimeSG = new TimeOnly(8, 30, 0),
+                            TimeslotNumber = 10
+                        });
+                });
+
             modelBuilder.Entity("QCore.QM.Database.AuditBase", b =>
                 {
                     b.Property<int>("Id")
@@ -1370,6 +1507,29 @@ namespace QCore.QM.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.Appointment", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Service", "Service")
+                        .WithMany("Appointments")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Appointment_Service");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.AppointmentSetting", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Service", "Service")
+                        .WithOne("AppointmentSetting")
+                        .HasForeignKey("QCore.QM.Database.AppointmentSetting", "ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Appointment_Service");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.Display", b =>
                 {
                     b.HasOne("QCore.QM.Database.Queue", null)
@@ -1687,6 +1847,10 @@ namespace QCore.QM.Database.Migrations
 
             modelBuilder.Entity("QCore.QM.Database.Service", b =>
                 {
+                    b.Navigation("AppointmentSetting");
+
+                    b.Navigation("Appointments");
+
                     b.Navigation("Displays");
 
                     b.Navigation("QueueJourneys");

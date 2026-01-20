@@ -13,10 +13,10 @@ public partial class Appointment
     public string ClientContact { get; set; } = null!;
     public int ServiceId { get; set; }
     public Instant TimeslotUTC { get; set; }
-    public Instant CreateTimeUTC { get; set; }
+    public Instant CreateTimestampUTC { get; set; }
     public bool IsCheckedIn { get; set; }
-    public Instant? CheckinTimeUTC { get; set; }
+    public Instant? CheckinTimestampUTC { get; set; }
     public bool IsCanceled { get; set; }
-    public Instant? CanceledTimeUTC { get; set; }
+    public Instant? CanceledTimestampUTC { get; set; }
     public virtual Service Service { get; set; } = null!;
 }

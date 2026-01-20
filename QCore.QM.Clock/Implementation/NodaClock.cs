@@ -36,7 +36,15 @@ namespace QCore.QM.Clock.Implementation
         public Instant? ToInstant(LocalDateTime? local)
             => local?.InZone(TimeZone, Resolvers.LenientResolver).ToInstant();
 
+        public Instant? ToInstant(DateTime localDateTime)
+        {
+            var localTime = LocalDateTime.FromDateTime(localDateTime);
+            var zonedTime = localTime.InZoneStrictly(TimeZone);
+            return zonedTime.ToInstant();
+        }
+
         public LocalDateTime? ToLocal(Instant? instant)
             => instant?.InZone(TimeZone).LocalDateTime;
     }
+
 }

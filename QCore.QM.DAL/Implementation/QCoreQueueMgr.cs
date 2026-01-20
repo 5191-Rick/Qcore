@@ -96,6 +96,22 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public async Task<Queue> CreateQueueViaAppointmentCheckinAsync(Appointment appt, string queueNumber, string remarks)
+        {
+            _logger.LogTrace($"Creating queue for service {appt.Service.Name} with queue number {queueNumber} from Appointment Check-in");
+
+            var now = _clock.Now;
+            Queue queue = FormNewQueue(now, appt.Service, queueNumber, remarks, isFromAppt: true);
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue);
+            queue.QueueJourneys.Add(queueJourney);
+
+            await _context.Queues.AddAsync(queue);            
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
         {
             queue.Remarks = newRemarks;
@@ -390,7 +406,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "")
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "", bool isFromAppt = false)
         {
             var queue = new Queue
             {
@@ -399,7 +415,8 @@ namespace QCore.QM.DAL.Implementation
                 CreateTimeUTC = now,
                 WaitingTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
-                Remarks = remarks
+                Remarks = remarks,
+                IsFromAppointment = isFromAppt
             };
             return queue;
         }

@@ -55,6 +55,7 @@ namespace QCore
             services.AddAutoMapper(typeof(ModuleProfile));
             services.AddAutoMapper(typeof(UserProfile));
             services.AddAutoMapper(typeof(OtpProfile));
+            services.AddAutoMapper(typeof(AppointmentProfile));
 
             // Add background services that runs automatically
             //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made

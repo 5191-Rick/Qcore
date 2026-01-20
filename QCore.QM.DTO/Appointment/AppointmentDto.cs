@@ -15,6 +15,6 @@ namespace QCore.QM.DTO.DataModel
         public DateTime CreatedTimestamp { get; set; }
         public bool CanCheckInNow { get; set; }
         public bool HasCheckedIn { get; set; }
-        public DateTime? CheckedInTime { get; set; }
+        public DateTime? CheckedInTimestamp { get; set; }
     }
 }

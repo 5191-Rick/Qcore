@@ -77,7 +77,6 @@ namespace QCore.Infrastructure.Filters
 
             int apptId = int.Parse(appointmentIdObj as String);
 
-            /*
             var apptMgr = context.HttpContext.RequestServices.GetService<IQCoreAppointmentMgr>();
             var appt = await apptMgr.GetAsync(apptId);
 
@@ -91,10 +90,7 @@ namespace QCore.Infrastructure.Filters
                 return;
             }
             
-            context.HttpContext.Items.Add("appointment", appt);
-            */
-
-            context.HttpContext.Items.Add(AppointmentResultName(), null);
+            context.HttpContext.Items.Add(AppointmentResultName(), appt);
 
             await next();
         }
