@@ -44,7 +44,7 @@ const AppointmentLandingPage: React.FC = () => {
       if (token) {
         setJwtToken(token);
         localStorage.setItem('RegisterAppointmentToken', token);
-        navigate('/Appointment-Dashboard'); 
+        navigate('/Appointment/Dashboard'); 
       }
 
     },

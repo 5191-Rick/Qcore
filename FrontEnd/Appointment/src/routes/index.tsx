@@ -1,11 +1,10 @@
 import { RouteObject, Navigate } from "react-router";
-import { queues } from "./queues";
+import { appointments } from "./appointments";
 import AppointmentLandingPage from "../pages/Appointment/pages/AppointmentLandingPage";
 
     const routes: RouteObject[] = [
-        { path: '/Appointment', element: <AppointmentLandingPage/> },
         { path: '*', element: <Navigate to="/Appointment" /> },
-        ...queues
+        ...appointments
     ];
 
     export default routes;      

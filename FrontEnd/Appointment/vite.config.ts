@@ -11,7 +11,7 @@ export default defineConfig(({_command, mode}) => {
       postcss: './postcss.config.js',
     },
     server: {
-      port: 8082,
+      port: 8084,
     
       hmr: {
         host: 'localhost',

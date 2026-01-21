@@ -7,7 +7,7 @@ const AppointmentDashboard: React.FC = () => {
   const navigate = useNavigate();
 
   const handleMakeAppointment = () => {
-    navigate('/Make-Appointment');
+    navigate('/Appointment/Make');
   };
 
   return (
