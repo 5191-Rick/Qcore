@@ -138,7 +138,6 @@ namespace QCore.QM.DAL.Implementation
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                //TODO Verify that the timeslot for the service is available
                 var dayAppointments = new Dictionary<DateTime, int>();
                 var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot));
 
@@ -186,12 +185,16 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<List<Appointment>> GetActiveListAsync(string? contact)
         {
+            var utcCutoffInstant = _clock.ToInstant(_clock.LocalNow.Date.AtMidnight());
+
             var queryString = _context.Appointments
                                         .Include(x => x.Service)
+                                        .Where(x => !x.IsCanceled && !x.IsCheckedIn && x.TimeslotUTC >= utcCutoffInstant)
                                         .AsQueryable();
 
             if (contact != null)
                 queryString = queryString.Where(a => a.ClientContact.Contains(contact));
+
 
             var apptList = await queryString.ToListAsync();
 
