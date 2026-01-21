@@ -53,6 +53,39 @@ namespace QCore.QM.DAL.Implementation
                    !IsItTooLateToCheckIn(appt, appointmentSetting);
         }
 
+        public async Task<bool> CanBeCanceledAsync(Appointment appt)
+        {
+            var localDate = _clock.LocalNow.Date;
+
+            return !appt.IsCheckedIn &&
+                   !appt.IsCanceled &&
+                   _clock.ToLocal(appt.TimeslotUTC)!.Value.Date > localDate;
+        }
+
+        public async Task<Appointment> CancelAppointmentAsync(Guid apptGuid)
+        {
+            var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);
+
+            if (!await CanBeCanceledAsync(appt))
+            {
+                throw new InvalidOperationException("Appointment can no longer be canceled.");
+            }
+
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
+                appt.IsCanceled = true;
+                appt.CanceledTimestampUTC = _clock.Now;
+
+                var entity = _context.Update(appt);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return appt;
+            }
+        }
+
+
         public async Task<Queue> CheckinAsync(Guid apptGuid)
         {
             _logger.LogTrace($"Appointment {apptGuid} is checking in...");
@@ -68,7 +101,7 @@ namespace QCore.QM.DAL.Implementation
 
             if (appt.IsCanceled)
             {
-                throw new AppointmentCheckInTooEarlyException("Appointment was canceled.");
+                throw new AppointmentCheckInWhenCanceledException("Appointment was canceled.");
             }
 
             if (IsItTooEarlyToCheckIn(appt, setting))

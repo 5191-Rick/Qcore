@@ -202,6 +202,19 @@ namespace QCore.Controllers
             return dto;
         }
 
+        [HttpPost("CancelAppointment")]
+        [AppointmentActionFilter]
+        [AppointmentActionEnableSwagger]
+        public async Task<ActionResult<AppointmentDto>> CancelAppointment()
+        {
+            var appt = await GetAppointmentFromHeaderAsync();
+
+            var canceledAppt = await _apptMgr.CancelAppointmentAsync(appt.Guid);
+            var dto = _mapper.Map<AppointmentDto>(canceledAppt);
+
+            return dto;
+        }
+
         [NonAction]
         public async Task<string?> GetManageAppointmentClientContactFromHeaderAsync()
         {

@@ -4,6 +4,7 @@ using QCore.QM.Clock.Implementation;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
+using QCore.QM.Mapper.Resolvers;
 
 namespace QCore.QM.Mapper
 {
@@ -20,8 +21,10 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.ServiceName, opt => opt.MapFrom(src => src.Service.Name))
                 .ForMember(dest => dest.Timeslot, opt => opt.MapFrom(src => ToLocalTime(src.TimeslotUTC, clock)))
                 .ForMember(dest => dest.CreatedTimestamp, opt => opt.MapFrom(src => ToLocalTime(src.CreateTimestampUTC, clock)))
-                .ForMember(dest => dest.CheckedInTimestamp, opt => opt.MapFrom(src => ToLocalTime(src.CheckinTimestampUTC, clock)));
-                //.ForMember(dest => dest.CanCheckInNow, opt => opt.MapFrom(src => src.Service.Name));
+                .ForMember(dest => dest.CheckedInTimestamp, opt => opt.MapFrom(src => ToLocalTime(src.CheckinTimestampUTC, clock)))
+                .ForMember(dest => dest.CanceledTimestamp, opt => opt.MapFrom(src => ToLocalTime(src.CanceledTimestampUTC, clock)))
+                .ForMember(dest => dest.CanCheckInNow, opt => opt.MapFrom<AppointmentCanCheckInResolver>())
+                .ForMember(dest => dest.CanBeCanceled, opt => opt.MapFrom<AppointmentCanBeCanceledResolver>());
         }
 
         private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)
