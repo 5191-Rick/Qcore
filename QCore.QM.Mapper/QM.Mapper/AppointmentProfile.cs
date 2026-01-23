@@ -26,6 +26,9 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.CanCheckInNow, opt => opt.MapFrom<AppointmentCanCheckInResolver>())
                 .ForMember(dest => dest.IsLateForAppointment, opt => opt.MapFrom<AppointmentIsLateForAppointmentResolver>())
                 .ForMember(dest => dest.CanBeCanceled, opt => opt.MapFrom<AppointmentCanBeCanceledResolver>());
+
+            CreateMap<AppointmentSetting, AppointmentSettingDto>()
+                .ForMember(dest => dest.StartTimeSG, opt => opt.MapFrom(src => src.StartTimeSG!.Value.ToTimeOnly()));
         }
 
         private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)

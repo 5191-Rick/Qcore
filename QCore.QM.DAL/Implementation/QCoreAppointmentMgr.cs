@@ -28,16 +28,16 @@ namespace QCore.QM.DAL.Implementation
         private readonly QCoreContext _context;
         private readonly ILogger<QCoreAppointmentMgr> _logger;
         private readonly INodaClock _clock;
-        private readonly IConfiguration _configuration;
+        private readonly IQCoreAppointmentSettingMgr _apptSettingMgr;
         private readonly IQCoreQueueMgr _queueMgr;
         private readonly IQCoreServiceMgr _serviceMgr;
 
-        public QCoreAppointmentMgr(QCoreContext context, ILogger<QCoreAppointmentMgr> logger, IConfiguration configuration, INodaClock clock, IQCoreQueueMgr queueMgr, IQCoreServiceMgr serviceMgr)
+        public QCoreAppointmentMgr(QCoreContext context, ILogger<QCoreAppointmentMgr> logger, IQCoreAppointmentSettingMgr apptSettingMgr, INodaClock clock, IQCoreQueueMgr queueMgr, IQCoreServiceMgr serviceMgr)
         {
             _context = context;
             _logger = logger;
             _clock = clock;
-            _configuration = configuration;
+            _apptSettingMgr = apptSettingMgr;
             _queueMgr = queueMgr;
             _serviceMgr = serviceMgr;
         }
@@ -45,7 +45,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<bool> CanCheckinAsync(Appointment appt)
         {
-            var appointmentSetting = await RetrieveAppropriateSettingsAsync(appt.Service);
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(appt.Service);
 
             return !appt.IsCheckedIn &&
                    !appt.IsCanceled &&
@@ -64,7 +64,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<bool> IsLateForAppointmentAsync(Appointment appt)
         {
-            var appointmentSetting = await RetrieveAppropriateSettingsAsync(appt.Service);
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(appt.Service);
 
             var now = _clock.Now;
 
@@ -102,7 +102,7 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Appointment {apptGuid} is checking in...");
 
             var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);
-            var setting = await RetrieveAppropriateSettingsAsync(appt.Service);
+            var setting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(appt.Service);
 
             //Check and make sure appt is allowed to check in
             if (appt.IsCheckedIn)
@@ -145,7 +145,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<Appointment> CreateAppointment(Service service, DateTime timeslot, string contact)
         {
-            var appointmentSetting = await RetrieveAppropriateSettingsAsync(service);
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
@@ -234,42 +234,9 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<RegisterAppointmentOpenTimeslotsDto> GetAvailableTimeslots(Service service)
         {
-            var apptSettings = await RetrieveAppropriateSettingsAsync(service);
+            var apptSettings = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             return await GetOpenAppointmentSlots(service, apptSettings);
-        }
-
-        private async Task<AppointmentSetting> RetrieveAppropriateSettingsAsync(Service? service)
-        {
-            AppointmentSetting resultSetting = await _context.AppointmentSettings.SingleAsync(a => a.IsGlobalSetting);
-
-            if (service != null)
-            {
-                var serviceAppointmentSetting = await _context.AppointmentSettings.SingleOrDefaultAsync(a => a.ServiceId == service.Id);
-
-                if (serviceAppointmentSetting != null)
-                {
-                    resultSetting.AppointmentPerSlot = serviceAppointmentSetting.AppointmentPerSlot ?? resultSetting.AppointmentPerSlot;
-                    resultSetting.IntervalMins = serviceAppointmentSetting.IntervalMins ?? resultSetting.IntervalMins;
-                    resultSetting.EarlyThresholdMins = serviceAppointmentSetting.EarlyThresholdMins ?? resultSetting.EarlyThresholdMins;
-                    resultSetting.LateThresholdMins = serviceAppointmentSetting.LateThresholdMins ?? resultSetting.LateThresholdMins;
-                    resultSetting.AvailableDaysAhead = serviceAppointmentSetting.AvailableDaysAhead ?? resultSetting.AvailableDaysAhead;
-                    resultSetting.BlockOutDays = serviceAppointmentSetting.BlockOutDays ?? resultSetting.BlockOutDays;
-                    resultSetting.StartTimeSG = serviceAppointmentSetting.StartTimeSG ?? resultSetting.StartTimeSG;
-                    resultSetting.TimeslotNumber = serviceAppointmentSetting.TimeslotNumber ?? resultSetting.TimeslotNumber;
-
-                    //Filters
-                    resultSetting.FilterMondays = serviceAppointmentSetting.FilterMondays ?? resultSetting.FilterMondays;
-                    resultSetting.FilterTuedays = serviceAppointmentSetting.FilterTuedays ?? resultSetting.FilterTuedays;
-                    resultSetting.FilterWednesdays = serviceAppointmentSetting.FilterWednesdays ?? resultSetting.FilterWednesdays;
-                    resultSetting.FilterThurdays = serviceAppointmentSetting.FilterThurdays ?? resultSetting.FilterThurdays;
-                    resultSetting.FilterFridays = serviceAppointmentSetting.FilterFridays ?? resultSetting.FilterFridays;
-                    resultSetting.FilterSaturdays = serviceAppointmentSetting.FilterSaturdays ?? resultSetting.FilterSaturdays;
-                    resultSetting.FilterSundays = serviceAppointmentSetting.FilterSundays ?? resultSetting.FilterSundays;
-                }
-            }
-
-            return resultSetting;
         }
 
         private async Task<RegisterAppointmentOpenTimeslotsDto> GetOpenAppointmentSlots(Service service, AppointmentSetting setting)
