@@ -62,6 +62,17 @@ namespace QCore.QM.DAL.Implementation
                    _clock.ToLocal(appt.TimeslotUTC)!.Value.Date > localDate;
         }
 
+        public async Task<bool> IsLateForAppointmentAsync(Appointment appt)
+        {
+            var appointmentSetting = await RetrieveAppropriateSettingsAsync(appt.Service);
+
+            var now = _clock.Now;
+
+            return !appt.IsCheckedIn && //If already checked in/canceled, then client is no longer late
+                   !appt.IsCanceled &&
+                    IsItTooLateToCheckIn(appt, appointmentSetting);
+        }
+
         public async Task<Appointment> CancelAppointmentAsync(Guid apptGuid)
         {
             var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);

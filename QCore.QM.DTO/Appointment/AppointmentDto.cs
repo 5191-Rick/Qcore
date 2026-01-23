@@ -17,6 +17,7 @@ namespace QCore.QM.DTO.DataModel
         public bool HasCheckedIn { get; set; }
         public bool CanBeCanceled { get; set; }
         public bool IsCanceled { get; set; }
+        public bool IsLateForAppointment { get; set; }
         public DateTime? CanceledTimestamp { get; set; }
         public DateTime? CheckedInTimestamp { get; set; }
     }

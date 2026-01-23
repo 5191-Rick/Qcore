@@ -15,6 +15,7 @@ namespace QCore.QM.DAL.Interface
         Task<RegisterAppointmentOpenTimeslotsDto> GetAvailableTimeslots(Service service);
         Task<bool> CanCheckinAsync(Appointment appt);  
         Task<bool> CanBeCanceledAsync(Appointment appt);  
+        Task<bool> IsLateForAppointmentAsync(Appointment appt);  
         Task<Queue> CheckinAsync(Guid apptGuid);  
         Task<Appointment> CancelAppointmentAsync(Guid apptGuid);
     }
