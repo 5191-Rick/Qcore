@@ -67,6 +67,7 @@ namespace QCore.QM.DAL.Implementation
                 QueueStartRange = data.QueueStartRange.Trim(),
                 QueueEndRange = data.QueueEndRange.Trim(),
                 GeneratedQueueNumber = null,
+                AllowAppointments = data.AllowAppointments,
                 IsDeleted = false
             };
 
@@ -100,6 +101,7 @@ namespace QCore.QM.DAL.Implementation
                 service.QueuePrefix = data.QueuePrefix.Trim();
                 service.QueueStartRange = data.QueueStartRange.Trim();
                 service.QueueEndRange = data.QueueEndRange.Trim();
+                service.AllowAppointments = data.AllowAppointments;
 
                 //Validate values
                 await ValidateServiceBeforeUpdateInsert(service);

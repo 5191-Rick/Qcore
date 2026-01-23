@@ -157,6 +157,11 @@ namespace QCore.QM.DAL.Implementation
                     throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
                 }
 
+                if(!service.AllowAppointments)
+                {
+                    throw new ArgumentException("Chosen service does not allow appointments", nameof(service));
+                }
+
                 if(!IsTimeslotTimeValidForAppointmentCreation(timeslotLocal!.Value.TimeOfDay, appointmentSetting))
                 {
                     throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
