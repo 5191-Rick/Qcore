@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using NuGet.Protocol;
 using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
@@ -183,6 +184,11 @@ namespace QCore.Controllers
         public async Task<ActionResult<AppointmentDto>> GetAppointmentDetails()
         {
             var appt = await GetAppointmentFromHeaderAsync();
+
+            if(_clock.ToLocal(appt.TimeslotUTC)!.Value.Date < _clock.LocalNow.Date)
+            {
+                return BadRequest("Your appointment date has already passed.");
+            }
 
             var dto = _mapper.Map<AppointmentDto>(appt);
 

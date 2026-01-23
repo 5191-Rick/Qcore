@@ -42,27 +42,6 @@ namespace QCore.Controllers
             return Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unable to retrieve IP address";
         }
 
-        [HttpPost("CreateJwtToken")]
-        [AllowAnonymous]
-        public async Task<string> CreateJwtToken()
-        {
-            List<Tuple<string,string>> claims = new List<Tuple<string,string>>();
-            claims.Add(Tuple.Create(ClaimTypes.Sid, "1"));
-            claims.Add(Tuple.Create(ClaimTypes.Name, "Kiosk Name"));
-
-            var jwt = await _jwtTokenMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromSeconds(10));
-            return jwt;
-        }
-
-        [HttpPost("ValidateJwtToken")]
-        [AllowAnonymous]
-        public async Task<bool> ValidateJwtToken(string token)
-        {
-            var retrievedClaims = await _jwtTokenMgr.VerifyJwtTokenAsync(token);
-            return true;
-        }
-
-
         [HttpGet("UserContext")]
         [Authorize]
         public async Task<ActionResult<UserContextDto>> GetUserContext()
