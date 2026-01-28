@@ -26,6 +26,8 @@ using QCore.QM.Common.QM.Options;
 using Microsoft.Extensions.Options;
 using QCore.Infrastructure.ExceptionHandlers;
 using static NodaTime.TimeZones.ZoneEqualityComparer;
+using Scalar.AspNetCore;
+using Microsoft.AspNetCore.OpenApi;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -111,6 +113,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 
+//For Scalar
+builder.Services.AddOpenApi(); 
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
@@ -237,6 +241,7 @@ builder.Services.AddSwaggerGen(c =>
 
 
 
+
 var app = builder.Build();
 
 var mediaOptions = app.Services.GetRequiredService<IOptions<MediaOptions>>().Value;
@@ -254,6 +259,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
     app.MapSwagger().RequireAuthorization();
+
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseCors("AllowFrontend");
