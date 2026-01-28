@@ -27,7 +27,12 @@ using Microsoft.Extensions.Options;
 using QCore.Infrastructure.ExceptionHandlers;
 using static NodaTime.TimeZones.ZoneEqualityComparer;
 using Scalar.AspNetCore;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
+using System.Text.Json;
+using MySqlConnector;
 using Microsoft.AspNetCore.OpenApi;
+using Amazon.Runtime;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,7 +65,7 @@ builder.Services.AddSignalR(options =>
     options.EnableDetailedErrors = true;
 });
 
-var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
+var qCoreConnectionString = await GetConnectionStringAsync(builder); 
 builder.Services.QCoreServicesInit(qCoreConnectionString);
 
 builder.Services
@@ -297,3 +302,71 @@ app.MapHub<ETicketHub>("/eKioskHub");
 app.MapCustomIdentityApi<User>();
 
 app.Run();
+
+static async Task<string> GetConnectionStringAsync(WebApplicationBuilder builder)
+{
+    bool testingRdsSecretRotation = builder.Configuration.GetValue<bool>("AWSSettings:TestingRdsSecretRotation");
+
+    if (builder.Environment.IsDevelopment() && !testingRdsSecretRotation)
+    {
+        //Get Appsettings locally
+        return builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
+    }
+    else
+    {
+        return await GetConnectionStringFromSecretAsync(builder.Environment, builder.Configuration);
+    }
+}
+
+static async Task<string> GetConnectionStringFromSecretAsync(IWebHostEnvironment env, ConfigurationManager configuration)
+{
+    var region = configuration.GetValue<String>("AWSSettings:Region");
+    var rdsSecretName = configuration.GetValue<String>("AWSSettings:DbSecretName");
+
+
+    IAmazonSecretsManager client;
+    if (env.IsDevelopment()){
+        var accessKeyId = configuration.GetValue<String>("AWSSettings:Dev:AccessKeyId");
+        var secretAccessKey = configuration.GetValue<String>("AWSSettings:Dev:SecretAccessKey");
+
+        AWSCredentials credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
+        client = new AmazonSecretsManagerClient(credentials, Amazon.RegionEndpoint.GetBySystemName(region));
+    }
+    else
+    {
+        //On running on prod assuming EC2, it should know the role attached to EC2 
+        client = new AmazonSecretsManagerClient(Amazon.RegionEndpoint.GetBySystemName(region));
+    }
+
+    GetSecretValueRequest request = new GetSecretValueRequest
+    {
+        SecretId = rdsSecretName,
+        VersionStage = "AWSCURRENT", // VersionStage defaults to AWSCURRENT if unspecified.
+    };
+
+    GetSecretValueResponse response;
+
+    try
+    {
+        response = await client.GetSecretValueAsync(request);
+    }
+    catch (Exception e)
+    {
+        // For a list of the exceptions thrown, see
+        // https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html
+        throw;
+    }
+
+    var secret = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(response.SecretString)!;
+
+    var sqlConnBuilder = new MySqlConnectionStringBuilder
+    {
+        UserID = secret["username"].ToString(),
+        Password = secret["password"].ToString(),
+        Server = configuration.GetValue<String>("AWSSettings:DbHost"),
+        Port = configuration.GetValue<uint>("AWSSettings:DbPort"),
+        Database = configuration.GetValue<String>("AWSSettings:DbDatabase")
+    };
+
+    return sqlConnBuilder.ConnectionString;
+}
