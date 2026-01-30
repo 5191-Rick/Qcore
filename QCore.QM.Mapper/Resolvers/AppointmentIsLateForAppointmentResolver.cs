@@ -19,7 +19,7 @@ namespace QCore.QM.Mapper.Resolvers
         // Resolve logic: Fetch latest price using the injected service
         public bool Resolve(Appointment source, AppointmentDto destination, bool destMember, ResolutionContext context)
         {
-            return _apptMgr.CanCheckinAsync(source).Result; // Use the service
+            return _apptMgr.IsLateForAppointmentAsync(source).Result; // Use the service
         }
     }
 }
