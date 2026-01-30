@@ -1,5 +1,5 @@
 import { axiosInstanceAppointment } from './axiosInstance';
-import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse } from '../types/RegisterAppointment';
+import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse,QueueDetails} from '../types/RegisterAppointment';
 
 export async function requestOtpApi(contact: string): Promise<RequestOtpResponse> {
   const response = await axiosInstanceAppointment.post<RequestOtpResponse>('/RequestOtp', 
@@ -37,15 +37,6 @@ export async function getAppointmentServiceListApi(jwtToken: string): Promise<Ap
   return response.data;
 }
 
-export async function selectServiceApi(jwtToken: string, serviceGuid: string): Promise<AppointmentDetailsResponse> {
-  const response = await axiosInstanceAppointment.post<AppointmentDetailsResponse>('/SelectService', 
-    {serviceGuid},{
-    headers: {
-      'Register-Appointment-Jwt': jwtToken,
-    }}
-  );  
-  return response.data;
-}
 
 export async function getOpenAppointmentListApi(jwtToken: string, serviceGuid:string ): Promise<OpenAppointmentListResponse> {
   const response =
@@ -76,20 +67,9 @@ export async function confirmAppointmentApi(jwtToken:string,serviceGuid:string, 
   return response.data;
 }
 
-export async function getAppointmentDetailsApi(jwtToken:string): Promise<AppointmentDetailsResponse>{
-  const response = await axiosInstanceAppointment.get<AppointmentDetailsResponse>('/GetConfirmAppointmentDetails',
-    {
-      headers: {
-        'Register-Appointment-Jwt': jwtToken,
-      }
-    }
-  );
-  return response.data;
-}
 
-//response is unsure need review this again 
-export async function getActiveAppointmentsApi(jwtToken: string): Promise<AppointmentServiceListResponse[]> {
-  const response = await axiosInstanceAppointment.get<AppointmentServiceListResponse[]>('/GetActiveAppointments', 
+export async function getActiveAppointmentsApi(jwtToken: string): Promise<AppointmentDetailsResponse[]> {
+  const response = await axiosInstanceAppointment.get<AppointmentDetailsResponse[]>('/GetActiveAppointments', 
     {
     headers: {
       'Manage-Appointment-Jwt': jwtToken,
@@ -98,6 +78,51 @@ export async function getActiveAppointmentsApi(jwtToken: string): Promise<Appoin
   return response.data;
 }
 
+export async function cancelAppointmentApi(jwtToken:string): Promise<null>{
+ 
+  const response = await axiosInstanceAppointment.post<null>('/CancelAppointment',{},
+    {
+      headers: {
+        'Appointment-Jwt': jwtToken,
+      } 
+    }
+  );
+  return response.data;
+}
+
+
+export async function getAppointmentJwt(apptGuid: string): Promise<string> {
+  const response = await axiosInstanceAppointment.get<string>('/GetAppointmentJwt', 
+    {
+      params: {
+        apptGuid: apptGuid, 
+      }
+    }
+  );  
+  return response.data;
+}
+
+export async function getAppointmentDetailsViaJwtApi(jwtToken:string): Promise<AppointmentDetailsResponse>{
+  const response = await axiosInstanceAppointment.get<AppointmentDetailsResponse>('/GetAppointmentDetails',
+    {
+      headers: {
+        'Appointment-Jwt': jwtToken,
+      }
+    }
+  );
+  return response.data;
+}
+
+export async function checkInAppointmentApiViaJwtApi(jwtToken:string): Promise<QueueDetails>{
+  const response = await axiosInstanceAppointment.post<QueueDetails>('/CheckInAppointment',{},
+    {
+      headers: {
+        'Appointment-Jwt': jwtToken,
+      }
+    }
+  );
+  return response.data;
+}
 
 
 

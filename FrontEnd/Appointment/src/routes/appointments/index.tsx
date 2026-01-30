@@ -3,6 +3,9 @@ import AppointmentLayout from "../../layouts/AppointmentLayout";
 import AppointmentDashboard from "../../pages/Appointment/pages/AppointmentDashboard";
 import AppointmentLandingPage from "../../pages/Appointment/pages/AppointmentLandingPage";
 import MakeAppointment from "../../pages/Appointment/pages/MakeAppointment";
+import SelectServices from "../../pages/Appointment/pages/SelectServices";
+import ConfirmAppointment from "../../pages/Appointment/pages/ConfirmAppointment";
+import ManageAppointment from "../../pages/Appointment/pages/ManageAppoinntment";
 
 
 
@@ -29,7 +32,23 @@ export const appointments = [
       {
         path:"Make",
         element:<MakeAppointment/>
-      }
+      },
+      
+       {
+        path:"Select-Service",
+        element:<SelectServices/>
+      },
+
+      {
+        path:"Confirm-Appointment",
+        element:<ConfirmAppointment/>
+      },
+
+      {
+        path:"Manage-Appointment",
+        element:<ManageAppointment/>
+      },
+
     ]
   },
 

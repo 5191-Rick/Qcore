@@ -12,7 +12,7 @@ export interface VerifyOtpResponse{
     registerAppointmentJwt: string; 
 }
 
-export interface AppointmentResponse{
+export interface AppointmentDetailsResponse{
   guid: string;
   clientContact: string
   serviceName: string
@@ -25,19 +25,59 @@ export interface AppointmentResponse{
 
 
 export interface AppointmentServiceListResponse{
-    guid: string;
-    name: string;
+    guid: string
+    name: string
 }
 
 
 export interface OpenAppointmentListResponse {
-  startDateRange: string;
-  endDateRange: string;
+  startDateRange: string
+  endDateRange: string
   openTimeSlotDates: {
-    date: string;
+    date: string
     openTimeSlots: {
-      timestamp: string;
-      availableSlots: number;
+      timestamp: string
+      availableSlots: number
     }[];
   }[];
+} 
+
+export interface AppointmentDetailsResponse{
+    guid: string
+    clientContact: string
+    serviceName:string
+    timeslot: string
+    hasCheckedIn: boolean
+    canBeCanceled: boolean 
+    isCanceled: boolean
+    checkedInTime: Date
+    canCheckInNow: boolean
+    isLateForAppointment: boolean
 }
+
+export interface QueueDetails{
+  guid: string,
+  queueNumber: string;
+  servicePointName: string;
+  service:{
+    name: string 
+    guid: string
+  }
+}
+
+export interface EticketRespond{
+  guid: string,
+  queueNumber: string;
+  createTime: number;
+  servingTime: number;
+  endTime: number;
+  statusName: string;
+  currentPosition: number;
+  statusId: number;
+  servicePointName: string;
+  service:{
+    name: string 
+    guid: string
+  }
+}
+

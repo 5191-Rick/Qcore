@@ -1,80 +1,77 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { getAppointmentServiceListApi, getOpenAppointmentListApi, confirmAppointmentApi } from '../../../api/registerAppointment';
-import {  OpenAppointmentListResponse} from '../../../types/RegisterAppointment';
+import { getAppointmentServiceListApi, getOpenAppointmentListApi } from '../../../api/registerAppointment';
+import { OpenAppointmentListResponse } from '../../../types/RegisterAppointment';
+import { toast } from 'react-toastify';
 
 const MakeAppointment: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
 
-  const [selectedService, setSelectedService] = useState<string>(''); 
+  const serviceGuid = searchParams.get('serviceGuid') || '';
+
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(''); 
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
   const [openSlotsData, setOpenSlotsData] = useState<OpenAppointmentListResponse | null>(null);
 
-  const { data: serviceList, isLoading: isLoadingServices } = useQuery({
+  const { data: serviceList } = useQuery({
     queryKey: ['appointmentServiceList'],
     queryFn: () => getAppointmentServiceListApi(jwtToken),
     refetchOnWindowFocus: false
   });
 
+  const selectedService = serviceList?.find(s => s.guid === serviceGuid);
+
   const getOpenSlotsMutation = useMutation({
     mutationFn: (serviceGuid: string) => getOpenAppointmentListApi(jwtToken, serviceGuid),
     onSuccess: (data) => {
       setOpenSlotsData(data);
-      setSelectedDate(null); // Reset selected date when service changes
-      setSelectedTimeSlot(''); // Reset selected time slot
+      setSelectedDate(null);
+      setSelectedTimeSlot('');
     },
     onError: (error: any) => {
       console.error('Failed to fetch open slots:', error);
-      alert('Failed to load available slots. Please try again.');
+      toast.error('Failed to load available slots. Please try again.');
     },
   });
 
-  const confirmAppointmentMutation = useMutation({
-    mutationFn: () => confirmAppointmentApi(jwtToken, selectedService, selectedTimeSlot),
-    onSuccess: () => { 
-    // navigate('/appointmentDashboard');
-    },
-    onError: (error: any) => {
-      console.error('Failed to confirm appointment:', error);
-      alert(error?.response?.data?.message || 'Failed to confirm appointment. Please try again.');
-    },
-  });
-
-  const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const serviceGuid = e.target.value;
-    setSelectedService(serviceGuid);
-    
+  useEffect(() => {
     if (serviceGuid) {
       getOpenSlotsMutation.mutate(serviceGuid);
-    } else {
-      setOpenSlotsData(null);
-      setSelectedDate(null);
-      setSelectedTimeSlot('');
     }
-  };
+  }, [serviceGuid]);
 
-  const hasAvailableSlots = (date: Date): boolean => {
-    if (!openSlotsData) return false;
+ const hasAvailableSlots = (date: Date): boolean => {
+  if (!openSlotsData) return false;
 
-    const dateString = date.toISOString().split('T')[0];
-    return openSlotsData.openTimeSlotDates.some(slot => 
-      slot.date.split('T')[0] === dateString
-    );
-  };
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateString = `${year}-${month}-${day}`;
+  
+  return openSlotsData.openTimeSlotDates.some(slot => 
+    slot.date.split('T')[0] === dateString
+  );
+};
 
-  const getTimeSlotsForDate = (date: Date) => {
-    if (!openSlotsData) return [];
+ const getTimeSlotsForDate = (date: Date) => {
+  if (!openSlotsData) return [];
 
-    const dateString = date.toISOString().split('T')[0];
-    const dateData = openSlotsData.openTimeSlotDates.find(slot => 
-      slot.date.split('T')[0] === dateString
-    );
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateString = `${year}-${month}-${day}`;
+  
+  const dateData = openSlotsData.openTimeSlotDates.find(slot => 
+    slot.date.split('T')[0] === dateString
+  );
 
-    return dateData?.openTimeSlots || [];
-  };
+  return dateData?.openTimeSlots || [];
+};
 
   const formatTime = (timestamp: string): string => {
     const date = new Date(timestamp);
@@ -98,21 +95,22 @@ const MakeAppointment: React.FC = () => {
     setSelectedTimeSlot(timestamp);
   };
 
-  const handleConfirmBooking = () => {
-    if (!selectedService) {
-      alert('Please select a service');
-      return;
-    }
-    if (!selectedDate) {
-      alert('Please select a date');
-      return;
-    }
-    if (!selectedTimeSlot) {
-      alert('Please select a time slot');
-      return;
+  const handleNext = () => {
+    if (!selectedDate || !selectedTimeSlot) {
+      return; 
     }
 
-    confirmAppointmentMutation.mutate();
+    const params = new URLSearchParams({
+      serviceGuid: serviceGuid,
+      date: selectedDate.toISOString(),
+      timeSlot: selectedTimeSlot
+    });
+    
+    navigate(`/Appointment/Confirm-Appointment?${params.toString()}`);
+  };
+
+  const handleBack = () => {
+    navigate('/Appointment/Select-Service');
   };
 
   const tileClassName = ({ date }: { date: Date }) => {
@@ -128,41 +126,27 @@ const MakeAppointment: React.FC = () => {
   const timeSlotsForSelectedDate = selectedDate ? getTimeSlotsForDate(selectedDate) : [];
 
   return (
-    
     <div className="min-h-screen bg-white">
       <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Book an Appointment</h1>
+        {selectedService && (
+          <p className="text-center text-sm mt-2 opacity-90">{selectedService.name}</p>
+        )}
       </div>
 
-     
-      <div className="p-3">
-        <div className="mb-2">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Select Service
-          </label>
-          <select
-            value={selectedService}
-            onChange={handleServiceChange}
-            disabled={isLoadingServices}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-base"
-          >
-            <option value="">-- Select a service --</option>
-            {serviceList?.map((service) => (
-              <option key={service.guid} value={service.guid}>
-                {service.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="p-3 pb-48">
         <div className="mb-6">
           <div className="calendar-container">
             <Calendar
               onChange={handleDateClick}
               value={selectedDate}
               tileClassName={tileClassName}
-              minDate={new Date()} // Disable past dates
+              minDate={new Date()}
               className="w-full border-none shadow-lg rounded-lg"
-            />
+              showDoubleView={false}
+              prev2Label={null} 
+              next2Label={null} 
+              />
           </div>
           <style>{`
             .calendar-container .react-calendar {
@@ -174,6 +158,10 @@ const MakeAppointment: React.FC = () => {
             .react-calendar__tile {
               padding: 15px 5px;
               font-size: 14px;
+            }
+              
+            .react-calendar__navigation__label {
+              pointer-events: none;
             }
 
             /* Available dates - green background */
@@ -235,6 +223,7 @@ const MakeAppointment: React.FC = () => {
             </div>
           </div>
         </div>
+
         {selectedDate && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-3">
@@ -246,28 +235,30 @@ const MakeAppointment: React.FC = () => {
             </h3>
             
             {timeSlotsForSelectedDate.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3">
-                {timeSlotsForSelectedDate.map((slot) => (
-                  <button
-                    key={slot.timestamp}
-                    onClick={() => handleTimeSlotClick(slot.timestamp)}
-                    className={`p-4 rounded-lg border-2 transition ${
-                      selectedTimeSlot === slot.timestamp
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-300 bg-white hover:border-blue-300'
-                    }`}
-                  >
-                    <div className="text-center">
-                      <div className="font-semibold text-gray-800">
-                        {formatTime(slot.timestamp)}
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {timeSlotsForSelectedDate.map((slot) => (
+                    <button
+                      key={slot.timestamp}
+                      onClick={() => handleTimeSlotClick(slot.timestamp)}
+                      className={`p-4 rounded-lg border-2 transition ${
+                        selectedTimeSlot === slot.timestamp
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-300 bg-white hover:border-blue-300'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className="font-semibold text-gray-800">
+                          {formatTime(slot.timestamp)}
+                        </div>
+                        <div className="text-mid text-gray-600 mt-1">
+                          {slot.availableSlots} {slot.availableSlots === 1 ? 'slot' : 'slots'} left
+                        </div>
                       </div>
-                      <div className="text-xs text-gray-600 mt-1">
-                        {slot.availableSlots} {slot.availableSlots === 1 ? 'slot' : 'slots'} left
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="text-center text-gray-500 py-4">
                 No time slots available for this date
@@ -275,19 +266,30 @@ const MakeAppointment: React.FC = () => {
             )}
           </div>
         )}
-        {selectedTimeSlot && (
-          <button
-            onClick={handleConfirmBooking}
-            disabled={confirmAppointmentMutation.isPending}
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {confirmAppointmentMutation.isPending ? 'Confirming...' : 'Confirm Booking'}
-          </button>
-          
-        )}
-          
+
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg max-w-md mx-auto">
+        <button
+          onClick={handleNext}
+          disabled={!selectedDate || !selectedTimeSlot}
+          className={`w-full font-semibold py-4 rounded-lg transition mb-3 ${
+            selectedDate && selectedTimeSlot
+              ? 'bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
+              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+          }`}
+        >
+          Next
+        </button>
+
+        <button
+          onClick={handleBack}
+          className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition"
+        >
+          Back
+        </button>
+        </div>
+        
         {getOpenSlotsMutation.isPending && (
-          <div className="text-center text-gray-600 py-4">
+          <div className="text-center text-gray-600 py-4 mt-4">
             Loading available slots...
           </div>
         )}

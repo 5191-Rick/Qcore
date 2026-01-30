@@ -256,11 +256,8 @@ const AppointmentLandingPage: React.FC = () => {
                 </p>
 
                 <div className="flex flex-col items-center gap-4 mb-6">
-                  <div className="px-4 py-3 bg-gray-100 rounded-lg border-2 border-gray-300">
-                    <span className="text-2xl font-bold text-gray-700">{otpData.prefix}</span>
-                  </div>
-                  <div className="flex gap-2">
-                    {otp.map((digit, index) => (
+                  <div className="px-4 py-3 rounded-lg">
+                    <span className="text-2xl font-bold text-gray-700">{otpData.prefix}- {otp.map((digit, index) => (
                       <input
                         key={index}
                         ref={(el) => { inputRefs.current[index] = el; }}
@@ -273,7 +270,7 @@ const AppointmentLandingPage: React.FC = () => {
                         disabled={remainingAttempts === 0}
                         className="w-12 h-14 text-center text-xl font-semibold border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
                       />
-                    ))}
+                    ))}</span>
                   </div>
                 </div>
 
