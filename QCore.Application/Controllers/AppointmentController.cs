@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore.SqlServer.NodaTime.Extensions;
 using NuGet.Protocol;
 using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
@@ -37,6 +36,7 @@ namespace QCore.Controllers
         private readonly IOtpMgr _otpMgr;
         private readonly IQCoreAppointmentMgr _apptMgr;
         private readonly INodaClock _clock;
+        private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
 
         public AppointmentController( 
                                         IJwtTokenMgr jwtMgr,
@@ -45,7 +45,8 @@ namespace QCore.Controllers
                                         IOtpMgr otpMgr,
                                         IQCoreAppointmentMgr apptMgr,
                                         IMapper mapper,
-                                        INodaClock clock)
+                                        INodaClock clock,
+                                        IHubContext<DisplayHub, IDisplayHub> displayHub)
         {
             _jwtMgr = jwtMgr;
             _mapper = mapper;
@@ -54,6 +55,7 @@ namespace QCore.Controllers
             _clock = clock;
             _apptMgr = apptMgr;
             _auditMgr = auditMgr;
+            _displayHub = displayHub;
         }
 
         [HttpPost("RequestOtp")]
@@ -185,11 +187,6 @@ namespace QCore.Controllers
         {
             var appt = await GetAppointmentFromHeaderAsync();
 
-            if(_clock.ToLocal(appt.TimeslotUTC)!.Value.Date < _clock.LocalNow.Date)
-            {
-                return BadRequest("Your appointment date has already passed.");
-            }
-
             var dto = _mapper.Map<AppointmentDto>(appt);
 
             return dto;
@@ -204,7 +201,7 @@ namespace QCore.Controllers
 
             var queue = await _apptMgr.CheckinAsync(appt.Guid);
             var dto = _mapper.Map<QCoreQueueDto>(queue);
-
+            await _displayHub.Clients.All.QueueCreated(queue.QueueNumber);
             return dto;
         }
 
