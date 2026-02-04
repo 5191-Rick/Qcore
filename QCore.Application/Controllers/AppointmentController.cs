@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.OpenApi.Validations.Rules;
 using NuGet.Protocol;
 using QCore.Infrastructure.Filters;
 using QCore.QM.Clock.Interface;
@@ -90,7 +91,7 @@ namespace QCore.Controllers
             var otp = await _otpMgr.GetOtpAsync(input.OtpGuid);
             var preApptGuid = Guid.NewGuid().ToString();
             var claims = new List<Tuple<string, string>>();
-            claims.Add(Tuple.Create(ManageAppointmentActionFilter.ManageAppointmentContactClaimName(), otp.Contact));
+            claims.Add(Tuple.Create(ManageAppointmentActionFilter.ManageAppointmentContactClaimName, otp.Contact));
             var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
 
             await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"OTP Verified for OTP GUID of {input.Otp}. JWT for Managing Appointment has been generated.", AuditTypeEnum.Verify, _clock, ModuleEnum.Appointment, null));
@@ -115,8 +116,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetActiveAppointments")]
         [ManageAppointmentActionFilter]
-        [ManageAppointmentActionEnableSwagger]
-        public async Task<List<AppointmentDto>> GetActiveAppointments()
+        public async Task<List<AppointmentDto>> GetActiveAppointments([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header)
         {
             var contact = await GetManageAppointmentClientContactFromHeaderAsync();
 
@@ -130,8 +130,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetAppointmentServiceList")]
         [ManageAppointmentActionFilter]
-        [ManageAppointmentActionEnableSwagger]
-        public async Task<List<QCoreServiceDto>> GetAppointmentServiceList()
+        public async Task<List<QCoreServiceDto>> GetAppointmentServiceList([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header)
         {
             var list = await _serviceMgr.GetAppointmentServiceListAsync();
 
@@ -169,7 +168,7 @@ namespace QCore.Controllers
         {
             var appt = await _apptMgr.GetAsync(apptGuid);
             var claims = new List<Tuple<string, string>>();
-            claims.Add(Tuple.Create(AppointmentActionFilter.AppointmentIdClaimName(), appt.Id.ToString()));
+            claims.Add(Tuple.Create(AppointmentActionFilter.AppointmentIdClaimName, appt.Id.ToString()));
             var jwtStr = await _jwtMgr.CreateJwtTokenAsync(claims, NodaTime.Duration.FromHours(12));
 
             RegisterAppointmentConfirmAppointmentResponseDto response = new RegisterAppointmentConfirmAppointmentResponseDto
@@ -182,8 +181,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetAppointmentDetails")]
         [AppointmentActionFilter]
-        [AppointmentActionEnableSwagger]
-        public async Task<ActionResult<AppointmentDto>> GetAppointmentDetails()
+        public async Task<ActionResult<AppointmentDto>> GetAppointmentDetails([FromHeader(Name = AppointmentActionFilter.HeaderName)]string header)
         {
             var appt = await GetAppointmentFromHeaderAsync();
 
@@ -194,8 +192,7 @@ namespace QCore.Controllers
 
         [HttpPost("CheckinAppointment")]
         [AppointmentActionFilter]
-        [AppointmentActionEnableSwagger]
-        public async Task<ActionResult<QCoreQueueDto>> CheckinAppointment()
+        public async Task<ActionResult<QCoreQueueDto>> CheckinAppointment([FromHeader(Name = AppointmentActionFilter.HeaderName)]string header)
         {
             var appt = await GetAppointmentFromHeaderAsync();
 
@@ -207,8 +204,7 @@ namespace QCore.Controllers
 
         [HttpPost("CancelAppointment")]
         [AppointmentActionFilter]
-        [AppointmentActionEnableSwagger]
-        public async Task<ActionResult<AppointmentDto>> CancelAppointment()
+        public async Task<ActionResult<AppointmentDto>> CancelAppointment([FromHeader(Name = AppointmentActionFilter.HeaderName)]string header)
         {
             var appt = await GetAppointmentFromHeaderAsync();
 
@@ -221,7 +217,7 @@ namespace QCore.Controllers
         [NonAction]
         public async Task<string?> GetManageAppointmentClientContactFromHeaderAsync()
         {
-            string? clientContact = HttpContext.Items[ManageAppointmentActionFilter.ManageAppointmentContactResultName()] as string;
+            string? clientContact = HttpContext.Items[ManageAppointmentActionFilter.ManageAppointmentContactResultName] as string;
 
             if(clientContact is null)
             {
@@ -234,7 +230,7 @@ namespace QCore.Controllers
         [NonAction]
         public async Task<Appointment> GetAppointmentFromHeaderAsync()
         {
-            Appointment? appt = HttpContext.Items[AppointmentActionFilter.AppointmentResultName()] as Appointment;
+            Appointment? appt = HttpContext.Items[AppointmentActionFilter.AppointmentResultName] as Appointment;
 
             if(appt is null)
             {

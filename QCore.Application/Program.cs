@@ -33,6 +33,9 @@ using System.Text.Json;
 using MySqlConnector;
 using Microsoft.AspNetCore.OpenApi;
 using Amazon.Runtime;
+using Microsoft.OpenApi.Any;
+using Microsoft.OpenApi.Writers;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -119,7 +122,19 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 
 //For Scalar
-builder.Services.AddOpenApi(); 
+builder.Services.AddOpenApi(
+    options =>
+    {
+        options.AddSchemaTransformer((schema, context, cancellationToken) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(DateTime))
+                {
+                    schema.Example = OpenApiAnyFactory.CreateFromJson(JsonSerializer.Serialize(DateTime.Today));
+                }
+                return Task.CompletedTask;
+        });
+    }
+); 
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
@@ -230,17 +245,6 @@ builder.Services.AddSwaggerGen(c =>
             new List<string>()
           }
         });
-
-
-    c.OperationFilter<EKioskCodeFilter>();
-    c.OperationFilter<EKioskActionFilter>();
-    c.OperationFilter<AndroidKioskCodeFilter>();
-    c.OperationFilter<ETicketActionFilter>();
-    c.OperationFilter<ETicketHasActiveActionFilter>();
-    c.OperationFilter<DisplayActionFilter>();
-    c.OperationFilter<DisplayCodeFilter>();
-    c.OperationFilter<ManageAppointmentActionFilter>();
-    c.OperationFilter<AppointmentActionFilter>();
 });
 
 

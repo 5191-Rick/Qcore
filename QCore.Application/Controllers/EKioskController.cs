@@ -55,8 +55,7 @@ namespace QCore.Controllers
         [HttpGet("Get")]
         [AllowAnonymous]
         [EKioskActionFilter]
-        [EKioskActionEnableSwagger]
-        public async Task<QCoreEKioskDto> Get()
+        public async Task<QCoreEKioskDto> Get([FromHeader(Name = EKioskActionFilter.HeaderName)]string header)
         {
             var kiosk = await GetEKioskViaHeaderAsync();
 
@@ -68,8 +67,7 @@ namespace QCore.Controllers
         [HttpGet("GetServiceList/")]
         [AllowAnonymous]
         [EKioskActionFilter]
-        [EKioskActionEnableSwagger]
-        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
+        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList([FromHeader(Name = EKioskActionFilter.HeaderName)]string header)
         {
             var kiosk = await GetEKioskViaHeaderAsync();
 
@@ -84,8 +82,7 @@ namespace QCore.Controllers
         [HttpPost("CreateQueue")]
         [AllowAnonymous]
         [EKioskActionFilter]
-        [EKioskActionEnableSwagger]
-        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]EKioskCreateQueueDto input)
+        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromHeader(Name = EKioskActionFilter.HeaderName)]string header,[FromBody]EKioskCreateQueueDto input)
         {
             var kiosk = await GetEKioskViaHeaderAsync();
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, EKioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at EKiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.EKiosk), input);
@@ -117,8 +114,7 @@ namespace QCore.Controllers
         [HttpGet("GetQueuePosition/{queueNumber}")]
         [AllowAnonymous]
         [EKioskActionFilter]
-        [EKioskActionEnableSwagger]
-        public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition(string queueNumber)
+        public async Task<ActionResult<QCoreQueuePositionDto>> GetQueuePosition([FromHeader(Name = EKioskActionFilter.HeaderName)]string header, string queueNumber)
         {
             try
             {
@@ -138,8 +134,7 @@ namespace QCore.Controllers
         [HttpGet("GetSecretKey")]
         [AllowAnonymous]
         [EKioskCodeFilter]
-        [EKioskCodeEnableSwagger]
-        public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey()
+        public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey([FromHeader(Name = EKioskCodeFilter.HeaderName)]string header)
         {
             try
             {
@@ -197,8 +192,7 @@ namespace QCore.Controllers
         [HttpPost("DevGenerateTotp")]
         [AllowAnonymous]
         [EKioskCodeFilter]
-        [EKioskCodeEnableSwagger]
-        public async Task<ActionResult<String>> DevGenerateTotp()
+        public async Task<ActionResult<String>> DevGenerateTotp([FromHeader(Name = EKioskCodeFilter.HeaderName)]string header)
         {
             //This function should only be for dev purposes
             var kiosk = await GetEKioskViaHeaderAsync();

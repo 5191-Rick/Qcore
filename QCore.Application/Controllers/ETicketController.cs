@@ -49,8 +49,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueDetail")]
         [ETicketActionFilter]
-        [ETicketActionEnableSwagger]
-        public async Task<QCoreQueueDto> GetQueueDetail()
+        public async Task<QCoreQueueDto> GetQueueDetail([FromHeader(Name = ETicketActionFilter.HeaderName)]string header)
         {
             var queue = await GetQueueAsync();
 
@@ -66,9 +65,8 @@ namespace QCore.Controllers
 
         [HttpGet("HasActiveETicket/")]
         [ETicketHasActiveActionFilter]
-        [ETicketHasActiveActionEnableSwagger]
         [AllowAnonymous]
-        public async Task<bool> HasActiveETicket()
+        public async Task<bool> HasActiveETicket([FromHeader(Name = ETicketHasActiveActionFilter.HeaderName)]string header)
         {
             bool? hasActiveTicket = HttpContext.Items["HasActiveTicket"] as bool?;
 

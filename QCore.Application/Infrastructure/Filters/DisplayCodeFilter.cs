@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.Primitives;
 using Microsoft.OpenApi.Models;
 using QCore.QM.DAL.Interface;
@@ -7,39 +8,9 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace QCore.Infrastructure.Filters
 {
-    public class DisplayCodeFilter : ActionFilterAttribute, IOperationFilter
+    public class DisplayCodeFilter : ActionFilterAttribute
     {
-        public readonly string HeaderName = "Display-Code";
-
-        public void Apply(OpenApiOperation operation, OperationFilterContext context)
-        {
-            var controllerAttributes = context.MethodInfo?.DeclaringType?.GetCustomAttributes(true);
-            var methodAttributes = context.MethodInfo?.GetCustomAttributes(true);
-
-            var produceAttributes = (controllerAttributes ?? throw new InvalidOperationException())
-                .Union(methodAttributes)
-                .OfType<DisplayCodeEnableSwaggerAttribute>()
-                .ToList();
-
-            if (produceAttributes.Count == 0)
-            {
-                return;
-            }
-
-            if (operation.Parameters == null)
-                operation.Parameters = new List<OpenApiParameter>();
-
-            operation.Parameters.Add(new OpenApiParameter
-            {
-                Name = HeaderName,
-                In = ParameterLocation.Header,
-                Required = true,
-                Schema = new OpenApiSchema
-                {
-                    Type = "string"
-                }
-            });
-        }
+        public const string HeaderName = "Display-Code";
 
         public override async Task OnActionExecutionAsync(
             ActionExecutingContext context,
@@ -83,9 +54,5 @@ namespace QCore.Infrastructure.Filters
             context.HttpContext.Items.Add("display", display);
             await next();
         }
-    }
-
-    public class DisplayCodeEnableSwaggerAttribute : Attribute
-    {
     }
 }

@@ -54,8 +54,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetServiceList/")]
         [AndroidKioskCodeFilter]
-        [AndroidKioskCodeEnableSwagger]
-        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList()
+        public async Task<List<QCoreServiceCompactForKioskDto>> GetQueueList([FromHeader(Name = AndroidKioskCodeFilter.HeaderName)]string header)
         {
             var kiosk = await GetKioskViaHeaderAsync();
 
@@ -69,8 +68,7 @@ namespace QCore.Controllers
 
         [HttpPost("CreateQueue")]
         [AndroidKioskCodeFilter]
-        [AndroidKioskCodeEnableSwagger]
-        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromBody]AndroidKioskCreateQueueDto input)
+        public async Task<ActionResult<QCoreQueueDto>> CreateQueue([FromHeader(Name = AndroidKioskCodeFilter.HeaderName)]string header, [FromBody]AndroidKioskCreateQueueDto input)
         {
             var kiosk = await GetKioskViaHeaderAsync();
             await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<KioskAudit, AndroidKioskCreateQueueDto>(KioskAudit.CreateInstance($"Attempting to create new queue at Android Kiosk...", AuditTypeEnum.CreationData, _clock, kiosk, KioskTypeEnum.AndroidMachineKiosk), input);
