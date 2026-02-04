@@ -31,6 +31,7 @@ namespace QCore.QM.Database
         public virtual DbSet<OTP> Otps { get; set; }
         public virtual DbSet<OtpPurpose> OtpPurposes { get; set; }
         public virtual DbSet<Appointment> Appointments { get; set; }
+        public virtual DbSet<AppointmentReservation> AppointmentReservations { get; set; }
         public virtual DbSet<AppointmentSetting> AppointmentSettings { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
@@ -407,6 +408,7 @@ namespace QCore.QM.Database
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Appointment_Service");
 
+
                 entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
                 entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
@@ -414,6 +416,36 @@ namespace QCore.QM.Database
                 entity.Property(e => e.CheckinTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.IsCanceled);
                 entity.Property(e => e.IsCheckedIn);
+            });
+
+            modelBuilder.Entity<AppointmentReservation>(entity =>
+            {
+                entity.ToTable("AppointmentReservations");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.Service)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_Service");
+
+                entity.HasOne(d => d.Appointment)
+                      .WithOne(p => p.AppointmentReservation)
+                      .HasForeignKey<AppointmentReservation>(d => d.AppointmentId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_Appointment");
+
+                entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ExpiryTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ConfirmedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsConfirmed);
             });
 
             modelBuilder.Entity<AppointmentSetting>(entity =>

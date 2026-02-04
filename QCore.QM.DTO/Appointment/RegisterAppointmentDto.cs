@@ -41,7 +41,7 @@ namespace QCore.QM.DTO.DataModel
         public int AvailableSlots { get; set; }
     }
 
-    public class RegisterAppointmentConfirmAppointmentDto
+    public class ReserveAppointmentDto
     {
         public Guid ServiceGuid { get; set; }
         public DateTime Timeslot { get; set; }

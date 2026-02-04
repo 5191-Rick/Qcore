@@ -141,23 +141,51 @@ namespace QCore.Controllers
 
         [HttpGet("GetOpenAppointmentList")]
         [ManageAppointmentActionFilter]
-        [ManageAppointmentActionEnableSwagger]
-        public async Task<RegisterAppointmentOpenTimeslotsDto> GetOpenAppointmentList(Guid serviceGuid)
+        public async Task<RegisterAppointmentOpenTimeslotsDto> GetOpenAppointmentList([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header, 
+                                                                                      Guid serviceGuid)
         {
             var service = await _serviceMgr.GetAsync(serviceGuid);
 
             return await _apptMgr.GetAvailableTimeslots(service);
         }
 
-        [HttpPost("ConfirmAppointment")]
+        [HttpPost("CreateReservation")]
         [ManageAppointmentActionFilter]
-        [ManageAppointmentActionEnableSwagger]
-        public async Task<ActionResult<AppointmentDto>> ConfirmAppointment(RegisterAppointmentConfirmAppointmentDto input)
+        public async Task<ActionResult<AppointmentReservationDto>> CreateReservation([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header, 
+                                                                          ReserveAppointmentDto input)
         {
             var service = await _serviceMgr.GetAsync(input.ServiceGuid);
-            var contact = await GetManageAppointmentClientContactFromHeaderAsync();
+            string contact = await GetManageAppointmentClientContactFromHeaderAsync();
 
-            var appt = await _apptMgr.CreateAppointment(service, input.Timeslot, contact);
+            var appt = await _apptMgr.CreateReservation(service, input.Timeslot, contact);
+            var dto = _mapper.Map<AppointmentReservationDto>(appt);
+
+            return dto;
+        }
+
+        [HttpPost("GetReservationDetails")]
+        [ManageAppointmentActionFilter]
+        public async Task<ActionResult<AppointmentReservationDto>> GetReservationDetails([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header, 
+                                                                                         Guid reservationGuid)
+        {
+            var reservation = await _apptMgr.GetReservationAsync(reservationGuid);
+            var dto = _mapper.Map<AppointmentReservationDto>(reservation);
+
+            return dto;
+        }
+
+        [HttpPost("ConfirmReservation")]
+        [ManageAppointmentActionFilter]
+        public async Task<ActionResult<AppointmentDto>> ConfirmReservation([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header, 
+                                                                           Guid reservationGuid)
+        {
+            var reservation = await _apptMgr.GetReservationAsync(reservationGuid);
+            if (reservation.ClientContact != await GetManageAppointmentClientContactFromHeaderAsync())
+            {
+                return BadRequest("Invalid token used to confirm appointment reservation");
+            }
+
+            var appt = await _apptMgr.ConfirmReservationAndSaveAsync(reservation);
             var dto = _mapper.Map<AppointmentDto>(appt);
 
             return dto;

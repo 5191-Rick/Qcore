@@ -27,6 +27,12 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.IsLateForAppointment, opt => opt.MapFrom<AppointmentIsLateForAppointmentResolver>())
                 .ForMember(dest => dest.CanBeCanceled, opt => opt.MapFrom<AppointmentCanBeCanceledResolver>());
 
+            CreateMap<AppointmentReservation, AppointmentReservationDto>()
+                .ForMember(dest => dest.ServiceName, opt => opt.MapFrom(src => src.Service.Name))
+                .ForMember(dest => dest.IsExpired, opt => opt.MapFrom(src => ExceededTime( src.ExpiryTimestampUTC, clock)))
+                .ForMember(dest => dest.ExpiryTime, opt => opt.MapFrom(src => ToLocalTime(src.ExpiryTimestampUTC, clock)))
+                .ForMember(dest => dest.Timeslot, opt => opt.MapFrom(src => ToLocalTime(src.TimeslotUTC, clock)));
+
             CreateMap<AppointmentSetting, AppointmentSettingDto>()
                 .ForMember(dest => dest.StartTimeSG, opt => opt.MapFrom(src => src.StartTimeSG!.Value.ToTimeOnly()));
         }
@@ -34,6 +40,11 @@ namespace QCore.QM.Mapper
         private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)
         {
             return clock.ToLocal(utcTime)?.ToDateTimeUnspecified();
+        }
+
+        private bool ExceededTime(Instant utcTime, INodaClock clock)
+        {
+            return clock.Now > utcTime;
         }
     }
 }

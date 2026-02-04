@@ -31,5 +31,6 @@ public partial class Service
     public virtual ICollection<ServicePoint> ServicePoints { get; set; } = new List<ServicePoint>();
     public virtual ICollection<ServicePointServiceMapping> ServicePointServiceMappings { get; set; } = new List<ServicePointServiceMapping>();
     public virtual ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+    public virtual ICollection<AppointmentReservation> AppointmentReservations { get; set; } = new List<AppointmentReservation>();
     public virtual AppointmentSetting? AppointmentSetting { get; set; } = null!;
 }

@@ -17,7 +17,7 @@ namespace QCore.QM.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "9.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -181,6 +181,57 @@ namespace QCore.QM.Database.Migrations
                     b.HasIndex("ServiceId");
 
                     b.ToTable("Appointments", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.AppointmentReservation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ClientContact")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<DateTime?>("ConfirmedTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreateTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ExpiryTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TimeslotUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("AppointmentReservations", (string)null);
                 });
 
             modelBuilder.Entity("QCore.QM.Database.AppointmentSetting", b =>
@@ -1519,6 +1570,26 @@ namespace QCore.QM.Database.Migrations
                     b.Navigation("Service");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.AppointmentReservation", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Appointment", "Appointment")
+                        .WithOne("AppointmentReservation")
+                        .HasForeignKey("QCore.QM.Database.AppointmentReservation", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_AppointmentReservation_Appointment");
+
+                    b.HasOne("QCore.QM.Database.Service", "Service")
+                        .WithMany("AppointmentReservations")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointmentReservation_Service");
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.AppointmentSetting", b =>
                 {
                     b.HasOne("QCore.QM.Database.Service", "Service")
@@ -1795,6 +1866,11 @@ namespace QCore.QM.Database.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("QCore.QM.Database.Appointment", b =>
+                {
+                    b.Navigation("AppointmentReservation");
+                });
+
             modelBuilder.Entity("QCore.QM.Database.AuditType", b =>
                 {
                     b.Navigation("KioskAudits");
@@ -1847,6 +1923,8 @@ namespace QCore.QM.Database.Migrations
 
             modelBuilder.Entity("QCore.QM.Database.Service", b =>
                 {
+                    b.Navigation("AppointmentReservations");
+
                     b.Navigation("AppointmentSetting");
 
                     b.Navigation("Appointments");

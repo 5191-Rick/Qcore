@@ -19,4 +19,5 @@ public partial class Appointment
     public bool IsCanceled { get; set; }
     public Instant? CanceledTimestampUTC { get; set; }
     public virtual Service Service { get; set; } = null!;
+    public virtual AppointmentReservation? AppointmentReservation { get; set; } = null!;
 }

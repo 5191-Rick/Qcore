@@ -143,7 +143,7 @@ namespace QCore.QM.DAL.Implementation
             }
         }
 
-        public async Task<Appointment> CreateAppointment(Service service, DateTime timeslot, string contact)
+        public async Task<AppointmentReservation> CreateReservation(Service service, DateTime timeslot, string contact)
         {
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
@@ -178,25 +178,122 @@ namespace QCore.QM.DAL.Implementation
                 }
 
                 LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
-                var newAppointment = new Appointment
+                var newAppointmentReservation = new AppointmentReservation
                 {
                     TimeslotUTC = _clock.ToInstant(localTimeSlot).GetValueOrDefault(),
                     ServiceId = service.Id,
                     ClientContact = contact,
                     CreateTimestampUTC = _clock.Now,
-                    CheckinTimestampUTC = null,
-                    IsCheckedIn = false,
-                    CanceledTimestampUTC = null,
-                    IsCanceled = false,
+                    ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
+                    IsConfirmed = false,
+                    ConfirmedTimestampUTC = null,
                 };
 
-                var entity = await _context.Appointments.AddAsync(newAppointment);
+                var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
                 return entity.Entity;
             }
+
+        }
+
+        public async Task<AppointmentReservation> GetReservationAsync(Guid reservationGuid, bool asTracking = false)
+        {
+            var query = _context.AppointmentReservations
+                                    .Include(ar => ar.Service)
+                                    .Where(a => a.Guid == reservationGuid);
+
+            if (asTracking)
+                query = query.AsTracking();
+
+            var reservation = await query.SingleOrDefaultAsync();
+
+            if(reservation == null)
+                throw new ArgumentException("Reservation cannot be found", nameof(reservation));
+
+            return reservation;
+        }
+
+        public async Task<Appointment> ConfirmReservationAndSaveAsync(AppointmentReservation r)
+        {
+            var reservation = await GetReservationAsync(r.Guid, asTracking: true);
+
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(reservation.Service);
+
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
+                var now = _clock.Now;
+
+                if (reservation.IsConfirmed)
+                {
+                    throw new ArgumentException("Reservation has already been confirmed", nameof(reservation));
+                }
+
+                if (reservation.ExpiryTimestampUTC < now)
+                {
+                    throw new ArgumentException("Reservation has already expired", nameof(reservation));
+                }
+
+                reservation.ConfirmedTimestampUTC = now;
+                reservation.IsConfirmed = true;
+                _context.AppointmentReservations.Update(reservation);
+
+                var appt = await CreateAppointmentAsync(reservation.Service, reservation.TimeslotUTC, reservation.ClientContact);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return appt;
+            }
+        }
+
+
+
+        public async Task<Appointment> CreateAppointmentAsync(Service service, Instant timeslot, string contact)
+        {
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
+
+            var dayAppointments = new Dictionary<DateTime, int>();
+            var timeslotLocal = _clock.ToLocal(timeslot);
+
+            if(timeslotLocal == null)
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
+            }
+
+            if(!service.AllowAppointments)
+            {
+                throw new ArgumentException("Chosen service does not allow appointments", nameof(service));
+            }
+
+            if(!IsTimeslotTimeValidForAppointmentCreation(timeslotLocal!.Value.TimeOfDay, appointmentSetting))
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
+            }
+
+            if(!IsTimeslotDateValidForAppointmentCreation(timeslotLocal!.Value.Date, appointmentSetting))
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
+            }
+
+            var newAppointment = new Appointment
+            {
+                TimeslotUTC = timeslot,
+                ServiceId = service.Id,
+                ClientContact = contact,
+                CreateTimestampUTC = _clock.Now,
+                CheckinTimestampUTC = null,
+                IsCheckedIn = false,
+                CanceledTimestampUTC = null,
+                IsCanceled = false,
+            };
+
+            var entity = await _context.Appointments.AddAsync(newAppointment);
+
+            return entity.Entity;
         }
 
         public async Task<List<Appointment>> GetActiveListAsync(string? contact)
@@ -271,7 +368,7 @@ namespace QCore.QM.DAL.Implementation
                     var calculatedTimeslot = startingTimeslot.PlusMinutes(setting.IntervalMins!.Value * i);
 
                     var existingApptCount = await CountNumberOfPreexistingAppointmentsAsync(service, calculatedTimeslot, setting);
-                    var availableSlots = setting.AppointmentPerSlot.Value - existingApptCount;
+                    var availableSlots = Math.Max(setting.AppointmentPerSlot.Value - existingApptCount, 0);
 
                     if (availableSlots > 0)
                     {
@@ -354,44 +451,35 @@ namespace QCore.QM.DAL.Implementation
         private async Task<bool> IsTimeslotAlreadyFullCreationAsync(Service service, LocalDateTime timeslot, AppointmentSetting setting)
         {
             //Only grab appointments that fall within the same day as timeslot
-            var today = _clock.LocalNow.Date;
-            var timeslotUtcStartInstant = _clock.ToInstant(timeslot)!.Value;
-            var timeslotUtcEndInstant = timeslotUtcStartInstant.PlusDays(1);
+            var occupiedSlotsCount = await CountNumberOfPreexistingAppointmentsAsync(service, timeslot, setting);
 
-            var timeslotsCount = await _context.Appointments
-                        .Where(a => a.ServiceId == service.Id && 
-                                    !a.IsCanceled && 
-                                    a.TimeslotUTC >= timeslotUtcStartInstant &&
-                                    a.TimeslotUTC <= timeslotUtcEndInstant)
-                        .GroupBy(a => a.TimeslotUTC)
-                        .Select(g => new { Timeslot = _clock.ToLocal(g.Key), Count = g.Count() }).ToListAsync();
-
-            //Count number of appointments that clashes with provided timeslot, and check against count
-            var startTimeslot = timeslot;
-            var endTimeslot = timeslot.PlusMinutes(setting.IntervalMins!.Value);
-
-            var clashingTimeslotsCount =  timeslotsCount.Where(t => t.Timeslot < endTimeslot && 
-                                                                    t.Timeslot.Value.PlusMinutes(setting.IntervalMins.Value) > startTimeslot)
-                                                        .Sum(a => a.Count);
-
-            return clashingTimeslotsCount > setting.AppointmentPerSlot;
+            return (occupiedSlotsCount) >= setting.AppointmentPerSlot;
         }
 
         private async Task<int> CountNumberOfPreexistingAppointmentsAsync(Service service, LocalDateTime timeslot, AppointmentSetting setting)
         {
             //Only grab appointments that fall within the same day as timeslot
-            var today = _clock.LocalNow.Date;
+            var now = _clock.Now;
             var timeslotUtcStartInstant = _clock.ToInstant(timeslot)!.Value;
             var timeslotUtcEndInstant = timeslotUtcStartInstant.PlusMinutes(setting.IntervalMins!.Value);
 
             var timeslotsCount = await _context.Appointments
                                                 .Where(a => a.ServiceId == service.Id &&
                                                             !a.IsCanceled &&
-                                                            a.TimeslotUTC >= timeslotUtcStartInstant  &&
+                                                            a.TimeslotUTC >= timeslotUtcStartInstant &&
                                                             a.TimeslotUTC < timeslotUtcEndInstant)
                                                 .CountAsync();
 
-            return timeslotsCount;
+            var reservationCount = await _context.AppointmentReservations
+                                                .Where(a => a.ServiceId == service.Id &&
+                                                            !a.IsConfirmed && 
+                                                            a.ExpiryTimestampUTC > now && 
+                                                            a.TimeslotUTC >= timeslotUtcStartInstant &&
+                                                            a.TimeslotUTC < timeslotUtcEndInstant)
+                                                .CountAsync();
+
+
+            return timeslotsCount + reservationCount;
         }
 
         private bool IsItTooEarlyToCheckIn(Appointment appt, AppointmentSetting setting)
