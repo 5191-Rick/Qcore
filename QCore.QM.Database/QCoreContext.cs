@@ -474,7 +474,7 @@ namespace QCore.QM.Database
                                              LateThresholdMins = 60, 
 
                                              FilterMondays = false,
-                                             FilterTuedays = false,
+                                             FilterTuesdays = false,
                                              FilterWednesdays = false,
                                              FilterThurdays = false,
                                              FilterFridays = false,

@@ -19,7 +19,7 @@ public partial class AppointmentSetting
     public int? LateThresholdMins { get; set; }
 
     public bool? FilterMondays { get; set; }
-    public bool? FilterTuedays { get; set; }
+    public bool? FilterTuesdays { get; set; }
     public bool? FilterWednesdays { get; set; }
     public bool? FilterThurdays { get; set; }
     public bool? FilterFridays { get; set; }

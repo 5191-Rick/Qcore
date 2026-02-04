@@ -418,7 +418,7 @@ namespace QCore.QM.DAL.Implementation
                     if (setting.FilterMondays!.Value) return false;
                     break;
                 case IsoDayOfWeek.Tuesday:
-                    if (setting.FilterTuedays!.Value) return false;
+                    if (setting.FilterTuesdays!.Value) return false;
                     break;
                 case IsoDayOfWeek.Wednesday:
                     if (setting.FilterWednesdays!.Value) return false;

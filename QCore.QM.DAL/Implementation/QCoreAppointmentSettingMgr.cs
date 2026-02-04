@@ -64,7 +64,7 @@ namespace QCore.QM.DAL.Implementation
 
                     //Filters
                     resultSetting.FilterMondays = serviceAppointmentSetting.FilterMondays ?? resultSetting.FilterMondays;
-                    resultSetting.FilterTuedays = serviceAppointmentSetting.FilterTuedays ?? resultSetting.FilterTuedays;
+                    resultSetting.FilterTuesdays = serviceAppointmentSetting.FilterTuesdays ?? resultSetting.FilterTuesdays;
                     resultSetting.FilterWednesdays = serviceAppointmentSetting.FilterWednesdays ?? resultSetting.FilterWednesdays;
                     resultSetting.FilterThurdays = serviceAppointmentSetting.FilterThurdays ?? resultSetting.FilterThurdays;
                     resultSetting.FilterFridays = serviceAppointmentSetting.FilterFridays ?? resultSetting.FilterFridays;
@@ -126,7 +126,7 @@ namespace QCore.QM.DAL.Implementation
 
             //Filters
             globalSetting.FilterMondays = input.FilterMondays;
-            globalSetting.FilterTuedays = input.FilterTuedays;
+            globalSetting.FilterTuesdays = input.FilterTuedays;
             globalSetting.FilterWednesdays = input.FilterWednesdays;
             globalSetting.FilterThurdays = input.FilterThurdays;
             globalSetting.FilterFridays = input.FilterFridays;
@@ -169,7 +169,7 @@ namespace QCore.QM.DAL.Implementation
 
             //Filters
             serviceSetting.FilterMondays = input.FilterMondays;
-            serviceSetting.FilterTuedays = input.FilterTuedays;
+            serviceSetting.FilterTuesdays = input.FilterTuedays;
             serviceSetting.FilterWednesdays = input.FilterWednesdays;
             serviceSetting.FilterThurdays = input.FilterThurdays;
             serviceSetting.FilterFridays = input.FilterFridays;
