@@ -266,7 +266,7 @@ namespace QCore.QM.Database.Migrations
                     b.Property<bool?>("FilterSundays")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<bool?>("FilterThurdays")
+                    b.Property<bool?>("FilterThursdays")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool?>("FilterTuesdays")
@@ -312,7 +312,7 @@ namespace QCore.QM.Database.Migrations
                             FilterMondays = false,
                             FilterSaturdays = true,
                             FilterSundays = true,
-                            FilterThurdays = false,
+                            FilterThursdays = false,
                             FilterTuesdays = false,
                             FilterWednesdays = false,
                             IntervalMins = 60,

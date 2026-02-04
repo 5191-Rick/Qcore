@@ -66,7 +66,7 @@ namespace QCore.QM.DAL.Implementation
                     resultSetting.FilterMondays = serviceAppointmentSetting.FilterMondays ?? resultSetting.FilterMondays;
                     resultSetting.FilterTuesdays = serviceAppointmentSetting.FilterTuesdays ?? resultSetting.FilterTuesdays;
                     resultSetting.FilterWednesdays = serviceAppointmentSetting.FilterWednesdays ?? resultSetting.FilterWednesdays;
-                    resultSetting.FilterThurdays = serviceAppointmentSetting.FilterThurdays ?? resultSetting.FilterThurdays;
+                    resultSetting.FilterThursdays = serviceAppointmentSetting.FilterThursdays ?? resultSetting.FilterThursdays;
                     resultSetting.FilterFridays = serviceAppointmentSetting.FilterFridays ?? resultSetting.FilterFridays;
                     resultSetting.FilterSaturdays = serviceAppointmentSetting.FilterSaturdays ?? resultSetting.FilterSaturdays;
                     resultSetting.FilterSundays = serviceAppointmentSetting.FilterSundays ?? resultSetting.FilterSundays;
@@ -128,7 +128,7 @@ namespace QCore.QM.DAL.Implementation
             globalSetting.FilterMondays = input.FilterMondays;
             globalSetting.FilterTuesdays = input.FilterTuedays;
             globalSetting.FilterWednesdays = input.FilterWednesdays;
-            globalSetting.FilterThurdays = input.FilterThurdays;
+            globalSetting.FilterThursdays = input.FilterThurdays;
             globalSetting.FilterFridays = input.FilterFridays;
             globalSetting.FilterSaturdays = input.FilterSaturdays;
             globalSetting.FilterSundays = input.FilterSundays;
@@ -171,7 +171,7 @@ namespace QCore.QM.DAL.Implementation
             serviceSetting.FilterMondays = input.FilterMondays;
             serviceSetting.FilterTuesdays = input.FilterTuedays;
             serviceSetting.FilterWednesdays = input.FilterWednesdays;
-            serviceSetting.FilterThurdays = input.FilterThurdays;
+            serviceSetting.FilterThursdays = input.FilterThurdays;
             serviceSetting.FilterFridays = input.FilterFridays;
             serviceSetting.FilterSaturdays = input.FilterSaturdays;
             serviceSetting.FilterSundays = input.FilterSundays;

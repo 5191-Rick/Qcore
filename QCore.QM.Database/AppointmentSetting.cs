@@ -21,7 +21,7 @@ public partial class AppointmentSetting
     public bool? FilterMondays { get; set; }
     public bool? FilterTuesdays { get; set; }
     public bool? FilterWednesdays { get; set; }
-    public bool? FilterThurdays { get; set; }
+    public bool? FilterThursdays { get; set; }
     public bool? FilterFridays { get; set; }
     public bool? FilterSaturdays { get; set; }
     public bool? FilterSundays { get; set; }

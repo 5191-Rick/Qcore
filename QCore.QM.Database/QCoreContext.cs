@@ -476,7 +476,7 @@ namespace QCore.QM.Database
                                              FilterMondays = false,
                                              FilterTuesdays = false,
                                              FilterWednesdays = false,
-                                             FilterThurdays = false,
+                                             FilterThursdays = false,
                                              FilterFridays = false,
                                              FilterSaturdays = true,
                                              FilterSundays = true,
