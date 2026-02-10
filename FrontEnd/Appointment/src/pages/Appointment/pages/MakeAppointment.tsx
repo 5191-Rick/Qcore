@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { getAppointmentServiceListApi, getOpenAppointmentListApi } from '../../../api/registerAppointment';
+import { getAppointmentServiceListApi, getOpenAppointmentListApi, createReservationApi } from '../../../api/registerAppointment';
 import { OpenAppointmentListResponse } from '../../../types/RegisterAppointment';
 import { toast } from 'react-toastify';
 
@@ -25,6 +25,17 @@ const MakeAppointment: React.FC = () => {
   });
 
   const selectedService = serviceList?.find(s => s.guid === serviceGuid);
+
+  const createReservationMutation = useMutation({
+    mutationFn: () => createReservationApi(jwtToken, serviceGuid, selectedTimeSlot),
+    onSuccess: (response) => {
+      navigate(`/Appointment/Confirm-Appointment?reservationGuid=${response.guid}`);
+    },
+    onError: (error: any) => {
+      console.error('Failed to create reservation:', error);
+      toast.error(error?.response?.data?.message || 'Failed to create reservation. Please try again.');
+    },
+  });
 
   const getOpenSlotsMutation = useMutation({
     mutationFn: (serviceGuid: string) => getOpenAppointmentListApi(jwtToken, serviceGuid),
@@ -85,11 +96,14 @@ const MakeAppointment: React.FC = () => {
   };
 
   const handleDateClick = (value: any) => {
-    if (value instanceof Date && hasAvailableSlots(value)) {
-      setSelectedDate(value);
+  if (value instanceof Date) {
+    if (hasAvailableSlots(value)) {
+      const normalizedDate = new Date(value.getFullYear(), value.getMonth(), value.getDate());
+      setSelectedDate(normalizedDate);
       setSelectedTimeSlot(''); 
     }
-  };
+  }
+};
 
   const handleTimeSlotClick = (timestamp: string) => {
     setSelectedTimeSlot(timestamp);
@@ -99,15 +113,9 @@ const MakeAppointment: React.FC = () => {
     if (!selectedDate || !selectedTimeSlot) {
       return; 
     }
+    createReservationMutation.mutate();
+    };
 
-    const params = new URLSearchParams({
-      serviceGuid: serviceGuid,
-      date: selectedDate.toISOString(),
-      timeSlot: selectedTimeSlot
-    });
-    
-    navigate(`/Appointment/Confirm-Appointment?${params.toString()}`);
-  };
 
   const handleBack = () => {
     navigate('/Appointment/Select-Service');
@@ -148,6 +156,7 @@ const MakeAppointment: React.FC = () => {
               next2Label={null} 
               />
           </div>
+          
           <style>{`
             .calendar-container .react-calendar {
               width: 100%;
@@ -167,18 +176,18 @@ const MakeAppointment: React.FC = () => {
             /* Available dates - green background */
             .react-calendar__tile.available-date {
               background-color: #86efac !important;
-              color: #000;
+              color: #000; 
             }
 
             .react-calendar__tile.available-date:hover {
               background-color: #4ade80 !important;
-            }
+            } 
 
             /* Unavailable dates - grey */
             .react-calendar__tile.unavailable-date {
               background-color: #e5e7eb !important;
               color: #9ca3af;
-              cursor: not-allowed;
+              cursor: not-allowed !important;
             }
 
             .react-calendar__tile.unavailable-date:hover {
@@ -295,7 +304,7 @@ const MakeAppointment: React.FC = () => {
         )}
       </div>
     </div>
-  );
+  ); 
 };
 
 export default MakeAppointment;

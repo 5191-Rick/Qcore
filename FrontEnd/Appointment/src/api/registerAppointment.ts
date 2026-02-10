@@ -1,5 +1,5 @@
 import { axiosInstanceAppointment } from './axiosInstance';
-import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse,QueueDetails} from '../types/RegisterAppointment';
+import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse,QueueDetails, CreateReservationResponse} from '../types/RegisterAppointment';
 
 export async function requestOtpApi(contact: string): Promise<RequestOtpResponse> {
   const response = await axiosInstanceAppointment.post<RequestOtpResponse>('/RequestOtp', 
@@ -124,5 +124,39 @@ export async function checkInAppointmentApiViaJwtApi(jwtToken:string): Promise<Q
   return response.data;
 }
 
+export async function createReservationApi(jwtToken:string,serviceGuid:string, timeslot:string): Promise<CreateReservationResponse>{
 
+  const response = await axiosInstanceAppointment.post<CreateReservationResponse>('/CreateReservation',
+    { serviceGuid, timeslot },
+    {
+      headers: {
+        'Manage-Appointment-Jwt': jwtToken,
+      } 
+    }
+  );
+  return response.data;
+} 
 
+export async function getReservationDetailsApi(jwtToken:string,reservationGuid:string): Promise<CreateReservationResponse>{
+
+  const response = await axiosInstanceAppointment.post<CreateReservationResponse>(`/GetReservationDetails?reservationGuid=${reservationGuid}`,{},
+    {
+      headers: {
+        'Manage-Appointment-Jwt': jwtToken,
+      } 
+    }
+  );
+  return response.data;
+} 
+
+export async function confirmReservationApi(jwtToken:string,reservationGuid:string): Promise<AppointmentDetailsResponse>{
+
+  const response = await axiosInstanceAppointment.post<AppointmentDetailsResponse>(`/ConfirmReservation?reservationGuid=${reservationGuid}`,{},
+    {
+      headers: {
+        'Manage-Appointment-Jwt': jwtToken,
+      } 
+    }
+  );
+  return response.data;
+} 
