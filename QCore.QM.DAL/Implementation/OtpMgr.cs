@@ -20,6 +20,7 @@ using QCore.QM.Common.Exceptions;
 using QCore.QM.Common.Helper;
 using PhoneNumbers;
 using QCore.QM.DTO.ServicePoint;
+using Serilog;
 
 namespace QCore.QM.DAL.Implementation
 {

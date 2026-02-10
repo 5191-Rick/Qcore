@@ -126,9 +126,9 @@ namespace QCore.QM.DAL.Implementation
 
             //Filters
             globalSetting.FilterMondays = input.FilterMondays;
-            globalSetting.FilterTuesdays = input.FilterTuedays;
+            globalSetting.FilterTuesdays = input.FilterTuesdays;
             globalSetting.FilterWednesdays = input.FilterWednesdays;
-            globalSetting.FilterThursdays = input.FilterThurdays;
+            globalSetting.FilterThursdays = input.FilterThursdays;
             globalSetting.FilterFridays = input.FilterFridays;
             globalSetting.FilterSaturdays = input.FilterSaturdays;
             globalSetting.FilterSundays = input.FilterSundays;
@@ -169,9 +169,9 @@ namespace QCore.QM.DAL.Implementation
 
             //Filters
             serviceSetting.FilterMondays = input.FilterMondays;
-            serviceSetting.FilterTuesdays = input.FilterTuedays;
+            serviceSetting.FilterTuesdays = input.FilterTuesdays;
             serviceSetting.FilterWednesdays = input.FilterWednesdays;
-            serviceSetting.FilterThursdays = input.FilterThurdays;
+            serviceSetting.FilterThursdays = input.FilterThursdays;
             serviceSetting.FilterFridays = input.FilterFridays;
             serviceSetting.FilterSaturdays = input.FilterSaturdays;
             serviceSetting.FilterSundays = input.FilterSundays;
