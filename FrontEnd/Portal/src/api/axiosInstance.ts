@@ -120,6 +120,13 @@ export const axiosInstanceAccount= axios.create({
 })
 axiosInstanceAccount.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
+export const axiosInstanceAppointment= axios.create({
+  baseURL: `${config.apiUrl}/api/AppointmentSetting/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+})
+axiosInstanceAppointment.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
+
 
 export default axiosInstance;
 

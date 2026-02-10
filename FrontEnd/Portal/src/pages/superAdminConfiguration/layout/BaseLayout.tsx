@@ -22,6 +22,8 @@ const Configuration = () => {
         { label: 'Service', path: 'service' },
         { label: 'Service Point', path: 'service-point' },
         { label: 'User', path: 'user' },
+        { label: 'Appointment', path: 'Appointment-Global' },
+        { label: 'Appointment Service', path: 'Appointment-Service' }
       ]
     }
   ];
@@ -33,6 +35,8 @@ const Configuration = () => {
     if (path.includes('kiosk')) return 'Kiosk Configuration';
     if (path.includes('service')) return 'Service Configuration';
     if (path.includes('user')) return 'User Configuration';
+    if (path.includes('Appointment-Global')) return 'Appointment Configuration';
+    if (path.includes('Appointment-Service')) return 'Appointment Service Configuration';
     
 
     return 'Configuration';
@@ -44,7 +48,7 @@ const Configuration = () => {
 
   const shouldShowAddButton = () => {
   const path = location.pathname;
-  return !path.includes('video-uploader');
+  return !path.includes('Appointment-Global') && !path.includes('Appointment-Service');
 };
 
   return (

@@ -10,7 +10,11 @@ export interface FormField {
   required?: boolean;
   options?: { label: string; value: any }[]; // For select fields
   disabled?: boolean;
-  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean, formData: Record<string, any>) => React.ReactNode; 
+  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean, formData: Record<string, any>) => React.ReactNode;
+  min?: number;  
+  max?: number;  
+  pattern?: string; 
+  validate?: (value: any) => string | undefined; 
 }
 
 interface EditModalProps {
@@ -24,7 +28,7 @@ interface EditModalProps {
 const EditModal: React.FC<EditModalProps> = ({
   isOpen,
   onClose,
-  title,
+  title, 
   fields,
   onConfirm,
 }) => {
@@ -43,25 +47,89 @@ const EditModal: React.FC<EditModalProps> = ({
   }, [fields, isOpen]);
 
   const handleChange = (name: string, value: any) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
-    // Clear error for this field when user types
-    if (errors[name]) {
-      setErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[name];
-        return newErrors;
-      });
+  setFormData(prev => ({ ...prev, [name]: value }));
+ 
+  const field = fields.find(f => f.name === name);
+  if (!field) return;
+  
+  let newError: string | undefined = undefined;
+
+  if (field.required && !value && value !== 0) {
+    newError = `${field.label} is required`;
+  }
+
+  if (!newError && field.type === 'number' && value !== undefined && value !== '') {
+    const numValue = Number(value);
+    if (field.min !== undefined && numValue < field.min) {
+      newError = `${field.label} must be at least ${field.min}`;
     }
-  };
+    if (field.max !== undefined && numValue > field.max) {
+      newError = `${field.label} must not exceed ${field.max}`;
+    }
+  }
+
+  if (!newError && field.pattern && value) {
+    const regex = new RegExp(field.pattern);
+    if (!regex.test(value)) {
+      newError = `${field.label} format is invalid`;
+    }
+  }
+  
+  if (!newError && field.validate) {
+    newError = field.validate(value);
+  }
+  
+  setErrors(prev => {
+    const newErrors = { ...prev };
+    if (newError) {
+      newErrors[name] = newError;
+    } else {
+      delete newErrors[name];
+    }
+    return newErrors;
+  });
+};
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     
     fields.forEach(field => {
-      if (field.required && !formData[field.name]) {
+      const value = formData[field.name]; 
+      if (field.required && !value && value !== 0) {
         newErrors[field.name] = `${field.label} is required`;
       }
+
+      if (field.type === 'number' && value !== undefined && value !== '') {
+      const numValue = Number(value);
+      if (field.min !== undefined && numValue < field.min) {
+        newErrors[field.name] = `${field.label} must be at least ${field.min}`;
+        return;
+      }
+      if (field.max !== undefined && numValue > field.max) {
+        newErrors[field.name] = `${field.label} must not exceed ${field.max}`;
+        return;
+      }
+    }
+    
+    if (field.pattern && value) {
+      const regex = new RegExp(field.pattern);
+      if (!regex.test(value)) {
+        newErrors[field.name] = `${field.label} is in an invalid format`;
+        return;
+      }
+    }
+
+    if (field.validate) {
+      const error = field.validate(value);
+      if (error) {
+        newErrors[field.name] = error;
+        return;
+      }
+    }
+
     });
+
+
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -93,6 +161,7 @@ const EditModal: React.FC<EditModalProps> = ({
         field.disabled || isSaving,
         formData
       );
+
     }
 
     switch (field.type) {
@@ -134,6 +203,26 @@ const EditModal: React.FC<EditModalProps> = ({
           />
         );
 
+        case 'number':
+          return(
+            <input
+              type="number"
+              value={formData[field.name] ?? ''}
+              onChange={(e) =>handleChange(field.name, e.target.value === '' ? '' : Number(e.target.value))
+            }
+            maxLength={field.maxLength}
+            placeholder={field.placeholder}
+            disabled={field.disabled || isSaving}
+            min={field.min}
+            max={field.max}
+            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+              hasError
+                ? 'border-red-500 focus:ring-red-500'
+                : 'border-gray-300 focus:ring-blue-500'
+            } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+          />
+          );
+          
       default:
         return (
           <input
@@ -148,6 +237,7 @@ const EditModal: React.FC<EditModalProps> = ({
             maxLength={field.maxLength}
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
+            pattern= {field.pattern}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               hasError
                 ? 'border-red-500 focus:ring-red-500'
