@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom'; // CHANGE: Added useSearchParams
+import { useNavigate, useSearchParams } from 'react-router-dom'; 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getAppointmentJwt, getAppointmentDetailsViaJwtApi, cancelAppointmentApi, checkInAppointmentApiViaJwtApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
@@ -208,7 +208,7 @@ const ManageAppointment: React.FC = () => {
                       </div>
                     )}
 
-                    {appointmentDetails.canCheckInNow && /* !appointmentDetails.isLateForAppointment && */ (
+                    {appointmentDetails.canCheckInNow && !appointmentDetails.isLateForAppointment && (
                       <button
                         className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={handleCheckIn}

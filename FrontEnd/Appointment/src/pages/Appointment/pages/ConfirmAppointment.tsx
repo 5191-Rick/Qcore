@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getAppointmentServiceListApi, confirmAppointmentApi } from '../../../api/registerAppointment';
+import { getReservationDetailsApi, confirmReservationApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
 
 const ConfirmAppointment: React.FC = () => {
@@ -9,29 +9,25 @@ const ConfirmAppointment: React.FC = () => {
   const [searchParams] = useSearchParams();
   const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
 
-  const serviceGuid = searchParams.get('serviceGuid') || '';
-  const dateParam = searchParams.get('date') || '';
-  const timeSlot = searchParams.get('timeSlot') || '';
+  const reservationGuid = searchParams.get('reservationGuid') || '';
 
-  const selectedDate = dateParam ? new Date(dateParam) : null;
-
-  const { data: serviceList } = useQuery({
-    queryKey: ['appointmentServiceList'],
-    queryFn: () => getAppointmentServiceListApi(jwtToken),
-    refetchOnWindowFocus: false
+  const { data: reservationDetails, isLoading, isError } = useQuery({
+    queryKey: ['reservationDetails', reservationGuid],
+    queryFn: () => getReservationDetailsApi(jwtToken, reservationGuid),
+    enabled: !!reservationGuid,
+    refetchOnWindowFocus: false,
+    retry: 1,
   });
 
-  const selectedService = serviceList?.find(s => s.guid === serviceGuid);
-
-  const confirmAppointmentMutation = useMutation({
-    mutationFn: () => confirmAppointmentApi(jwtToken, serviceGuid, timeSlot),
+  const confirmReservationMutation = useMutation({
+    mutationFn: () => confirmReservationApi(jwtToken, reservationGuid),
     onSuccess: (response) => {
       sessionStorage.setItem('appointmentGuid', response.guid);
       toast.success('Appointment confirmed successfully!');
       navigate('/Appointment/Manage-Appointment');
     },
     onError: (error: any) => {
-      console.error('Failed to confirm appointment:', error);
+      console.error('Failed to confirm reservation:', error);
       toast.error(error?.response?.data?.message || 'Failed to confirm appointment. Please try again.');
     },
   });
@@ -47,7 +43,8 @@ const ConfirmAppointment: React.FC = () => {
     return `${displayHours}:${displayMinutes} ${ampm}`;
   };
 
-  const formatDate = (date: Date): string => {
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
@@ -57,7 +54,7 @@ const ConfirmAppointment: React.FC = () => {
   };
 
   const handleConfirmBooking = () => {
-    confirmAppointmentMutation.mutate();
+    confirmReservationMutation.mutate();
   };
 
   const handleBack = () => {
@@ -65,14 +62,36 @@ const ConfirmAppointment: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!serviceGuid || !dateParam || !timeSlot) {
-      toast.error('Missing appointment information. Please start over.');
+    if (!reservationGuid) {
+      toast.error('Missing reservation information. Please start over.');
       navigate('/Appointment/Select-Service');
     }
-  }, [serviceGuid, dateParam, timeSlot]);
+  }, [reservationGuid, navigate]);
 
-  if (!selectedDate) {
-    return null; 
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to load reservation details. Please try again.');
+      navigate('/Appointment/Select-Service');
+    }
+  }, [isError, navigate]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+          <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
+        </div>
+        <div className="p-6">
+          <div className="text-center text-gray-600 py-4">
+            Loading reservation details...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!reservationDetails) {
+    return null;
   }
 
   return (
@@ -90,7 +109,7 @@ const ConfirmAppointment: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Service</p>
                 <p className="font-semibold text-gray-900">
-                  {selectedService?.name || 'Loading...'}
+                  {reservationDetails.serviceName || 'N/A'}
                 </p>
               </div>
             </div>
@@ -99,7 +118,7 @@ const ConfirmAppointment: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Date</p>
                 <p className="font-semibold text-gray-900">
-                  {formatDate(selectedDate)}
+                  {reservationDetails.timeslot ? formatDate(reservationDetails.timeslot) : 'N/A'}
                 </p>
               </div>
             </div>
@@ -108,7 +127,7 @@ const ConfirmAppointment: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Time</p>
                 <p className="font-semibold text-gray-900">
-                  {formatTime(timeSlot)}
+                  {reservationDetails.timeslot ? formatTime(reservationDetails.timeslot) : 'N/A'}
                 </p>
               </div>
             </div>
@@ -128,15 +147,15 @@ const ConfirmAppointment: React.FC = () => {
 
         <button
           onClick={handleConfirmBooking}
-          disabled={confirmAppointmentMutation.isPending}
+          disabled={confirmReservationMutation.isPending}
           className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {confirmAppointmentMutation.isPending ? 'Confirming...' : 'Confirm Booking'}
+          {confirmReservationMutation.isPending ? 'Confirming...' : 'Confirm Booking'}
         </button>
 
         <button
           onClick={handleBack}
-          disabled={confirmAppointmentMutation.isPending}
+          disabled={confirmReservationMutation.isPending}
           className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition disabled:opacity-50"
         >
           Back

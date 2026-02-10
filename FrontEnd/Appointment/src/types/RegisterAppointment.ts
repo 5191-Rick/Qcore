@@ -81,3 +81,11 @@ export interface EticketRespond{
   }
 }
 
+export interface CreateReservationResponse{
+  guid: string,
+  clientContact: string;
+  serviceName:string;
+  timeslot: string;
+  expiryTime: string;
+  isExpired: boolean;
+}
