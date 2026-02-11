@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import {getAppointmentFromServiceApi,EditAppointmentServiceSettingApi, DeleteAppointmentServiceApi} from '../../../api/appointment';
+import { getAppointmentFromServiceApi, EditAppointmentServiceSettingApi, DeleteAppointmentServiceApi, getGlobalAppointmentSettingApi } from '../../../api/appointment';
 import { fetchServiceListApi } from '../../../api/configuration';
 import { Pencil, Trash2 } from 'lucide-react';
 import EditModal, { FormField } from '../components/EditModal';
@@ -21,11 +21,17 @@ const AppointmentServiceConfig = () => {
     queryFn: fetchServiceListApi,
   });
 
+  // Fetch global setting (likely already cached)
+  const { data: globalSetting } = useQuery({
+    queryKey: ['appointmentGlobalSetting'],
+    queryFn: getGlobalAppointmentSettingApi,
+  });
+
   // Fetch appointment settings for selected service
   const { data: appointmentSetting, isLoading, error } = useQuery({
     queryKey: ['appointmentServiceSetting', selectedServiceGuid],
     queryFn: () => getAppointmentFromServiceApi(selectedServiceGuid),
-    enabled: !!selectedServiceGuid, // Only fetch when a service is selected
+    enabled: !!selectedServiceGuid,
   });
 
   // Delete mutation
@@ -33,7 +39,7 @@ const AppointmentServiceConfig = () => {
     mutationFn: (serviceGuid: string) => DeleteAppointmentServiceApi(serviceGuid),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointmentServiceSetting', selectedServiceGuid] });
-      setSelectedServiceGuid(''); // Reset selection after delete
+      setSelectedServiceGuid('');
     },
   });
 
@@ -58,23 +64,25 @@ const AppointmentServiceConfig = () => {
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedSetting || !selectedServiceGuid) return;
 
+    const usingGlobal = formData.dayFilters?.useGlobal ?? true;
+
     const request: AppointmentServiceSettingRequest = {
       serviceGuid: selectedServiceGuid,
       startTimeSG: formData.startTimeSG,
-      intervalMins: Number(formData.intervalMins),
-      timeslotNumber: Number(formData.timeslotNumber),
-      appointmentPerSlot: Number(formData.appointmentPerSlot),
-      availableDaysAhead: Number(formData.availableDaysAhead),
-      blockOutDays: Number(formData.blockOutDays),
-      earlyThresholdMins: Number(formData.earlyThresholdMins),
-      lateThresholdMins: Number(formData.lateThresholdMins),
-      filterMondays: formData.dayFilters.filterMondays,
-      filterTuesdays: formData.dayFilters.filterTuesdays,
-      filterWednesdays: formData.dayFilters.filterWednesdays,
-      filterThursdays: formData.dayFilters.filterThursdays,
-      filterFridays: formData.dayFilters.filterFridays,
-      filterSaturdays: formData.dayFilters.filterSaturdays,
-      filterSundays: formData.dayFilters.filterSundays,
+      intervalMins: formData.intervalMins === '' || formData.intervalMins === null ? null : Number(formData.intervalMins),
+      timeslotNumber: formData.timeslotNumber === '' || formData.timeslotNumber === null ? null : Number(formData.timeslotNumber),
+      appointmentPerSlot: formData.appointmentPerSlot === '' || formData.appointmentPerSlot === null ? null : Number(formData.appointmentPerSlot),
+      availableDaysAhead: formData.availableDaysAhead === '' || formData.availableDaysAhead === null ? null : Number(formData.availableDaysAhead),
+      blockOutDays: formData.blockOutDays === '' || formData.blockOutDays === null ? null : Number(formData.blockOutDays),
+      earlyThresholdMins: formData.earlyThresholdMins === '' || formData.earlyThresholdMins === null ? null : Number(formData.earlyThresholdMins),
+      lateThresholdMins: formData.lateThresholdMins === '' || formData.lateThresholdMins === null ? null : Number(formData.lateThresholdMins),
+      filterMondays: usingGlobal ? null : formData.dayFilters.filterMondays,
+      filterTuesdays: usingGlobal ? null : formData.dayFilters.filterTuesdays,
+      filterWednesdays: usingGlobal ? null : formData.dayFilters.filterWednesdays,
+      filterThursdays: usingGlobal ? null : formData.dayFilters.filterThursdays,
+      filterFridays: usingGlobal ? null : formData.dayFilters.filterFridays,
+      filterSaturdays: usingGlobal ? null : formData.dayFilters.filterSaturdays,
+      filterSundays: usingGlobal ? null : formData.dayFilters.filterSundays,
     };
 
     await EditAppointmentServiceSettingApi(request);
@@ -90,7 +98,6 @@ const AppointmentServiceConfig = () => {
         label: 'Start Time (SG)',
         type: 'text',
         value: selectedSetting.startTimeSG,
-        required: true,
         placeholder: '00:00:00',
         pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$',
         validate: (value) => {
@@ -107,7 +114,6 @@ const AppointmentServiceConfig = () => {
         label: 'Interval (Minutes)',
         type: 'number',
         value: selectedSetting.intervalMins,
-        required: true,
         placeholder: 'Enter interval in minutes',
         min: 0,
         max: 1440
@@ -117,9 +123,8 @@ const AppointmentServiceConfig = () => {
         label: 'Number of Timeslots',
         type: 'number',
         value: selectedSetting.timeslotNumber,
-        required: true,
         placeholder: 'Enter number of timeslots',
-        min: 1,
+        min: 0,
         max: 100
       },
       {
@@ -127,9 +132,8 @@ const AppointmentServiceConfig = () => {
         label: 'Appointments Per Slot',
         type: 'number',
         value: selectedSetting.appointmentPerSlot,
-        required: true,
         placeholder: 'Enter appointments per slot',
-        min: 1,
+        min: 0,
         max: 50
       },
       {
@@ -137,9 +141,8 @@ const AppointmentServiceConfig = () => {
         label: 'Available Days Ahead',
         type: 'number',
         value: selectedSetting.availableDaysAhead,
-        required: true,
         placeholder: 'Enter available days ahead',
-        min: 1,
+        min: 0,
         max: 365
       },
       {
@@ -147,7 +150,6 @@ const AppointmentServiceConfig = () => {
         label: 'Block Out Days',
         type: 'number',
         value: selectedSetting.blockOutDays,
-        required: true,
         placeholder: 'Enter block out days',
         min: 0,
         max: 365
@@ -157,7 +159,6 @@ const AppointmentServiceConfig = () => {
         label: 'Early Threshold (Minutes)',
         type: 'number',
         value: selectedSetting.earlyThresholdMins,
-        required: true,
         placeholder: 'Enter early threshold in minutes',
         min: 0,
         max: 1440
@@ -167,7 +168,6 @@ const AppointmentServiceConfig = () => {
         label: 'Late Threshold (Minutes)',
         type: 'number',
         value: selectedSetting.lateThresholdMins,
-        required: true,
         placeholder: 'Enter late threshold in minutes',
         min: 0,
         max: 1440
@@ -177,26 +177,16 @@ const AppointmentServiceConfig = () => {
         label: 'Block Out Days',
         type: 'text',
         value: {
-          filterMondays: selectedSetting.filterMondays,
-          filterTuesdays: selectedSetting.filterTuesdays,
-          filterWednesdays: selectedSetting.filterWednesdays,
-          filterThursdays: selectedSetting.filterThursdays,
-          filterFridays: selectedSetting.filterFridays,
-          filterSaturdays: selectedSetting.filterSaturdays,
-          filterSundays: selectedSetting.filterSundays,
+          useGlobal: selectedSetting.filterMondays === null,
+          filterMondays: selectedSetting.filterMondays ?? globalSetting?.filterMondays ?? false,
+          filterTuesdays: selectedSetting.filterTuesdays ?? globalSetting?.filterTuesdays ?? false,
+          filterWednesdays: selectedSetting.filterWednesdays ?? globalSetting?.filterWednesdays ?? false,
+          filterThursdays: selectedSetting.filterThursdays ?? globalSetting?.filterThursdays ?? false,
+          filterFridays: selectedSetting.filterFridays ?? globalSetting?.filterFridays ?? false,
+          filterSaturdays: selectedSetting.filterSaturdays ?? globalSetting?.filterSaturdays ?? false,
+          filterSundays: selectedSetting.filterSundays ?? globalSetting?.filterSundays ?? false,
         },
-        required: true,
         renderCustom: (value, onChange, disabled) => {
-          const currentValue = value || {
-            filterMondays: selectedSetting.filterMondays,
-            filterTuesdays: selectedSetting.filterTuesdays,
-            filterWednesdays: selectedSetting.filterWednesdays,
-            filterThursdays: selectedSetting.filterThursdays,
-            filterFridays: selectedSetting.filterFridays,
-            filterSaturdays: selectedSetting.filterSaturdays,
-            filterSundays: selectedSetting.filterSundays,
-          };
-
           const days = [
             { key: 'filterSundays', label: 'Sunday' },
             { key: 'filterMondays', label: 'Monday' },
@@ -207,9 +197,29 @@ const AppointmentServiceConfig = () => {
             { key: 'filterSaturdays', label: 'Saturday' },
           ];
 
+          const isUsingGlobal = value?.useGlobal ?? true;
+
           return (
             <div className="space-y-3">
-              <p className="text-sm text-gray-600 mb-2">Select days to block out (unchecked = available)</p>
+              <div className="flex items-center gap-1 p-1 border border-white rounded-md ">
+                <input
+                  type="checkbox"
+                  id="useGlobal"
+                  checked={isUsingGlobal}
+                  onChange={(e) => {
+                    onChange({
+                      ...value,
+                      useGlobal: e.target.checked,
+                    });
+                  }}
+                  disabled={disabled}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+                <label htmlFor="useGlobal" className="ml-1 text-sm font-semibold text-black cursor-pointer">
+                  Use default global configuration
+                </label>
+              </div>
+              
               {days.map((day) => (
                 <div
                   key={day.key}
@@ -218,19 +228,19 @@ const AppointmentServiceConfig = () => {
                   <input
                     type="checkbox"
                     id={`day-${day.key}`}
-                    checked={currentValue[day.key] || false}
+                    checked={value?.[day.key] || false}
                     onChange={(e) => {
                       onChange({
-                        ...currentValue,
+                        ...value,
                         [day.key]: e.target.checked
                       });
                     }}
-                    disabled={disabled}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    disabled={disabled || isUsingGlobal}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:opacity-50"
                   />
                   <label
                     htmlFor={`day-${day.key}`}
-                    className="ml-3 text-sm text-gray-800 cursor-pointer"
+                    className={`ml-3 text-sm cursor-pointer ${isUsingGlobal ? 'text-gray-400' : 'text-gray-800'}`}
                   >
                     {day.label}
                   </label>
@@ -252,7 +262,7 @@ const AppointmentServiceConfig = () => {
     if (setting.filterFridays) days.push('Fri');
     if (setting.filterSaturdays) days.push('Sat');
     if (setting.filterSundays) days.push('Sun');
-    
+
     return days.length > 0 ? days.join(', ') : 'None';
   };
 
@@ -261,7 +271,7 @@ const AppointmentServiceConfig = () => {
   return (
     <>
       {/* Service Selector */}
-      <div className=" bg-white rounded-lg shadow p-2">
+      <div className="bg-white rounded-lg shadow p-2">
         <label className="block text-sm font-semibold text-gray-700 mb-2">
           Service: <span className="text-red-500">*</span>
         </label>
@@ -271,7 +281,7 @@ const AppointmentServiceConfig = () => {
           className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">-- Select a Service for configuration --</option>
-          {services?.filter((service) => service.allowAppointments === true) .map((service) => (
+          {services?.filter((service) => service.allowAppointments === true).map((service) => (
             <option key={service.guid} value={service.guid}>
               {service.name}
             </option>
@@ -312,9 +322,6 @@ const AppointmentServiceConfig = () => {
                 <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                   Value
                 </th>
-                <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                  Actions
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -324,24 +331,6 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {selectedServiceName}
-                </td>
-                <td className="px-6 py-4" rowSpan={11}>
-                  <div className="p-0.5 flex items-center justify-center gap-x-0.5 flex-col gap-y-2">
-                    <button
-                      onClick={() => handleEditClick(appointmentSetting)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Edit"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                    <button
-                      onClick={handleDeleteClick}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Delete"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -415,7 +404,7 @@ const AppointmentServiceConfig = () => {
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   <div className="flex flex-wrap gap-2">
                     {formatAvailableDays(appointmentSetting).split(', ').map((day, idx) => (
-                      <span 
+                      <span
                         key={idx}
                         className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
                       >
@@ -425,22 +414,22 @@ const AppointmentServiceConfig = () => {
                   </div>
                 </td>
               </tr>
-              <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
-                <td className="px-6 py-4 text-sm font-semibold text-gray-800 border-r border-gray-200">
-                  Is Global Setting
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                    appointmentSetting.isGlobalSetting 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-gray-100 text-gray-700'
-                  }`}>
-                    {appointmentSetting.isGlobalSetting ? 'Yes' : 'No'}
-                  </span>
-                </td>
-              </tr>
             </tbody>
           </table>
+          <div className="flex justify-end gap-2 mt-4">
+            <button
+              onClick={() => handleEditClick(appointmentSetting)}
+              className="flex items-center gap-2 px-4 py-3 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer">
+              <Pencil size={16} />
+              Edit Configuration
+            </button>
+            <button
+              onClick={() => handleDeleteClick()}
+              className="flex items-center gap-2 px-4 py-3 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer">
+              <Trash2 size={16} />
+              Delete
+            </button>
+          </div>
         </div>
       )}
 

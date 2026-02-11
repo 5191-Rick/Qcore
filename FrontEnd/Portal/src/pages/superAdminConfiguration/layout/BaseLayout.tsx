@@ -35,8 +35,8 @@ const Configuration = () => {
     if (path.includes('kiosk')) return 'Kiosk Configuration';
     if (path.includes('service')) return 'Service Configuration';
     if (path.includes('user')) return 'User Configuration';
-    if (path.includes('Appointment-Global')) return 'Appointment Configuration';
-    if (path.includes('Appointment-Service')) return 'Appointment Service Configuration';
+    if (path.includes('Appointment-Global')) return 'Appointment Configuration (Global)';
+    if (path.includes('Appointment-Service')) return 'Appointment Configuration (Service)';
     
 
     return 'Configuration';

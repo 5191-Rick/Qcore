@@ -251,9 +251,7 @@ const AppointmentConfig = () => {
                 <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                   Value
                 </th>
-                <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                  Actions
-                </th>
+                
               </tr>
             </thead>
             <tbody>
@@ -263,17 +261,6 @@ const AppointmentConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {appointmentSetting.startTimeSG}
-                </td>
-                <td className="px-6 py-4" rowSpan={15}>
-                  <div className="p-0.5 flex items-center justify-center">
-                    <button
-                      onClick={() => handleEditClick(appointmentSetting)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Edit"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                  </div>
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -365,6 +352,14 @@ const AppointmentConfig = () => {
               </tr>
             </tbody>
           </table>
+            <div className="flex justify-end">
+                <button
+                    onClick={() => handleEditClick(appointmentSetting)}
+                    className="flex items-center gap-2 px-4 py-2 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer">
+                    <Pencil size={16} />
+                    Edit Configuration
+                </button>
+            </div>
         </div>
       )}
 
@@ -377,6 +372,6 @@ const AppointmentConfig = () => {
       />
     </>
   );
-};
+}; 
 
 export default AppointmentConfig;

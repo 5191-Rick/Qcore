@@ -29,6 +29,7 @@ export interface ServiceResponse {
    queuePrefix: string
    queueStartRange: string
    queueEndRange: string
+   allowAppointments: boolean
 }
 
 //kiosk config 
