@@ -16,6 +16,7 @@
     "build": "tsc -b && vite build && vite build --mode uat",
     "build:prod": "tsc -b && vite build",
     "build:uat": "tsc -b && vite build --mode uat",
+    "build:sit": "tsc -b && vite build --mode sit",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
