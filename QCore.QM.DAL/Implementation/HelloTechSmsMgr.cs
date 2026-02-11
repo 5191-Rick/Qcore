@@ -15,6 +15,7 @@ using QCore.QM.Common.Helper;
 using System.Net.Http.Headers;
 using System.Text;
 using QCore.QM.Database;
+using System.Runtime.InteropServices;
 
 namespace QCore.QM.DAL.Implementation
 {
@@ -33,6 +34,9 @@ namespace QCore.QM.DAL.Implementation
         private readonly string _hellotechSenderId;
         private readonly string _hellotechPassword;
 
+        private readonly bool _useWhiteList;
+        private readonly List<string> _whiteListedNumbers;
+
         private string _accessToken;
 
         public HelloTechSmsMgr(ILogger<HelloTechSmsMgr> logger, IConfiguration configuration, IQCoreAuditMgr auditMgr, INodaClock clock, HttpClient client, HttpClient altClient)
@@ -46,6 +50,10 @@ namespace QCore.QM.DAL.Implementation
             _hellotechAltBaseAddress = _configuration.GetValue<string>("HelloTechData:AltBaseAddress") ?? "Missing Alt HelloTech Base Address";
             _hellotechSenderId = _configuration.GetValue<string>("HelloTechData:SenderId") ?? "Missing HelloTech Sender Id";
             _hellotechPassword = _configuration.GetValue<string>("HelloTechData:Password") ?? "Missing HelloTech Password";
+
+            _useWhiteList = _configuration.GetValue<bool>("NotificationChecks:SmsUseWhiteList");
+            _whiteListedNumbers = _configuration.GetValue<string>("NotificationChecks:SmsWhiteList").Split(',').ToList();
+
             _client = client;
             _altClient = altClient;
             _auditMgr = auditMgr;
@@ -62,6 +70,18 @@ namespace QCore.QM.DAL.Implementation
             {
                 await _auditMgr.RecordNotificationAuditAndSaveAsync(SmsAudit.CreateInstance(
                     "SMS not sent due to configuration value",
+                    Common.AuditTypeEnum.SendSms,
+                    _clock,
+                    model.To,
+                    model.Body,
+                    false
+                ));
+                return;
+            }
+            else if(_useWhiteList && !_whiteListedNumbers.Contains(model.To))
+            {
+                await _auditMgr.RecordNotificationAuditAndSaveAsync(SmsAudit.CreateInstance(
+                    "SMS not sent as number is not whitelisted",
                     Common.AuditTypeEnum.SendSms,
                     _clock,
                     model.To,
@@ -110,6 +130,7 @@ namespace QCore.QM.DAL.Implementation
                 {
                     string failureReason = "Unable to retrieve access token for SMS.";
                     _logger.LogError(failureReason);
+                    throw new Exception(failureReason);
                 }
             }
 
@@ -123,6 +144,7 @@ namespace QCore.QM.DAL.Implementation
             try
             {
                 var accessToken = await GetAccessToken();
+
                 if (accessToken == null)
                 {
                     await _auditMgr.RecordNotificationAuditAndSaveAsync(SmsAudit.CreateInstance(
@@ -210,6 +232,17 @@ namespace QCore.QM.DAL.Implementation
                     }
 
                     return false;
+                }
+                else
+                {
+                    await _auditMgr.RecordNotificationAuditAndSaveAsync(SmsAudit.CreateInstance(
+                        $"Sms sent.",
+                        Common.AuditTypeEnum.SendSms,
+                        _clock,
+                        internationalPhoneNumber,
+                        model.Body,
+                        true
+                    ));
                 }
             }
             else

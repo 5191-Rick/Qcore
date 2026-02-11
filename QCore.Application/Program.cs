@@ -311,7 +311,7 @@ static async Task<string> GetConnectionStringAsync(WebApplicationBuilder builder
 {
     bool testingRdsSecretRotation = builder.Configuration.GetValue<bool>("AWSSettings:TestingRdsSecretRotation");
 
-    if (builder.Environment.IsDevelopment() && !testingRdsSecretRotation)
+    if (!testingRdsSecretRotation)
     {
         //Get Appsettings locally
         return builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
