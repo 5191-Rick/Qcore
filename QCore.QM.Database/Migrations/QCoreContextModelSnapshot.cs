@@ -769,6 +769,9 @@ namespace QCore.QM.Database.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("AppointmentId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("ArchivalTimeUTC")
                         .HasColumnType("datetime(6)");
 
@@ -784,9 +787,6 @@ namespace QCore.QM.Database.Migrations
                         .HasDefaultValueSql("uuid()");
 
                     b.Property<bool>("IsArchived")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("IsFromAppointment")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("QueueNumber")
@@ -814,6 +814,9 @@ namespace QCore.QM.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Guid");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
 
                     b.HasIndex("ServiceId");
 
@@ -1626,6 +1629,12 @@ namespace QCore.QM.Database.Migrations
 
             modelBuilder.Entity("QCore.QM.Database.Queue", b =>
                 {
+                    b.HasOne("QCore.QM.Database.Appointment", "Appointment")
+                        .WithOne("Queue")
+                        .HasForeignKey("QCore.QM.Database.Queue", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Queue_Appointment");
+
                     b.HasOne("QCore.QM.Database.Service", "Service")
                         .WithMany("Queues")
                         .HasForeignKey("ServiceId")
@@ -1639,6 +1648,8 @@ namespace QCore.QM.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Queue_Status");
+
+                    b.Navigation("Appointment");
 
                     b.Navigation("Service");
 
@@ -1869,6 +1880,8 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.Appointment", b =>
                 {
                     b.Navigation("AppointmentReservation");
+
+                    b.Navigation("Queue");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.AuditType", b =>

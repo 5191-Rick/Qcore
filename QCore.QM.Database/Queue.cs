@@ -22,7 +22,7 @@ public partial class Queue
     public int StatusId { get; set; }
     public int ServiceId { get; set; }
 
-    public bool IsFromAppointment { get; set; }
+    public long? AppointmentId { get; set; }
 
     public bool IsArchived { get; set; }
     public Instant? ArchivalTimeUTC { get; set; }
@@ -33,6 +33,7 @@ public partial class Queue
     public virtual QueueStatus Status { get; set; } = null!;
     public virtual Service Service { get; set; } = null!;
     public virtual ServicePoint? CurrentServicePoint { get; set; } = null!;
+    public virtual Appointment? Appointment { get; set; } = null!;
 
     public virtual ICollection<Display> Displays { get; set; } = new List<Display>();
 }
