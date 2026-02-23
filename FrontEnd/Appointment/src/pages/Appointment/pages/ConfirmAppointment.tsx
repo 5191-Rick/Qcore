@@ -24,7 +24,7 @@ const ConfirmAppointment: React.FC = () => {
     onSuccess: (response) => {
       sessionStorage.setItem('appointmentGuid', response.guid);
       toast.success('Appointment confirmed successfully!');
-      navigate('/Appointment/Manage-Appointment');
+      navigate('/Appointment/View-Confirmed-Appointment');
     },
     onError: (error: any) => {
       console.error('Failed to confirm reservation:', error);

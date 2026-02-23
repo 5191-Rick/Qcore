@@ -6,6 +6,7 @@ import MakeAppointment from "../../pages/Appointment/pages/MakeAppointment";
 import SelectServices from "../../pages/Appointment/pages/SelectServices";
 import ConfirmAppointment from "../../pages/Appointment/pages/ConfirmAppointment";
 import ManageAppointment from "../../pages/Appointment/pages/ManageAppoinntment";
+import ViewConfirmAppointment from "../../pages/Appointment/pages/ViewAppointmentConfirmation";
 
 
 
@@ -48,6 +49,11 @@ export const appointments = [
         path:"Manage-Appointment",
         element:<ManageAppointment/>
       },
+
+      {
+        path:"View-Confirmed-Appointment",
+        element: <ViewConfirmAppointment/>
+      }
 
     ]
   },
