@@ -101,7 +101,7 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Creating queue for service {appt.Service.Name} with queue number {queueNumber} from Appointment Check-in");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, appt.Service, queueNumber, remarks, isFromAppt: true);
+            Queue queue = FormNewQueue(now, appt.Service, queueNumber, remarks: remarks, apptId: appt.Id);
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue);
             queue.QueueJourneys.Add(queueJourney);
@@ -406,7 +406,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "", bool isFromAppt = false)
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "", long? apptId = null)
         {
             var queue = new Queue
             {
@@ -416,7 +416,7 @@ namespace QCore.QM.DAL.Implementation
                 WaitingTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
                 Remarks = remarks,
-                IsFromAppointment = isFromAppt
+                AppointmentId = apptId,
             };
             return queue;
         }

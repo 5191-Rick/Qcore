@@ -112,6 +112,12 @@ namespace QCore.QM.Database
                       .HasForeignKey(d => d.ServiceId)
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Service");
+
+                entity.HasOne(d => d.Appointment)
+                      .WithOne(p => p.Queue)
+                      .HasForeignKey<Queue>(d => d.AppointmentId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Queue_Appointment");
             });
 
             modelBuilder.Entity<QueueStatus>(entity =>

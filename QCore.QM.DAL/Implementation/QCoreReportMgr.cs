@@ -43,7 +43,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueAuditReportDto> GetQueueAuditReportAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
             LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
@@ -67,6 +67,41 @@ namespace QCore.QM.DAL.Implementation
                                             .ToListAsync();
 
             var dto = MapToQueueAuditListDto(queues);
+            report.FillReport(startDate, endDate, dto);
+
+            return report;
+        }
+
+        public async Task<AppointmentReportDto> GetAppointmentReportAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList, string contactFilter)
+        {
+            ValidateDatesForReport(startDate, endDate);
+            await ValidateServiceFilter(serviceGuidsList);
+
+            LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
+            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
+            var startUtc = _clock.ToInstant(localStart);
+            var endUtc= _clock.ToInstant(localEnd);
+
+            AppointmentReportDto report = new AppointmentReportDto();
+            var query = _context.Appointments
+                                            .Include(a => a.Queue)
+                                            .Include(a => a.Service)
+                                            .Where(a => a.TimeslotUTC >= startUtc && a.TimeslotUTC < endUtc);
+
+            if(!contactFilter.IsNullOrEmpty())
+            {
+                query = query.Where(a => a.ClientContact.Contains(contactFilter));
+            }
+
+            if(serviceGuidsList != null && serviceGuidsList.Count > 0)
+            {
+                query = query.Where(a => serviceGuidsList.Contains(a.Service.Guid));
+            }
+
+
+            var appts = await query.ToListAsync();
+
+            var dto = MapToAppointmentListDto(appts);
             report.FillReport(startDate, endDate, dto);
 
             return report;
@@ -97,6 +132,29 @@ namespace QCore.QM.DAL.Implementation
                         ServicePoint = j.ServicePoint?.Name ?? "-",
                     });
                 }
+
+                list.Add(dto);
+            }
+            return list;
+        }
+
+        private List<AppointmentReportAppointmentDto> MapToAppointmentListDto(List<Appointment> appts)
+        {
+            List<AppointmentReportAppointmentDto> list = new List<AppointmentReportAppointmentDto>();
+            foreach (var a in appts)
+            {
+                AppointmentReportAppointmentDto dto = new AppointmentReportAppointmentDto
+                {
+                    Contact = a.ClientContact,
+                    ServiceName = a.Service.Name,
+                    Timeslot = ToLocalTime(a.TimeslotUTC, _clock).GetValueOrDefault(),
+                    CreatedTimestamp = ToLocalTime(a.CreateTimestampUTC, _clock).GetValueOrDefault(),
+                    IsCanceled = a.IsCanceled,
+                    CanceledTimestamp = ToLocalTime(a.CanceledTimestampUTC, _clock),
+                    IsCheckedIn = a.IsCheckedIn,
+                    CheckInTimestamp = ToLocalTime(a.CheckinTimestampUTC, _clock),
+                    QueueNumber = a.Queue?.QueueNumber,
+                };
 
                 list.Add(dto);
             }
@@ -153,10 +211,55 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
+        public async Task<MemoryStream> GetExcelAppointmentReportAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList, string contactFilter )
+        {
+            var report = await GetAppointmentReportAsync(startDate, endDate, serviceGuidsList, contactFilter);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Appointment Report");
+
+            var headers = new List<string> { "Service", "Contact", "Timeslot", "Created At", "Is Checked In", "Check in Time", "Queue Number", "Is Canceled", "Canceled Time" };
+
+            var serviceNameList = new List<string>();
+
+            var serviceList = (await ValidateServiceFilter(serviceGuidsList)).Select(s => s.Name);
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services Guids", 
+                                                                                                                        !serviceList.IsNullOrEmpty() ? string.Join(",", serviceList) : "-"), 
+                                                                                         new Tuple<string, string>("Contact Filter", 
+                                                                                                                        !contactFilter.IsNullOrEmpty() ? contactFilter : "-") };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Appointment Report", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                dataCell.SetValue(data.ServiceName)
+                    .CellRight().SetValue(data.Contact)
+                    .CellRight().SetValue(data.Timeslot)
+                    .CellRight().SetValue(data.CreatedTimestamp)
+                    .CellRight().SetValue(data.IsCheckedIn)
+                    .CellRight().SetValue(data.CheckInTimestamp  != null ? data.CheckInTimestamp:  "-")
+                    .CellRight().SetValue(data.QueueNumber ?? "-")
+                    .CellRight().SetValue(data.IsCanceled)
+                    .CellRight().SetValue(data.CanceledTimestamp  != null ? data.CanceledTimestamp:  "-");
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
 
         public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -171,7 +274,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -314,7 +417,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var servicePoints = await ValidateServicePointFilter(servicePointGuidsList);
 
             string servicePointFilter = Newtonsoft.Json.JsonConvert.SerializeObject(servicePointGuidsList);
@@ -329,7 +432,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServicePointFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -446,7 +549,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByUserDto> GetQueueReportByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
@@ -461,7 +564,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByUserDto> GetQueueReportByUserWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
@@ -579,7 +682,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByDateDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             QueueReportByDateDto report = new QueueReportByDateDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_waiting_time_sp({startDate}, {endDate})").ToListAsync();
@@ -591,7 +694,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByDateDto> GetQueueReportByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             QueueReportByDateDto report = new QueueReportByDateDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_serving_time_sp({startDate}, {endDate})").ToListAsync();
@@ -704,7 +807,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        private void ValidateDatesForQueueReport(DateTime startDate, DateTime endDate)
+        private void ValidateDatesForReport(DateTime startDate, DateTime endDate)
         {
             if(startDate > endDate)
             {
