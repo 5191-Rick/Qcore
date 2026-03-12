@@ -70,7 +70,7 @@ namespace QCore.QM.Database.Migrations
                 {
                     table.PrimaryKey("PK_AppointmentSettings", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Appointment_Service",
+                        name: "FK_AppointmentSettings_Service",
                         column: x => x.ServiceId,
                         principalTable: "Services",
                         principalColumn: "Id",
