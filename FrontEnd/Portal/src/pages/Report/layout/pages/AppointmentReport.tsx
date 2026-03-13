@@ -12,7 +12,7 @@ import {
 import { TypeofServices } from "../../../../types/Queue";
 import { AppointmentReportDto, AppointmentReportItem } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select from "react-select";
+import Select, { components, MultiValue } from "react-select";
 
 const AppointmentReport: React.FC = () => {
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -66,6 +66,11 @@ const AppointmentReport: React.FC = () => {
   };
 
   const handleExportExcel = async () => {
+    if (selectedServiceIds.length === 0) {
+      alert("Please select at least one service.");
+      return;
+    }
+    
     setLoadingExcel(true);
     setError(null);
 
@@ -90,6 +95,92 @@ const AppointmentReport: React.FC = () => {
       new Date(reportData.endDate)
     )}`;
   };
+
+  const formatDateTime = (dateValue?: string | Date | null) => {
+    if (!dateValue) return "-";
+
+    const date = typeof dateValue === "string"
+      ? new Date(dateValue)
+      : dateValue;
+
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(date);
+  };
+
+  const formatDateTimeParts = (dateValue?: string | Date | null) => {
+    if (!dateValue) return { date: "-", time: "" };
+
+    const date = typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+
+    const datePart = new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    }).format(date);
+
+    const timePart = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(date);
+
+    return { date: datePart, time: timePart };
+  };
+
+  type ServiceOption = {
+    value: string;
+    label: string;
+  };
+
+  const selectAllOption = { value: "ALL", label: "Select All" };
+    const serviceOptions: ServiceOption[] = services.map((s) => ({
+      value: s.guid,
+      label: s.name,
+    }));
+    const options = [selectAllOption, ...serviceOptions];
+    const handleServiceChange = (selectedOptions: readonly ServiceOption[] | null) => {
+    if (!selectedOptions) {
+      setSelectedServiceIds([]);
+      return;
+    }
+    const values = selectedOptions.map((opt) => opt.value);
+    if (values.includes("ALL")) {
+        if (selectedServiceIds.length === services.length) {
+          // unselect all
+          setSelectedServiceIds([]);
+        } else {
+          // select all
+          setSelectedServiceIds(services.map((s) => s.guid));
+        }
+      } else {
+        setSelectedServiceIds(values);
+      }
+    };
+  
+    const MultiValueContainer = (props: any) => {
+      const selectedCount = props.getValue().length;
+    
+        if (selectedCount > 2) {
+          if (props.index === 0) {
+            return (
+              <components.MultiValue {...props}>
+                {selectedCount} services selected
+              </components.MultiValue>
+            );
+          }
+          return null;
+        }
+    
+        return <components.MultiValue {...props} />;
+      };
 
   return (
     <Allotment vertical minSize={180} defaultSizes={[150, 600]}>
@@ -144,15 +235,19 @@ const AppointmentReport: React.FC = () => {
 
             <Select
               isMulti
-              options={services.map((s) => ({ value: s.guid, label: s.name }))}
-              value={services
-                .filter((s) => selectedServiceIds.includes(s.guid))
-                .map((s) => ({ value: s.guid, label: s.name }))}
-              onChange={(selectedOptions) =>
-                setSelectedServiceIds(
-                  selectedOptions ? selectedOptions.map((opt) => opt.value) : []
-                )
-              }
+              options={options}
+
+              value={options.filter((opt) =>
+                selectedServiceIds.includes(opt.value)
+              )}
+
+              onChange={handleServiceChange}
+
+              closeMenuOnSelect={false}
+              hideSelectedOptions={false}
+
+              components={{ MultiValue: MultiValueContainer }}
+
               className="basic-multi-select"
               classNamePrefix="select"
               placeholder="Select services..."
@@ -162,6 +257,7 @@ const AppointmentReport: React.FC = () => {
                 menuPortal: (base) => ({ ...base, zIndex: 9999 })
               }}
             />
+
           </div>
         </div>
         <div className="report-filter-container flex mb-6 mt-5">
@@ -194,37 +290,36 @@ const AppointmentReport: React.FC = () => {
         <div className="overflow-auto flex-1">
           <table className="w-full">
             <thead className="sticky top-0 bg-[#FF0008]">
-              <tr className="border-b border-gray-200">
-                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
-                  Queue Number
-                </th>
-                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
-                  Contact
-                </th>
+              <tr className="border-b border-gray-900">
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
                   Service
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
-                  Created Time
+                  Contact
                 </th>
-                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
+                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r w-[13%]">
                   Timeslot
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
-                  Checked In
+                  Created At
+                </th>
+                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
+                  Is Checked In
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
                   Check In Time
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
-                  Canceled
+                  Queue Number
+                </th>
+                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
+                  Is Canceled
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white">
                   Cancel Time
                 </th>
               </tr>
             </thead>
-
             <tbody>
               {error && (
                 <tr>
@@ -252,27 +347,32 @@ const AppointmentReport: React.FC = () => {
 
               {!error &&
                 reportData?.list?.map((item: AppointmentReportItem, index) => (
-                  <tr key={index} className="border-b border-gray-200 bg-white hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-center border-r">{item.queueNumber}</td>
-                    <td className="px-4 py-3 text-sm text-center border-r">{item.contact}</td>
+                  <tr key={index} className="border-b border-gray-900 bg-white hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm text-center border-r">{item.serviceName}</td>
-                    <td className="px-4 py-3 text-sm text-center border-r">
-                      {item.createdTimestamp ? new Date(item.createdTimestamp).toLocaleString() : ""}
+                    <td className="px-4 py-3 text-sm text-center border-r">{item.contact}</td>
+                    <td className="px-4 py-3 text-sm text-center border-r w-[13%]">
+                      {formatDateTime(item.timeslot)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-center border-r">
-                      {item.timeslot ? new Date(item.timeslot).toLocaleString() : ""}
+                    <td className="px-4 py-3 text-sm text-center border-r w-[13%]">
+                      {/* {item.createdTimestamp ? new Date(item.createdTimestamp).toLocaleString() : "-"} */}
+                      {formatDateTime(item.createdTimestamp)}
                     </td>
                     <td className="px-4 py-3 text-sm text-center border-r">
                       {item.isCheckedIn ? "Yes" : "No"}
                     </td>
+                    <td className="px-4 py-3 text-sm text-center border-r w-[13%]">
+                      {/* {item.checkInTimestamp ? new Date(item.checkInTimestamp).toLocaleString() : "-"} */}
+                      {formatDateTime(item.checkInTimestamp)}
+                    </td>
                     <td className="px-4 py-3 text-sm text-center border-r">
-                      {item.checkInTimestamp ? new Date(item.checkInTimestamp).toLocaleString() : ""}
+                      {item.queueNumber ? item.queueNumber : "-"}
                     </td>
                     <td className="px-4 py-3 text-sm text-center border-r">
                       {item.isCanceled ? "Yes" : "No"}
                     </td>
                     <td className="px-4 py-3 text-sm text-center">
-                      {item.canceledTimestamp ? new Date(item.canceledTimestamp).toLocaleString() : ""}
+                      {/* {item.canceledTimestamp ? new Date(item.canceledTimestamp).toLocaleString() : "-"} */}
+                      {formatDateTime(item.canceledTimestamp)}
                     </td>
                   </tr>
                 ))}
