@@ -86,7 +86,7 @@ const QueuesByUserReport: React.FC = () => {
       alert("Please select at least one user.");
       return;
     }
-    
+
     setLoadingExcel(true);
     setError(null);
 
@@ -257,7 +257,12 @@ const QueuesByUserReport: React.FC = () => {
               closeMenuOnSelect={false}
               hideSelectedOptions={false}
 
-              components={{ MultiValue: MultiValueContainer }}
+              // components={{ MultiValue: MultiValueContainer }}
+              components={{
+                MultiValue: MultiValueContainer,
+                MultiValueRemove: () => null
+              }}
+              isClearable
 
               className="basic-multi-select"
               classNamePrefix="select"

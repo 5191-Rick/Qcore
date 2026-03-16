@@ -253,7 +253,12 @@ const QueuesByServicePointReport: React.FC = () => {
               closeMenuOnSelect={false}
               hideSelectedOptions={false}
 
-              components={{ MultiValue: MultiValueContainer }}
+              //components={{ MultiValue: MultiValueContainer }}
+              components={{
+                MultiValue: MultiValueContainer,
+                MultiValueRemove: () => null
+              }}
+              isClearable
 
               className="basic-multi-select"
               classNamePrefix="select"

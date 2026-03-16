@@ -205,7 +205,7 @@ const AppointmentReport: React.FC = () => {
                   endDate={endDate}
                   // maxDate={new Date()}
                   dateFormat="yyyy-MM-dd"
-                  popperPlacement="right-start"
+                  popperPlacement="right"
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
                 />
               </div>
@@ -221,7 +221,7 @@ const AppointmentReport: React.FC = () => {
                   minDate={startDate}
                   //maxDate={new Date()}
                   dateFormat="yyyy-MM-dd"
-                  popperPlacement="right-start"
+                  popperPlacement="right"
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
                 />
               </div>
@@ -246,7 +246,12 @@ const AppointmentReport: React.FC = () => {
               closeMenuOnSelect={false}
               hideSelectedOptions={false}
 
-              components={{ MultiValue: MultiValueContainer }}
+              // components={{ MultiValue: MultiValueContainer }}
+              components={{
+                MultiValue: MultiValueContainer,
+                MultiValueRemove: () => null
+              }}
+              isClearable
 
               className="basic-multi-select"
               classNamePrefix="select"
