@@ -1,5 +1,5 @@
 import { ServicePoint, TypeofServices } from '../types/Queue';
-import { QueueAuditReportData, QueueReportByDateReport, QueueReportByServicePointReport, QueueReportByServiceReport, QueueReportByUserReport } from '../types/Report';
+import { QueueAuditReportData, QueueReportByDateReport, QueueReportByServicePointReport, QueueReportByServiceReport, QueueReportByUserReport, AppointmentReportDto } from '../types/Report';
 import { UserContextType } from '../types/UserContext';
 import { axiosInstanceReport } from './axiosInstance';
 
@@ -455,6 +455,61 @@ export function CreateDownloadPopup(datablob: any, fileName: string): void{
     URL.revokeObjectURL(href);
 }
 
+export async function GetAppointmentReportApi(
+  startDate: Date,
+  endDate: Date,
+  serviceList: string[],
+  contactFilter: string
+): Promise<AppointmentReportDto> {
 
+  const body = {
+    startDate: getDateOnlyString(startDate),
+    endDate: getDateOnlyString(endDate),
+    serviceList,
+    contactFilter
+  };
+
+  const response = await axiosInstanceReport.post<AppointmentReportDto>(
+    '/GetAppointmentReport',
+    body
+  );
+
+  return response.data;
+}
+
+export async function GetAppointmentReportExcelApi(
+  startDate: Date,
+  endDate: Date,
+  serviceList: string[],
+  contactFilter: string
+): Promise<File> {
+  const body = {
+    startDate: getDateOnlyString(startDate),
+    endDate: getDateOnlyString(endDate),
+    serviceList,
+    contactFilter
+  };
+
+  const response = await axiosInstanceReport.post<File>(
+    '/GetExcelAppointmentReport',
+    body,
+    { responseType: 'blob' }
+  );
+
+  let fileName = 'AppointmentReport.xlsx';
+  const disposition = response.headers['content-disposition'];
+  if (disposition && disposition.indexOf('attachment') !== -1) {
+    var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+    var matches = filenameRegex.exec(disposition);
+    if (matches != null && matches[1]) {
+      fileName = matches[1].replace(/['"]/g, '');
+    }
+  }
+
+  const result = response.data;
+  CreateDownloadPopup(result, fileName);
+
+  return response.data;
+}
 
 

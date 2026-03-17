@@ -7,6 +7,7 @@ import StoreQueue from "./pages/servicepoints/services/StoreQueue";
 import MissQueue from "./pages/servicepoints/services/MissQueue";
 import EndedQueue from "./pages/servicepoints/services/EndedQueue";
 
+//currently unused this App.tsx
 function App() {
   return (
     <BrowserRouter>

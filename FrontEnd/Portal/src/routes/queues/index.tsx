@@ -26,6 +26,7 @@ import DisplayLayout from "../../layouts/DisplayLayout";
 import ResetUserPassword from "../../pages/servicepoints/ResetUserPassword";
 import AppointmentConfig from "../../pages/superAdminConfiguration/pages/AppointmentConfig";
 import AppointmentServiceConfig from "../../pages/superAdminConfiguration/pages/AppointmentService";
+import AppointmentReport from "../../pages/Report/layout/pages/AppointmentReport";
 
 export const queues = [
     {
@@ -113,6 +114,10 @@ export const queues = [
             {
                 path: "queuesbydate",
                 element: <QueuesByDateReport/>
+            },
+            {
+                path: "appointmentreport",
+                element: <AppointmentReport/>
             }
         ]
     },

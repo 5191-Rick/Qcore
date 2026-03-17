@@ -20,6 +20,13 @@ const ReportLayout = () => {
         { label: 'By User', path: 'queuesbyuser' },
         { label: 'By Date', path: 'queuesbydate' },
       ]
+    },
+    { 
+      id: 'appointments', 
+      label: 'Appointment Report',
+      submenu: [
+        { label: 'Appointment Report', path: 'appointmentreport' },
+      ]
     }
     //{ id: 'dashboard', label: 'Dashboard', path: '/dashboard' },
   ];
@@ -31,6 +38,7 @@ const ReportLayout = () => {
     if (path.includes('queuesbydate')) return 'Queue Report (By Date)';
     if (path.includes('queuesbyservice')) return 'Queue Report (By Service)';
     if (path.includes('queuesbyuser')) return 'Queue Report (By User)';
+    if (path.includes('appointmentreport')) return 'Appointment Report';
     return 'Add a page title for this path!';
   };
 
