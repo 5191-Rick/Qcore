@@ -32,7 +32,7 @@ const AppointmentReport: React.FC = () => {
       try {
         const list = await fetchServicesTypeApi();
         setServices(list);
-        if (list.length > 0) setSelectedServiceIds([list[0].guid]);
+        //if (list.length > 0) setSelectedServiceIds([list[0].guid]);
       } catch (err) {
         console.error("Failed to fetch services:", err);
       }
