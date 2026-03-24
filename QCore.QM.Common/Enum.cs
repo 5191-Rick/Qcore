@@ -90,14 +90,11 @@ namespace QCore.QM.Common
         Push = 3,
     }
 
-    public enum RegisterAppointmentStatusTypeEnum
-    {
-        Created = 1,
-        OtpVerified = 2,
-        ServiceSelected = 3,
-        TimeslotSelected = 4,
 
-        AppointmentConfirmed 
+    public enum AppointmentReservationTypeEnum
+    {
+        Create = 1,
+        Edit = 2,
     }
 
     public enum OtpMethodEnum

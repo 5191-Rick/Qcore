@@ -14,5 +14,7 @@ namespace QCore.QM.DTO.DataModel
         public DateTime Timeslot { get; set; }
         public DateTime ExpiryTime { get; set; }
         public bool IsExpired { get; set; }
+        public int AppointmentReservationTypeId { get; set; }
+        public string AppointmentReservationType { get; set; } = null!;
     }
 }

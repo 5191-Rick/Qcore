@@ -31,7 +31,8 @@ namespace QCore.QM.Mapper
                 .ForMember(dest => dest.ServiceName, opt => opt.MapFrom(src => src.Service.Name))
                 .ForMember(dest => dest.IsExpired, opt => opt.MapFrom(src => ExceededTime( src.ExpiryTimestampUTC, clock)))
                 .ForMember(dest => dest.ExpiryTime, opt => opt.MapFrom(src => ToLocalTime(src.ExpiryTimestampUTC, clock)))
-                .ForMember(dest => dest.Timeslot, opt => opt.MapFrom(src => ToLocalTime(src.TimeslotUTC, clock)));
+                .ForMember(dest => dest.Timeslot, opt => opt.MapFrom(src => ToLocalTime(src.TimeslotUTC, clock)))
+                .ForMember(dest => dest.AppointmentReservationType, opt => opt.MapFrom(src => src.AppointmentReservationType.Name));
 
             CreateMap<AppointmentSetting, AppointmentSettingDto>()
                 .ForMember(dest => dest.StartTimeSG, opt => opt.MapFrom(src => src.StartTimeSG!.Value.ToTimeOnly()));

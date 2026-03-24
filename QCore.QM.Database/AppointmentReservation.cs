@@ -18,6 +18,8 @@ public partial class AppointmentReservation
     public bool IsConfirmed { get; set; }
     public Instant? ConfirmedTimestampUTC { get; set; }
     public long? AppointmentId { get; set; }
+    public int AppointmentReservationTypeId { get; set; }
+    public virtual AppointmentReservationType AppointmentReservationType { get; set; } = null!;
     public virtual Service Service { get; set; } = null!;
     public virtual Appointment? Appointment { get; set; } = null!;
 }

@@ -20,5 +20,5 @@ public partial class Appointment
     public Instant? CanceledTimestampUTC { get; set; }
     public virtual Service Service { get; set; } = null!;
     public virtual Queue? Queue { get; set; } = null!;
-    public virtual AppointmentReservation? AppointmentReservation { get; set; } = null!;
+    public virtual List<AppointmentReservation> AppointmentReservations { get; set; } = null!;
 }

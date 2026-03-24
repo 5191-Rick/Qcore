@@ -32,6 +32,7 @@ namespace QCore.QM.Database
         public virtual DbSet<OtpPurpose> OtpPurposes { get; set; }
         public virtual DbSet<Appointment> Appointments { get; set; }
         public virtual DbSet<AppointmentReservation> AppointmentReservations { get; set; }
+        public virtual DbSet<AppointmentReservationType> AppointmentReservationTypes { get; set; }
         public virtual DbSet<AppointmentSetting> AppointmentSettings { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
@@ -441,10 +442,16 @@ namespace QCore.QM.Database
                       .HasConstraintName("FK_AppointmentReservation_Service");
 
                 entity.HasOne(d => d.Appointment)
-                      .WithOne(p => p.AppointmentReservation)
-                      .HasForeignKey<AppointmentReservation>(d => d.AppointmentId)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.AppointmentId)
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_AppointmentReservation_Appointment");
+
+                entity.HasOne(d => d.AppointmentReservationType)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.AppointmentReservationTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_AppointmentReservationType");
 
                 entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
                 entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
@@ -452,6 +459,22 @@ namespace QCore.QM.Database
                 entity.Property(e => e.ExpiryTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.ConfirmedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.IsConfirmed);
+                entity.Property(e => e.AppointmentReservationTypeId).HasDefaultValue((int)AppointmentReservationTypeEnum.Create);
+            });
+
+            modelBuilder.Entity<AppointmentReservationType>(entity =>
+            {
+                entity.ToTable("AppointmentReservationType");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
+
+                entity.HasData(
+                    new AppointmentReservationType { Id = (int)AppointmentReservationTypeEnum.Create, Name = "Create", Description = "Appointment slot is reserved for the purpose of creating a new appointment." },
+                    new AppointmentReservationType { Id = (int)AppointmentReservationTypeEnum.Edit, Name = "Edit", Description = "Appointment slot is reserved for the purpose of editing the details of an extisting appointment. " }
+                );
             });
 
             modelBuilder.Entity<AppointmentSetting>(entity =>

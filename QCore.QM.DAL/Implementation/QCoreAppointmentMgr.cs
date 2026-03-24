@@ -143,39 +143,16 @@ namespace QCore.QM.DAL.Implementation
             }
         }
 
-        public async Task<AppointmentReservation> CreateReservation(Service service, DateTime timeslot, string contact)
+        public async Task<AppointmentReservation> CreateNewReservation(Service service, DateTime timeslot, string contact)
         {
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot));
+                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
 
-                if(timeslotLocal == null)
-                {
-                    throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-                }
-
-                if(!service.AllowAppointments)
-                {
-                    throw new ArgumentException("Chosen service does not allow appointments", nameof(service));
-                }
-
-                if(!IsTimeslotTimeValidForAppointmentCreation(timeslotLocal!.Value.TimeOfDay, appointmentSetting))
-                {
-                    throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-                }
-
-                if(!IsTimeslotDateValidForAppointmentCreation(timeslotLocal!.Value.Date, appointmentSetting))
-                {
-                    throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-                }
-
-                if(await IsTimeslotAlreadyFullCreationAsync(service, timeslotLocal!.Value, appointmentSetting))
-                {
-                    throw new AppointmentTimeslotIsFullException("Selected Timeslot is already full!");
-                }
+                await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
                 LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
@@ -187,6 +164,7 @@ namespace QCore.QM.DAL.Implementation
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Create
                 };
 
                 var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
@@ -199,10 +177,48 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
+
+        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Service service, DateTime timeslot, string contact)
+        {
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
+
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
+                var dayAppointments = new Dictionary<DateTime, int>();
+                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+
+                await ValidateReservation(service, appointmentSetting, timeslotLocal);
+
+                Appointment appt = await GetAsync(apptGuid); 
+
+                var newAppointmentReservation = new AppointmentReservation
+                {
+                    TimeslotUTC = _clock.ToInstant(timeslotLocal).GetValueOrDefault(),
+                    ServiceId = service.Id,
+                    ClientContact = contact,
+                    CreateTimestampUTC = _clock.Now,
+                    ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
+                    IsConfirmed = false,
+                    ConfirmedTimestampUTC = null,
+                    AppointmentId = appt.Id,
+                    AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Edit
+                };
+
+                var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return entity.Entity;
+            }
+        }
+
         public async Task<AppointmentReservation> GetReservationAsync(Guid reservationGuid, bool asTracking = false)
         {
             var query = _context.AppointmentReservations
                                     .Include(ar => ar.Service)
+                                    .Include(ar => ar.Appointment)
+                                    .Include(ar => ar.AppointmentReservationType)
                                     .Where(a => a.Guid == reservationGuid);
 
             if (asTracking)
@@ -236,52 +252,46 @@ namespace QCore.QM.DAL.Implementation
                     throw new ArgumentException("Reservation has already expired", nameof(reservation));
                 }
 
+
+                Appointment resultAppt;
+
+                if(reservation.AppointmentReservationTypeId == (int) AppointmentReservationTypeEnum.Create)
+                {
+                    resultAppt = await CreateAppointmentAsync(reservation.Service, reservation.TimeslotUTC, reservation.ClientContact);
+                    reservation.Appointment = resultAppt;
+                }
+                else
+                {
+                    resultAppt = await EditAppointmentAsync(reservation.Appointment!.Guid, reservation.Service, reservation.TimeslotUTC);
+                    reservation.AppointmentId = resultAppt.Id;
+                }
+
                 reservation.ConfirmedTimestampUTC = now;
                 reservation.IsConfirmed = true;
                 _context.AppointmentReservations.Update(reservation);
-
-                var appt = await CreateAppointmentAsync(reservation.Service, reservation.TimeslotUTC, reservation.ClientContact);
 
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
-                return appt;
+                return resultAppt;
             }
         }
 
 
 
-        public async Task<Appointment> CreateAppointmentAsync(Service service, Instant timeslot, string contact)
+        public async Task<Appointment> CreateAppointmentAsync(Service service, Instant timeslotInstant, string contact)
         {
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             var dayAppointments = new Dictionary<DateTime, int>();
-            var timeslotLocal = _clock.ToLocal(timeslot);
+            var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
 
-            if(timeslotLocal == null)
-            {
-                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-            }
-
-            if(!service.AllowAppointments)
-            {
-                throw new ArgumentException("Chosen service does not allow appointments", nameof(service));
-            }
-
-            if(!IsTimeslotTimeValidForAppointmentCreation(timeslotLocal!.Value.TimeOfDay, appointmentSetting))
-            {
-                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-            }
-
-            if(!IsTimeslotDateValidForAppointmentCreation(timeslotLocal!.Value.Date, appointmentSetting))
-            {
-                throw new ArgumentException("Invalid timeslot provided", nameof(timeslot));
-            }
+            await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
             var newAppointment = new Appointment
             {
-                TimeslotUTC = timeslot,
+                TimeslotUTC = timeslotInstant,
                 ServiceId = service.Id,
                 ClientContact = contact,
                 CreateTimestampUTC = _clock.Now,
@@ -292,6 +302,25 @@ namespace QCore.QM.DAL.Implementation
             };
 
             var entity = await _context.Appointments.AddAsync(newAppointment);
+
+            return entity.Entity;
+        }
+
+        public async Task<Appointment> EditAppointmentAsync(Guid apptGuid, Service service, Instant timeslotInstant)
+        {
+            var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
+
+            var dayAppointments = new Dictionary<DateTime, int>();
+            var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
+
+            await ValidateReservation(service, appointmentSetting, timeslotLocal);
+            var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);
+
+            appt.ServiceId = service.Id;
+            appt.TimeslotUTC = timeslotInstant;
+            //Change of contact is disallowed
+
+            var entity = _context.Appointments.Update(appt);
 
             return entity.Entity;
         }
@@ -523,6 +552,8 @@ namespace QCore.QM.DAL.Implementation
 
             var queryString = _context.Appointments
                                         .Include(x => x.Service)
+                                        .Include(x => x.AppointmentReservations)
+                                            .ThenInclude(y => y.AppointmentReservationType)
                                         .AsQueryable();
 
             if (asTracking)
@@ -537,6 +568,34 @@ namespace QCore.QM.DAL.Implementation
             }
 
             return queue;
+        }
+
+        private async Task ValidateReservation(Service service, AppointmentSetting appointmentSetting, LocalDateTime timeslotLocal)
+        {
+            if (timeslotLocal == null)
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
+            }
+
+            if (!service.AllowAppointments)
+            {
+                throw new ArgumentException("Chosen service does not allow appointments", nameof(service));
+            }
+
+            if (!IsTimeslotTimeValidForAppointmentCreation(timeslotLocal.TimeOfDay, appointmentSetting))
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
+            }
+
+            if (!IsTimeslotDateValidForAppointmentCreation(timeslotLocal.Date, appointmentSetting))
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
+            }
+
+            if (await IsTimeslotAlreadyFullCreationAsync(service, timeslotLocal, appointmentSetting))
+            {
+                throw new AppointmentTimeslotIsFullException("Selected Timeslot is already full!");
+            }
         }
     }
 }

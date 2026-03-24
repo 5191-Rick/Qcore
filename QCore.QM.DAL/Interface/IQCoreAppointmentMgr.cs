@@ -11,7 +11,8 @@ namespace QCore.QM.DAL.Interface
         public Task<List<Appointment>> GetActiveListAsync(string? contact);
         public Task<Appointment> GetAsync(long id);
         public Task<Appointment> GetAsync(Guid guid);
-        Task<AppointmentReservation> CreateReservation(Service service, DateTime timeslot, string contact);
+        Task<AppointmentReservation> CreateNewReservation(Service service, DateTime timeslot, string contact);
+        Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Service service, DateTime timeslot, string contact);
         Task<AppointmentReservation> GetReservationAsync(Guid reservationGuid, bool asTracking=false);
         Task<Appointment> ConfirmReservationAndSaveAsync(AppointmentReservation reservation);
         Task<RegisterAppointmentOpenTimeslotsDto> GetAvailableTimeslots(Service service);

@@ -194,6 +194,11 @@ namespace QCore.QM.Database.Migrations
                     b.Property<long?>("AppointmentId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("AppointmentReservationTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("ClientContact")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -226,12 +231,49 @@ namespace QCore.QM.Database.Migrations
 
                     b.HasAlternateKey("Guid");
 
-                    b.HasIndex("AppointmentId")
-                        .IsUnique();
+                    b.HasIndex("AppointmentId");
+
+                    b.HasIndex("AppointmentReservationTypeId");
 
                     b.HasIndex("ServiceId");
 
                     b.ToTable("AppointmentReservations", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.AppointmentReservationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AppointmentReservationType", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Appointment slot is reserved for the purpose of creating a new appointment.",
+                            Name = "Create"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Appointment slot is reserved for the purpose of editing the details of an extisting appointment. ",
+                            Name = "Edit"
+                        });
                 });
 
             modelBuilder.Entity("QCore.QM.Database.AppointmentSetting", b =>
@@ -1576,10 +1618,17 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.AppointmentReservation", b =>
                 {
                     b.HasOne("QCore.QM.Database.Appointment", "Appointment")
-                        .WithOne("AppointmentReservation")
-                        .HasForeignKey("QCore.QM.Database.AppointmentReservation", "AppointmentId")
+                        .WithMany("AppointmentReservations")
+                        .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_AppointmentReservation_Appointment");
+
+                    b.HasOne("QCore.QM.Database.AppointmentReservationType", "AppointmentReservationType")
+                        .WithMany("AppointmentReservations")
+                        .HasForeignKey("AppointmentReservationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointmentReservation_AppointmentReservationType");
 
                     b.HasOne("QCore.QM.Database.Service", "Service")
                         .WithMany("AppointmentReservations")
@@ -1589,6 +1638,8 @@ namespace QCore.QM.Database.Migrations
                         .HasConstraintName("FK_AppointmentReservation_Service");
 
                     b.Navigation("Appointment");
+
+                    b.Navigation("AppointmentReservationType");
 
                     b.Navigation("Service");
                 });
@@ -1879,9 +1930,14 @@ namespace QCore.QM.Database.Migrations
 
             modelBuilder.Entity("QCore.QM.Database.Appointment", b =>
                 {
-                    b.Navigation("AppointmentReservation");
+                    b.Navigation("AppointmentReservations");
 
                     b.Navigation("Queue");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.AppointmentReservationType", b =>
+                {
+                    b.Navigation("AppointmentReservations");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.AuditType", b =>
