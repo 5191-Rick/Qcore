@@ -164,6 +164,8 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelAuditReportAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+
             var report = await GetQueueAuditReportAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -189,8 +191,35 @@ namespace QCore.QM.DAL.Implementation
                 var journeyCell = dataCell.CellRight();
                 foreach (var journey in data.Journeys)
                 {
-                    journeyCell.SetValue(journey.Action)
-                        .CellRight().SetValue(journey.Timestamp)
+                    //journeyCell.SetValue(journey.Action)
+                    //    .CellRight().SetValue(journey.Timestamp)
+                    //    .CellRight().SetValue(journey.Status)
+                    //    .CellRight().SetValue(journey.Service)
+                    //    .CellRight().SetValue(journey.User)
+                    //    .CellRight().SetValue(journey.ServicePoint);
+                    // Action
+                    journeyCell.SetValue(journey.Action);
+
+                    var ts_no_miliseconds = journey.Timestamp;
+
+                    // truncate milliseconds (NOT round) to be same as UI value.
+                    //excel time always +1 second after rounded. so remove milliseconds value.
+                    ts_no_miliseconds = new DateTime(
+                        ts_no_miliseconds.Year,
+                        ts_no_miliseconds.Month,
+                        ts_no_miliseconds.Day,
+                        ts_no_miliseconds.Hour,
+                        ts_no_miliseconds.Minute,
+                        ts_no_miliseconds.Second
+                    );
+
+                    // Timestamp with format
+                    var timestampCell = journeyCell.CellRight();
+                    timestampCell.SetValue(ts_no_miliseconds);
+                    timestampCell.Style.DateFormat.Format = DateTimeFormat;
+
+                    // Other fields
+                    timestampCell
                         .CellRight().SetValue(journey.Status)
                         .CellRight().SetValue(journey.Service)
                         .CellRight().SetValue(journey.User)
@@ -213,6 +242,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelAppointmentReportAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList, string contactFilter )
         {
+            const string DateTimeFormat = "yyyy-MM-dd HH:mm:ss";
             var report = await GetAppointmentReportAsync(startDate, endDate, serviceGuidsList, contactFilter);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -234,15 +264,74 @@ namespace QCore.QM.DAL.Implementation
 
             foreach (var data in report.List)
             {
-                dataCell.SetValue(data.ServiceName)
-                    .CellRight().SetValue(data.Contact)
-                    .CellRight().SetValue(data.Timeslot)
-                    .CellRight().SetValue(data.CreatedTimestamp)
-                    .CellRight().SetValue(data.IsCheckedIn)
-                    .CellRight().SetValue(data.CheckInTimestamp  != null ? data.CheckInTimestamp:  "-")
-                    .CellRight().SetValue(data.QueueNumber ?? "-")
-                    .CellRight().SetValue(data.IsCanceled)
-                    .CellRight().SetValue(data.CanceledTimestamp  != null ? data.CanceledTimestamp:  "-");
+                var cell = dataCell;
+
+                //ServiceName
+                cell.SetValue(data.ServiceName);
+                cell = cell.CellRight();
+
+                //Contact
+                cell.SetValue(data.Contact);
+                cell = cell.CellRight();
+
+                //dataCell.SetValue(data.ServiceName)
+                //    .CellRight().SetValue(data.Contact);
+
+                //TimeSlot
+                var timeslot = data.Timeslot;
+                timeslot = new DateTime(timeslot.Year, timeslot.Month, timeslot.Day, timeslot.Hour, timeslot.Minute, timeslot.Second);//remove ms
+
+                cell.SetValue(timeslot);
+                cell.Style.DateFormat.Format = DateTimeFormat;
+                cell = cell.CellRight();
+
+                //CreatedTimestamp
+                var created = data.CreatedTimestamp;
+                created = new DateTime(created.Year, created.Month, created.Day, created.Hour, created.Minute, created.Second);//remove ms
+
+                cell.SetValue(created);
+                cell.Style.DateFormat.Format = DateTimeFormat;
+                cell = cell.CellRight();
+
+                // IsCheckedIn
+                cell.SetValue(data.IsCheckedIn ? "Yes" : "No");
+                cell = cell.CellRight();
+
+                if (data.CheckInTimestamp != null)
+                {
+                    var ts = data.CheckInTimestamp.Value;
+                    ts = new DateTime(ts.Year, ts.Month, ts.Day, ts.Hour, ts.Minute, ts.Second);// remove milisecond. to avoid +1 second issue.
+
+                    cell.SetValue(ts);
+                    cell.Style.DateFormat.Format = DateTimeFormat;
+                }
+                else
+                {
+                    cell.SetValue("-");
+                }
+                cell = cell.CellRight();
+
+                //QueueNumber
+                cell.SetValue(data.QueueNumber ?? "-");
+                cell = cell.CellRight();
+
+                //IsCanceled
+                cell.SetValue(data.IsCanceled ? "Yes" : "No");
+                cell = cell.CellRight();
+
+                //Canceled Timestamp 
+                if(data.CanceledTimestamp!=null)
+                {
+                    var ts = data.CanceledTimestamp.Value;
+                    ts = new DateTime(ts.Year, ts.Month, ts.Day, ts.Hour, ts.Minute, ts.Second); // remove ms
+
+                    cell.SetValue(ts);
+                    cell.Style.DateFormat.Format = DateTimeFormat;
+                }
+                else
+                {
+                    cell.SetValue("-");
+                }
 
                 dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
             }
@@ -398,8 +487,9 @@ namespace QCore.QM.DAL.Implementation
             var filterCell = titleCell.WorksheetRow().RowBelow().FirstCell();
             filterCell = filterCell.SetValue("Date:").CellRight();
             worksheet.AsRange().Range(filterCell, filterCell.CellRight()).Merge();
-            filterCell = filterCell.SetValue($"{startDate.ToString("dd/MM/yyyy")} - {endDate.ToString("dd/MM/yyyy")}");
-            foreach(var extraFilter in extraFilterList)
+            //filterCell = filterCell.SetValue($"{startDate.ToString("dd/MM/yyyy")} - {endDate.ToString("dd/MM/yyyy")}");
+            filterCell = filterCell.SetValue($"{startDate.ToString("yyyy-MM-dd")} - {endDate.ToString("yyyy-MM-dd")}");
+            foreach (var extraFilter in extraFilterList)
             {
                 filterCell = filterCell.WorksheetRow().RowBelow().FirstCell().SetValue($"{extraFilter.Item1}:").CellRight().SetValue($"{extraFilter.Item2}");
             }
@@ -706,6 +796,8 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateFormat = "yyyy-MM-dd";
+
             var report = await GetQueueReportByDateWithWaitingTimeAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -720,8 +812,11 @@ namespace QCore.QM.DAL.Implementation
 
             foreach (var data in report.List)
             {
-                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
-                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                dataCell.SetValue(data.Date);
+                dataCell.Style.DateFormat.Format =DateFormat;
+                //dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
+                //dataCell.SetValue(data.Date.ToString("yyyy-MM-dd"))
+                dataCell.CellRight().SetValue(data.LessThanTenMinsCount)
                     .CellRight().SetValue(data.TenToTwentyMinsCount)
                     .CellRight().SetValue(data.TwentyToThirtyMinsCount)
                     .CellRight().SetValue(data.ThirtyToFortyMinsCount)
@@ -732,7 +827,7 @@ namespace QCore.QM.DAL.Implementation
                     .CellRight().SetValue(data.AvgTime)
                     .CellRight().SetValue(data.MinTime)
                     .CellRight().SetValue(data.MaxTime);
-
+                
                 dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
             }
 
@@ -757,6 +852,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateFormat = "yyyy-MM-dd";
             var report = await GetQueueReportByDateWithServingTimeAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -771,8 +867,9 @@ namespace QCore.QM.DAL.Implementation
 
             foreach (var data in report.List)
             {
-                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
-                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                dataCell.SetValue(data.Date);
+                dataCell.Style.DateFormat.Format = DateFormat;
+                dataCell.CellRight().SetValue(data.LessThanTenMinsCount)
                     .CellRight().SetValue(data.TenToTwentyMinsCount)
                     .CellRight().SetValue(data.TwentyToThirtyMinsCount)
                     .CellRight().SetValue(data.ThirtyToFortyMinsCount)
