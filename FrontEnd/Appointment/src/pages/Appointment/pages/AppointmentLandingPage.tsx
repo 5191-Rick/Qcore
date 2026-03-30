@@ -92,20 +92,26 @@ const AppointmentLandingPage: React.FC = () => {
   };
 
   const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      value = value[0];
-    }
-
-    if (!/^\d*$/.test(value)) return;
-
+  if (value.length > 1) {
+    const pastedData = value.replace(/\D/g, '').slice(0, 6);
     const newOtp = [...otp];
-    newOtp[index] = value;
+    pastedData.split('').forEach((char, i) => {
+      newOtp[i] = char;
+    });
     setOtp(newOtp);
+    const lastIndex = Math.min(pastedData.length, 5);
+    inputRefs.current[lastIndex]?.focus();
+    return;
+  }
 
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
+  if (!/^\d*$/.test(value)) return;
+  const newOtp = [...otp];
+  newOtp[index] = value;
+  setOtp(newOtp);
+  if (value && index < 5) {
+    inputRefs.current[index + 1]?.focus();
+  }
+};
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
@@ -137,6 +143,7 @@ const AppointmentLandingPage: React.FC = () => {
       otp: otpString 
     });
   };
+
 
   const handleResendOtp = () => {
     if (!otpData?.guid) {
@@ -256,14 +263,13 @@ const AppointmentLandingPage: React.FC = () => {
                 </p>
 
                 <div className="flex flex-col items-center gap-4 mb-6">
-                  <div className="px-4 py-3 rounded-lg">
+                  <div className="px-2 py-1 rounded-lg">
                     <span className="text-2xl font-bold text-gray-700">{otpData.prefix}- {otp.map((digit, index) => (
                       <input
                         key={index}
                         ref={(el) => { inputRefs.current[index] = el; }}
                         type="text"
                         inputMode="numeric"
-                        maxLength={1}
                         value={digit}
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(index, e)}
