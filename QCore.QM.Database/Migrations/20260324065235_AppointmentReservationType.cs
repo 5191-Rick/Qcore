@@ -13,6 +13,11 @@ namespace QCore.QM.Database.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_AppointmentReservation_Appointment",
+                table: "AppointmentReservations");
+
             migrationBuilder.DropIndex(
                 name: "IX_AppointmentReservations_AppointmentId",
                 table: "AppointmentReservations");
@@ -76,7 +81,7 @@ namespace QCore.QM.Database.Migrations
                 name: "FK_AppointmentReservation_AppointmentReservationType",
                 table: "AppointmentReservations");
 
-            migrationBuilder.DropTable(
+            migrationBuilder.DropTable( 
                 name: "AppointmentReservationType");
 
             migrationBuilder.DropIndex(
