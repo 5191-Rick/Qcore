@@ -119,21 +119,20 @@ const ServicePoint2: React.FC = () => {
       }
     },
 
-    onSuccess: (_, variables) => {
-      console.log(`${variables.actionType} executed successfully!`);
-      
-      // Clear selected queue BEFORE resetting form for actions that should clear selection
-      if (['callSelected', 'callNext', 'endQueue'].includes(variables.actionType)) {
-        setSelectedQueue(null);
-        
-      }
-      
-      // Reset form state after clearing selection
-      queueActionForm.reset({
-        selectedQueueGuid: undefined,
-        actionType: 'callNext'
-      });
-    },
+onSuccess: async (_, variables) => {
+  if (['callNext', 'callSelected'].includes(variables.actionType)) {
+    await queryClient.invalidateQueries({ queryKey: ['queues', guid] });
+    const updatedQueues = queryClient.getQueryData<QueueItem[]>(['queues', guid]) ?? [];
+    const servingQueue = updatedQueues.find(q => q.statusId === 2);
+    if (servingQueue) setSelectedQueue(servingQueue);
+
+  } else if (variables.actionType === 'endQueue') {
+    setSelectedQueue(null);
+  }
+
+  queueActionForm.reset({ selectedQueueGuid: undefined, actionType: 'callNext' });
+},
+
     onError: (error, variables) => {
       console.error(`Failed to execute ${variables.actionType}:`, error);
       

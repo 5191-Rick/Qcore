@@ -336,7 +336,7 @@ const ServicePointTable = () => {
 
       {!isLoading && !error && servicePoints && servicePoints.length > 0 && (
         <>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto w-full min-w-0">
         <table className="w-full">
           <thead>
             <tr className="bg-[#FF0008] border-b border-gray-200">
@@ -364,7 +364,7 @@ const ServicePointTable = () => {
                 </td>
                 <td className="px-6 py-4 border-r border-gray-200">
                   {servicePoint.mappedServices ? (
-                    <div className="flex items-center gap-3 text-sm min-h-[32px]">
+                    <div className="flex items-center gap-3 text-sm min-h-[32px] flex-wrap">
                       {(Array.isArray(servicePoint.mappedServices) 
                         ? servicePoint.mappedServices 
                         : [servicePoint.mappedServices]
