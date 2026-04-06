@@ -387,7 +387,7 @@ const UserTable = () => {
       label: 'Super Admin Permissions',
       type: 'select',
       required: true,
-      defaultValue: true,
+      defaultValue: 'true',
       options: [
         { label: 'Yes', value: true },
         { label: 'No', value: false }
@@ -493,10 +493,15 @@ const getEditFields = (): FormField[] => {
       label: 'Is Super Admin',
       type: 'select',
       required: true,
-      value: isSuperAdmin,
-      options: [
+      //value: isSuperAdmin,
+      value: isSuperAdmin.toString(),
+      /* options: [
         { label: 'Yes', value: true },
         { label: 'No', value: false }
+      ] */
+      options: [
+        { label: 'Yes', value: 'true' },
+        { label: 'No', value: 'false' }
       ]
     },
     {
