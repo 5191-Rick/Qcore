@@ -1,5 +1,0 @@
-{
-  "ConnectionStrings": {
-    "QCore": "Server=<server>;Database=QCore;Trusted_Connection=True;User Id=<user>;Password=<password>;TrustServerCertificate=True;"
-  }
-}
