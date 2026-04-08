@@ -7,7 +7,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { fetchUsersApi, getDateOnlyString, GetExcelByUserServingTimeApi, GetExcelByUserWaitingTimeApi, GetQueueReportByUserServingTimeApi, GetQueueReportByUserWaitingTimeApi } from "../../../../api/reportApi";
 import { QueueReportByUserReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
 
 const QueuesByUserReport: React.FC = () => {
 
@@ -39,6 +39,7 @@ const QueuesByUserReport: React.FC = () => {
     );
   };
 
+  /*
   const handleUserToggle = (userGuid: string) => {
     setSelectedUsers((prev) =>
       prev.includes(userGuid)
@@ -46,6 +47,7 @@ const QueuesByUserReport: React.FC = () => {
         : [...prev, userGuid]
     );
   };
+  */
 
   const handleSearch = async () => {
     if (selectedUsers.length === 0) {
