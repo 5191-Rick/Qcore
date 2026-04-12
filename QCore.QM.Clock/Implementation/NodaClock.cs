@@ -24,7 +24,8 @@ namespace QCore.QM.Clock.Implementation
             _clock = clock;
 
             // TODO: Get the current users timezone here instead of hard coding it...
-            TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Singapore");
+            //TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Singapore");
+            TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Yangon");
         }
 
         public Instant Now

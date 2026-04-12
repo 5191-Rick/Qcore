@@ -63,14 +63,18 @@ const KioskTable = () => {
     
     // Convert boolean string values to actual booleans
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
+    const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' ||
+      formData.shouldVerifyViaIpAddress === true;
     
-    
+    console.log('EDIT FORM DATA:', formData);
     await editKioskApi({
       guid: selectedKiosk.guid,
       name: formData.name,
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
       code: formData.code,
       isEKiosk: isEKiosk,
+      ipAddress: formData.ipAddress || '', // add
+      shouldVerifyViaIpAddress: shouldVerifyViaIpAddress  //add
     });
     
     queryClient.invalidateQueries({ queryKey: ['kiosks'] });
@@ -81,6 +85,7 @@ const KioskTable = () => {
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
     const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' || formData.shouldVerifyViaIpAddress === true;
     
+    console.log('ADD FORM DATA:', formData);
     await createKioskApi({
       name: formData.name,
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
@@ -121,11 +126,30 @@ const KioskTable = () => {
         name: 'isEKiosk',
         label: 'Is E-Kiosk',
         type: 'select',
-        value: selectedKiosk.isEKiosk,
+        value: String(selectedKiosk.isEKiosk),
         required: true,
         options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
+      {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        value: selectedKiosk.ipAddress || '',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100'
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
+        value: String(selectedKiosk.shouldVerifyViaIpAddress),
+        required: true,
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
         ]
       },
       {
@@ -208,13 +232,31 @@ const KioskTable = () => {
         label: 'Is E-Kiosk',
         type: 'select',
         required: true,
-        defaultValue: false,
+        defaultValue: 'false',
         options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false }
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
         ]
       },
-     
+      {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100',
+        defaultValue: ''
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
+        required: true,
+        defaultValue: 'false',
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
       {
         name: 'mappedServicesGuidList',
         label: 'Mapped Services',
@@ -305,6 +347,9 @@ const KioskTable = () => {
                 E-Kiosk
               </th>
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                IP Address
+              </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 Services
               </th>
               <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
@@ -334,6 +379,9 @@ const KioskTable = () => {
                   }`}>
                     {kiosk.isEKiosk ? 'Yes' : 'No'}
                   </span>
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  {kiosk.ipAddress || '-'}
                 </td>
                 <td className="px-6 py-4 border-r border-gray-200">
                   {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (

@@ -7,6 +7,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { fetchServicePointModulesApi, getDateOnlyString, GetExcelByServicePointServingTimeApi, GetExcelByServicePointWaitingTimeApi, GetQueueReportByServicePointServingTimeApi, GetQueueReportByServicePointWaitingTimeApi } from "../../../../api/reportApi";
 import { QueueReportByServicePointReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
+//import Select, { components, MultiValue } from "react-select";
 import Select, { components } from "react-select";
 
 const QueuesByServicePointReport: React.FC = () => {
@@ -37,13 +38,14 @@ const QueuesByServicePointReport: React.FC = () => {
     );
   };
 
-  /*
-  const handleServicePointToggle = (servicePointGuid: string) => {
+  /* const handleServicePointToggle = (servicePointGuid: string) => {
+>>>>>>> Stashed changes
     setSelectedServicePoints((prev) =>
       prev.includes(servicePointGuid)
         ? prev.filter((guid) => guid !== servicePointGuid)
         : [...prev, servicePointGuid]
     );
+<<<<<<< Updated upstream
   };
   */
 
