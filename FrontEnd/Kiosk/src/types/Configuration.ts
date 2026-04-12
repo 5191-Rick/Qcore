@@ -1,0 +1,103 @@
+export interface EditServicePointResponse {
+  guid: string;
+  name: string;
+  mappedServicesList: {
+    guid: string;
+    priority: number;
+  }[];
+}
+
+
+export interface CreateServiecPointResponse {
+    name: string 
+    mappedServicesList:{
+        guid: string;
+        priority: number;
+    }[];
+}
+
+
+
+//service config 
+export type DeleteResponse = boolean;
+
+export interface ServiceResponse {
+   guid: string;
+   name: string;
+   queuePrefix: string
+   queueStartRange: string
+   queueEndRange: string
+}
+
+//kiosk config 
+export interface KioskResponse {
+  guid: string;
+  name: string;
+  mappedServices: {
+    guid: string;
+    name: string;
+  }[];
+  code: string;
+  isEKiosk: boolean;
+  ipAddress: string;
+  shouldVerifyViaIpAddress: boolean;
+}
+
+export interface CreateKioskRequest {
+  name: string;
+  mappedServicesGuidList: string[];
+  code: string;
+  isEKiosk: boolean;
+  ipAddress: string;
+  shouldVerifyViaIpAddress: boolean;
+}
+
+export interface EditKioskRequest {
+  guid: string;
+  name: string;
+  mappedServicesGuidList: string[];  
+  code: string;
+  isEKiosk: boolean;
+  ipAddress: string;
+  shouldVerifyViaIpAddress: boolean;
+}
+
+
+//for Display config 
+export interface CreatEditDisplayRequest {
+  guid?: string;
+  name: string;
+  mappedServicePointsGuidList: string[];
+  code: string;
+}
+
+export interface DisplayResponse {
+  guid: string;
+  name: string;
+  mappedServicePoints: {
+    guid: string;
+    name: string;
+    mappedServices: {
+      guid: string;
+      name: string;
+      priority: number;
+    }[];
+  }[];
+  code: string ;
+}
+
+//For User config 
+export interface CreateUserRequest{
+  userName: string;
+  password: string;
+}
+
+export interface UserGetList {
+  username: string;
+  guid: string;
+}
+
+
+
+
+

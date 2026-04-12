@@ -13,6 +13,7 @@ import {
 import { TypeofServices } from "../../../../types/Queue";
 import { AppointmentReportDto, AppointmentReportItem } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
+//import Select, { components, MultiValue } from "react-select";
 import Select, { components } from "react-select";
 
 const AppointmentReport: React.FC = () => {
@@ -97,6 +98,46 @@ const AppointmentReport: React.FC = () => {
       new Date(reportData.endDate)
     )}`;
   };
+
+
+  /* const formatDateTime = (dateValue?: string | Date | null) => {
+    if (!dateValue) return "-";
+
+    const date = typeof dateValue === "string"
+      ? new Date(dateValue)
+      : dateValue;
+
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(date);
+  }; */
+
+  /* const formatDateTimeParts = (dateValue?: string | Date | null) => {
+    if (!dateValue) return { date: "-", time: "" };
+
+    const date = typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+
+    const datePart = new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    }).format(date);
+
+    const timePart = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(date);
+
+    return { date: datePart, time: timePart };
+  }; */
 
   type ServiceOption = {
     value: string;
