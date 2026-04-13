@@ -119,9 +119,8 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueues")]
         [DisplayActionFilter]
-        [DisplayActionEnableSwagger]
         [AllowAnonymous]
-        public async Task<List<QCoreQueueDto>> GetQueues()
+        public async Task<List<QCoreQueueDto>> GetQueues([FromHeader(Name = DisplayActionFilter.HeaderName)]string header)
         {
             var display = await GetDisplayViaHeaderAsync();
             var queues = await _displayMgr.GetQueuesAsync(display.Guid);
@@ -130,9 +129,8 @@ namespace QCore.Controllers
 
         [HttpGet("GetMarquee")]
         [DisplayActionFilter]
-        [DisplayActionEnableSwagger]
         [AllowAnonymous]
-        public async Task<string> GetMarquee()
+        public async Task<string> GetMarquee([FromHeader(Name = DisplayActionFilter.HeaderName)]string header)
         {
             var display = await GetDisplayViaHeaderAsync();
             return display.Marquee;
@@ -140,9 +138,8 @@ namespace QCore.Controllers
 
         [HttpGet("GetMissedQueues")]
         [DisplayActionFilter]
-        [DisplayActionEnableSwagger]
         [AllowAnonymous]
-        public async Task<List<QCoreQueueDto>> GetMissedQueues()
+        public async Task<List<QCoreQueueDto>> GetMissedQueues([FromHeader(Name = DisplayActionFilter.HeaderName)]string header)
         {
             var display = await GetDisplayViaHeaderAsync();
             var queues = await _displayMgr.GetMissedQueuesAsync(display.Guid);
@@ -152,9 +149,8 @@ namespace QCore.Controllers
         [HttpPost("GenerateJwtToken")]
         [AllowAnonymous]
         [DisplayCodeFilter]
-        [DisplayCodeEnableSwagger]
 
-        public async Task<ActionResult<string>> GenerateJwtToken()
+        public async Task<ActionResult<string>> GenerateJwtToken([FromHeader(Name = DisplayCodeFilter.HeaderName)]string header)
         {
             var display = HttpContext.Items["display"] as Display;
 

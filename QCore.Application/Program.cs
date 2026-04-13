@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using QCore.QM.Database;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using QCore.Infrastructure.Email;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Configuration;
 using TestingGrounds.DAL.Identity;
@@ -27,6 +26,16 @@ using QCore.QM.Common.QM.Options;
 using Microsoft.Extensions.Options;
 using QCore.Infrastructure.ExceptionHandlers;
 using static NodaTime.TimeZones.ZoneEqualityComparer;
+using Scalar.AspNetCore;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
+using System.Text.Json;
+using MySqlConnector;
+using Microsoft.AspNetCore.OpenApi;
+using Amazon.Runtime;
+using Microsoft.OpenApi.Any;
+using Microsoft.OpenApi.Writers;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -59,7 +68,7 @@ builder.Services.AddSignalR(options =>
     options.EnableDetailedErrors = true;
 });
 
-var qCoreConnectionString = builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
+var qCoreConnectionString = await GetConnectionStringAsync(builder); 
 builder.Services.QCoreServicesInit(qCoreConnectionString);
 
 builder.Services
@@ -112,6 +121,20 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 
+//For Scalar
+builder.Services.AddOpenApi(
+    options =>
+    {
+        options.AddSchemaTransformer((schema, context, cancellationToken) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(DateTime))
+                {
+                    schema.Example = OpenApiAnyFactory.CreateFromJson(JsonSerializer.Serialize(DateTime.Today));
+                }
+                return Task.CompletedTask;
+        });
+    }
+); 
 
 //builder.Services.AddTransient<IEmailSender, MailKitEmailSender>();
 
@@ -168,7 +191,16 @@ builder.Services.AddRateLimiter(options =>
     options.AddFixedWindowLimiter("EKioskRequestViaQrLimiter", limiterOptions =>
     {
         limiterOptions.PermitLimit = 10;                     
-        limiterOptions.Window = TimeSpan.FromMinutes(1);    
+        limiterOptions.Window = TimeSpan.FromSeconds(1);    
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 0;                      
+    });
+
+    // Configure a Fixed Window limiter
+    options.AddFixedWindowLimiter("AppointmentOtpRequestLimiter", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 10;                     
+        limiterOptions.Window = TimeSpan.FromSeconds(5);    
         limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiterOptions.QueueLimit = 0;                      
     });
@@ -213,16 +245,8 @@ builder.Services.AddSwaggerGen(c =>
             new List<string>()
           }
         });
-
-
-    c.OperationFilter<EKioskCodeFilter>();
-    c.OperationFilter<EKioskActionFilter>();
-    c.OperationFilter<AndroidKioskCodeFilter>();
-    c.OperationFilter<ETicketActionFilter>();
-    c.OperationFilter<ETicketHasActiveActionFilter>();
-    c.OperationFilter<DisplayActionFilter>();
-    c.OperationFilter<DisplayCodeFilter>();
 });
+
 
 
 
@@ -244,6 +268,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
     app.MapSwagger().RequireAuthorization();
+
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseCors("AllowFrontend");
@@ -275,3 +306,80 @@ app.MapHub<ETicketHub>("/eKioskHub");
 app.MapCustomIdentityApi<User>();
 
 app.Run();
+
+static async Task<string> GetConnectionStringAsync(WebApplicationBuilder builder)
+{
+    bool forceUseConnectionString = builder.Configuration.GetValue<bool>("ForceUseAppsettingsConnectionString");
+
+    if (forceUseConnectionString)
+    {
+        //Get Appsettings locally
+        return builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
+    }
+    else
+    {
+        var useDevAccessKey = builder.Environment.IsDevelopment();
+
+        return await GetConnectionStringFromSecretAsync(useDevAccessKey, builder.Environment, builder.Configuration);
+    }
+}
+
+static async Task<string> GetConnectionStringFromSecretAsync(bool useDevAccessKey, IWebHostEnvironment env, ConfigurationManager configuration)
+{
+    var region = configuration.GetValue<String>("AWSSettings:Region");
+    var rdsSecretName = configuration.GetValue<String>("AWSSettings:DbSecretName");
+
+
+    IAmazonSecretsManager client;
+    if (useDevAccessKey){
+        var accessKeyId = configuration.GetValue<String>("AWSSettings:Dev:AccessKeyId");
+        var secretAccessKey = configuration.GetValue<String>("AWSSettings:Dev:SecretAccessKey");
+
+        AWSCredentials credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
+        client = new AmazonSecretsManagerClient(credentials, Amazon.RegionEndpoint.GetBySystemName(region));
+    }
+    else
+    {
+        //On running on prod assuming EC2, it should know the role attached to EC2 
+        client = new AmazonSecretsManagerClient(Amazon.RegionEndpoint.GetBySystemName(region));
+    }
+
+    GetSecretValueRequest request = new GetSecretValueRequest
+    {
+        SecretId = rdsSecretName,
+        VersionStage = "AWSCURRENT", // VersionStage defaults to AWSCURRENT if unspecified.
+    };
+
+    GetSecretValueResponse response;
+
+    try
+    {
+        response = await client.GetSecretValueAsync(request);
+    }
+    catch (Exception e)
+    {
+        // For a list of the exceptions thrown, see
+        // https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html
+        throw;
+    }
+
+    var secret = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(response.SecretString)!;
+    var connectionString = $"Uid={secret["username"].ToString()};Pwd={secret["password"].ToString()};Server={configuration.GetValue<String>("AWSSettings:DbServer")};Port={configuration.GetValue<uint>("AWSSettings:DbPort")};Database={configuration.GetValue<String>("AWSSettings:DbDatabase")};SslMode={ (configuration.GetValue<bool>("AWSSettings:DbSslModeRequired") ? "REQUIRED" : "DISABLED") };";
+
+    if(configuration.GetSection("AWSSettings:DbKeepalive") != null)
+    {
+        connectionString += $"KeepAlive={configuration.GetValue<uint>("AWSSettings:DbKeepalive")};";
+    }
+
+    if(configuration.GetSection("AWSSettings:DbConnectionTimeout") != null)
+    {
+        connectionString += $"ConnectionTimeout={configuration.GetValue<uint>("AWSSettings:DbConnectionTimeout")};";
+    }
+
+    if(configuration.GetSection("AWSSettings:DbPooling") != null)
+    {
+        connectionString += $"Pooling={configuration.GetValue<bool>("AWSSettings:DbPooling")};";
+    }
+
+    return connectionString;
+}

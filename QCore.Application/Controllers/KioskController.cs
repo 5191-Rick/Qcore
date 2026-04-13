@@ -177,6 +177,34 @@ namespace QCore.Controllers
             }
         }
 
+        [HttpGet("GetSecretKey")]
+        [AllowAnonymous]
+        [KioskCodeFilter]
+        public async Task<ActionResult<QCoreKioskSecretKeyResponseDto>> GetSecretKey([FromHeader(Name = KioskCodeFilter.HeaderName)] string header)
+        {
+            try
+            {
+                var kiosk = await GetKioskViaHeaderAsync();
+
+                var secretKey = kiosk.SecretKey.ToString();
+                var guid = kiosk.Guid;
+
+                return Ok(new QCoreKioskSecretKeyResponseDto
+                {
+                    SecretKey = secretKey,
+                    KioskGuid = guid
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while retrieving the secret key" });
+            }
+        }
+
         [NonAction]
         public async Task UpdateKioskSignalRHubs(Service service)
         {
@@ -197,6 +225,19 @@ namespace QCore.Controllers
             
             int id = int.Parse(idClaim.Value);
             return await _userMgr.GetAsync(id);
+        }
+
+        [NonAction]
+        public async Task<Kiosk> GetKioskViaHeaderAsync()
+        {
+            var kiosk = HttpContext.Items["Kiosk"] as Kiosk;
+
+            if (kiosk == null)
+            {
+                throw new ArgumentException("Invalid EKiosk");
+            }
+
+            return kiosk;
         }
     }
 }

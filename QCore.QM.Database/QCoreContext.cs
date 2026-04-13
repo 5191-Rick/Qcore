@@ -12,10 +12,6 @@ namespace QCore.QM.Database
     public partial class QCoreContext : DbContext
     {
 
-        private readonly int maxKeyLength = 100;
-        private readonly int maxCodeLength = 64;
-        private readonly int maxIpAddressLength = 45; //Ipv4 mapped IPv6
-
         public QCoreContext(DbContextOptions<QCoreContext> options) : base(options)
         {
         }
@@ -32,20 +28,48 @@ namespace QCore.QM.Database
         public virtual DbSet<KioskType> KioskTypes { get; set; }
         public virtual DbSet<ServerConfig> ServerConfigs { get; set; }
         public virtual DbSet<Module> Modules { get; set; }
+        public virtual DbSet<OTP> Otps { get; set; }
+        public virtual DbSet<OtpPurpose> OtpPurposes { get; set; }
+        public virtual DbSet<Appointment> Appointments { get; set; }
+        public virtual DbSet<AppointmentReservation> AppointmentReservations { get; set; }
+        public virtual DbSet<AppointmentReservationType> AppointmentReservationTypes { get; set; }
+        public virtual DbSet<AppointmentSetting> AppointmentSettings { get; set; }
         public virtual DbSet<AuditType> AuditTypes { get; set; }
         public virtual DbSet<WebAudit> WebAudits { get; set; }
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
+        public virtual DbSet<SmsAudit> SmsAudits { get; set; }
+        public virtual DbSet<EmailAudit> EmailAudits { get; set; }
 
+        //Identity Framework
 
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
         public virtual DbSet<RoleClaim> RoleClaims { get; set; }
 
+        //Custom Functions
+        public DateTime ConvertSgtToUtcTime(DateTime datetime)
+            => throw new NotSupportedException();
+        public DateTime ConvertUtcToSgtTime(DateTime datetime)
+            => throw new NotSupportedException();
 
-        protected static int QUEUE_NUMBER_MAX_LENGTH = 20;
-        protected static int QUEUE_REMARKS_MAX_LENGTH = 2048;
-        //protected static int AUDIT_DESCRIPTION_MAX_LENGTH = 2048;
+
+        private readonly int NAME_MAX_LENGTH = 256;
+        private readonly int DESCRIPTION_MAX_LENGTH = 1024;
+        private readonly int MARQUEE_MAX_LENGTH = 256;
+        private readonly int MAX_KEY_LENGTH = 100;
+        private readonly int MAX_CODE_LENGTH = 64;
+        private readonly int MAX_IP_ADDRESS_LENGTH = 45; //Ipv4 mapped IPv6
+        private readonly int QUEUE_NUMBER_MAX_LENGTH = 20;
+        private readonly int QUEUE_REMARKS_MAX_LENGTH = 2048;
+        private readonly int EMAIL_TITLE_MAX_LENGTH = 256;
+        private readonly int EMAIL_ADDRESS_MAX_LENGTH = 256;
+        private readonly int EMAIL_ADDRESS_LIST_MAX_LENGTH = 1024;
+        private readonly int EMAIL_CONTENT_MAX_LENGTH = 65536;
+        private readonly int SMS_CONTENT_MAX_LENGTH = 256;
+        private readonly int PHONE_NUMBER_MAX_LENGTH = 15;
+        private readonly int OTP_MAX_LENGTH = 16;
+        private readonly int AUDIT_DESCRIPTION_MAX_LENGTH = 8192;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -54,6 +78,10 @@ namespace QCore.QM.Database
             var instantConverter = new ValueConverter<Instant, DateTime>(
                 v => v.ToDateTimeUtc(),
                 v => Instant.FromDateTimeUtc(DateTime.SpecifyKind(v, DateTimeKind.Utc)));
+
+            var localTimeConverter = new ValueConverter<LocalTime, TimeOnly>(
+                v => v.ToTimeOnly(),
+                v => LocalTime.FromTimeOnly(v));
 
             modelBuilder.Entity<Queue>(entity =>
             {
@@ -85,6 +113,12 @@ namespace QCore.QM.Database
                       .HasForeignKey(d => d.ServiceId)
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Service");
+
+                entity.HasOne(d => d.Appointment)
+                      .WithOne(p => p.Queue)
+                      .HasForeignKey<Queue>(d => d.AppointmentId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Queue_Appointment");
             });
 
             modelBuilder.Entity<QueueStatus>(entity =>
@@ -93,8 +127,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasOne(d => d.QueueStatusType)
                       .WithMany(p => p.QueueStatuses)
@@ -118,8 +152,7 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(256);
-
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
 
                 entity.HasData(
                     new QueueStatusType { Id = (int)QueueStatusTypeEnum.QueueIsWaiting, Description = "Queue is waiting" },
@@ -173,8 +206,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new QueueJourneyAction { Id = (int)QueueJourneyActionEnum.Create, Name = "Create", Description = "Queue is created" },
@@ -198,7 +231,8 @@ namespace QCore.QM.Database
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(NAME_MAX_LENGTH);
+                entity.Property(e => e.AllowAppointments).HasDefaultValue(false);
                 entity.Property(e => e.QueuePrefix).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueStartRange).IsRequired().HasMaxLength(4);
                 entity.Property(e => e.QueueEndRange).IsRequired().HasMaxLength(4);
@@ -215,9 +249,9 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
-                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
-                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(256);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(NAME_MAX_LENGTH);
+                entity.Property(e => e.Code).HasMaxLength(MAX_CODE_LENGTH).HasDefaultValue(null);
+                entity.Property(e => e.Marquee).IsRequired().HasMaxLength(MARQUEE_MAX_LENGTH);
 
                 entity.HasMany(d => d.ServicePoints)
                       .WithMany(p => p.Displays)
@@ -234,7 +268,7 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.ServicePoints)
@@ -258,15 +292,15 @@ namespace QCore.QM.Database
                 entity.Property(e => e.Guid)
                     .HasDefaultValueSql("uuid()");
 
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasMany(d => d.Services)
                       .WithMany(p => p.Kiosks)
                       .UsingEntity(e => e.ToTable("KioskServiceMapping"));
 
-                entity.Property(e => e.Code).HasMaxLength(maxCodeLength).HasDefaultValue(null);
+                entity.Property(e => e.Code).HasMaxLength(MAX_CODE_LENGTH).HasDefaultValue(null);
                 entity.Property(e => e.IsEKiosk).HasDefaultValue(false);
-                entity.Property(e => e.IpAddress).HasMaxLength(maxIpAddressLength).HasDefaultValue(null);
+                entity.Property(e => e.IpAddress).HasMaxLength(MAX_IP_ADDRESS_LENGTH).HasDefaultValue(null);
                 entity.Property(e => e.ShouldVerifyViaIpAddress).HasDefaultValue(false);
                 entity.Property(e => e.SecretKey).HasDefaultValueSql("uuid()");
             });
@@ -277,8 +311,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new KioskType { Id = (int)KioskTypeEnum.PhysicalKiosk, Name = "Physical Kiosk", Description = "Physical kiosk which is setup onsite." },
@@ -294,11 +328,12 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
 
 
                 entity.HasData(
-                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
+                    new ServerConfig { Id = (int)ServerConfigEnum.ArchivingTime, Name = "Archiving Time", Value = "00:05", Description = "24H Clock Time at which queues are archived daily. Should fall after midnight to allow checks to archive all queues outside of current day." },
+                    new ServerConfig { Id = (int)ServerConfigEnum.EndOutstandingQueuesTime, Name = "End Outstanding Queues Time", Value = "23:55", Description = "24H Clock Time at which queues are archived daily. Should fall before midnight to ensure any ongoing queue ends within the day." }
                 );
             });
 
@@ -308,8 +343,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new Module { Id = (int)ModuleEnum.Login, Name = "Login", IsAccessibleInPortal=false, Description = "Not a module per say. This records when users login to the system." },
@@ -318,9 +353,170 @@ namespace QCore.QM.Database
                     new Module { Id = (int)ModuleEnum.Greeter, Name = "Greeter", IsAccessibleInPortal = true, Description = "Greeter module. For users to be able to create queues, and view current queues. " },
                     new Module { Id = (int)ModuleEnum.Report, Name = "Report", IsAccessibleInPortal = true, Description = "Report module. For users to be able to reports. " },
                     new Module { Id = (int)ModuleEnum.Display, Name = "Display", IsAccessibleInPortal = false, Description = "Display module. For recordings audits on a display level. " },
-                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " }
+                    new Module { Id = (int)ModuleEnum.DisplayVideo, Name = "DisplayVideo", IsAccessibleInPortal = true, Description = "Display Video module. For viewing and uploading videos that appears on a display screen. " },
+                    new Module { Id = (int)ModuleEnum.Appointment, Name = "Display", IsAccessibleInPortal = false, Description = "Appointment module. For recordings audits on an Appoinment level. " }
                 );
             });
+
+            modelBuilder.Entity<OTP>(entity =>
+            {
+                entity.ToTable("OTPs");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.OtpPurpose)
+                      .WithMany(p => p.OTPs)
+                      .HasForeignKey(d => d.OtpPurposeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_OTP_OtpType");
+
+                entity.Property(e => e.Tries);
+                entity.Property(e => e.IsSuccessful);
+                entity.Property(e => e.Contact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Value).HasMaxLength(OTP_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ExpiryTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.SuccessTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsInvalidated);
+                entity.Property(e => e.InvalidatedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+            });
+
+            modelBuilder.Entity<OtpPurpose>(entity =>
+            {
+                entity.ToTable("OtpPurpose");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+
+                entity.HasData(
+                    new OtpPurpose { Id = (int)OtpPurposeEnum.Appointment, Name = "Appointment" ,Description = "OTP is used to validate phone/email for the purpose of managing appointments." }
+                );
+            });
+
+            modelBuilder.Entity<Appointment>(entity =>
+            {
+                entity.ToTable("Appointments");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.Service)
+                      .WithMany(p => p.Appointments)
+                      .HasForeignKey(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Appointment_Service");
+
+
+                entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CanceledTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CheckinTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsCanceled);
+                entity.Property(e => e.IsCheckedIn);
+            });
+
+            modelBuilder.Entity<AppointmentReservation>(entity =>
+            {
+                entity.ToTable("AppointmentReservations");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.HasOne(d => d.Service)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_Service");
+
+                entity.HasOne(d => d.Appointment)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.AppointmentId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_Appointment");
+
+                entity.HasOne(d => d.AppointmentReservationType)
+                      .WithMany(p => p.AppointmentReservations)
+                      .HasForeignKey(d => d.AppointmentReservationTypeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_AppointmentReservation_AppointmentReservationType");
+
+                entity.Property(e => e.ClientContact).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.TimeslotUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.CreateTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ExpiryTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.ConfirmedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsConfirmed);
+                entity.Property(e => e.AppointmentReservationTypeId).HasDefaultValue((int)AppointmentReservationTypeEnum.Create);
+            });
+
+            modelBuilder.Entity<AppointmentReservationType>(entity =>
+            {
+                entity.ToTable("AppointmentReservationType");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
+
+                entity.HasData(
+                    new AppointmentReservationType { Id = (int)AppointmentReservationTypeEnum.Create, Name = "Create", Description = "Appointment slot is reserved for the purpose of creating a new appointment." },
+                    new AppointmentReservationType { Id = (int)AppointmentReservationTypeEnum.Edit, Name = "Edit", Description = "Appointment slot is reserved for the purpose of editing the details of an extisting appointment. " }
+                );
+            });
+
+            modelBuilder.Entity<AppointmentSetting>(entity =>
+            {
+                entity.ToTable("AppointmentSettings");
+                
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.StartTimeSG).HasColumnType("time").HasConversion(localTimeConverter);
+
+                entity.HasOne(d => d.Service)
+                      .WithOne(p => p.AppointmentSetting)
+                      .HasForeignKey<AppointmentSetting>(d => d.ServiceId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_Appointment_Service");
+
+                entity.HasData(
+                    new AppointmentSetting { Id = 1, 
+                                             StartTimeSG = new LocalTime(8, 30), 
+                                             IntervalMins = 60, 
+                                             AppointmentPerSlot = 2, 
+                                             TimeslotNumber = 10, 
+                                             AvailableDaysAhead = 14, 
+                                             BlockOutDays = 1,
+                                             EarlyThresholdMins = 30, 
+                                             LateThresholdMins = 60, 
+
+                                             FilterMondays = false,
+                                             FilterTuesdays = false,
+                                             FilterWednesdays = false,
+                                             FilterThursdays = false,
+                                             FilterFridays = false,
+                                             FilterSaturdays = true,
+                                             FilterSundays = true,
+
+                                             IsGlobalSetting = true,
+                                             Service = null,
+                                             ServiceId = null
+                    }
+                );
+            });
+
 
             modelBuilder.Entity<AuditType>(entity =>
             {
@@ -328,8 +524,8 @@ namespace QCore.QM.Database
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Description).HasMaxLength(1024);
-                entity.Property(e => e.Name).HasMaxLength(256);
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
 
                 entity.HasData(
                     new AuditType { Id = (int)AuditTypeEnum.Login, Name = "Login", Description = "When the user login to the system." },
@@ -338,23 +534,32 @@ namespace QCore.QM.Database
                     new AuditType { Id = (int)AuditTypeEnum.Modify, Name = "Modify", Description = "When the user modify an existing resource that is in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.Delete, Name = "Delete", Description = "When the user delete a resource in the database. " },
                     new AuditType { Id = (int)AuditTypeEnum.CreationData, Name = "Creation Data", Description = "Input that is used to create the resource in the database (Beware Sensitive Info!). " },
-                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " }
+                    new AuditType { Id = (int)AuditTypeEnum.ModificationData, Name = "Modification Data", Description = "Input that is used to modify a resource in the database (Beware Sensitive Info!) " },
+                    new AuditType { Id = (int)AuditTypeEnum.Verify, Name = "Verify", Description = "Input is used to verify against the server (Beware Sensitive Info!) " },
+
+                    new AuditType { Id = (int)AuditTypeEnum.SendSms, Name = "Sms Sending", Description = "When an SMS is sent (Beware Sensitive Info!). " },
+                    new AuditType { Id = (int)AuditTypeEnum.SendEmail, Name = "Email Sending", Description = "When an Email is sent (Beware Sensitive Info!) " }
                 );
             });
 
-            modelBuilder.Entity<KioskAudit>(entity => 
+            modelBuilder.Entity<AuditBase>(entity =>
             {
                 entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
 
-                entity.ToTable("KioskAudits");
-
                 entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
                 entity.HasAlternateKey(e => e.Guid);
                 entity.Property(e => e.Guid)
                     .IsRequired()
                     .HasDefaultValueSql("uuid()");
                 entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
+                entity.Property(e => e.Description).HasMaxLength(AUDIT_DESCRIPTION_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.TrackingGuid);
+            });
+
+            modelBuilder.Entity<KioskAudit>(entity => 
+            {
+                entity.ToTable("KioskAudits");
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.KioskAudits)
@@ -377,18 +582,7 @@ namespace QCore.QM.Database
 
             modelBuilder.Entity<WebAudit>(entity =>
             {
-                entity.UseTpcMappingStrategy(); //Table Per Concrete Class, causes audits to go into their own tables
-
                 entity.ToTable("WebAudits");
-
-                entity.HasKey(e => e.Id);
-                entity.HasAlternateKey(e => e.Guid);
-                entity.Property(e => e.Guid)
-                    .IsRequired()
-                    .HasDefaultValueSql("uuid()");
-                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
-                entity.Property(e => e.Description).IsRequired();
-
 
                 entity.HasOne(d => d.AuditType)
                       .WithMany(p => p.WebAudits)
@@ -408,9 +602,32 @@ namespace QCore.QM.Database
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_WebAudit_User");
             });
-            
+
+            modelBuilder.Entity<EmailAudit>(entity => 
+            {
+                entity.ToTable("EmailAudits");
+
+                entity.Property(e => e.IsSent).IsRequired();
+                entity.Property(e => e.Title).HasMaxLength(EMAIL_TITLE_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Content).HasMaxLength(EMAIL_CONTENT_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.ToList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.CcList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH);
+                entity.Property(e => e.BccList).HasMaxLength(EMAIL_ADDRESS_LIST_MAX_LENGTH);
+            });
+
+
+            modelBuilder.Entity<SmsAudit>(entity => 
+            {
+                entity.ToTable("SmsAudits");
+
+                entity.Property(e => e.IsSent).IsRequired();
+                entity.Property(e => e.Handphone).HasMaxLength(PHONE_NUMBER_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Content).HasMaxLength(SMS_CONTENT_MAX_LENGTH).IsRequired();
+            });
+
             BuildIdentityTables(modelBuilder);
         }
+
 
         protected virtual void BuildIdentityTables(ModelBuilder modelBuilder)
         {
@@ -439,11 +656,11 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 // Limit the size of columns to use efficient database types
-                b.Property(u => u.UserName).HasMaxLength(256);
-                b.Property(u => u.DisplayName).HasMaxLength(256);
-                b.Property(u => u.NormalizedUserName).HasMaxLength(256);
-                b.Property(u => u.Email).HasMaxLength(256);
-                b.Property(u => u.NormalizedEmail).HasMaxLength(256);
+                b.Property(u => u.UserName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.DisplayName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.NormalizedUserName).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.Email).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH);
+                b.Property(u => u.NormalizedEmail).HasMaxLength(EMAIL_ADDRESS_MAX_LENGTH);
                 b.Property(u => u.IsSuperAdmin).HasDefaultValue(false);
 
                 b.Property(u => u.CreatedTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter).HasDefaultValueSql("UTC_TIMESTAMP()");
@@ -487,8 +704,8 @@ namespace QCore.QM.Database
                 b.Property(r => r.ConcurrencyStamp).IsConcurrencyToken();
 
                 // Limit the size of columns to use efficient database types
-                b.Property(u => u.Name).HasMaxLength(256);
-                b.Property(u => u.NormalizedName).HasMaxLength(256);
+                b.Property(u => u.Name).HasMaxLength(NAME_MAX_LENGTH);
+                b.Property(u => u.NormalizedName).HasMaxLength(NAME_MAX_LENGTH);
 
                 // The relationships between Role and other entity types
                 // Note that these relationships are configured with no navigation properties
@@ -528,8 +745,8 @@ namespace QCore.QM.Database
                 b.HasKey(t => new { t.UserId, t.LoginProvider, t.Name });
 
                 // Limit the size of the composite key columns due to common DB restrictions
-                b.Property(t => t.LoginProvider).HasMaxLength(maxKeyLength);
-                b.Property(t => t.Name).HasMaxLength(maxKeyLength);
+                b.Property(t => t.LoginProvider).HasMaxLength(MAX_KEY_LENGTH);
+                b.Property(t => t.Name).HasMaxLength(MAX_KEY_LENGTH);
 
 
                 b.ToTable("UserTokens");
@@ -550,9 +767,14 @@ namespace QCore.QM.Database
 
                 b.ToTable("UserRoles");
             });
+        }
 
-
-
+        protected virtual void BuildCustomFunctions(ModelBuilder modelBuilder)
+        {
+            modelBuilder.HasDbFunction(typeof(QCoreContext).GetMethod(nameof(ConvertSgtToUtcTime), [typeof(DateTime)]))
+                .HasName("ConvertSgtToUtcTime");
+            modelBuilder.HasDbFunction(typeof(QCoreContext).GetMethod(nameof(ConvertUtcToSgtTime), [typeof(DateTime)]))
+                .HasName("ConvertUtcToSgtTime");
         }
 
     }

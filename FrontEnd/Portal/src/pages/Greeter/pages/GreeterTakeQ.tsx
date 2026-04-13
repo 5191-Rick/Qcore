@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { GreeterCreateQueueApi, GetServiceListApi } from '../../../api/greeterApi';
 import { GreeterQueueResponse } from '../../../types/greeter';
 import { QRCodeSVG } from 'qrcode.react';
+import { config } from '../../../config';
 
 interface ServiceOption {
   guid: string;
@@ -145,7 +146,7 @@ const GreeterTakeQ: React.FC = () => {
                 </p>
                 <div className="flex justify-center">
                   <QRCodeSVG 
-                    value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
+                    value={`${config.eKioskUrl}/eticketGreeter?queueGuid=${createdQueue.guid}`}
                     size={256}
                     level="H"
                   />
@@ -155,7 +156,7 @@ const GreeterTakeQ: React.FC = () => {
                   <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-md p-3">
                     <input
                       type="text"
-                     value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${createdQueue.guid}`}
+                     value={`${config.eKioskUrl}/eticketGreeter?queueGuid=${createdQueue.guid}`}
                       readOnly
                       className="flex-1 text-sm text-gray-700 bg-transparent outline-none"
                     />

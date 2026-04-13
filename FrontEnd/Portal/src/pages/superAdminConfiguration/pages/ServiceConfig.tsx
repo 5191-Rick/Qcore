@@ -65,8 +65,9 @@ const ServiceTable = () => {
       formData.name,
       formData.queuePrefix,
       formData.queueStartRange,
-      formData.queueEndRange
-    );
+      formData.queueEndRange,
+       formData.allowAppointments === true || formData.allowAppointments === 'true' 
+  );
     
     queryClient.invalidateQueries({ queryKey: ['services'] });
   };
@@ -76,7 +77,8 @@ const ServiceTable = () => {
       formData.name,
       formData.queuePrefix,
       formData.queueStartRange,
-      formData.queueEndRange
+      formData.queueEndRange,
+      formData.allowAppointments === true || formData.allowAppointments === 'true'
     );
     
     queryClient.invalidateQueries({ queryKey: ['services'] });
@@ -121,6 +123,18 @@ const ServiceTable = () => {
         maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         required: true,
         placeholder: 'e.g., 999'
+      },
+
+      {
+        name: 'allowAppointments',
+        label: 'Allow Appointments',
+        type: 'select',
+        value: selectedService.allowAppointments,
+        required: true,
+        options: [
+           { label: 'Yes', value: true },
+           { label: 'No', value: false }
+        ]
       }
     ];
   };
@@ -162,6 +176,16 @@ const ServiceTable = () => {
         maxLength: SERVICE_QUEUE_NUMBERS_LENGTH,
         placeholder: 'e.g., 999',
         defaultValue: ''
+      },
+      {
+        name: 'allowAppointments',
+        label: 'Allow Appointments',
+        type: 'select',
+        required: true,
+        options: [
+           { label: 'Yes', value: true },
+           { label: 'No', value: false }
+        ]
       }
     ];
   };
@@ -204,6 +228,9 @@ const ServiceTable = () => {
               <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                 End Range
               </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                Allow Appointments
+              </th>
               <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
                 Actions
               </th>
@@ -228,6 +255,15 @@ const ServiceTable = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {service.queueEndRange}
+                </td>
+                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
+                    service.allowAppointments 
+                      ? 'bg-green-100 text-green-700' 
+                      : 'bg-gray-100 text-gray-700'
+                  }`}>
+                    {service.allowAppointments ? 'Yes' : 'No'}
+                  </span>
                 </td>
                 <td className="px-6 py-4">
                   <div className="p-0.5 flex items-center justify-center gap-x-0.5">

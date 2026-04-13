@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { GreeterQueueResponse } from '../../../types/greeter';
 import { GreeterEditQueueRemarksApi } from '../../../api/greeterApi';
 import { EditRemarksRequest } from '../../../types/greeter';
+import { config } from '../../../config';
 
 interface QueueDetailsModalProps {
   selectedQueue: GreeterQueueResponse | null;
@@ -104,7 +105,7 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
                 </p>
                 <div className="flex justify-center">
                   <QRCodeSVG 
-                    value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${selectedQueue.guid}`}
+                    value={`${config.eKioskUrl}/eticketGreeter?queueGuid=${selectedQueue.guid}`}
                     size={256}
                     level="H"
                   />
@@ -115,7 +116,7 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
                   <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-md p-3">
                     <input
                       type="text"
-                      value={`${import.meta.env.VITE_EKIOSK_URL || ''}/eticketGreeter?queueGuid=${selectedQueue.guid}`}
+                      value={`${config.eKioskUrl}/eticketGreeter?queueGuid=${selectedQueue.guid}`}
                       readOnly
                       className="flex-1 text-sm text-gray-700 bg-transparent outline-none"
                     />

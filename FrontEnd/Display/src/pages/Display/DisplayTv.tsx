@@ -182,6 +182,10 @@ QueueRecalled: async (q: string) => {
     );
   }
 
+   const displaySlots = Array.from({ length: 6 }, (_, index) => 
+    servingQueue[index] || null
+  );
+
   return (
     <div className="w-full h-full bg-white flex flex-col font-sans overflow-hidden">
       <div className="w-full flex py-4 bg-[#FF0008]">
@@ -195,11 +199,13 @@ QueueRecalled: async (q: string) => {
 
       <div className="h-[88vh] px-[6vw] overflow-hidden">
         <div className="grid h-full gap-[1vh]">
-          {servingQueue.slice(0, 6).map(item => (
+          {displaySlots.map((item, index) => (
             <div
-              key={item.queueNumber}
+               key={item?.queueNumber ?? `empty-${index}`}
               className="relative rounded-lg grid grid-cols-[1fr_1fr] items-center overflow-hidden"
             >
+              {item ? (
+                <>
               <div
                 className={`absolute inset-0 rounded-lg z-0 transition-all duration-500
                   ${flash.includes(String(item.queueNumber))
@@ -224,6 +230,10 @@ QueueRecalled: async (q: string) => {
                   {item.servicePointName}
                 </span>
               </div>
+               </>
+              ) : (
+                <div className="col-span-2" />
+              )}
             </div>
           ))}
         </div>

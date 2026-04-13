@@ -4,10 +4,12 @@ import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { fetchServicePointModulesApi, getDateOnlyString,GetExcelByServicePointServingTimeApi,GetExcelByServicePointWaitingTimeApi,GetQueueReportByServicePointServingTimeApi,GetQueueReportByServicePointWaitingTimeApi } from "../../../../api/reportApi";
+import { fetchServicePointModulesApi, getDateOnlyString, GetExcelByServicePointServingTimeApi, GetExcelByServicePointWaitingTimeApi, GetQueueReportByServicePointServingTimeApi, GetQueueReportByServicePointWaitingTimeApi } from "../../../../api/reportApi";
 import { QueueReportByServicePointReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-    
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
+
 const QueuesByServicePointReport: React.FC = () => {
 
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -24,32 +26,40 @@ const QueuesByServicePointReport: React.FC = () => {
   const { data: servicePoints = [], isLoading: loadingServicePoints, error: servicePointsError } = useQuery({
     queryKey: ['servicePoints'],
     queryFn: fetchServicePointModulesApi,
-    staleTime: 60 * 60 * 1000, 
-    refetchOnWindowFocus: false, 
+    staleTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
-  const onReportTypeChanged = (e:any) => {
+  const onReportTypeChanged = (e: any) => {
     const { value } = e.target;
-    
+
     setReportType(
       value,
     );
   };
 
-  const handleServicePointToggle = (servicePointGuid: string) => {
+  /* const handleServicePointToggle = (servicePointGuid: string) => {
+>>>>>>> Stashed changes
     setSelectedServicePoints((prev) =>
       prev.includes(servicePointGuid)
         ? prev.filter((guid) => guid !== servicePointGuid)
         : [...prev, servicePointGuid]
     );
+<<<<<<< Updated upstream
   };
+  */
 
   const handleSearch = async () => {
+    if (selectedServicePoints.length === 0) {
+      alert("Please select at least one service point.");
+      return;
+    }
+
     setLoadingReport(true);
     setError(null);
 
     try {
-      if(reportType == ReportType.WaitingTime) {
+      if (reportType == ReportType.WaitingTime) {
         const data = await GetQueueReportByServicePointWaitingTimeApi(
           startDate,
           endDate,
@@ -57,7 +67,7 @@ const QueuesByServicePointReport: React.FC = () => {
         );
         setReportData(data);
       }
-      else if(reportType == ReportType.ServingTime) {
+      else if (reportType == ReportType.ServingTime) {
         const data = await GetQueueReportByServicePointServingTimeApi(
           startDate,
           endDate,
@@ -74,19 +84,24 @@ const QueuesByServicePointReport: React.FC = () => {
   };
 
   const handleExportExcel = async () => {
+    if (selectedServicePoints.length === 0) {
+      alert("Please select at least one service point.");
+      return;
+    }
+
     setLoadingExcel(true);
     setError(null);
 
     try {
-      if(reportType == ReportType.WaitingTime) {
-          await GetExcelByServicePointWaitingTimeApi(
+      if (reportType == ReportType.WaitingTime) {
+        await GetExcelByServicePointWaitingTimeApi(
           startDate,
           endDate,
           selectedServicePoints
         );
       }
-      else if(reportType == ReportType.ServingTime) {
-          await GetExcelByServicePointServingTimeApi(
+      else if (reportType == ReportType.ServingTime) {
+        await GetExcelByServicePointServingTimeApi(
           startDate,
           endDate,
           selectedServicePoints
@@ -105,35 +120,82 @@ const QueuesByServicePointReport: React.FC = () => {
   };
 
   const getReportType = (): string => {
-    if(reportData == null)
+    if (reportData == null)
       return "";
 
-    switch (reportData.reportType){
+    switch (reportData.reportType) {
       case ReportType.WaitingTime:
         return "(Waiting Time)";
       case ReportType.ServingTime:
         return "(Serving Time)";
-      default: 
+      default:
         return "(Unknown Report Type)";
     }
   };
 
   const getReportDateRange = (): string => {
-    if(reportData == null)
+    if (reportData == null)
       return "";
 
     return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(new Date(reportData.endDate))}`
   };
 
   const getReportFilter = (): string => {
-    if(reportData == null)
+    if (reportData == null)
       return "";
 
     return `Service Points: ${reportData.filteredServicePoints}`
   };
 
+  type ServiceOption = {
+    value: string;
+    label: string;
+  };
+
+  const selectAllOption = { value: "ALL", label: "Select All" };
+  const serviceOptions: ServiceOption[] = servicePoints.map((s) => ({
+    value: s.guid,
+    label: s.name,
+  }));
+  const options = [selectAllOption, ...serviceOptions];
+  const handleServicePointChange = (selectedOptions: readonly ServiceOption[] | null) => {
+    if (!selectedOptions) {
+      setSelectedServicePoints([]);
+      return;
+    }
+    const values = selectedOptions.map((opt) => opt.value);
+    if (values.includes("ALL")) {
+      if (selectedServicePoints.length === servicePoints.length) {
+        // unselect all
+        setSelectedServicePoints([]);
+      } else {
+        // select all
+        setSelectedServicePoints(servicePoints.map((s) => s.guid));
+      }
+    } else {
+      setSelectedServicePoints(values);
+    }
+  };
+
+  const MultiValueContainer = (props: any) => {
+    const selectedCount = props.getValue().length;
+
+    if (selectedCount > 2) {
+      if (props.index === 0) {
+        return (
+          <components.MultiValue {...props}>
+            {selectedCount} services selected
+          </components.MultiValue>
+        );
+      }
+      return null;
+    }
+
+    return <components.MultiValue {...props} />;
+  };
+
   return (
-    <Allotment vertical={true} minSize={200} defaultSizes={[150,300]}>
+    <Allotment vertical={true} minSize={200} defaultSizes={[150, 300]}>
       <div className="h-full p-3 mt-5 bg-white overflow-auto">
         <div className="report-filter-container flex mb-4">
           {/* Date Range */}
@@ -180,7 +242,44 @@ const QueuesByServicePointReport: React.FC = () => {
               Service Points
             </label>
             <label className="block text-sm text-gray-600 mb-1">Filter Service Points</label>
-            {loadingServicePoints ? (
+            <Select
+              isMulti
+              isLoading={loadingServicePoints}
+              isDisabled={!!servicePointsError}
+              options={options}
+
+              value={options.filter((opt) =>
+                selectedServicePoints.includes(opt.value)
+              )}
+
+              onChange={handleServicePointChange}
+
+              closeMenuOnSelect={false}
+              hideSelectedOptions={false}
+
+              //components={{ MultiValue: MultiValueContainer }}
+              components={{
+                MultiValue: MultiValueContainer,
+                MultiValueRemove: () => null
+              }}
+              isClearable
+
+              className="basic-multi-select"
+              classNamePrefix="select"
+              placeholder={
+                servicePointsError
+                  ? "Unable to load service points"
+                  : loadingServicePoints
+                    ? "Loading service points..."
+                    : "Select service points..."
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={{
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }}
+            />
+            {/* {loadingServicePoints ? (
               <p className="text-sm text-gray-500">Loading service points...</p>
             ) : servicePointsError ? (
               <p className="text-sm text-red-600">Failed to load service points</p>
@@ -201,7 +300,7 @@ const QueuesByServicePointReport: React.FC = () => {
                   </label>
                 ))}
               </div>
-            )}
+            )} */}
           </div>
         </div>
         <div className="report-filter-container flex mb-6">
@@ -212,29 +311,29 @@ const QueuesByServicePointReport: React.FC = () => {
             <div>
               <label className="text-sm text-gray-600 mb-1 mx-2 cursor-pointer">
                 <input
-                    type="radio"
-                    name="Waiting_Type"
-                    value={ReportType.WaitingTime}
-                    checked={reportType == ReportType.WaitingTime}
-                    onChange={onReportTypeChanged}
-                    className="cursor-pointer"
-                  />
-                  <span className="mx-2">
-                    Waiting Time
-                  </span>
+                  type="radio"
+                  name="Waiting_Type"
+                  value={ReportType.WaitingTime}
+                  checked={reportType == ReportType.WaitingTime}
+                  onChange={onReportTypeChanged}
+                  className="cursor-pointer"
+                />
+                <span className="mx-2">
+                  Waiting Time
+                </span>
               </label>
               <label className="text-sm text-gray-600 mb-1 mx-2 cursor-pointer">
                 <input
-                    type="radio"
-                    name="Serving_Type"
-                    value={ReportType.ServingTime}
-                    checked={reportType == ReportType.ServingTime}
-                    onChange={onReportTypeChanged}
-                    className="cursor-pointer"
-                  />
-                  <span className="mx-2">
-                    Serving Time
-                  </span>
+                  type="radio"
+                  name="Serving_Type"
+                  value={ReportType.ServingTime}
+                  checked={reportType == ReportType.ServingTime}
+                  onChange={onReportTypeChanged}
+                  className="cursor-pointer"
+                />
+                <span className="mx-2">
+                  Serving Time
+                </span>
               </label>
             </div>
           </div>
@@ -251,7 +350,7 @@ const QueuesByServicePointReport: React.FC = () => {
               disabled={loadingExcel}
               className="btn-icon btn-icon-edit px-8 py-2 bg-green-800 text-white text-sm rounded hover:bg-green-900 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
-              <FaFileExcel></FaFileExcel>&nbsp; {loadingExcel ? "Loading..." : "Export Excel" } 
+              <FaFileExcel></FaFileExcel>&nbsp; {loadingExcel ? "Loading..." : "Export Excel"}
             </button>
           </div>
         </div>
@@ -383,7 +482,7 @@ const QueuesByServicePointReport: React.FC = () => {
                       </td>
                     </tr>
                   ))}
-              
+
                   <tr className="border-t-2 border-gray-400 bg-gray-50 font-semibold">
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                       Total

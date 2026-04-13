@@ -1,17 +1,18 @@
 import axios from 'axios';
+import { config } from '../config';
 
 const defaultHeaders = {
   'Content-Type': 'application/json',
 };
 
 export const axiosInstance = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Qcore/`,
+  baseURL: `${config.apiUrl}/api/Qcore/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
 
 export const axiosInstanceKiosk = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/Kiosk/`,
+  baseURL: `${config.apiUrl}/api/Kiosk/`,
   headers: defaultHeaders,
   withCredentials: true,
 });
@@ -19,13 +20,13 @@ export const axiosInstanceKiosk = axios.create({
 
 
 export const axiosInstanceEKiosk= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/EKiosk/`,
+  baseURL: `${config.apiUrl}/api/EKiosk/`,
   headers: defaultHeaders,
   withCredentials: true,
 })
 
 export const axiosInstanceEticket= axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL || ''}/api/ETicket/`,
+  baseURL: `${config.apiUrl}/api/ETicket/`,
   headers: defaultHeaders,
   withCredentials: true,
 })

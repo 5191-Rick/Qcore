@@ -273,7 +273,6 @@ namespace QCore.Controllers
         {
             var user = await GetContextUser();
 
-            
             var queueList = await _servicePointMgr.GetQueueListAsync(input.ServicePointGuid);
             var currentQueue = queueList.FirstOrDefault(q => q.Guid == input.QueueGuid);
 

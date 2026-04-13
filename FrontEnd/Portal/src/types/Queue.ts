@@ -33,6 +33,7 @@ export interface TypeofServices {
   queuePrefix: string
   queueStartRange: string
   queueEndRange: string
+  allowAppointments: boolean
  
 }
 

@@ -17,6 +17,7 @@ namespace QCore.QM.DTO.DataModel
         public string? QueueStartRange { get; set; } = null!;
 
         public string? QueueEndRange { get; set; } = null!;
+        public bool AllowAppointments { get; set; }
     }
 
     public class QCoreServiceCompactDto
@@ -48,19 +49,17 @@ namespace QCore.QM.DTO.DataModel
         public string Name { get; set; } = null!;
 
         public string QueuePrefix { get; set; } = null!;
-
         public string QueueStartRange { get; set; } = null!;
-
         public string QueueEndRange { get; set; } = null!;
+        public bool AllowAppointments { get; set; }
     }
     public class QCoreServiceEditDto
     {
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
         public string QueuePrefix { get; set; } = null!;
-
         public string QueueStartRange { get; set; } = null!;
-
         public string QueueEndRange { get; set; } = null!;
+        public bool AllowAppointments { get; set; }
     }
 }

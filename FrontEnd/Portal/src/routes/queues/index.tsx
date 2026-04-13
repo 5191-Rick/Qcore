@@ -24,6 +24,9 @@ import GreeterConfiguration from "../../pages/Greeter/layout/BaseLayout";
 import QueueTable from "../../pages/Greeter/pages/QueueTable";
 import DisplayLayout from "../../layouts/DisplayLayout";
 import ResetUserPassword from "../../pages/servicepoints/ResetUserPassword";
+import AppointmentConfig from "../../pages/superAdminConfiguration/pages/AppointmentConfig";
+import AppointmentServiceConfig from "../../pages/superAdminConfiguration/pages/AppointmentService";
+import AppointmentReport from "../../pages/Report/layout/pages/AppointmentReport";
 
 export const queues = [
     {
@@ -55,6 +58,15 @@ export const queues = [
                 path: "user",
                 element: <UserTable/>
             },
+            {
+                path: "Appointment-Global",
+                element: <AppointmentConfig/>
+            },
+
+            {
+                path: "Appointment-Service",
+                element: <AppointmentServiceConfig/>
+            }
             
         ]
     },
@@ -102,6 +114,10 @@ export const queues = [
             {
                 path: "queuesbydate",
                 element: <QueuesByDateReport/>
+            },
+            {
+                path: "appointmentreport",
+                element: <AppointmentReport/>
             }
         ]
     },

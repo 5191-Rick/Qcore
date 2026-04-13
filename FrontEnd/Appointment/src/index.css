@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary:  #FF0008;
+  --color-font-primary: #FFFFFF;
+
+  
+  --color-edit: #2563eb;     /* blue-600 */
+  --color-edit-hover: #dbeafe; /* blue-100 */
+
+  --color-delete: #dc2626; /* red-600*/
+  --color-delete-hover: #fee2e2; /* red-100 */
+
+
+  --color-table-header-text: #FFFFFF;
+
+}
+
+
+@layer components {
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-font-primary);
+    &:hover {
+      @media (hover: hover) {
+        background-color: #FFFF08;
+      }
+    }
+  }
+
+
+
+  .btn-icon {
+    @apply flex items-center justify-center rounded-full p-1 transition-colors;
+  }
+
+  .btn-icon-edit {
+    color: var(--color-edit);
+  }
+  .btn-icon-edit:hover {
+    background-color: var(--color-edit-hover);
+  }
+
+  .btn-icon-delete {
+    color: var(--color-delete);
+  }
+  .btn-icon-delete:hover {
+    background-color: var(--color-delete-hover);
+  }
+
+   .table-header-row {
+    background-color: var(--color-table-header-bg);
+  }
+
+ 
+  .table-header-cell {
+    color: var(--color-table-header-text);
+    font-weight: 600;
+  }
+
+  .report-table-pane {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+  .allotment-splitter:hover {
+  background-color: #ffffff;
+}
+
+  .report-filter-container {
+    display:flex;
+    flex-direction: row;
+  }
+}

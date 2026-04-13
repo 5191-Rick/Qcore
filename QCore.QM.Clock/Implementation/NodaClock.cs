@@ -24,7 +24,8 @@ namespace QCore.QM.Clock.Implementation
             _clock = clock;
 
             // TODO: Get the current users timezone here instead of hard coding it...
-            TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Singapore");
+            //TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Singapore");
+            TimeZone = DateTimeZoneProviders.Tzdb.GetZoneOrNull("Asia/Yangon");
         }
 
         public Instant Now
@@ -36,7 +37,15 @@ namespace QCore.QM.Clock.Implementation
         public Instant? ToInstant(LocalDateTime? local)
             => local?.InZone(TimeZone, Resolvers.LenientResolver).ToInstant();
 
+        public Instant? ToInstant(DateTime localDateTime)
+        {
+            var localTime = LocalDateTime.FromDateTime(localDateTime);
+            var zonedTime = localTime.InZoneStrictly(TimeZone);
+            return zonedTime.ToInstant();
+        }
+
         public LocalDateTime? ToLocal(Instant? instant)
             => instant?.InZone(TimeZone).LocalDateTime;
     }
+
 }

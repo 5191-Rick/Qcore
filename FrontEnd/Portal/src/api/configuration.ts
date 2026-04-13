@@ -57,13 +57,16 @@ export async function EditServiceApi(
     queuePrefix: string,
     queueStartRange: string,
     queueEndRange: string,
+    allowAppointments: boolean
+
 ): Promise<ServiceResponse> {
     const body={
         guid,
         name,
         queuePrefix,
         queueStartRange,
-        queueEndRange
+        queueEndRange,
+        allowAppointments
     };
     const response = await axiosInstanceService.put<ServiceResponse>('/Edit', body);
     return response.data;
@@ -74,12 +77,14 @@ export async function createServiceApi(
     queuePrefix: string,
     queueStartRange: string,
     queueEndRange: string,
+    allowAppointments: boolean
 ): Promise<ServiceResponse> {
     const body={
         name,
         queuePrefix,
         queueStartRange,
-        queueEndRange
+        queueEndRange,
+        allowAppointments
     };
     const response= await axiosInstanceService.post<ServiceResponse>('/Create',body);
     return response.data;
@@ -87,7 +92,7 @@ export async function createServiceApi(
 
 export async function fetchServiceListApi(): Promise<TypeofServices[]> {
   const response = await axiosInstanceService.get<TypeofServices[]>('/GetList');
-  return response.data;
+  return response.data;  
 }
 
 

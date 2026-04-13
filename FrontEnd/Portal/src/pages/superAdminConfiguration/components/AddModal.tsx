@@ -109,7 +109,7 @@ const AddModal: React.FC<AddModalProps> = ({
                 : 'border-gray-300 focus:ring-blue-500'
             } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
           >
-            <option value="">Select {field.label}</option>
+            {/* <option value="">Select {field.label}</option> */} {/* useless. removed */}
             {field.options?.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

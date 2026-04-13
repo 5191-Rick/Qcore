@@ -12,5 +12,6 @@ namespace QCore.QM.DAL.Interface
         public Task<ServerConfig> EditAsync(ServerConfig data);
 
         public Task<TimeOnly> GetArchivingTimeAsync();
+        public Task<TimeOnly> GetCleanupQueuesAndServicesTime();
     }
 }

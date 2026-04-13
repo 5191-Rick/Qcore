@@ -19,10 +19,9 @@ public partial class Service
     public string QueueStartRange { get; set; } = null!;
 
     public string QueueEndRange { get; set; } = null!;
-
-
     public string? GeneratedQueueNumber { get; set; } = null!;
 
+    public bool AllowAppointments { get; set; } 
     public bool IsDeleted { get; set; } 
 
     public virtual ICollection<Queue> Queues { get; set; } = new List<Queue>();
@@ -31,4 +30,7 @@ public partial class Service
     public virtual ICollection<Kiosk> Kiosks { get; set; } = new List<Kiosk>();
     public virtual ICollection<ServicePoint> ServicePoints { get; set; } = new List<ServicePoint>();
     public virtual ICollection<ServicePointServiceMapping> ServicePointServiceMappings { get; set; } = new List<ServicePointServiceMapping>();
+    public virtual ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+    public virtual ICollection<AppointmentReservation> AppointmentReservations { get; set; } = new List<AppointmentReservation>();
+    public virtual AppointmentSetting? AppointmentSetting { get; set; } = null!;
 }

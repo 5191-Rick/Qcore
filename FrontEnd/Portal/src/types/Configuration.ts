@@ -29,6 +29,7 @@ export interface ServiceResponse {
    queuePrefix: string
    queueStartRange: string
    queueEndRange: string
+   allowAppointments: boolean
 }
 
 //kiosk config 
@@ -60,6 +61,8 @@ export interface EditKioskRequest {
   mappedServicesGuidList: string[];  
   code: string;
   isEKiosk: boolean;
+  ipAddress: string;
+  shouldVerifyViaIpAddress: boolean;
 }
 
 

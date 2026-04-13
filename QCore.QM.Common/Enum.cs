@@ -37,7 +37,8 @@ namespace QCore.QM.Common
 
     public enum ServerConfigEnum
     {
-        ArchivingTime = 1
+        ArchivingTime = 1,
+        EndOutstandingQueuesTime = 2
     }
 
     public enum AuditTypeEnum
@@ -49,6 +50,11 @@ namespace QCore.QM.Common
         Delete = 5,
         CreationData = 6,
         ModificationData = 7,
+        Verify = 8,
+
+
+        SendSms = 100,
+        SendEmail = 101,
     }
 
     public enum ModuleEnum
@@ -60,6 +66,7 @@ namespace QCore.QM.Common
         Report = 5,
         Display = 6,
         DisplayVideo = 7,
+        Appointment = 8,
     }
 
     public enum KioskTypeEnum
@@ -69,9 +76,35 @@ namespace QCore.QM.Common
         AndroidMachineKiosk = 3,
     }
 
+
     public enum QueueReportTypeEnum
     {
         WaitingTime = 1,
         ServingTime = 2,
+    }
+
+    public enum NotificationTypeEnum
+    {
+        Email = 1,
+        SMS = 2,
+        Push = 3,
+    }
+
+
+    public enum AppointmentReservationTypeEnum
+    {
+        Create = 1,
+        Edit = 2,
+    }
+
+    public enum OtpMethodEnum
+    {
+        Email = 1,
+        SMS = 2,
+    }
+
+    public enum OtpPurposeEnum
+    {
+        Appointment = 1,
     }
 }

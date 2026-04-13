@@ -27,7 +27,7 @@ namespace QCore.QM.UnitTests
             var clock = QueueTestHelper.CreateMockClock(fixedInstant).Object;
 
             _queueStatusMgr = new QCoreQueueStatusMgr(_context, queueStatusLogger);
-            _queueMgr = new QCoreQueueMgr(_context, _queueStatusMgr, queueLogger, mapper, clock);
+            _queueMgr = new QCoreQueueMgr(_context, _queueStatusMgr, queueLogger, clock);
 
         }
         private async Task<Queue> BuildNewQueueAsync()

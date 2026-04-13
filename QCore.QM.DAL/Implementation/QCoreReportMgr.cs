@@ -43,7 +43,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueAuditReportDto> GetQueueAuditReportAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
             LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
@@ -67,6 +67,41 @@ namespace QCore.QM.DAL.Implementation
                                             .ToListAsync();
 
             var dto = MapToQueueAuditListDto(queues);
+            report.FillReport(startDate, endDate, dto);
+
+            return report;
+        }
+
+        public async Task<AppointmentReportDto> GetAppointmentReportAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList, string contactFilter)
+        {
+            ValidateDatesForReport(startDate, endDate);
+            await ValidateServiceFilter(serviceGuidsList);
+
+            LocalDateTime localStart = LocalDateTime.FromDateTime(startDate);
+            LocalDateTime localEnd = LocalDateTime.FromDateTime(endDate).PlusDays(1);
+            var startUtc = _clock.ToInstant(localStart);
+            var endUtc= _clock.ToInstant(localEnd);
+
+            AppointmentReportDto report = new AppointmentReportDto();
+            var query = _context.Appointments
+                                            .Include(a => a.Queue)
+                                            .Include(a => a.Service)
+                                            .Where(a => a.TimeslotUTC >= startUtc && a.TimeslotUTC < endUtc);
+
+            if(!contactFilter.IsNullOrEmpty())
+            {
+                query = query.Where(a => a.ClientContact.Contains(contactFilter));
+            }
+
+            if(serviceGuidsList != null && serviceGuidsList.Count > 0)
+            {
+                query = query.Where(a => serviceGuidsList.Contains(a.Service.Guid));
+            }
+
+
+            var appts = await query.ToListAsync();
+
+            var dto = MapToAppointmentListDto(appts);
             report.FillReport(startDate, endDate, dto);
 
             return report;
@@ -103,9 +138,34 @@ namespace QCore.QM.DAL.Implementation
             return list;
         }
 
+        private List<AppointmentReportAppointmentDto> MapToAppointmentListDto(List<Appointment> appts)
+        {
+            List<AppointmentReportAppointmentDto> list = new List<AppointmentReportAppointmentDto>();
+            foreach (var a in appts)
+            {
+                AppointmentReportAppointmentDto dto = new AppointmentReportAppointmentDto
+                {
+                    Contact = a.ClientContact,
+                    ServiceName = a.Service.Name,
+                    Timeslot = ToLocalTime(a.TimeslotUTC, _clock).GetValueOrDefault(),
+                    CreatedTimestamp = ToLocalTime(a.CreateTimestampUTC, _clock).GetValueOrDefault(),
+                    IsCanceled = a.IsCanceled,
+                    CanceledTimestamp = ToLocalTime(a.CanceledTimestampUTC, _clock),
+                    IsCheckedIn = a.IsCheckedIn,
+                    CheckInTimestamp = ToLocalTime(a.CheckinTimestampUTC, _clock),
+                    QueueNumber = a.Queue?.QueueNumber,
+                };
+
+                list.Add(dto);
+            }
+            return list;
+        }
+
 
         public async Task<MemoryStream> GetExcelAuditReportAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+
             var report = await GetQueueAuditReportAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -131,8 +191,35 @@ namespace QCore.QM.DAL.Implementation
                 var journeyCell = dataCell.CellRight();
                 foreach (var journey in data.Journeys)
                 {
-                    journeyCell.SetValue(journey.Action)
-                        .CellRight().SetValue(journey.Timestamp)
+                    //journeyCell.SetValue(journey.Action)
+                    //    .CellRight().SetValue(journey.Timestamp)
+                    //    .CellRight().SetValue(journey.Status)
+                    //    .CellRight().SetValue(journey.Service)
+                    //    .CellRight().SetValue(journey.User)
+                    //    .CellRight().SetValue(journey.ServicePoint);
+                    // Action
+                    journeyCell.SetValue(journey.Action);
+
+                    var ts_no_miliseconds = journey.Timestamp;
+
+                    // truncate milliseconds (NOT round) to be same as UI value.
+                    //excel time always +1 second after rounded. so remove milliseconds value.
+                    ts_no_miliseconds = new DateTime(
+                        ts_no_miliseconds.Year,
+                        ts_no_miliseconds.Month,
+                        ts_no_miliseconds.Day,
+                        ts_no_miliseconds.Hour,
+                        ts_no_miliseconds.Minute,
+                        ts_no_miliseconds.Second
+                    );
+
+                    // Timestamp with format
+                    var timestampCell = journeyCell.CellRight();
+                    timestampCell.SetValue(ts_no_miliseconds);
+                    timestampCell.Style.DateFormat.Format = DateTimeFormat;
+
+                    // Other fields
+                    timestampCell
                         .CellRight().SetValue(journey.Status)
                         .CellRight().SetValue(journey.Service)
                         .CellRight().SetValue(journey.User)
@@ -153,10 +240,115 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
+        public async Task<MemoryStream> GetExcelAppointmentReportAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList, string contactFilter )
+        {
+            const string DateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+            var report = await GetAppointmentReportAsync(startDate, endDate, serviceGuidsList, contactFilter);
+
+            XLWorkbook workbook = new XLWorkbook();
+            IXLWorksheet worksheet = workbook.Worksheets.Add("Appointment Report");
+
+            var headers = new List<string> { "Service", "Contact", "Timeslot", "Created At", "Is Checked In", "Check in Time", "Queue Number", "Is Canceled", "Canceled Time" };
+
+            var serviceNameList = new List<string>();
+
+            var serviceList = (await ValidateServiceFilter(serviceGuidsList)).Select(s => s.Name);
+            List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> { new Tuple<string, string>("Services Guids", 
+                                                                                                                        !serviceList.IsNullOrEmpty() ? string.Join(",", serviceList) : "-"), 
+                                                                                         new Tuple<string, string>("Contact Filter", 
+                                                                                                                        !contactFilter.IsNullOrEmpty() ? contactFilter : "-") };
+            var headerCell = FillQueueReportExcelHeaders(worksheet, "Appointment Report", headers, report.StartDate, report.EndDate, extraFilters);
+
+            //Fill data
+            var dataCell = headerCell.WorksheetRow().RowBelow().FirstCell();
+
+            foreach (var data in report.List)
+            {
+                var cell = dataCell;
+
+                //ServiceName
+                cell.SetValue(data.ServiceName);
+                cell = cell.CellRight();
+
+                //Contact
+                cell.SetValue(data.Contact);
+                cell = cell.CellRight();
+
+                //dataCell.SetValue(data.ServiceName)
+                //    .CellRight().SetValue(data.Contact);
+
+                //TimeSlot
+                var timeslot = data.Timeslot;
+                timeslot = new DateTime(timeslot.Year, timeslot.Month, timeslot.Day, timeslot.Hour, timeslot.Minute, timeslot.Second);//remove ms
+
+                cell.SetValue(timeslot);
+                cell.Style.DateFormat.Format = DateTimeFormat;
+                cell = cell.CellRight();
+
+                //CreatedTimestamp
+                var created = data.CreatedTimestamp;
+                created = new DateTime(created.Year, created.Month, created.Day, created.Hour, created.Minute, created.Second);//remove ms
+
+                cell.SetValue(created);
+                cell.Style.DateFormat.Format = DateTimeFormat;
+                cell = cell.CellRight();
+
+                // IsCheckedIn
+                cell.SetValue(data.IsCheckedIn ? "Yes" : "No");
+                cell = cell.CellRight();
+
+                if (data.CheckInTimestamp != null)
+                {
+                    var ts = data.CheckInTimestamp.Value;
+                    ts = new DateTime(ts.Year, ts.Month, ts.Day, ts.Hour, ts.Minute, ts.Second);// remove milisecond. to avoid +1 second issue.
+
+                    cell.SetValue(ts);
+                    cell.Style.DateFormat.Format = DateTimeFormat;
+                }
+                else
+                {
+                    cell.SetValue("-");
+                }
+                cell = cell.CellRight();
+
+                //QueueNumber
+                cell.SetValue(data.QueueNumber ?? "-");
+                cell = cell.CellRight();
+
+                //IsCanceled
+                cell.SetValue(data.IsCanceled ? "Yes" : "No");
+                cell = cell.CellRight();
+
+                //Canceled Timestamp 
+                if(data.CanceledTimestamp!=null)
+                {
+                    var ts = data.CanceledTimestamp.Value;
+                    ts = new DateTime(ts.Year, ts.Month, ts.Day, ts.Hour, ts.Minute, ts.Second); // remove ms
+
+                    cell.SetValue(ts);
+                    cell.Style.DateFormat.Format = DateTimeFormat;
+                }
+                else
+                {
+                    cell.SetValue("-");
+                }
+
+                dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            MemoryStream fs = new MemoryStream();
+            workbook.SaveAs(fs);
+            fs.Position = 0;
+            return fs;
+
+        }
+
 
         public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -171,7 +363,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServiceDto> GetQueueReportByServiceWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServiceFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -295,8 +487,9 @@ namespace QCore.QM.DAL.Implementation
             var filterCell = titleCell.WorksheetRow().RowBelow().FirstCell();
             filterCell = filterCell.SetValue("Date:").CellRight();
             worksheet.AsRange().Range(filterCell, filterCell.CellRight()).Merge();
-            filterCell = filterCell.SetValue($"{startDate.ToString("dd/MM/yyyy")} - {endDate.ToString("dd/MM/yyyy")}");
-            foreach(var extraFilter in extraFilterList)
+            //filterCell = filterCell.SetValue($"{startDate.ToString("dd/MM/yyyy")} - {endDate.ToString("dd/MM/yyyy")}");
+            filterCell = filterCell.SetValue($"{startDate.ToString("yyyy-MM-dd")} - {endDate.ToString("yyyy-MM-dd")}");
+            foreach (var extraFilter in extraFilterList)
             {
                 filterCell = filterCell.WorksheetRow().RowBelow().FirstCell().SetValue($"{extraFilter.Item1}:").CellRight().SetValue($"{extraFilter.Item2}");
             }
@@ -314,7 +507,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> servicePointGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var servicePoints = await ValidateServicePointFilter(servicePointGuidsList);
 
             string servicePointFilter = Newtonsoft.Json.JsonConvert.SerializeObject(servicePointGuidsList);
@@ -329,7 +522,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByServicePointDto> GetQueueReportByServicePointWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> serviceGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var services = await ValidateServicePointFilter(serviceGuidsList);
 
             string serviceFilter = Newtonsoft.Json.JsonConvert.SerializeObject(serviceGuidsList);
@@ -446,7 +639,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByUserDto> GetQueueReportByUserWithWaitingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
@@ -461,7 +654,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByUserDto> GetQueueReportByUserWithServingTimeAsync(DateTime startDate, DateTime endDate, List<Guid> userGuidsList)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
             var users = await ValidateUserFilter(userGuidsList);
 
             string userFilter = Newtonsoft.Json.JsonConvert.SerializeObject(userGuidsList);
@@ -579,7 +772,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByDateDto> GetQueueReportByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             QueueReportByDateDto report = new QueueReportByDateDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_waiting_time_sp({startDate}, {endDate})").ToListAsync();
@@ -591,7 +784,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<QueueReportByDateDto> GetQueueReportByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
         {
-            ValidateDatesForQueueReport(startDate, endDate);
+            ValidateDatesForReport(startDate, endDate);
 
             QueueReportByDateDto report = new QueueReportByDateDto();
             var dataset = await _context.Database.SqlQuery<QueueReportByDateInnerValue>($@"CALL queue_report_by_date_with_serving_time_sp({startDate}, {endDate})").ToListAsync();
@@ -603,6 +796,8 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelByDateWithWaitingTimeAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateFormat = "yyyy-MM-dd";
+
             var report = await GetQueueReportByDateWithWaitingTimeAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -617,8 +812,11 @@ namespace QCore.QM.DAL.Implementation
 
             foreach (var data in report.List)
             {
-                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
-                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                dataCell.SetValue(data.Date);
+                dataCell.Style.DateFormat.Format =DateFormat;
+                //dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
+                //dataCell.SetValue(data.Date.ToString("yyyy-MM-dd"))
+                dataCell.CellRight().SetValue(data.LessThanTenMinsCount)
                     .CellRight().SetValue(data.TenToTwentyMinsCount)
                     .CellRight().SetValue(data.TwentyToThirtyMinsCount)
                     .CellRight().SetValue(data.ThirtyToFortyMinsCount)
@@ -629,7 +827,7 @@ namespace QCore.QM.DAL.Implementation
                     .CellRight().SetValue(data.AvgTime)
                     .CellRight().SetValue(data.MinTime)
                     .CellRight().SetValue(data.MaxTime);
-
+                
                 dataCell = dataCell.WorksheetRow().RowBelow().FirstCell();
             }
 
@@ -654,6 +852,7 @@ namespace QCore.QM.DAL.Implementation
 
         public async Task<MemoryStream> GetExcelByDateWithServingTimeAsync(DateTime startDate, DateTime endDate)
         {
+            const string DateFormat = "yyyy-MM-dd";
             var report = await GetQueueReportByDateWithServingTimeAsync(startDate, endDate);
 
             XLWorkbook workbook = new XLWorkbook();
@@ -668,8 +867,9 @@ namespace QCore.QM.DAL.Implementation
 
             foreach (var data in report.List)
             {
-                dataCell.SetValue(data.Date.ToString("dd/MM/yyyy"))
-                    .CellRight().SetValue(data.LessThanTenMinsCount)
+                dataCell.SetValue(data.Date);
+                dataCell.Style.DateFormat.Format = DateFormat;
+                dataCell.CellRight().SetValue(data.LessThanTenMinsCount)
                     .CellRight().SetValue(data.TenToTwentyMinsCount)
                     .CellRight().SetValue(data.TwentyToThirtyMinsCount)
                     .CellRight().SetValue(data.ThirtyToFortyMinsCount)
@@ -704,7 +904,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        private void ValidateDatesForQueueReport(DateTime startDate, DateTime endDate)
+        private void ValidateDatesForReport(DateTime startDate, DateTime endDate)
         {
             if(startDate > endDate)
             {

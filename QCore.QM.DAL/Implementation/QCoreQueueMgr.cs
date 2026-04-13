@@ -96,6 +96,22 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public async Task<Queue> CreateQueueViaAppointmentCheckinAsync(Appointment appt, string queueNumber, string remarks)
+        {
+            _logger.LogTrace($"Creating queue for service {appt.Service.Name} with queue number {queueNumber} from Appointment Check-in");
+
+            var now = _clock.Now;
+            Queue queue = FormNewQueue(now, appt.Service, queueNumber, remarks: remarks, apptId: appt.Id);
+
+            var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue);
+            queue.QueueJourneys.Add(queueJourney);
+
+            await _context.Queues.AddAsync(queue);            
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
         {
             queue.Remarks = newRemarks;
@@ -255,7 +271,9 @@ namespace QCore.QM.DAL.Implementation
         {
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var queueList = _context.Queues.Where(q => !q.IsArchived).ToList();
+                var queueList = _context.Queues.Where(q => !q.IsArchived)
+                                                .AsTracking()
+                                                .ToList();
 
                 var day = _clock.LocalNow;
                 foreach (var queue in queueList)
@@ -273,6 +291,16 @@ namespace QCore.QM.DAL.Implementation
                     }
                 }
 
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+        }
+
+        public async Task CleanupQueuesAndServicesAsync()
+        {
+            using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
+            {
                 //Clean up queues that are left unserved in service points
                 var servicePointList = _context.ServicePoints.Include(sp => sp.ServingQueue)
                                                                 .ThenInclude(q => q.Status)
@@ -378,7 +406,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "")
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "", long? apptId = null)
         {
             var queue = new Queue
             {
@@ -387,7 +415,8 @@ namespace QCore.QM.DAL.Implementation
                 CreateTimeUTC = now,
                 WaitingTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
-                Remarks = remarks
+                Remarks = remarks,
+                AppointmentId = apptId,
             };
             return queue;
         }

@@ -16,6 +16,7 @@ namespace QCore.QM.Clock.Interface
         LocalDateTime LocalNow { get; }
 
         Instant? ToInstant(LocalDateTime? local);
+        Instant? ToInstant(DateTime localDatetime);
 
         LocalDateTime? ToLocal(Instant? instant);
     }

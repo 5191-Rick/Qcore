@@ -7,7 +7,14 @@ import "react-datepicker/dist/react-datepicker.css";
 import { fetchServicesTypeApi,getDateOnlyString,GetExcelByServiceServingTimeApi,GetExcelByServiceWaitingTimeApi,GetQueueReportByServiceServingTimeApi,GetQueueReportByServiceWaitingTimeApi } from "../../../../api/reportApi";
 import { QueueReportByServiceReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-    
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
+
+type ServiceOption = {
+    value: string;
+    label: string;
+  };
+
 const QueuesByServiceReport: React.FC = () => {
 
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -21,7 +28,7 @@ const QueuesByServiceReport: React.FC = () => {
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-    const { data: services = [], isLoading: loadingServices , error: serviceError } = useQuery({
+  const { data: services = [], isLoading: loadingServices , error: serviceError } = useQuery({
     queryKey: ['services'],
     queryFn: fetchServicesTypeApi,
     staleTime: 60 * 60 * 1000, 
@@ -36,17 +43,21 @@ const QueuesByServiceReport: React.FC = () => {
     );
   };
 
-  const handleServiceToggle = (serviceGuid: string) => {
+  /* const handleServiceToggle = (serviceGuid: string) => {
     setSelectedServices((prev) =>
       prev.includes(serviceGuid)
         ? prev.filter((guid) => guid !== serviceGuid)
         : [...prev, serviceGuid]
     );
-  };
+  }; */
 
   const handleSearch = async () => {
+    if (selectedServices.length === 0) {
+      alert("Please select at least one service.");
+      return;
+    }
+
     setLoadingReport(true);
-    
     setError(null);
 
     try {
@@ -75,8 +86,12 @@ const QueuesByServiceReport: React.FC = () => {
   };
 
   const handleExportExcel = async () => {
+    if (selectedServices.length === 0) {
+      alert("Please select at least one service.");
+      return;
+    }
+
     setLoadingExcel(true);
-    
     setError(null);
 
     try {
@@ -134,6 +149,48 @@ const QueuesByServiceReport: React.FC = () => {
 
     return `Services: ${reportData.filteredServices}`
   };
+  
+  const selectAllOption = { value: "ALL", label: "Select All" };
+  const serviceOptions: ServiceOption[] = services.map((s) => ({
+    value: s.guid,
+    label: s.name,
+  }));
+  const options = [selectAllOption, ...serviceOptions];
+  const handleServiceChange = (selectedOptions: readonly ServiceOption[] | null) => {
+  if (!selectedOptions) {
+    setSelectedServices([]);
+    return;
+  }
+  const values = selectedOptions.map((opt) => opt.value);
+  if (values.includes("ALL")) {
+      if (selectedServices.length === services.length) {
+        // unselect all
+        setSelectedServices([]);
+      } else {
+        // select all
+        setSelectedServices(services.map((s) => s.guid));
+      }
+    } else {
+      setSelectedServices(values);
+    }
+  };
+
+  const MultiValueContainer = (props: any) => {
+  const selectedCount = props.getValue().length;
+
+    if (selectedCount > 2) {
+      if (props.index === 0) {
+        return (
+          <components.MultiValue {...props}>
+            {selectedCount} services selected
+          </components.MultiValue>
+        );
+      }
+      return null;
+    }
+
+    return <components.MultiValue {...props} />;
+  };
 
   return (
     <Allotment vertical={true} minSize={200} defaultSizes={[150,300]}>
@@ -183,7 +240,44 @@ const QueuesByServiceReport: React.FC = () => {
               Services
             </label>
             <label className="block text-sm text-gray-600 mb-1">Filter Services</label>
-            {loadingServices ? (
+            <Select
+              isMulti
+              isLoading={loadingServices}
+              isDisabled={!!serviceError}
+              options={options}
+
+              value={options.filter((opt) =>
+                selectedServices.includes(opt.value)
+              )}
+
+              onChange={handleServiceChange}
+
+              closeMenuOnSelect={false}
+              hideSelectedOptions={false}
+
+              // components={{ MultiValue: MultiValueContainer }}
+              components={{
+                MultiValue: MultiValueContainer,
+                MultiValueRemove: () => null
+              }}
+              isClearable
+
+              className="basic-multi-select"
+              classNamePrefix="select"
+              placeholder={
+                serviceError
+                  ? "Unable to load services"
+                  : loadingServices
+                  ? "Loading services..."
+                  : "Select services..."
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={{
+                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+              }}
+            />
+            {/* {loadingServices ? (
                <p className="text-sm text-gray-500">Loading service points...</p>
             ) : serviceError ? (
               <p className="text-sm text-red-600">Failed to load service points</p>
@@ -204,7 +298,7 @@ const QueuesByServiceReport: React.FC = () => {
                   </label>
                 ))}
               </div>
-            )}
+            )} */}
           </div>
         </div>
         <div className="report-filter-container flex mb-6">

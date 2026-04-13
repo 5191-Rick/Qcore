@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.Primitives;
 using Microsoft.OpenApi.Models;
 using QCore.QM.DAL.Interface;
@@ -7,40 +8,10 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace QCore.Infrastructure.Filters
 {
-    public class EKioskActionFilter : ActionFilterAttribute, IOperationFilter
+    public class EKioskActionFilter : ActionFilterAttribute
     {
-        public readonly string HeaderName = "EKiosk-Jwt";
+        public const string HeaderName = "EKiosk-Jwt";
         
-        /// <summary>
-        /// For allowing header input in swagger, add this filter to swagger gen in Program.cs
-        /// </summary>
-        /// <param name="operation"></param>
-        /// <param name="context"></param>
-        public void Apply(OpenApiOperation operation, OperationFilterContext context)
-        {
-            var controllerAttributes = context.MethodInfo?.DeclaringType?.GetCustomAttributes(true);
-            var methodAttributes = context.MethodInfo?.GetCustomAttributes(true);
-            var produceAttributes = (controllerAttributes?? throw new InvalidOperationException())
-                .Union(methodAttributes)
-                .OfType<EKioskActionEnableSwaggerAttribute>()
-                .ToList();
-            if (produceAttributes.Count == 0)
-            {
-                return;
-            }
-
-            if (operation.Parameters == null)
-                operation.Parameters = new List<OpenApiParameter>();
-
-            operation.Parameters.Add(new OpenApiParameter
-            {
-                Name = HeaderName,
-                In = ParameterLocation.Header,
-                Required = true, // set to false if this is optional
-            });
-
-        }
-
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
             var jwtTokenMgr = context.HttpContext.RequestServices.GetService<IJwtTokenMgr>();
@@ -92,9 +63,5 @@ namespace QCore.Infrastructure.Filters
             base.OnActionExecuting(context);
 
         }
-    }
-
-    public class EKioskActionEnableSwaggerAttribute : Attribute
-    {
     }
 }

@@ -49,8 +49,7 @@ namespace QCore.Controllers
 
         [HttpGet("GetQueueDetail")]
         [ETicketActionFilter]
-        [ETicketActionEnableSwagger]
-        public async Task<QCoreQueueDto> GetQueueDetail()
+        public async Task<QCoreQueueDto> GetQueueDetail([FromHeader(Name = ETicketActionFilter.HeaderName)]string header)
         {
             var queue = await GetQueueAsync();
 
@@ -66,9 +65,8 @@ namespace QCore.Controllers
 
         [HttpGet("HasActiveETicket/")]
         [ETicketHasActiveActionFilter]
-        [ETicketHasActiveActionEnableSwagger]
         [AllowAnonymous]
-        public async Task<bool> HasActiveETicket()
+        public async Task<bool> HasActiveETicket([FromHeader(Name = ETicketHasActiveActionFilter.HeaderName)]string header)
         {
             bool? hasActiveTicket = HttpContext.Items["HasActiveTicket"] as bool?;
 
@@ -82,9 +80,9 @@ namespace QCore.Controllers
 
         [HttpGet("GetETicketJwt")]
         [AllowAnonymous]
-        public async Task<ActionResult<QCoreQueueDto>> GetETicketJwt(Guid queueGuid)
+        public async Task<ActionResult<string>> GetETicketJwt(Guid queueGuid)
         {
-            await _auditMgr.RecordActivityAuditAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to create JWT Token for exisitng queue...", AuditTypeEnum.Access, _clock, ModuleEnum.Greeter, null));
+            await _auditMgr.RecordActivityAuditAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to create JWT Token for existing queue...", AuditTypeEnum.Access, _clock, ModuleEnum.Greeter, null));
 
             var queue = await _queueMgr.GetAsync(queueGuid);
 

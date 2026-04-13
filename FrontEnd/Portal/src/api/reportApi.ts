@@ -1,5 +1,5 @@
 import { ServicePoint, TypeofServices } from '../types/Queue';
-import { QueueAuditReportData, QueueReportByDateReport, QueueReportByServicePointReport, QueueReportByServiceReport, QueueReportByUserReport } from '../types/Report';
+import { QueueAuditReportData, QueueReportByDateReport, QueueReportByServicePointReport, QueueReportByServiceReport, QueueReportByUserReport, AppointmentReportDto } from '../types/Report';
 import { UserContextType } from '../types/UserContext';
 import { axiosInstanceReport } from './axiosInstance';
 
@@ -22,6 +22,33 @@ export async function fetchUsersApi(): Promise<UserContextType[]>{
 export function getDateOnlyString(date: Date): string {
   return date.getFullYear() + "-" + ("0" + (date.getMonth() + 1)).slice(-2) + "-" + ("0" + date.getDate()).slice(-2);
 }
+
+//new helper function to make dateformat to be consistent
+export const getDateTimeString = (
+  date: Date | string | null | undefined,
+  use12Hour: boolean = false
+): string => {
+  if (!date) return "-";
+
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "";
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+  const seconds = String(d.getSeconds()).padStart(2, "0");
+
+  if (use12Hour) {
+    const ampm = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} ${ampm}`;
+  }
+
+  return `${year}-${month}-${day} ${String(hours).padStart(2, "0")}:${minutes}:${seconds}`;
+};
 
 export async function GetQueueReportByServiceWaitingTimeApi(
   startDate: Date,
@@ -455,6 +482,61 @@ export function CreateDownloadPopup(datablob: any, fileName: string): void{
     URL.revokeObjectURL(href);
 }
 
+export async function GetAppointmentReportApi(
+  startDate: Date,
+  endDate: Date,
+  serviceList: string[],
+  contactFilter: string
+): Promise<AppointmentReportDto> {
 
+  const body = {
+    startDate: getDateOnlyString(startDate),
+    endDate: getDateOnlyString(endDate),
+    serviceList,
+    contactFilter
+  };
+
+  const response = await axiosInstanceReport.post<AppointmentReportDto>(
+    '/GetAppointmentReport',
+    body
+  );
+
+  return response.data;
+}
+
+export async function GetAppointmentReportExcelApi(
+  startDate: Date,
+  endDate: Date,
+  serviceList: string[],
+  contactFilter: string
+): Promise<File> {
+  const body = {
+    startDate: getDateOnlyString(startDate),
+    endDate: getDateOnlyString(endDate),
+    serviceList,
+    contactFilter
+  };
+
+  const response = await axiosInstanceReport.post<File>(
+    '/GetExcelAppointmentReport',
+    body,
+    { responseType: 'blob' }
+  );
+
+  let fileName = 'AppointmentReport.xlsx';
+  const disposition = response.headers['content-disposition'];
+  if (disposition && disposition.indexOf('attachment') !== -1) {
+    var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+    var matches = filenameRegex.exec(disposition);
+    if (matches != null && matches[1]) {
+      fileName = matches[1].replace(/['"]/g, '');
+    }
+  }
+
+  const result = response.data;
+  CreateDownloadPopup(result, fileName);
+
+  return response.data;
+}
 
 

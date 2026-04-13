@@ -1,0 +1,310 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import Calendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
+import { getAppointmentServiceListApi, getOpenAppointmentListApi, createReservationApi } from '../../../api/registerAppointment';
+import { OpenAppointmentListResponse } from '../../../types/RegisterAppointment';
+import { toast } from 'react-toastify';
+
+const MakeAppointment: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
+
+  const serviceGuid = searchParams.get('serviceGuid') || '';
+
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
+  const [openSlotsData, setOpenSlotsData] = useState<OpenAppointmentListResponse | null>(null);
+
+  const { data: serviceList } = useQuery({
+    queryKey: ['appointmentServiceList'],
+    queryFn: () => getAppointmentServiceListApi(jwtToken),
+    refetchOnWindowFocus: false
+  });
+
+  const selectedService = serviceList?.find(s => s.guid === serviceGuid);
+
+  const createReservationMutation = useMutation({
+    mutationFn: () => createReservationApi(jwtToken, serviceGuid, selectedTimeSlot),
+    onSuccess: (response) => {
+      navigate(`/Appointment/Confirm-Appointment?reservationGuid=${response.guid}`);
+    },
+    onError: (error: any) => {
+      console.error('Failed to create reservation:', error);
+      toast.error(error?.response?.data?.message || 'Failed to create reservation. Please try again.');
+    },
+  });
+
+  const getOpenSlotsMutation = useMutation({
+    mutationFn: (serviceGuid: string) => getOpenAppointmentListApi(jwtToken, serviceGuid),
+    onSuccess: (data) => {
+      setOpenSlotsData(data);
+      setSelectedDate(null);
+      setSelectedTimeSlot('');
+    },
+    onError: (error: any) => {
+      console.error('Failed to fetch open slots:', error);
+      toast.error('Failed to load available slots. Please try again.');
+    },
+  });
+
+  useEffect(() => {
+    if (serviceGuid) {
+      getOpenSlotsMutation.mutate(serviceGuid);
+    }
+  }, [serviceGuid]);
+
+ const hasAvailableSlots = (date: Date): boolean => {
+  if (!openSlotsData) return false;
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateString = `${year}-${month}-${day}`;
+  
+  return openSlotsData.openTimeSlotDates.some(slot => 
+    slot.date.split('T')[0] === dateString
+  );
+};
+
+ const getTimeSlotsForDate = (date: Date) => {
+  if (!openSlotsData) return [];
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateString = `${year}-${month}-${day}`;
+  
+  const dateData = openSlotsData.openTimeSlotDates.find(slot => 
+    slot.date.split('T')[0] === dateString
+  );
+
+  return dateData?.openTimeSlots || [];
+};
+
+  const formatTime = (timestamp: string): string => {
+    const date = new Date(timestamp);
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    const displayMinutes = minutes.toString().padStart(2, '0');
+    
+    return `${displayHours}:${displayMinutes} ${ampm}`;
+  };
+
+  const handleDateClick = (value: any) => {
+  if (value instanceof Date) {
+    if (hasAvailableSlots(value)) {
+      const normalizedDate = new Date(value.getFullYear(), value.getMonth(), value.getDate());
+      setSelectedDate(normalizedDate);
+      setSelectedTimeSlot(''); 
+    }
+  }
+};
+
+  const handleTimeSlotClick = (timestamp: string) => {
+    setSelectedTimeSlot(timestamp);
+  };
+
+  const handleNext = () => {
+    if (!selectedDate || !selectedTimeSlot) {
+      return; 
+    }
+    createReservationMutation.mutate();
+    };
+
+
+  const handleBack = () => {
+    navigate('/Appointment/Select-Service');
+  };
+
+  const tileClassName = ({ date }: { date: Date }) => {
+    const isAvailable = hasAvailableSlots(date);
+    const isSelected = selectedDate && 
+      date.toISOString().split('T')[0] === selectedDate.toISOString().split('T')[0];
+
+    if (isSelected) return 'selected-date';
+    if (isAvailable) return 'available-date';
+    return 'unavailable-date';
+  };
+
+  const timeSlotsForSelectedDate = selectedDate ? getTimeSlotsForDate(selectedDate) : [];
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+        <h1 className="text-2xl font-bold text-center">Book an Appointment</h1>
+        {selectedService && (
+          <p className="text-center text-sm mt-2 opacity-90">{selectedService.name}</p>
+        )}
+      </div>
+
+      <div className="p-3 pb-48">
+        <div className="mb-6">
+          <div className="calendar-container">
+            <Calendar
+              onChange={handleDateClick}
+              value={selectedDate}
+              tileClassName={tileClassName}
+              minDate={new Date()}
+              className="w-full border-none shadow-lg rounded-lg"
+              showDoubleView={false}
+              prev2Label={null} 
+              next2Label={null} 
+              />
+          </div>
+          
+          <style>{`
+            .calendar-container .react-calendar {
+              width: 100%;
+              border: none;
+              font-family: inherit;
+            }
+            
+            .react-calendar__tile {
+              padding: 15px 5px;
+              font-size: 14px;
+            }
+              
+            .react-calendar__navigation__label {
+              pointer-events: none;
+            }
+
+            /* Available dates - green background */
+            .react-calendar__tile.available-date {
+              background-color: #86efac !important;
+              color: #000; 
+            }
+
+            .react-calendar__tile.available-date:hover {
+              background-color: #4ade80 !important;
+            } 
+
+            /* Unavailable dates - grey */
+            .react-calendar__tile.unavailable-date {
+              background-color: #e5e7eb !important;
+              color: #9ca3af;
+              cursor: not-allowed !important;
+            }
+
+            .react-calendar__tile.unavailable-date:hover {
+              background-color: #e5e7eb !important;
+            }
+
+            /* Selected date - blue */
+            .react-calendar__tile.selected-date {
+              background-color: #3b82f6 !important;
+              color: white !important;
+            }
+
+            .react-calendar__tile.selected-date:hover {
+              background-color: #2563eb !important;
+            }
+
+            .react-calendar__tile--now {
+              background-color: #dbeafe !important;
+            }
+
+            .react-calendar__tile--now.available-date {
+              background-color: #86efac !important;
+            }
+          `}</style>
+        </div>
+
+        {/* Legend */}
+        <div className="mb-6 bg-gray-50 p-4 rounded-lg">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">Legend</h3>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-green-300 rounded"></div>
+              <span className="text-sm text-gray-700">Slots Available</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-gray-300 rounded"></div>
+              <span className="text-sm text-gray-700">No Slots Available</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-blue-500 rounded"></div>
+              <span className="text-sm text-gray-700">Selected Date</span>
+            </div>
+          </div>
+        </div>
+
+        {selectedDate && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-3">
+              Available Time Slots - {selectedDate.toLocaleDateString('en-US', { 
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+              })}
+            </h3>
+            
+            {timeSlotsForSelectedDate.length > 0 ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {timeSlotsForSelectedDate.map((slot) => (
+                    <button
+                      key={slot.timestamp}
+                      onClick={() => handleTimeSlotClick(slot.timestamp)}
+                      className={`p-4 rounded-lg border-2 transition ${
+                        selectedTimeSlot === slot.timestamp
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-300 bg-white hover:border-blue-300'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className="font-semibold text-gray-800">
+                          {formatTime(slot.timestamp)}
+                        </div>
+                        <div className="text-mid text-gray-600 mt-1">
+                          {slot.availableSlots} {slot.availableSlots === 1 ? 'slot' : 'slots'} left
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="text-center text-gray-500 py-4">
+                No time slots available for this date
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg max-w-md mx-auto">
+        <button
+          onClick={handleNext}
+          disabled={!selectedDate || !selectedTimeSlot}
+          className={`w-full font-semibold py-4 rounded-lg transition mb-3 ${
+            selectedDate && selectedTimeSlot
+              ? 'bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
+              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+          }`}
+        >
+          Next
+        </button>
+
+        <button
+          onClick={handleBack}
+          className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition"
+        >
+          Back
+        </button>
+        </div>
+        
+        {getOpenSlotsMutation.isPending && (
+          <div className="text-center text-gray-600 py-4 mt-4">
+            Loading available slots...
+          </div>
+        )}
+      </div>
+    </div>
+  ); 
+};
+
+export default MakeAppointment;

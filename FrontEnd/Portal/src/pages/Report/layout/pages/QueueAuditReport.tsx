@@ -3,7 +3,7 @@ import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { getDateOnlyString, GetQueueAuditExcelApi, GetQueueAuditReportApi } from "../../../../api/reportApi";
+import { getDateOnlyString, GetQueueAuditExcelApi, GetQueueAuditReportApi, getDateTimeString } from "../../../../api/reportApi";
 import { QueueAuditReportData } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
 
@@ -216,7 +216,8 @@ const QueueAuditReport: React.FC = () => {
                           {journey.action}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                          {new Date(journey.timestamp).toLocaleString()}
+                          {/* {new Date(journey.timestamp).toLocaleString()} */}
+                          {getDateTimeString(journey.timestamp)}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                           {journey.status}

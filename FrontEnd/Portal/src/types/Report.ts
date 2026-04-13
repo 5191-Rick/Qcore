@@ -218,3 +218,30 @@ export interface QueueAuditReportQueueJourney {
   user: string;
   servicePoint: string;
 }
+
+//appointment report module
+export interface AppointmentReportInput {
+  startDate: Date;
+  endDate: Date;
+  serviceList: string[];
+  contactFilter: string;
+}
+
+export interface AppointmentReportDto {
+  list: AppointmentReportItem[];
+  startDate: Date;
+  endDate: Date;
+}
+
+export interface AppointmentReportItem {
+  contact: string;
+  serviceName: string;
+  createdTimestamp: Date;
+  timeslot: Date;
+  isCheckedIn: boolean;
+  checkInTimestamp?: Date;
+  isCanceled: boolean;
+  canceledTimestamp?: Date;
+  queueNumber: string;
+}
+
