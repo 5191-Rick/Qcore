@@ -53,7 +53,11 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from service point {servicePoint.Name}");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
+            Queue queue = FormNewQueue(now, service, queueNumber);
+            if (!remarks.IsNullOrEmpty())
+            {
+                queue = AddRemark(queue, now, remarks, user);
+            }
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user, servicePoint: servicePoint);
             queue.QueueJourneys.Add(queueJourney);
@@ -69,7 +73,11 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from kiosk {kiosk.Name}");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
+            Queue queue = FormNewQueue(now, service, queueNumber);
+            if (!remarks.IsNullOrEmpty())
+            {
+                queue = AddRemark(queue, now, remarks, null);
+            }
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, kiosk: kiosk);
             queue.QueueJourneys.Add(queueJourney);
@@ -85,7 +93,11 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Creating queue for service {service.Name} with queue number {queueNumber} from Greeter");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, service, queueNumber, remarks);
+            Queue queue = FormNewQueue(now, service, queueNumber);
+            if (!remarks.IsNullOrEmpty())
+            {
+                queue = AddRemark(queue, now, remarks, user);
+            }
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue, user: user);
             queue.QueueJourneys.Add(queueJourney);
@@ -101,7 +113,11 @@ namespace QCore.QM.DAL.Implementation
             _logger.LogTrace($"Creating queue for service {appt.Service.Name} with queue number {queueNumber} from Appointment Check-in");
 
             var now = _clock.Now;
-            Queue queue = FormNewQueue(now, appt.Service, queueNumber, remarks: remarks, apptId: appt.Id);
+            Queue queue = FormNewQueue(now, appt.Service, queueNumber, apptId: appt.Id);
+            if (!remarks.IsNullOrEmpty())
+            {
+                queue = AddRemark(queue, now, remarks, null);
+            }
 
             var queueJourney = FormQueueJourney(now, QueueJourneyActionEnum.Create, queue);
             queue.QueueJourneys.Add(queueJourney);
@@ -112,14 +128,28 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public async Task<Queue> AddQueueRemarksAsync(Queue queue, string newRemarks, User? user)
+        {
+            var now = _clock.Now;
+
+            AddRemark(queue, now, newRemarks, user);
+            queue = _context.Queues.Update(queue).Entity;
+
+            await _context.SaveChangesAsync();
+
+            return queue;
+        }
+
         public async Task<Queue> EditQueueRemarksAsync(Queue queue, string newRemarks, User? user)
         {
+            /*
             queue.Remarks = newRemarks;
 
             _context.Entry(queue).State = EntityState.Modified;
             queue = _context.Update(queue).Entity;
 
             await _context.SaveChangesAsync();
+            */
 
             return queue;
         }
@@ -406,7 +436,7 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, string remarks = "", long? apptId = null)
+        protected virtual Queue FormNewQueue(Instant now, Service service, string queueNumber, long? apptId = null)
         {
             var queue = new Queue
             {
@@ -415,9 +445,23 @@ namespace QCore.QM.DAL.Implementation
                 CreateTimeUTC = now,
                 WaitingTimeUTC = now,
                 StatusId = (int)QueueStatusEnum.Waiting,
-                Remarks = remarks,
                 AppointmentId = apptId,
             };
+            return queue;
+        }
+
+        protected virtual Queue AddRemark(Queue queue, Instant now, string remarks, User? user = null)
+        {
+            var queueRemark = new QueueRemark
+            {
+                TimestampUTC = now,
+                Content = remarks,
+                UserId = user?.Id,
+                Queue = queue,
+            };
+
+            queue.QueueRemarks.Add(queueRemark);
+
             return queue;
         }
 

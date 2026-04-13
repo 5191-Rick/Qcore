@@ -114,7 +114,6 @@ namespace QCore.QM.DAL.Implementation
             {
                 QueueAuditReportQueueDto dto = new QueueAuditReportQueueDto
                 {
-                    Remarks = q.Remarks,
                     QueueNumber = q.QueueNumber,
                 };
 
@@ -171,7 +170,7 @@ namespace QCore.QM.DAL.Implementation
             XLWorkbook workbook = new XLWorkbook();
             IXLWorksheet worksheet = workbook.Worksheets.Add("Queue Report");
 
-            var headers = new List<string> { "Queue Number", "Remarks", "Action", "Timestamp", "Status", "Service", "User", "Service Point" };
+            var headers = new List<string> { "Queue Number", "Action", "Timestamp", "Status", "Service", "User", "Service Point" };
             List<Tuple<string, string>> extraFilters = new List<Tuple<string, string>> {  };
             var headerCell = FillQueueReportExcelHeaders(worksheet, "Queue Audit Report", headers, report.StartDate, report.EndDate, extraFilters);
 
@@ -185,8 +184,7 @@ namespace QCore.QM.DAL.Implementation
                 worksheet.AsRange().Range(dataCell, dataCell.CellBelow(rowsNum - 1)).Merge();
                 worksheet.AsRange().Range(dataCell.CellRight(), dataCell.CellRight().CellBelow(rowsNum - 1)).Merge();
 
-                dataCell = dataCell.SetValue(data.QueueNumber)
-                    .CellRight().SetValue(data.Remarks);
+                dataCell = dataCell.SetValue(data.QueueNumber);
 
                 var journeyCell = dataCell.CellRight();
                 foreach (var journey in data.Journeys)

@@ -17,6 +17,7 @@ namespace QCore.QM.Database
         }
 
         public virtual DbSet<Queue> Queues { get; set; }
+        public virtual DbSet<QueueRemark> QueueRemarks { get; set; }
         public virtual DbSet<QueueStatus> QueueStatuses { get; set; }
         public virtual DbSet<QueueStatusType> QueueStatusTypes { get; set; }
         public virtual DbSet<QueueJourney> QueueJourneys { get; set; }
@@ -95,7 +96,6 @@ namespace QCore.QM.Database
                     .HasDefaultValueSql("uuid()");
 
                 entity.Property(e => e.QueueNumber).HasMaxLength(QUEUE_NUMBER_MAX_LENGTH);
-                entity.Property(e => e.Remarks).HasMaxLength(QUEUE_REMARKS_MAX_LENGTH);
                 entity.Property(e => e.CreateTimeUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.WaitingTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.EndTimeUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
@@ -119,6 +119,28 @@ namespace QCore.QM.Database
                       .HasForeignKey<Queue>(d => d.AppointmentId)
                       .OnDelete(DeleteBehavior.Restrict)
                       .HasConstraintName("FK_Queue_Appointment");
+            });
+
+            modelBuilder.Entity<QueueRemark>(entity =>
+            {
+                entity.ToTable("QueueRemarks");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Content).HasMaxLength(QUEUE_REMARKS_MAX_LENGTH);
+                entity.Property(e => e.TimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+
+                entity.HasOne(d => d.Queue)
+                      .WithMany(p => p.QueueRemarks)
+                      .HasForeignKey(d => d.QueueId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueRemark_Queue");
+
+                entity.HasOne(d => d.User)
+                      .WithMany(p => p.QueueRemarks)
+                      .HasForeignKey(d => d.UserId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_QueueRemark_User");
             });
 
             modelBuilder.Entity<QueueStatus>(entity =>

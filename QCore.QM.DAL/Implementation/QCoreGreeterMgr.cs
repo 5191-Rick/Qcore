@@ -68,6 +68,15 @@ namespace QCore.QM.DAL.Implementation
             return editedQueue;
         }
 
+        public async Task<Queue?> AddQueueRemarksAsync(Guid queueGuid, string remarks, User user)
+        {
+            var queue = await _queueMgr.GetAsync(queueGuid);
+
+            var editedQueue = await _queueMgr.AddQueueRemarksAsync(queue, remarks, user);
+
+            return editedQueue;
+        }
+
         protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
         {
             var refreshedQueue = await _queueMgr.GetAsync(queue.Id);

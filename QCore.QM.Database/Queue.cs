@@ -13,7 +13,7 @@ public partial class Queue
     public Guid Guid { get; set; }
 
     public string QueueNumber { get; set; } = null!;
-    public string Remarks { get; set; } = null!;
+    //public string Remarks { get; set; } = null!;
 
     public Instant CreateTimeUTC { get; set; }
     public Instant? WaitingTimeUTC { get; set; }
@@ -36,4 +36,5 @@ public partial class Queue
     public virtual Appointment? Appointment { get; set; } = null!;
 
     public virtual ICollection<Display> Displays { get; set; } = new List<Display>();
+    public virtual ICollection<QueueRemark> QueueRemarks { get; set; } = new List<QueueRemark>();
 }

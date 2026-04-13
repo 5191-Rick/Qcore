@@ -26,4 +26,5 @@ public partial class User: IdentityUser<int>
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>(); 
     public virtual ICollection<WebAudit> WebAudits { get; set; } = new List<WebAudit>(); 
     public virtual ICollection<Module> Modules { get; set; } = new List<Module>(); 
+    public virtual ICollection<QueueRemark> QueueRemarks { get; set; } = new List<QueueRemark>();
 }

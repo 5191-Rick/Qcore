@@ -24,7 +24,7 @@
     public class QueueAuditReportQueueDto
     {
         public string QueueNumber { get; set; } = null!;
-        public string Remarks { get; set; } = null!;
+        //public string Remarks { get; set; } = null!;
         public List<QueueAuditReportQueueJourneyDto> Journeys { get; set; } = null!;
     }
 

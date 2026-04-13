@@ -141,9 +141,6 @@ const QueueAuditReport: React.FC = () => {
                   Queue Number
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
-                  Remarks
-                </th>
-                <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
                   Action
                 </th>
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
@@ -203,12 +200,6 @@ const QueueAuditReport: React.FC = () => {
                               rowSpan={item.journeys.length}
                             >
                               {item.queueNumber}
-                            </td>
-                            <td 
-                              className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200 bg-gray-50"
-                              rowSpan={item.journeys.length}
-                            >
-                              {item.remarks}
                             </td>
                           </>
                         )}
