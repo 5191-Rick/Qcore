@@ -1,10 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { fetchServingQueueApi,fetchMissedQueueApi,fetchMarqueeApi,generateJwtTokenApi} from '../../api/displayApi';
-import { DisplayQueueItem } from '../../types/Queue';
-import { useDisplaySignalR } from '../../context/SignalRContextDisplay';
-import { flashAndSound, initDoorbellAudio } from './utils/queueNotification';
-import {getJwtToken,isDisplayAuthenticated,clearDisplayConfig,saveDisplayConfig} from './utils/displayStorage';
+import React, { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  fetchServingQueueApi,
+  fetchMissedQueueApi,
+  fetchMarqueeApi,
+  generateJwtTokenApi,
+} from "../../api/displayApi";
+import { DisplayQueueItem } from "../../types/Queue";
+import { useDisplaySignalR } from "../../context/SignalRContextDisplay";
+import { flashAndSound, initDoorbellAudio } from "./utils/queueNotification";
+import {
+  getJwtToken,
+  isDisplayAuthenticated,
+  clearDisplayConfig,
+  saveDisplayConfig,
+} from "./utils/displayStorage";
 
 const DisplayTv: React.FC = () => {
   const navigate = useNavigate();
@@ -17,7 +27,7 @@ const DisplayTv: React.FC = () => {
   const { displayHub, reconnectTick, isConnected } = useDisplaySignalR();
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [searchParams] = useSearchParams();
-  const code = searchParams.get('code');
+  const code = searchParams.get("code");
 
   useEffect(() => {
     initDoorbellAudio();
@@ -34,13 +44,13 @@ const DisplayTv: React.FC = () => {
 
       if (!code) {
         setCheckingAuth(false);
-        navigate('/DisplayHome', { replace: true });
+        navigate("/DisplayHome", { replace: true });
         return;
       }
 
       try {
         const token = await generateJwtTokenApi(code);
-        if (!token) throw new Error('Invalid display code');
+        if (!token) throw new Error("Invalid display code");
 
         saveDisplayConfig(token);
         setCheckingAuth(false);
@@ -48,7 +58,7 @@ const DisplayTv: React.FC = () => {
         console.error(err);
         clearDisplayConfig();
         setCheckingAuth(false);
-        navigate('/DisplayHome', { replace: true });
+        navigate("/DisplayHome", { replace: true });
       }
     };
 
@@ -58,7 +68,7 @@ const DisplayTv: React.FC = () => {
   const loadQueues = async () => {
     try {
       const jwt = getJwtToken();
-      if (!jwt) throw new Error('No token');
+      if (!jwt) throw new Error("No token");
 
       const [serving, missed] = await Promise.all([
         fetchServingQueueApi(jwt),
@@ -79,7 +89,7 @@ const DisplayTv: React.FC = () => {
   const loadMarquee = async () => {
     try {
       const jwt = getJwtToken();
-      if (!jwt) throw new Error('No token');
+      if (!jwt) throw new Error("No token");
 
       const marquee = await fetchMarqueeApi(jwt);
       setMarqueeText(marquee);
@@ -97,7 +107,9 @@ const DisplayTv: React.FC = () => {
   useEffect(() => {
     if (!missedQueue || missedQueue.length <= 8) return;
     const interval = setInterval(() => {
-      setMissQueuePage(prev => (prev + 1) % Math.ceil(missedQueue.length / 8));
+      setMissQueuePage(
+        (prev) => (prev + 1) % Math.ceil(missedQueue.length / 8),
+      );
     }, 10000);
     return () => clearInterval(interval);
   }, [missedQueue]);
@@ -105,18 +117,17 @@ const DisplayTv: React.FC = () => {
   const startIndex = missQueuePage * 8;
   const visibleMissQueues = missedQueue.slice(startIndex, startIndex + 8);
 
- const moveQueueToTop = (prev: DisplayQueueItem[], queueNumber: string): DisplayQueueItem[] => {
-  const index = prev.findIndex(q => String(q.queueNumber) === queueNumber);
-  if (index === -1) return prev; // Queue not found, don't change order
+  const moveQueueToTop = (
+    prev: DisplayQueueItem[],
+    queueNumber: string,
+  ): DisplayQueueItem[] => {
+    const index = prev.findIndex((q) => String(q.queueNumber) === queueNumber);
+    if (index === -1) return prev; // Queue not found, don't change order
 
-  const item = prev[index];
+    const item = prev[index];
 
-  return [
-    item,
-    ...prev.slice(0, index),
-    ...prev.slice(index + 1),
-  ];
-};
+    return [item, ...prev.slice(0, index), ...prev.slice(index + 1)];
+  };
 
   // SignalR handlers
   useEffect(() => {
@@ -125,38 +136,40 @@ const DisplayTv: React.FC = () => {
     const handlers = {
       QueueCreated: loadQueues,
 
-     QueueStatusChanged: async (q: string) => {
-  const existsInCurrent = servingQueue.some(item => String(item.queueNumber) === q);
-  
-  if (existsInCurrent) {
+      QueueStatusChanged: async (q: string) => {
+        const existsInCurrent = servingQueue.some(
+          (item) => String(item.queueNumber) === q,
+        );
 
-    flashAndSound(q, setFlash);
-    setServingQueue(prev => moveQueueToTop(prev, q));
-  } else {
-    const { serving } = await loadQueues();
-    
-    if (serving.some(item => String(item.queueNumber) === q)) {
-      flashAndSound(q, setFlash);
-      setServingQueue(moveQueueToTop(serving, q));
-    }
-  }
-},
+        if (existsInCurrent) {
+          flashAndSound(q, setFlash);
+          setServingQueue((prev) => moveQueueToTop(prev, q));
+        } else {
+          const { serving } = await loadQueues();
 
-QueueRecalled: async (q: string) => {
+          if (serving.some((item) => String(item.queueNumber) === q)) {
+            flashAndSound(q, setFlash);
+            setServingQueue(moveQueueToTop(serving, q));
+          }
+        }
+      },
 
-  const existsInCurrent = servingQueue.some(item => String(item.queueNumber) === q);
-  
-  if (existsInCurrent) {
-    flashAndSound(q, setFlash);
-    setServingQueue(prev => moveQueueToTop(prev, q));
-  } else {
-    const { serving } = await loadQueues();
-    if (serving.some(item => String(item.queueNumber) === q)) {
-      flashAndSound(q, setFlash);
-      setServingQueue(moveQueueToTop(serving, q));
-    }
-  }
-},
+      QueueRecalled: async (q: string) => {
+        const existsInCurrent = servingQueue.some(
+          (item) => String(item.queueNumber) === q,
+        );
+
+        if (existsInCurrent) {
+          flashAndSound(q, setFlash);
+          setServingQueue((prev) => moveQueueToTop(prev, q));
+        } else {
+          const { serving } = await loadQueues();
+          if (serving.some((item) => String(item.queueNumber) === q)) {
+            flashAndSound(q, setFlash);
+            setServingQueue(moveQueueToTop(serving, q));
+          }
+        }
+      },
       QueueMissed: loadQueues,
       QueueEnded: loadQueues,
       QueueTransferred: loadQueues,
@@ -164,12 +177,12 @@ QueueRecalled: async (q: string) => {
     };
 
     Object.entries(handlers).forEach(([event, handler]) =>
-      displayHub.on(event, handler)
+      displayHub.on(event, handler),
     );
 
     return () => {
       Object.entries(handlers).forEach(([event, handler]) =>
-        displayHub.off(event, handler)
+        displayHub.off(event, handler),
       );
     };
   }, [displayHub]);
@@ -182,14 +195,15 @@ QueueRecalled: async (q: string) => {
     );
   }
 
-   const displaySlots = Array.from({ length: 6 }, (_, index) => 
-    servingQueue[index] || null
+  const displaySlots = Array.from(
+    { length: 6 },
+    (_, index) => servingQueue[index] || null,
   );
 
   return (
     <div className="w-full h-full bg-white flex flex-col font-sans overflow-hidden">
-      <div className="w-full flex py-4 bg-[#FF0008]">
-        <img src="/images/logo.svg" className="h-28 px-4" alt="Logo" />
+      <div className="w-full flex py-4 bg-primary">
+        <img src="/images/lglogo.png" className="h-28 px-4" alt="Logo" />
       </div>
 
       <div className="w-full grid grid-cols-[1fr_1fr] items-center text-[4vw] font-bold bg-white px-[6vw]">
@@ -201,36 +215,37 @@ QueueRecalled: async (q: string) => {
         <div className="grid h-full gap-[1vh]">
           {displaySlots.map((item, index) => (
             <div
-               key={item?.queueNumber ?? `empty-${index}`}
+              key={item?.queueNumber ?? `empty-${index}`}
               className="relative rounded-lg grid grid-cols-[1fr_1fr] items-center overflow-hidden"
             >
               {item ? (
                 <>
-              <div
-                className={`absolute inset-0 rounded-lg z-0 transition-all duration-500
-                  ${flash.includes(String(item.queueNumber))
-                    ? 'animate-pulse shadow-lg shadow-white'
-                    : ''
+                  <div
+                    className={`absolute inset-0 rounded-lg z-0 transition-all duration-500
+                  ${
+                    flash.includes(String(item.queueNumber))
+                      ? "animate-pulse shadow-lg shadow-white"
+                      : ""
                   }`}
-                style={{
-                  backgroundColor: flash.includes(String(item.queueNumber))
-                    ? '#DC2626'
-                    : '#FFFFFF'
-                }}
-              />
+                    style={{
+                      backgroundColor: flash.includes(String(item.queueNumber))
+                        ? "#FD312E"
+                        : "#FFFFFF",
+                    }}
+                  />
 
-              <div className="relative z-10 flex items-center justify-center">
-                <span className="text-[4vw] font-bold text-black leading-none">
-                  {item.queueNumber}
-                </span>
-              </div>
+                  <div className="relative z-10 flex items-center justify-center">
+                    <span className="text-[4vw] font-bold text-black leading-none">
+                      {item.queueNumber}
+                    </span>
+                  </div>
 
-              <div className="relative z-10 flex items-center justify-center">
-                <span className="text-[4vw] font-bold text-black leading-none">
-                  {item.servicePointName}
-                </span>
-              </div>
-               </>
+                  <div className="relative z-10 flex items-center justify-center">
+                    <span className="text-[4vw] font-bold text-black leading-none">
+                      {item.servicePointName}
+                    </span>
+                  </div>
+                </>
               ) : (
                 <div className="col-span-2" />
               )}
@@ -239,18 +254,27 @@ QueueRecalled: async (q: string) => {
         </div>
       </div>
 
-      <div className="w-full bg-white px-8 py-1 border-t-4" style={{ borderColor: '#FF0008' }}>
-        <h2 className="text-4xl font-bold mb-1 text-center" style={{ color: '#FF0008' }}>
+      <div
+        className="w-full bg-white px-8 py-1 border-t-4"
+        style={{ borderColor: "bg-primary" }}
+      >
+        <h2
+          className="text-4xl font-bold mb-1 text-center"
+          style={{ color: "bg-primary" }}
+        >
           MISSED QUEUE
         </h2>
         <div className="flex justify-center min-h-[120px] items-center">
-          {visibleMissQueues.map(item => (
+          {visibleMissQueues.map((item) => (
             <div
               key={item.queueNumber}
               className="rounded-lg py-1 px-3 text-center mx-3"
-              style={{ backgroundColor: '#FEE2E2' }}
+              style={{ backgroundColor: "color-bg" }}
             >
-              <span className="text-6xl font-bold" style={{ color: '#FF0008' }}>
+              <span
+                className="text-6xl font-bold"
+                style={{ color: "bg-primary" }}
+              >
                 {item.queueNumber}
               </span>
             </div>
@@ -258,7 +282,10 @@ QueueRecalled: async (q: string) => {
         </div>
       </div>
 
-      <div className="w-full text-white overflow-hidden h-16 flex items-center mt-auto" style={{ backgroundColor: '#FF0001' }}>
+      <div
+        className="w-full text-white overflow-hidden h-16 flex items-center mt-auto"
+        style={{ backgroundColor: "bg-primary" }}
+      >
         <div className="marquee text-4xl font-bold">{marqueeText}</div>
       </div>
     </div>

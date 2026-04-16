@@ -21,7 +21,7 @@
 //   }, []);
 
 //   return (
-//     <div className={className}> 
+//     <div className={className}>
 //       <p className="text-3xl">{currentTime.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
 //       <p className="text-6xl font-bold">{currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</p>
 //     </div>
@@ -45,9 +45,9 @@
 //   );
 // };
 
-// const LocalVideoPlayer: React.FC<{ 
-//   localVideoPath: string; 
-//   onError: () => void; 
+// const LocalVideoPlayer: React.FC<{
+//   localVideoPath: string;
+//   onError: () => void;
 // }> = React.memo(({ localVideoPath, onError }) => {
 //   const videoRef = useRef<HTMLVideoElement>(null);
 //   const [isReady, setIsReady] = useState(false);
@@ -69,7 +69,7 @@
 //       console.log('[LocalVideo] playing');
 //       setIsReady(true);
 //       loadedPathRef.current = localVideoPath;
-      
+
 //       // Play with sound (no muted needed for webOS Signage)
 //       video.play().catch((err) => {
 //         console.error('[LocalVideo] Play failed:', err);
@@ -95,7 +95,7 @@
 
 //     video.addEventListener('canplay', handleCanPlay);
 //     video.addEventListener('error', handleError);
-    
+
 //     video.src = localVideoPath;
 //     video.load();
 
@@ -164,7 +164,7 @@
 //   const [localVideoPath, setLocalVideoPath] = useState<string>("");
 //   const [isVideoEnabled, setIsVideoEnabled] = useState(false);
 //   const videoManagerRef = useRef<VideoManager | null>(null);
-  
+
 //   const { displayHub, reconnectTick, isConnected } = useDisplaySignalR();
 //   const [checkingAuth, setCheckingAuth] = useState(true);
 //   const [searchParams] = useSearchParams();
@@ -194,9 +194,6 @@
 //     authenticate();
 //   }, [searchParams, navigate]);
 
-
-  
-
 //   const loadQueues = async () => {
 //     try {
 //       const jwt = getJwtToken();
@@ -211,7 +208,7 @@
 //       setMissedQueue(missed);
 
 //       return { serving, missed };
-      
+
 //     } catch {
 //       //clearDisplayConfig();
 //       //navigate('/DisplayHome', { replace: true });
@@ -234,7 +231,7 @@
 //       setMarqueeText(marquee);
 //     } catch {
 //       setMarqueeText("Failed to load text...");
-//     } 
+//     }
 //   };
 
 //    useEffect(() => {
@@ -288,14 +285,14 @@
 //     const handlers = {
 //       QueueCreated: (_q: string) => loadQueues(),
 
-//       QueueStatusChanged: async (q: string) => { 
+//       QueueStatusChanged: async (q: string) => {
 //         const { serving } = await loadQueues();
 //         if (serving.some(item => String(item.queueNumber) === q)) {
 //           flashAndSound(q, setFlash);
 //         }
 //       },
-  
-//       QueueRecalled: async (q: string) => { 
+
+//       QueueRecalled: async (q: string) => {
 //         const { serving } = await loadQueues();
 //         if (serving.some(item => String(item.queueNumber) === q)) {
 //           flashAndSound(q, setFlash);
@@ -305,7 +302,7 @@
 //       QueueEnded: loadQueues,
 //       QueueTransferred: loadQueues,
 //       QueuesArchived: loadQueues,
-      
+
 //       VideosUpdated: async (urls: string[]) => {
 //         console.log('[DisplayTv] VideosUpdated event:', urls);
 //         if (videoManagerRef.current) {
@@ -332,7 +329,7 @@
 //   return (
 //     <div className="h-screen w-screen bg-gray-900 flex flex-col font-sans overflow-hidden fixed inset-0">
 //       <div className="flex-1 flex overflow-hidden">
-        
+
 //         {/* Serving Queue */}
 //         <div className="w-1/2 bg-white p-1 flex flex-col overflow-hidden">
 //         <div className="w-full  flex items-center" style={{ backgroundColor: '#FF0008' }}>
@@ -363,7 +360,7 @@
 //                     backgroundColor: flash.includes(String(item.queueNumber)) ? '#DC2626' : '#FFFFFF'
 //                   }}
 //                 />
-                
+
 //                 {/* Content layer - no transitions */}
 //                 <span className="text-8xl font-bold text-black relative z-10">
 //                   {item.queueNumber}
@@ -380,9 +377,9 @@
 //         <div className="w-1/2 flex flex-col overflow-hidden">
 //           {/* NEW VIDEO PLAYER - plays from local file */}
 //           {isVideoEnabled && localVideoPath ? (
-//             <LocalVideoPlayer 
-//               localVideoPath={localVideoPath} 
-//               onError={() => setIsVideoEnabled(false)} 
+//             <LocalVideoPlayer
+//               localVideoPath={localVideoPath}
+//               onError={() => setIsVideoEnabled(false)}
 //             />
 //           ) : (
 //             <DefaultWelcomeScreen />

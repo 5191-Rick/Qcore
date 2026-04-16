@@ -1,16 +1,22 @@
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useOutletContext } from 'react-router-dom';
-import { fetchDisplayListApi, fetchServicePointListApi } from '../../../api/configuration';
-import { deleteDisplayApi, editDisplayApi, createDisplayApi } from '../../../api/configuration';
-import { Pencil, Trash2 } from 'lucide-react';
-import DeleteModal from '../components/DeleteModal';
-import EditModal, { FormField } from '../components/EditModal';
-import AddModal, { FormField as AddFormField } from '../components/AddModal';
-import { DisplayResponse } from '../../../types/Configuration';
-import Pagination from '../components/pagination';
-import { usePagination } from '../hooks/usePagination';
-
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useOutletContext } from "react-router-dom";
+import {
+  fetchDisplayListApi,
+  fetchServicePointListApi,
+} from "../../../api/configuration";
+import {
+  deleteDisplayApi,
+  editDisplayApi,
+  createDisplayApi,
+} from "../../../api/configuration";
+import { Pencil, Trash2 } from "lucide-react";
+import DeleteModal from "../components/DeleteModal";
+import EditModal, { FormField } from "../components/EditModal";
+import AddModal, { FormField as AddFormField } from "../components/AddModal";
+import { DisplayResponse } from "../../../types/Configuration";
+import Pagination from "../components/pagination";
+import { usePagination } from "../hooks/usePagination";
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -23,27 +29,33 @@ const DISPLAY_MARQUEE_LENGTH: number = 256;
 
 const DisplayTable = () => {
   const queryClient = useQueryClient();
-  const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
+  const { isAddModalOpen, setIsAddModalOpen } =
+    useOutletContext<OutletContext>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [selectedDisplay, setSelectedDisplay] = useState<DisplayResponse | null>(null);
+  const [selectedDisplay, setSelectedDisplay] =
+    useState<DisplayResponse | null>(null);
 
-  const { data: displays, isLoading, error } = useQuery({
-    queryKey: ['displays'],
+  const {
+    data: displays,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["displays"],
     queryFn: fetchDisplayListApi,
   });
 
   const { data: availableServicePoints } = useQuery({
-    queryKey: ['servicePointModules'],
+    queryKey: ["servicePointModules"],
     queryFn: fetchServicePointListApi,
   });
 
-  const { 
-    currentPage, 
-    totalPages, 
-    paginatedData: paginatedDisplays, 
+  const {
+    currentPage,
+    totalPages,
+    paginatedData: paginatedDisplays,
     handlePageChange,
-    resetToFirstPage 
+    resetToFirstPage,
   } = usePagination({ data: displays });
 
   const handleDeleteClick = (display: DisplayResponse) => {
@@ -59,12 +71,12 @@ const DisplayTable = () => {
   const handleDeleteConfirm = async () => {
     if (!selectedDisplay) return;
     await deleteDisplayApi(selectedDisplay.guid);
-    queryClient.invalidateQueries({ queryKey: ['displays'] });
+    queryClient.invalidateQueries({ queryKey: ["displays"] });
   };
 
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedDisplay) return;
-    
+
     await editDisplayApi({
       guid: selectedDisplay.guid,
       name: formData.name,
@@ -72,8 +84,8 @@ const DisplayTable = () => {
       marquee: formData.marquee,
       mappedServicePointsGuidList: formData.mappedServicePointsGuidList || [],
     });
-    
-    queryClient.invalidateQueries({ queryKey: ['displays'] });
+
+    queryClient.invalidateQueries({ queryKey: ["displays"] });
   };
 
   const handleAddConfirm = async (formData: Record<string, any>) => {
@@ -83,63 +95,66 @@ const DisplayTable = () => {
       marquee: formData.marquee,
       mappedServicePointsGuidList: formData.mappedServicePointsGuidList || [],
     });
-    
-    queryClient.invalidateQueries({ queryKey: ['displays'] });
+
+    queryClient.invalidateQueries({ queryKey: ["displays"] });
     resetToFirstPage();
   };
 
   const getEditFields = (): FormField[] => {
     if (!selectedDisplay) return [];
 
-    const selectedServicePointGuids = selectedDisplay.mappedServicePoints.map(sp => sp.guid);
+    const selectedServicePointGuids = selectedDisplay.mappedServicePoints.map(
+      (sp) => sp.guid,
+    );
 
     return [
-     
       {
-        name: 'name',
-        label: 'Display Name',
-        type: 'text',
+        name: "name",
+        label: "Display Name",
+        type: "text",
         value: selectedDisplay.name,
         maxLength: DISPLAY_NAME_LENGTH,
         required: true,
-        placeholder: 'Enter display name'
+        placeholder: "Enter display name",
       },
       {
-        name: 'code',
-        label: 'Display Code',
-        type: 'text',
+        name: "code",
+        label: "Display Code",
+        type: "text",
         value: selectedDisplay.code,
         maxLength: DISPLAY_CODE_LENGTH,
         required: true,
-        placeholder: 'Enter unique display code'
+        placeholder: "Enter unique display code",
       },
       {
-        name: 'marquee',
-        label: 'Marquee',
-        type: 'text',
+        name: "marquee",
+        label: "Marquee",
+        type: "text",
         value: selectedDisplay.marquee,
         maxLength: DISPLAY_MARQUEE_LENGTH,
         required: true,
-        placeholder: 'Enter Scrolling Text'
+        placeholder: "Enter Scrolling Text",
       },
       {
-        name: 'mappedServicePointsGuidList',
-        label: 'Mapped Service Points',
-        type: 'text',
+        name: "mappedServicePointsGuidList",
+        label: "Mapped Service Points",
+        type: "text",
         value: selectedServicePointGuids,
         required: true,
         renderCustom: (value, onChange, disabled) => {
           const selectedServicePoints = Array.isArray(value) ? value : [];
-          
+
           return (
             <div className="space-y-3">
               <p className="text-sm text-gray-600 mb-2">Service Points</p>
               {availableServicePoints?.map((availableServicePoint) => {
-                const isChecked = selectedServicePoints.includes(availableServicePoint.guid);
+                const isChecked = selectedServicePoints.includes(
+                  availableServicePoint.guid,
+                );
 
                 return (
-                  <div 
-                    key={availableServicePoint.guid} 
+                  <div
+                    key={availableServicePoint.guid}
                     className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
                   >
                     <input
@@ -148,9 +163,17 @@ const DisplayTable = () => {
                       checked={isChecked}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          onChange([...selectedServicePoints, availableServicePoint.guid]);
+                          onChange([
+                            ...selectedServicePoints,
+                            availableServicePoint.guid,
+                          ]);
                         } else {
-                          onChange(selectedServicePoints.filter((guid: string) => guid !== availableServicePoint.guid));
+                          onChange(
+                            selectedServicePoints.filter(
+                              (guid: string) =>
+                                guid !== availableServicePoint.guid,
+                            ),
+                          );
                         }
                       }}
                       disabled={disabled}
@@ -165,64 +188,69 @@ const DisplayTable = () => {
                   </div>
                 );
               })}
-              
-              {!availableServicePoints || availableServicePoints.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No service points available</p>
+
+              {!availableServicePoints ||
+              availableServicePoints.length === 0 ? (
+                <p className="text-sm text-gray-400 italic">
+                  No service points available
+                </p>
               ) : null}
             </div>
           );
-        }
-      }
+        },
+      },
     ];
   };
 
   const getAddFields = (): AddFormField[] => {
     return [
       {
-        name: 'name',
-        label: 'Display Name',
-        type: 'text',
+        name: "name",
+        label: "Display Name",
+        type: "text",
         maxLength: DISPLAY_NAME_LENGTH,
         required: true,
-        placeholder: 'Enter display name',
-        defaultValue: ''
+        placeholder: "Enter display name",
+        defaultValue: "",
       },
       {
-        name: 'code',
-        label: 'Display Code',
-        type: 'text',
+        name: "code",
+        label: "Display Code",
+        type: "text",
         maxLength: DISPLAY_CODE_LENGTH,
         required: true,
-        placeholder: 'Enter unique display code',
-        defaultValue: ''
+        placeholder: "Enter unique display code",
+        defaultValue: "",
       },
       {
-        name: 'marquee',
-        label: 'Marquee',
-        type: 'text',
+        name: "marquee",
+        label: "Marquee",
+        type: "text",
         maxLength: DISPLAY_MARQUEE_LENGTH,
         required: true,
-        placeholder: 'Enter Scrolling Text',
-        defaultValue: ''
+        placeholder: "Enter Scrolling Text",
+        defaultValue: "",
       },
       {
-        name: 'mappedServicePointsGuidList',
-        label: 'Mapped Service Points',
-        type: 'text',
+        name: "mappedServicePointsGuidList",
+        label: "Mapped Service Points",
+        type: "text",
         required: true,
         defaultValue: [],
         renderCustom: (value, onChange, disabled) => {
           const selectedServicePoints = Array.isArray(value) ? value : [];
-          
+
           return (
             <div className="space-y-3">
               <p className="text-sm text-gray-600 mb-2">Service Points</p>
               {availableServicePoints?.map((availableServicePoint) => {
-                const isChecked = selectedServicePoints.includes(availableServicePoint.guid);
+                const isChecked = selectedServicePoints.includes(
+                  availableServicePoint.guid,
+                );
 
                 return (
-                  <div 
-                    key={availableServicePoint.guid} 
+                  <div
+                    key={availableServicePoint.guid}
                     className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
                   >
                     <input
@@ -231,9 +259,17 @@ const DisplayTable = () => {
                       checked={isChecked}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          onChange([...selectedServicePoints, availableServicePoint.guid]);
+                          onChange([
+                            ...selectedServicePoints,
+                            availableServicePoint.guid,
+                          ]);
                         } else {
-                          onChange(selectedServicePoints.filter((guid: string) => guid !== availableServicePoint.guid));
+                          onChange(
+                            selectedServicePoints.filter(
+                              (guid: string) =>
+                                guid !== availableServicePoint.guid,
+                            ),
+                          );
                         }
                       }}
                       disabled={disabled}
@@ -248,14 +284,17 @@ const DisplayTable = () => {
                   </div>
                 );
               })}
-              
-              {!availableServicePoints || availableServicePoints.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No service points available</p>
+
+              {!availableServicePoints ||
+              availableServicePoints.length === 0 ? (
+                <p className="text-sm text-gray-400 italic">
+                  No service points available
+                </p>
               ) : null}
             </div>
           );
-        }
-      }
+        },
+      },
     ];
   };
 
@@ -284,7 +323,7 @@ const DisplayTable = () => {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-[#FF0008] border-b border-gray-200">
+                <tr className="bg-primary border-b border-gray-200">
                   <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                     Display Name
                   </th>
@@ -304,29 +343,34 @@ const DisplayTable = () => {
               </thead>
               <tbody>
                 {paginatedDisplays.map((display, index) => (
-                  <tr 
+                  <tr
                     key={display.guid || index}
                     className={`border-b border-gray-200 ${
-                      index % 2 === 0 ? 'bg-white' : 'bg-gray-100'         
-                    } hover:bg-gray-100`}       
+                      index % 2 === 0 ? "bg-white" : "bg-gray-100"
+                    } hover:bg-gray-100`}
                   >
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       {display.name}
                     </td>
                     <td className="px-6 py-4 border-r border-gray-200">
-                      {display.mappedServicePoints && display.mappedServicePoints.length > 0 ? (
+                      {display.mappedServicePoints &&
+                      display.mappedServicePoints.length > 0 ? (
                         <div className="flex flex-wrap gap-2">
-                          {display.mappedServicePoints.map((servicePoint, idx) => (
-                            <span 
-                              key={idx}
-                              className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
-                            >
-                              {servicePoint.name}
-                            </span>
-                          ))}
+                          {display.mappedServicePoints.map(
+                            (servicePoint, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
+                              >
+                                {servicePoint.name}
+                              </span>
+                            ),
+                          )}
                         </div>
                       ) : (
-                        <span className="text-gray-400 text-sm">No service points mapped</span>
+                        <span className="text-gray-400 text-sm">
+                          No service points mapped
+                        </span>
                       )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
@@ -371,7 +415,7 @@ const DisplayTable = () => {
       <DeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
-        itemName={selectedDisplay?.name || ''}
+        itemName={selectedDisplay?.name || ""}
         onConfirm={handleDeleteConfirm}
       />
 
