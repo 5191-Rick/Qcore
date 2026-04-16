@@ -254,27 +254,15 @@ const DisplayTv: React.FC = () => {
         </div>
       </div>
 
-      <div
-        className="w-full bg-white px-8 py-1 border-t-4"
-        style={{ borderColor: "bg-primary" }}
-      >
-        <h2
-          className="text-4xl font-bold mb-1 text-center"
-          style={{ color: "bg-primary" }}
-        >
-          MISSED QUEUE
-        </h2>
+      <div className="w-full bg-white px-8 py-1 border-t-4">
+        <h2 className="text-4xl font-bold mb-1 text-center">MISSED QUEUE</h2>
         <div className="flex justify-center min-h-[120px] items-center">
           {visibleMissQueues.map((item) => (
             <div
               key={item.queueNumber}
-              className="rounded-lg py-1 px-3 text-center mx-3"
-              style={{ backgroundColor: "color-bg" }}
+              className="rounded-lg py-1 px-3 text-center mx-3 color-bg"
             >
-              <span
-                className="text-6xl font-bold"
-                style={{ color: "bg-primary" }}
-              >
+              <span className="text-6xl font-bold bg-primary">
                 {item.queueNumber}
               </span>
             </div>
@@ -282,10 +270,7 @@ const DisplayTv: React.FC = () => {
         </div>
       </div>
 
-      <div
-        className="w-full text-white overflow-hidden h-16 flex items-center mt-auto"
-        style={{ backgroundColor: "bg-primary" }}
-      >
+      <div className="w-full text-white overflow-hidden h-16 flex items-center mt-auto bg-primary">
         <div className="marquee text-4xl font-bold">{marqueeText}</div>
       </div>
     </div>
