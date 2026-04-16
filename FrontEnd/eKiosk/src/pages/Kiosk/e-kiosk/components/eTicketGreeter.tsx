@@ -142,7 +142,7 @@ function EticketGreeter() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-lg-gradient-2 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-primary flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
           <h2 className="text-xl font-semibold text-gray-800 mb-2">
@@ -156,7 +156,7 @@ function EticketGreeter() {
 
   if (error || !ticket) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-hover flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
           <div className="text-6xl mb-4">❌</div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">
@@ -165,7 +165,7 @@ function EticketGreeter() {
           <p className="text-gray-600 mb-6">{error || "Ticket not found"}</p>
           <button
             onClick={handleRetry}
-            className="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
+            className="w-full py-3 px-4 bg-hover text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
           >
             Retry
           </button>
@@ -175,7 +175,7 @@ function EticketGreeter() {
   }
 
   return (
-    <div className="min-h-screen bg-lg-gradient-2">
+    <div className="min-h-screen bg-primary">
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-2xl mx-auto px-4 py-4">
@@ -189,7 +189,7 @@ function EticketGreeter() {
       <div className="max-w-2xl mx-auto p-4">
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden mb-4">
           <div
-            className={`bg-gradient-to-br ${ticketColor} text-white p-8 text-center transition-all duration-500`}
+            className={`bg-hover ${ticketColor} text-white p-8 text-center transition-all duration-500`}
           >
             <p className="text-sm font-medium opacity-90 mb-2">QUEUE NUMBER</p>
             <h1 className="text-7xl font-bold mb-4 tracking-wider">

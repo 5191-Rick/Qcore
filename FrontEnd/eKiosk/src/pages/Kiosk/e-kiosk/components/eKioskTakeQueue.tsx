@@ -134,9 +134,9 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
   // Loading state - Authenticating
   if (isAuthenticating) {
     return (
-      <div className="min-h-screen bg-lg-gradient-2 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-primary flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 bg-hover mx-auto mb-4"></div>
           <h2 className="text-xl font-semibold text-gray-800 mb-2">
             Verifying QR Code
           </h2>
@@ -151,7 +151,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
   // Error state Authentication failed
   if (authError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-hover flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
           <div className="text-6xl mb-4">❌</div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">
@@ -161,7 +161,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
           <div className="space-y-3">
             <button
               onClick={() => window.location.reload()}
-              className="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+              className="w-full py-3 px-4 bg-hover text-white font-semibold rounded-lg hover:bg-hover transition-colors"
             >
               Try Again
             </button>
@@ -176,7 +176,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
 
   // Success Show queue creation UI
   return (
-    <div className="min-h-screen bg-lg-gradient-2">
+    <div className="min-h-screen bg-primary">
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-2xl mx-auto px-4 py-4">
@@ -208,7 +208,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
             {/* Loading Services */}
             {loadingServices && (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-blue-600 mx-auto mb-3"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-red-600 mx-auto mb-3"></div>
                 <p className="text-sm text-gray-600">Loading services...</p>
               </div>
             )}
@@ -234,8 +234,8 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
                     key={service.guid}
                     className={`block border-2 rounded-xl p-4 cursor-pointer transition-all ${
                       selectedServiceGuid === service.guid
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200 hover:border-blue-300"
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-200 hover:border-red-300"
                     }`}
                   >
                     <input
@@ -254,7 +254,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
                       </div>
                       {selectedServiceGuid === service.guid && (
                         <svg
-                          className="w-6 h-6 text-blue-600"
+                          className="w-6 h-6 text-red-600"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -290,7 +290,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
             className={`w-full py-4 px-6 font-semibold rounded-xl transition-all ${
               isCreatingQueue || !selectedServiceGuid
                 ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl"
+                : "bg-primary text-white hover:bg-hover shadow-lg hover:shadow-xl"
             }`}
           >
             {isCreatingQueue ? (

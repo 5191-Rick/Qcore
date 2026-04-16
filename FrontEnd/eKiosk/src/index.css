@@ -4,8 +4,9 @@
   --color-primary: #a50034;
   --color-hover: #fd312e;
   --color-font-primary: #ffffff;
+  --color-grey: #f0ece4;
 
-  --color-edit: #2563eb; /* blue-600 */
+  --color-edit: #fd312e;
   --color-edit-hover: #dbeafe; /* blue-100 */
 
   --color-delete: #dc2626; /* red-600*/
@@ -79,26 +80,6 @@
   .report-filter-container {
     display: flex;
     flex-direction: row;
-  }
-
-  .bg-lg-gradient-1 {
-    @apply bg-[url('/images/gradients/LG_Electronics_Gradient_01_RGB.jpg')] 
-           bg-cover bg-center bg-no-repeat;
-  }
-
-  .bg-lg-gradient-2 {
-    @apply bg-[url('/images/gradients/LG_Electronics_Gradient_02_RGB.jpg')] 
-           bg-cover bg-center bg-no-repeat;
-  }
-
-  .bg-lg-gradient-3 {
-    @apply bg-[url('/images/gradients/LG_Electronics_Gradient_03_RGB.jpg')] 
-           bg-cover bg-center bg-no-repeat;
-  }
-
-  .bg-lg-gradient-4 {
-    @apply bg-[url('/images/gradients/LG_Electronics_Gradient_04_RGB.jpg')] 
-           bg-cover bg-center bg-no-repeat;
   }
 }
 

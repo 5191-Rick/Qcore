@@ -37,13 +37,13 @@ function EKioskSignIn() {
   };
 
   return (
-    <div className="min-h-screen bg-lg-gradient-2 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-primary flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Card Container */}
         <div className="bg-white rounded-2xl shadow-xl p-8 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-lg-gradient-2 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-full mb-4">
               <svg
                 className="w-8 h-8 text-white"
                 fill="none"
@@ -74,7 +74,7 @@ function EKioskSignIn() {
                 disabled={isLoading}
                 autoFocus
                 autoComplete="off"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-100 disabled:cursor-not-allowed text-lg"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:bg-grey focus:border-transparent transition-all duration-200 disabled:bg-gray-100 disabled:cursor-not-allowed text-lg"
               />
             </div>
 
@@ -100,7 +100,7 @@ function EKioskSignIn() {
             <button
               type="submit"
               disabled={isLoading || !code.trim()}
-              className="w-full py-3 px-4 bg-lg-gradient-2 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed disabled:shadow-none transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full py-3 px-4 bg-primary text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:bg-hover hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed disabled:shadow-none transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">

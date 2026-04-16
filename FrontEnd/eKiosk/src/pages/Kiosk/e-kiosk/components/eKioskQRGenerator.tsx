@@ -41,7 +41,7 @@ function EKioskQRGenerator({
   // Loading state (no longer blocked by QR regeneration)
   if (isGenerating) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-lg-gradient-3">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-primary">
         <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-white mb-6"></div>
         <p className="text-2xl text-white font-semibold">
           Generating QR Code...
@@ -53,7 +53,7 @@ function EKioskQRGenerator({
   // Error state
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-lg-gradient-3 p-6">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-primary p-6">
         <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md text-center">
           <div className="text-6xl mb-4">Error</div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">
@@ -75,7 +75,7 @@ function EKioskQRGenerator({
   }
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-lg-gradient-3 text-white">
+    <div className="flex flex-col items-center min-h-screen bg-primary text-white">
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-5xl font-bold mb-3 drop-shadow-lg">{kioskName}</h1>
