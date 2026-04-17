@@ -75,14 +75,19 @@ const KioskTable = () => {
     if (!selectedKiosk) return;
 
     // Convert boolean string values to actual booleans
-    const isEKiosk = formData.isEKiosk === "true" || formData.isEKiosk === true;
-
+    const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
+    const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' ||
+      formData.shouldVerifyViaIpAddress === true;
+    
+    console.log('EDIT FORM DATA:', formData);
     await editKioskApi({
       guid: selectedKiosk.guid,
       name: formData.name,
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
       code: formData.code,
       isEKiosk: isEKiosk,
+      ipAddress: formData.ipAddress || '', // add
+      shouldVerifyViaIpAddress: shouldVerifyViaIpAddress  //add
     });
 
     queryClient.invalidateQueries({ queryKey: ["kiosks"] });
@@ -90,11 +95,10 @@ const KioskTable = () => {
 
   const handleAddConfirm = async (formData: Record<string, any>) => {
     // Convert boolean string values to actual booleans
-    const isEKiosk = formData.isEKiosk === "true" || formData.isEKiosk === true;
-    const shouldVerifyViaIpAddress =
-      formData.shouldVerifyViaIpAddress === "true" ||
-      formData.shouldVerifyViaIpAddress === true;
-
+    const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
+    const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' || formData.shouldVerifyViaIpAddress === true;
+    
+    console.log('ADD FORM DATA:', formData);
     await createKioskApi({
       name: formData.name,
       mappedServicesGuidList: formData.mappedServicesGuidList || [],
@@ -134,15 +138,34 @@ const KioskTable = () => {
         placeholder: "Enter kiosk code",
       },
       {
-        name: "isEKiosk",
-        label: "Is E-Kiosk",
-        type: "select",
-        value: selectedKiosk.isEKiosk,
+        name: 'isEKiosk',
+        label: 'Is E-Kiosk',
+        type: 'select',
+        value: String(selectedKiosk.isEKiosk),
         required: true,
         options: [
-          { label: "Yes", value: true },
-          { label: "No", value: false },
-        ],
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
+      {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        value: selectedKiosk.ipAddress || '',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100'
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
+        value: String(selectedKiosk.shouldVerifyViaIpAddress),
+        required: true,
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
       },
       {
         name: "mappedServicesGuidList",
@@ -235,13 +258,31 @@ const KioskTable = () => {
         label: "Is E-Kiosk",
         type: "select",
         required: true,
-        defaultValue: false,
+        defaultValue: 'false',
         options: [
-          { label: "Yes", value: true },
-          { label: "No", value: false },
-        ],
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
       },
-
+      {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100',
+        defaultValue: ''
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
+        required: true,
+        defaultValue: 'false',
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
       {
         name: "mappedServicesGuidList",
         label: "Mapped Services",
@@ -329,68 +370,65 @@ const KioskTable = () => {
 
       {!isLoading && !error && kiosks && kiosks.length > 0 && (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-primary border-b border-gray-200">
-                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                    Kiosk Name
-                  </th>
-                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                    Code
-                  </th>
-                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                    E-Kiosk
-                  </th>
-                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                    Services
-                  </th>
-                  <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedKiosks.map((kiosk, index) => (
-                  <tr
-                    key={kiosk.guid || index}
-                    className={`border-b border-gray-200 ${
-                      index % 2 === 0 ? "bg-white" : "bg-gray-100"
-                    } hover:bg-gray-100`}
-                  >
-                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                      {kiosk.name}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                      {kiosk.code}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                      <span
-                        className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                          kiosk.isEKiosk
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-700"
-                        }`}
-                      >
-                        {kiosk.isEKiosk ? "Yes" : "No"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 border-r border-gray-200">
-                      {kiosk.mappedServices &&
-                      kiosk.mappedServices.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {kiosk.mappedServices.map((service, idx) => (
-                            <span
-                              key={idx}
-                              className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
-                            >
-                              {service.name}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-gray-400 text-sm">
-                          No services mapped
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="bg-primary border-b border-gray-200">
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                Kiosk Name
+              </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                Code
+              </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                E-Kiosk
+              </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                IP Address
+              </th>
+              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                Services
+              </th>
+              <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedKiosks.map((kiosk, index) => (
+              <tr 
+                key={kiosk.guid || index}
+                className={`border-b border-gray-200 ${
+                    index % 2 === 0 ? 'bg-white' : 'bg-gray-100'         
+                } hover:bg-gray-100`}       
+              >
+                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  {kiosk.name}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  {kiosk.code}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
+                    kiosk.isEKiosk 
+                      ? 'bg-green-100 text-green-700' 
+                      : 'bg-gray-100 text-gray-700'
+                  }`}>
+                    {kiosk.isEKiosk ? 'Yes' : 'No'}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                  {kiosk.ipAddress || '-'}
+                </td>
+                <td className="px-6 py-4 border-r border-gray-200">
+                  {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {kiosk.mappedServices.map((service, idx) => (
+                        <span 
+                          key={idx}
+                          className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
+                        >
+                          {service.name}
                         </span>
                       )}
                     </td>

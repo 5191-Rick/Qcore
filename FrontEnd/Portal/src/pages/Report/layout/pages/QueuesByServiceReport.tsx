@@ -17,7 +17,8 @@ import {
   ReportType,
 } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select, { components, MultiValue } from "react-select";
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
 
 type ServiceOption = {
   value: string;

@@ -17,7 +17,8 @@ import {
   ReportType,
 } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select, { components, MultiValue } from "react-select";
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
 
 const QueuesByServicePointReport: React.FC = () => {
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -53,13 +54,16 @@ const QueuesByServicePointReport: React.FC = () => {
     setReportType(value);
   };
 
-  const handleServicePointToggle = (servicePointGuid: string) => {
+  /* const handleServicePointToggle = (servicePointGuid: string) => {
+>>>>>>> Stashed changes
     setSelectedServicePoints((prev) =>
       prev.includes(servicePointGuid)
         ? prev.filter((guid) => guid !== servicePointGuid)
         : [...prev, servicePointGuid],
     );
+<<<<<<< Updated upstream
   };
+  */
 
   const handleSearch = async () => {
     if (selectedServicePoints.length === 0) {

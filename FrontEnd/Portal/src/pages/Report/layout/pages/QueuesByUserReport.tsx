@@ -14,7 +14,8 @@ import {
 } from "../../../../api/reportApi";
 import { QueueReportByUserReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select, { components, MultiValue } from "react-select";
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
 
 const QueuesByUserReport: React.FC = () => {
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -51,13 +52,14 @@ const QueuesByUserReport: React.FC = () => {
     setReportType(value);
   };
 
-  const handleUserToggle = (userGuid: string) => {
+  /* const handleUserToggle = (userGuid: string) => {
     setSelectedUsers((prev) =>
       prev.includes(userGuid)
         ? prev.filter((guid) => guid !== userGuid)
         : [...prev, userGuid],
     );
   };
+  */
 
   const handleSearch = async () => {
     if (selectedUsers.length === 0) {

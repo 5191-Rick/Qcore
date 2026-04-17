@@ -16,7 +16,8 @@ import {
   AppointmentReportItem,
 } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
-import Select, { components, MultiValue } from "react-select";
+//import Select, { components, MultiValue } from "react-select";
+import Select, { components } from "react-select";
 
 const AppointmentReport: React.FC = () => {
   const [startDate, setStartDate] = useState<Date>(new Date());
@@ -103,7 +104,8 @@ const AppointmentReport: React.FC = () => {
     )}`;
   };
 
-  const formatDateTime = (dateValue?: string | Date | null) => {
+
+  /* const formatDateTime = (dateValue?: string | Date | null) => {
     if (!dateValue) return "-";
 
     const date =
@@ -118,9 +120,9 @@ const AppointmentReport: React.FC = () => {
       second: "2-digit",
       hour12: true,
     }).format(date);
-  };
+  }; */
 
-  const formatDateTimeParts = (dateValue?: string | Date | null) => {
+  /* const formatDateTimeParts = (dateValue?: string | Date | null) => {
     if (!dateValue) return { date: "-", time: "" };
 
     const date =
@@ -140,7 +142,7 @@ const AppointmentReport: React.FC = () => {
     }).format(date);
 
     return { date: datePart, time: timePart };
-  };
+  }; */
 
   type ServiceOption = {
     value: string;
