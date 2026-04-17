@@ -8,10 +8,13 @@ import {
   fetchServicesTypeApi,
   GetAppointmentReportApi,
   GetAppointmentReportExcelApi,
-  getDateTimeString
+  getDateTimeString,
 } from "../../../../api/reportApi";
 import { TypeofServices } from "../../../../types/Queue";
-import { AppointmentReportDto, AppointmentReportItem } from "../../../../types/Report";
+import {
+  AppointmentReportDto,
+  AppointmentReportItem,
+} from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
 //import Select, { components, MultiValue } from "react-select";
 import Select, { components } from "react-select";
@@ -23,7 +26,9 @@ const AppointmentReport: React.FC = () => {
   const [services, setServices] = useState<TypeofServices[]>([]);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
 
-  const [reportData, setReportData] = useState<AppointmentReportDto | null>(null);
+  const [reportData, setReportData] = useState<AppointmentReportDto | null>(
+    null,
+  );
   const [loadingReport, setLoadingReport] = useState(false);
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +62,7 @@ const AppointmentReport: React.FC = () => {
         startDate,
         endDate,
         selectedServiceIds,
-        contact
+        contact,
       );
       setReportData(data);
     } catch (err) {
@@ -82,7 +87,7 @@ const AppointmentReport: React.FC = () => {
         startDate,
         endDate,
         selectedServiceIds,
-        contact
+        contact,
       );
     } catch (err) {
       console.error("Failed to export excel:", err);
@@ -95,7 +100,7 @@ const AppointmentReport: React.FC = () => {
   const getReportDateRange = (): string => {
     if (!reportData) return "";
     return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(
-      new Date(reportData.endDate)
+      new Date(reportData.endDate),
     )}`;
   };
 
@@ -103,9 +108,8 @@ const AppointmentReport: React.FC = () => {
   /* const formatDateTime = (dateValue?: string | Date | null) => {
     if (!dateValue) return "-";
 
-    const date = typeof dateValue === "string"
-      ? new Date(dateValue)
-      : dateValue;
+    const date =
+      typeof dateValue === "string" ? new Date(dateValue) : dateValue;
 
     return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
@@ -114,26 +118,27 @@ const AppointmentReport: React.FC = () => {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true
+      hour12: true,
     }).format(date);
   }; */
 
   /* const formatDateTimeParts = (dateValue?: string | Date | null) => {
     if (!dateValue) return { date: "-", time: "" };
 
-    const date = typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+    const date =
+      typeof dateValue === "string" ? new Date(dateValue) : dateValue;
 
     const datePart = new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "numeric",
-      day: "numeric"
+      day: "numeric",
     }).format(date);
 
     const timePart = new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true
+      hour12: true,
     }).format(date);
 
     return { date: datePart, time: timePart };
@@ -150,7 +155,9 @@ const AppointmentReport: React.FC = () => {
     label: s.name,
   }));
   const options = [selectAllOption, ...serviceOptions];
-  const handleServiceChange = (selectedOptions: readonly ServiceOption[] | null) => {
+  const handleServiceChange = (
+    selectedOptions: readonly ServiceOption[] | null,
+  ) => {
     if (!selectedOptions) {
       setSelectedServiceIds([]);
       return;
@@ -193,7 +200,6 @@ const AppointmentReport: React.FC = () => {
         <div className="ml-15">
           {/* Row 1 */}
           <div className="grid grid-cols-12 gap-6 mb-4 items-end">
-
             {/* Date Range */}
             <div className="col-span-7 flex flex-col justify-end">
               <label className="text-md font-medium text-gray-700 mb-1">
@@ -202,7 +208,9 @@ const AppointmentReport: React.FC = () => {
 
               {/* small labels */}
               <div className="grid grid-cols-12 gap-3 mb-1">
-                <div className="col-span-5 text-xs text-gray-500">Start Date</div>
+                <div className="col-span-5 text-xs text-gray-500">
+                  Start Date
+                </div>
                 <div className="col-span-7 text-xs text-gray-500">End Date</div>
               </div>
 
@@ -252,7 +260,6 @@ const AppointmentReport: React.FC = () => {
                 className="w-full border border-gray-300 rounded px-3 text-sm h-[38px] mb-1"
               />
             </div>
-
           </div>
 
           {/* Row 2 - Service */}
@@ -264,34 +271,28 @@ const AppointmentReport: React.FC = () => {
               <Select
                 isMulti
                 options={options}
-
                 value={options.filter((opt) =>
-                  selectedServiceIds.includes(opt.value)
+                  selectedServiceIds.includes(opt.value),
                 )}
-
                 onChange={handleServiceChange}
-
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
-
                 // components={{ MultiValue: MultiValueContainer }}
                 components={{
                   MultiValue: MultiValueContainer,
-                  MultiValueRemove: () => null
+                  MultiValueRemove: () => null,
                 }}
                 isClearable
-
                 className="basic-multi-select"
                 classNamePrefix="select"
                 placeholder="Select services..."
                 menuPortalTarget={document.body}
                 menuPosition="fixed"
                 styles={{
-                  menuPortal: (base) => ({ ...base, zIndex: 9999 })
+                  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                 }}
               />
             </div>
-
           </div>
 
           {/* Row 3 - Buttons */}
@@ -299,7 +300,7 @@ const AppointmentReport: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={loadingReport}
-              className="px-8 py-2 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="px-8 py-2 bg-primary text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               {loadingReport ? "Loading..." : "View Report"}
             </button>
@@ -308,25 +309,25 @@ const AppointmentReport: React.FC = () => {
               disabled={loadingExcel}
               className="btn-icon btn-icon-edit px-8 py-2 bg-green-800 text-white text-sm rounded hover:bg-green-900 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
-              <FaFileExcel></FaFileExcel>&nbsp; {loadingExcel ? "Loading..." : "Export Excel"}
+              <FaFileExcel></FaFileExcel>&nbsp;{" "}
+              {loadingExcel ? "Loading..." : "Export Excel"}
             </button>
-
           </div>
-
         </div>
-
       </div>
 
       {/* Report Table */}
       <div className="h-full bg-white flex flex-col mx-3">
         <div className="px-4 py-3 border-b border-gray-200 text-center">
-          <div className="text-lg font-semibold text-gray-800">Appointment Report</div>
+          <div className="text-lg font-semibold text-gray-800">
+            Appointment Report
+          </div>
           <div className="text-md text-gray-800">{getReportDateRange()}</div>
         </div>
 
         <div className="overflow-auto flex-1">
           <table className="w-full">
-            <thead className="sticky top-0 bg-[#FF0008]">
+            <thead className="sticky top-0 bg-primary">
               <tr className="border-b border-gray-900">
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r">
                   Service
@@ -360,7 +361,10 @@ const AppointmentReport: React.FC = () => {
             <tbody>
               {error && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-red-600 font-medium">
+                  <td
+                    colSpan={9}
+                    className="px-4 py-8 text-center text-red-600 font-medium"
+                  >
                     {error}
                   </td>
                 </tr>
@@ -368,7 +372,10 @@ const AppointmentReport: React.FC = () => {
 
               {!error && !reportData && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
+                  <td
+                    colSpan={9}
+                    className="px-4 py-8 text-center text-gray-500"
+                  >
                     Select filters and click View Report
                   </td>
                 </tr>
@@ -376,7 +383,10 @@ const AppointmentReport: React.FC = () => {
 
               {!error && reportData?.list?.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
+                  <td
+                    colSpan={9}
+                    className="px-4 py-8 text-center text-gray-500"
+                  >
                     No appointment records found
                   </td>
                 </tr>
@@ -384,9 +394,16 @@ const AppointmentReport: React.FC = () => {
 
               {!error &&
                 reportData?.list?.map((item: AppointmentReportItem, index) => (
-                  <tr key={index} className="border-b border-gray-900 bg-white hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-center border-r">{item.serviceName}</td>
-                    <td className="px-4 py-3 text-sm text-center border-r">{item.contact}</td>
+                  <tr
+                    key={index}
+                    className="border-b border-gray-900 bg-white hover:bg-gray-50"
+                  >
+                    <td className="px-4 py-3 text-sm text-center border-r">
+                      {item.serviceName}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-center border-r">
+                      {item.contact}
+                    </td>
                     <td className="px-4 py-3 text-sm text-center border-r w-[13%]">
                       {/* {formatDateTime(item.timeslot)} */}
                       {getDateTimeString(item.timeslot)}

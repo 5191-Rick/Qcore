@@ -1,23 +1,28 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { SearchQueueApi } from '../../../api/queueApi';
-import { QueueItem } from '../../../types/Queue';
-import UserMenu from '../components/UserMenu';
-import ActionSidebar from '../components/ActionSidebar';
-import { useSidebarItems } from '../customHook/useSidebarItems';
-import { useUserContext } from '../../hooks/useUserContext';
-import { fetchQueuesApi, fetchMissQueueApi, fetchStoredQueueListApi, fetchEndedQueueApi } from '../../../api/queueApi';
-import { SearchQueueRespond } from '../../../types/Queue';
+import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { SearchQueueApi } from "../../../api/queueApi";
+import { QueueItem } from "../../../types/Queue";
+import UserMenu from "../components/UserMenu";
+import ActionSidebar from "../components/ActionSidebar";
+import { useSidebarItems } from "../customHook/useSidebarItems";
+import { useUserContext } from "../../hooks/useUserContext";
+import {
+  fetchQueuesApi,
+  fetchMissQueueApi,
+  fetchStoredQueueListApi,
+  fetchEndedQueueApi,
+} from "../../../api/queueApi";
+import { SearchQueueRespond } from "../../../types/Queue";
 
 const SearchQueue: React.FC = () => {
-  const [queueNumber, setQueueNumber] = useState('');
+  const [queueNumber, setQueueNumber] = useState("");
   const [searchTrigger, setSearchTrigger] = useState<string | null>(null);
   const { username } = useUserContext();
-  const guid = localStorage.getItem('selectedModuleGuid');
+  const guid = localStorage.getItem("selectedModuleGuid");
 
   // Queries for sidebar counts
   const { data: queues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['queues', guid],
+    queryKey: ["queues", guid],
     queryFn: () => fetchQueuesApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -27,7 +32,7 @@ const SearchQueue: React.FC = () => {
   });
 
   const { data: missQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['missQueues', guid],
+    queryKey: ["missQueues", guid],
     queryFn: () => fetchMissQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -37,7 +42,7 @@ const SearchQueue: React.FC = () => {
   });
 
   const { data: storedQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['storedQueues', guid],
+    queryKey: ["storedQueues", guid],
     queryFn: () => fetchStoredQueueListApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -47,7 +52,7 @@ const SearchQueue: React.FC = () => {
   });
 
   const { data: endedQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['endedQueues', guid],
+    queryKey: ["endedQueues", guid],
     queryFn: () => fetchEndedQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -56,19 +61,26 @@ const SearchQueue: React.FC = () => {
     retry: true,
   });
 
-  
-  const { data: searchResults = [], isLoading, error } = useQuery<SearchQueueRespond[], Error>({
-    queryKey: ['searchQueue', searchTrigger],
+  const {
+    data: searchResults = [],
+    isLoading,
+    error,
+  } = useQuery<SearchQueueRespond[], Error>({
+    queryKey: ["searchQueue", searchTrigger],
     queryFn: () => SearchQueueApi(searchTrigger!),
-    enabled: !!searchTrigger, 
+    enabled: !!searchTrigger,
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     refetchOnReconnect: true,
     retry: true,
-    
   });
 
-  const sidebarItems = useSidebarItems({ queues, missQueues, storedQueues, endedQueues });
+  const sidebarItems = useSidebarItems({
+    queues,
+    missQueues,
+    storedQueues,
+    endedQueues,
+  });
 
   const handleSearch = () => {
     if (queueNumber.trim()) {
@@ -77,7 +89,7 @@ const SearchQueue: React.FC = () => {
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSearch();
     }
   };
@@ -103,7 +115,10 @@ const SearchQueue: React.FC = () => {
             <div className="bg-white rounded-lg border border-gray-200 p-6">
               <div className="flex gap-4 items-end">
                 <div className="flex-1">
-                  <label htmlFor="queueNumber" className="block text-2xl font-medium text-black mb-2">
+                  <label
+                    htmlFor="queueNumber"
+                    className="block text-2xl font-medium text-black mb-2"
+                  >
                     Queue Number
                   </label>
                   <input
@@ -119,9 +134,9 @@ const SearchQueue: React.FC = () => {
                 <button
                   onClick={handleSearch}
                   disabled={!queueNumber.trim() || isLoading}
-                  className="bg-[#FF0008] text-white py-2 px-6 rounded-md hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
+                  className="bg-primary text-white py-2 px-6 rounded-md hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
                 >
-                  {isLoading ? 'Searching...' : 'Search'}
+                  {isLoading ? "Searching..." : "Search"}
                 </button>
               </div>
             </div>
@@ -130,13 +145,14 @@ const SearchQueue: React.FC = () => {
             <div className="bg-white rounded-lg border border-gray-200">
               {/* Table Header */}
               <div className="border-b border-gray-200 p-8">
-               <div className="grid grid-cols-[1fr_1.5fr_1fr_1fr_2fr] gap-1">
+                <div className="grid grid-cols-[1fr_1.5fr_1fr_1fr_2fr] gap-1">
                   <div className="font-semibold text-gray-900">Queue No.</div>
-                  <div className="font-semibold text-gray-900">Registration Time</div>
+                  <div className="font-semibold text-gray-900">
+                    Registration Time
+                  </div>
                   <div className="font-semibold text-gray-900">Service</div>
                   <div className="font-semibold text-gray-900">Status</div>
                   <div className="font-semibold text-gray-900">Remarks</div>
-               
                 </div>
               </div>
 
@@ -150,11 +166,15 @@ const SearchQueue: React.FC = () => {
                 )}
 
                 {/* Error State */}
-                {!isLoading && !error && searchTrigger && searchResults.length === 0 &&  (
-                  <div className="text-center py-8 text-red-600">
-                    Queue not found. Please check the queue number and try again.
-                  </div>
-                )}
+                {!isLoading &&
+                  !error &&
+                  searchTrigger &&
+                  searchResults.length === 0 && (
+                    <div className="text-center py-8 text-red-600">
+                      Queue not found. Please check the queue number and try
+                      again.
+                    </div>
+                  )}
 
                 {/* Empty State */}
                 {!isLoading && !error && !searchTrigger && (
@@ -167,29 +187,32 @@ const SearchQueue: React.FC = () => {
                 {searchResults.length > 0 && !isLoading && !error && (
                   <div className="space-y-2">
                     {searchResults.map((result, index) => (
-                      <div key={index} className="bg-gray-50 border border-gray-200 rounded-md p-4">
+                      <div
+                        key={index}
+                        className="bg-gray-50 border border-gray-200 rounded-md p-4"
+                      >
                         <div className="grid grid-cols-[1fr_1.5fr_1fr_1fr_2fr] gap-1">
                           <div className="font-medium text-gray-600">
                             {result.queueNumber}
-                          </div>  
+                          </div>
                           <div className="text-gray-600">
                             {new Date(result.createTime).toLocaleString([], {
-                              year: 'numeric',
-                              month: '2-digit',
-                              day: '2-digit',
-                              hour: '2-digit',
-                              minute: '2-digit',
+                              year: "numeric",
+                              month: "2-digit",
+                              day: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
                               hour12: true,
                             })}
                           </div>
                           <div className="text-gray-600">
-                            {result.service?.name ?? '-'}
+                            {result.service?.name ?? "-"}
                           </div>
                           <div className="text-gray-600 text-lg">
-                            {result.statusName || '-'}
+                            {result.statusName || "-"}
                           </div>
                           <div className="text-gray-600 text-lg">
-                            {result.remarks || '-'}
+                            {result.remarks || "-"}
                           </div>
                         </div>
                       </div>

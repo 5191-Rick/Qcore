@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 interface DeleteModalProps {
   isOpen: boolean;
@@ -21,8 +21,8 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
       await onConfirm();
       onClose();
     } catch (err) {
-      console.error('Delete failed', err);
-      alert('Delete failed. Please try again.');
+      console.error("Delete failed", err);
+      alert("Delete failed. Please try again.");
     } finally {
       setIsDeleting(false);
     }
@@ -34,7 +34,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
     <div className="fixed inset-0 bg-white bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#FF0008] rounded-t-lg">
+        <div className="flex items-center justify-between px-6 py-4 bg-primary rounded-t-lg">
           <h2 className="text-xl font-semibold text-white">Confirm Delete</h2>
           <button
             onClick={onClose}
@@ -67,9 +67,9 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
           <button
             onClick={handleDelete}
             disabled={isDeleting}
-            className="px-4 py-2 text-white bg-[#FF0008] rounded hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-4 py-2 text-white bg-primary rounded hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+            {isDeleting ? "Deleting..." : "Yes, Delete"}
           </button>
         </div>
       </div>

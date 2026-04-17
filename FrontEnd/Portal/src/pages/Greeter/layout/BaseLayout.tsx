@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { useUserContext } from '../../hooks/useUserContext';
-import UserMenu from '../../servicepoints/components/UserMenu';
+import { useState } from "react";
+import { useNavigate, useLocation, Outlet } from "react-router-dom";
+import { useUserContext } from "../../hooks/useUserContext";
+import UserMenu from "../../servicepoints/components/UserMenu";
 
 const GreeterConfiguration = () => {
   const [isSidebarOpen] = useState(true);
@@ -11,21 +11,21 @@ const GreeterConfiguration = () => {
   const location = useLocation();
 
   const navigationItems = [
-    { 
-      id: 'Greeter', 
-      label: 'Greeter',
+    {
+      id: "Greeter",
+      label: "Greeter",
       submenu: [
-        { label: 'Take Queue', path: 'take-queue' },
-        { label: 'Queue List', path: 'queue-list' },
-      ]
-    }
+        { label: "Take Queue", path: "take-queue" },
+        { label: "Queue List", path: "queue-list" },
+      ],
+    },
   ];
 
   const getPageTitle = () => {
     const path = location.pathname;
-    if (path.includes('take-queue')) return 'Take Queue';
-    if (path.includes('queue-list')) return 'Queue List';
-    return 'Greeter';
+    if (path.includes("take-queue")) return "Take Queue";
+    if (path.includes("queue-list")) return "Queue List";
+    return "Greeter";
   };
 
   const isActiveRoute = (path: string) => {
@@ -35,18 +35,18 @@ const GreeterConfiguration = () => {
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
-      <div className={`${isSidebarOpen ? 'w-64' : 'w-0'} bg-white border-r border-gray-200 transition-all duration-300 overflow-hidden`}>
-        <div className="flex items-center justify-center h-20 border-b border-gray-200 px-4">
-          <img src="/images/singlife.png" alt="Logo" />
+      <div
+        className={`${isSidebarOpen ? "w-64" : "w-0"} bg-white border-r border-gray-200 transition-all duration-300 overflow-hidden`}
+      >
+        <div className="flex items-center justify-center h-02 border-b border-gray-200 px-10">
+          <img src="/images/lglogo.png" alt="Logo" />
         </div>
-        
+
         <nav className="py-4 space-y-1">
           {navigationItems.map((item) => (
             <div key={item.id}>
               {/* Top-level item */}
-              <div className="px-4 py-3 font-sm text-black">
-                {item.label}
-              </div>
+              <div className="px-4 py-3 font-sm text-black">{item.label}</div>
 
               {/* Submenu */}
               {item.submenu && (
@@ -60,8 +60,8 @@ const GreeterConfiguration = () => {
                         onClick={() => navigate(subItem.path)}
                         className={`w-full flex items-center px-3 py-2 text-left rounded-md transition-colors cursor-pointer text-sm ${
                           isActive
-                            ? 'bg-[#FF0008] text-white'
-                            : 'text-gray-700 hover:bg-gray-100'
+                            ? "bg-primary text-white"
+                            : "text-gray-700 hover:bg-gray-100"
                         }`}
                       >
                         {subItem.label}

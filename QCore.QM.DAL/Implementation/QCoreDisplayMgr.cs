@@ -172,56 +172,56 @@ namespace QCore.QM.DAL.Implementation
 
 
         public async Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(QCoreDisplayVideoUploadDto dto)
-{
-    Directory.CreateDirectory(_media.PhysicalPath);
-
-    var existingCount = Directory.GetFiles(_media.PhysicalPath).Length;
-    if (existingCount + dto.Files.Count > _media.MaxVideoFilesToKeep)
-    {
-        return new QCoreDisplayVideoUploadResultDto
         {
-            Success = false,
-            Error = $"Max {_media.MaxVideoFilesToKeep} videos allowed"
-        };
-    }
+            Directory.CreateDirectory(_media.PhysicalPath);
 
-    var uploaded = new List<QCoreDisplayVideoInfoDto>();
+            var existingCount = Directory.GetFiles(_media.PhysicalPath).Length;
+            if (existingCount + dto.Files.Count > _media.MaxVideoFilesToKeep)
+            {
+                return new QCoreDisplayVideoUploadResultDto
+                {
+                    Success = false,
+                    Error = $"Max {_media.MaxVideoFilesToKeep} videos allowed"
+                };
+            }
 
-    foreach (var file in dto.Files)
-    {
-        //Call internal method instead of Func parameter
-        var error = ValidateVideoFile(file);
-        if (error != null)
-        {
-            _logger.LogWarning("File validation failed: {Error}", error);
-            continue;
+            var uploaded = new List<QCoreDisplayVideoInfoDto>();
+
+            foreach (var file in dto.Files)
+            {
+                //Call internal method instead of Func parameter
+                var error = ValidateVideoFile(file);
+                if (error != null)
+                {
+                    _logger.LogWarning("File validation failed: {Error}", error);
+                    continue;
+                }
+
+                //Call internal method instead of Func parameter
+                var safeName = SanitizeFileName(Path.GetFileNameWithoutExtension(file.FileName));
+                var fileName = $"{safeName}_{DateTime.UtcNow:yyyyMMddHHmmssfff}{Path.GetExtension(file.FileName)}";
+                var path = Path.Combine(_media.PhysicalPath, fileName);
+
+                await using var fs = new FileStream(path, FileMode.Create);
+                await file.CopyToAsync(fs);
+
+                uploaded.Add(new QCoreDisplayVideoInfoDto
+                {
+                    Filename = fileName,
+                    Size = new FileInfo(path).Length,
+                    UploadTime = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                    WebPath = $"{_media.RequestPath}/{fileName}",
+                    FullUrl = _media.GetMediaUrl(fileName) // ✅ Use helper method
+                });
+            }
+
+            return new QCoreDisplayVideoUploadResultDto
+            {
+                Success = uploaded.Any(),
+                UploadedVideos = uploaded,
+                Message = $"{uploaded.Count} video(s) uploaded"
+            };
         }
-
-        //Call internal method instead of Func parameter
-        var safeName = SanitizeFileName(Path.GetFileNameWithoutExtension(file.FileName));
-        var fileName = $"{safeName}_{DateTime.UtcNow:yyyyMMddHHmmssfff}{Path.GetExtension(file.FileName)}";
-        var path = Path.Combine(_media.PhysicalPath, fileName);
-
-        await using var fs = new FileStream(path, FileMode.Create);
-        await file.CopyToAsync(fs);
-
-        uploaded.Add(new QCoreDisplayVideoInfoDto
-        {
-            Filename = fileName,
-            Size = new FileInfo(path).Length,
-            UploadTime = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-            WebPath = $"{_media.RequestPath}/{fileName}",
-            FullUrl = _media.GetMediaUrl(fileName) // ✅ Use helper method
-        });
-    }
-
-    return new QCoreDisplayVideoUploadResultDto
-    {
-        Success = uploaded.Any(),
-        UploadedVideos = uploaded,
-        Message = $"{uploaded.Count} video(s) uploaded"
-    };
-}
 
         public Task<QCoreDisplayVideoListResultDto> ListVideosAsync()
         {
