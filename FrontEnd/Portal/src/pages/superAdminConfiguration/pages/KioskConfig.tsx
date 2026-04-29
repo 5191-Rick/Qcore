@@ -424,34 +424,38 @@ const KioskTable = () => {
                   {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {kiosk.mappedServices.map((service, idx) => (
-                        <span 
+                        <span
                           key={idx}
                           className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
                         >
                           {service.name}
                         </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="p-0.5 flex items-center justify-center gap-x-0.5">
-                        <button
-                          onClick={() => handleEditClick(kiosk)}
-                          className="btn-icon btn-icon-edit cursor-pointer"
-                          title="Edit"
-                        >
-                          <Pencil size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteClick(kiosk)}
-                          className="btn-icon btn-icon-edit cursor-pointer"
-                          title="Delete"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      ))}
+                    </div>
+                  ) : (
+                    <span>-</span>
+                  )}
+                </td>
+                <td className="px-6 py-4">
+                  <div className="p-0.5 flex items-center justify-center gap-x-0.5">
+                    <button
+                      onClick={() => handleEditClick(kiosk)}
+                      className="btn-icon btn-icon-edit cursor-pointer"
+                      title="Edit"
+                    >
+                      <Pencil size={18} />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(kiosk)}
+                      className="btn-icon btn-icon-edit cursor-pointer"
+                      title="Delete"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              ))}
               </tbody>
             </table>
           </div>
