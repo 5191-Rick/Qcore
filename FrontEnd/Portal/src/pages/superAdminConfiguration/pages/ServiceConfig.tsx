@@ -139,12 +139,13 @@ const ServiceTable = () => {
         name: "allowAppointments",
         label: "Allow Appointments",
         type: "select",
-        value: selectedService.allowAppointments,
+        value: String(selectedService.allowAppointments),
         required: true,
         options: [
           { label: "Yes", value: true },
           { label: "No", value: false },
         ],
+       
       },
     ];
   };
@@ -163,7 +164,7 @@ const ServiceTable = () => {
       {
         name: "queuePrefix",
         label: "Queue Prefix",
-        type: "text",
+        type: 'text',
         required: true,
         maxLength: SERVICE_QUEUE_PREFIX_LENGTH,
         placeholder: "e.g., A, B, C",
@@ -196,6 +197,8 @@ const ServiceTable = () => {
           { label: "Yes", value: true },
           { label: "No", value: false },
         ],
+        defaultValue: 'true'
+        
       },
     ];
   };
