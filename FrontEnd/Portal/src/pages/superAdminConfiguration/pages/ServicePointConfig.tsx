@@ -1,14 +1,20 @@
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useOutletContext } from 'react-router-dom';
-import { fetchServiceListApi, fetchServicePointListApi, DeleteServicePointApi, EditServicePointApi, createServicePointApi } from '../../../api/configuration';
-import { Pencil, Trash2 } from 'lucide-react';
-import DeleteModal from '../components/DeleteModal';
-import EditModal, { FormField } from '../components/EditModal';
-import AddModal, { FormField as AddFormField } from '../components/AddModal';
-import { ServicePoint } from '../../../types/Queue';
-import Pagination from '../components/pagination';
-import { usePagination } from '../hooks/usePagination';
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useOutletContext } from "react-router-dom";
+import {
+  fetchServiceListApi,
+  fetchServicePointListApi,
+  DeleteServicePointApi,
+  EditServicePointApi,
+  createServicePointApi,
+} from "../../../api/configuration";
+import { Pencil, Trash2 } from "lucide-react";
+import DeleteModal from "../components/DeleteModal";
+import EditModal, { FormField } from "../components/EditModal";
+import AddModal, { FormField as AddFormField } from "../components/AddModal";
+import { ServicePoint } from "../../../types/Queue";
+import Pagination from "../components/pagination";
+import { usePagination } from "../hooks/usePagination";
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -19,26 +25,31 @@ const SERVICEPOINT_NAME_LENGTH: number = 256;
 
 const ServicePointTable = () => {
   const queryClient = useQueryClient();
-  const { isAddModalOpen, setIsAddModalOpen } = useOutletContext<OutletContext>();
+  const { isAddModalOpen, setIsAddModalOpen } =
+    useOutletContext<OutletContext>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [selectedServicePoint, setSelectedServicePoint] = useState<ServicePoint | null>(null);
+  const [selectedServicePoint, setSelectedServicePoint] =
+    useState<ServicePoint | null>(null);
 
-  const { data: servicePoints, isLoading, error } = useQuery({
-    queryKey: ['servicePoints'],
+  const {
+    data: servicePoints,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["servicePoints"],
     queryFn: fetchServicePointListApi,
   });
 
-   const {
+  const {
     currentPage,
     totalPages,
     paginatedData: paginatedServicePoints,
     handlePageChange,
   } = usePagination({ data: servicePoints });
 
-
   const { data: availableServices } = useQuery({
-    queryKey: ['servicesType'],
+    queryKey: ["servicesType"],
     queryFn: fetchServiceListApi,
   });
 
@@ -55,76 +66,75 @@ const ServicePointTable = () => {
   const handleDeleteConfirm = async () => {
     if (!selectedServicePoint) return;
     await DeleteServicePointApi(selectedServicePoint.guid);
-    queryClient.invalidateQueries({ queryKey: ['servicePoints'] });
+    queryClient.invalidateQueries({ queryKey: ["servicePoints"] });
   };
 
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedServicePoint) return;
-    
+
     await EditServicePointApi(
       selectedServicePoint.guid,
       formData.name,
-      formData.mappedServicesList
+      formData.mappedServicesList,
     );
-    
-    queryClient.invalidateQueries({ queryKey: ['servicePoints'] });
+
+    queryClient.invalidateQueries({ queryKey: ["servicePoints"] });
   };
 
   const handleAddConfirm = async (formData: Record<string, any>) => {
-    await createServicePointApi(
-      formData.name,
-      formData.mappedServicesList
-    );
-    
-    queryClient.invalidateQueries({ queryKey: ['servicePoints'] });
+    await createServicePointApi(formData.name, formData.mappedServicesList);
+
+    queryClient.invalidateQueries({ queryKey: ["servicePoints"] });
   };
 
   const getEditFields = (): FormField[] => {
     if (!selectedServicePoint) return [];
 
-    const mappedServicesArray = Array.isArray(selectedServicePoint.mappedServices)
+    const mappedServicesArray = Array.isArray(
+      selectedServicePoint.mappedServices,
+    )
       ? selectedServicePoint.mappedServices
       : selectedServicePoint.mappedServices
-      ? [selectedServicePoint.mappedServices]
-      : [];
+        ? [selectedServicePoint.mappedServices]
+        : [];
 
-    const mappedServicesList = mappedServicesArray.map(service => ({
-      guid: service.guid || '',
-      priority: service.priority
+    const mappedServicesList = mappedServicesArray.map((service) => ({
+      guid: service.guid || "",
+      priority: service.priority,
     }));
 
     return [
       {
-        name: 'name',
-        label: 'Service Point Name',
-        type: 'text',
+        name: "name",
+        label: "Service Point Name",
+        type: "text",
         value: selectedServicePoint.name,
         maxLength: SERVICEPOINT_NAME_LENGTH,
         required: true,
-        placeholder: 'Enter service point name'
+        placeholder: "Enter service point name",
       },
       {
-        name: 'mappedServicesList',
-        label: 'Mapped Services',
-        type: 'text',
+        name: "mappedServicesList",
+        label: "Mapped Services",
+        type: "text",
         value: mappedServicesList,
         required: true,
         renderCustom: (value, onChange, disabled) => {
           const selectedServices = Array.isArray(value) ? value : [];
-          
+
           return (
             <div className="space-y-3">
               <p className="text-sm text-gray-600 mb-2">Services</p>
               {availableServices?.map((availableService) => {
                 const selectedService = selectedServices.find(
-                  (s: any) => s.guid === availableService.guid
+                  (s: any) => s.guid === availableService.guid,
                 );
                 const isChecked = !!selectedService;
                 const priority = selectedService?.priority ?? 1;
 
                 return (
-                  <div 
-                    key={availableService.guid} 
+                  <div
+                    key={availableService.guid}
                     className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50 cursor-pointer"
                   >
                     <div className="flex items-center flex-1">
@@ -136,11 +146,13 @@ const ServicePointTable = () => {
                           if (e.target.checked) {
                             onChange([
                               ...selectedServices,
-                              { guid: availableService.guid, priority: 1 }
+                              { guid: availableService.guid, priority: 1 },
                             ]);
                           } else {
                             onChange(
-                              selectedServices.filter((s: any) => s.guid !== availableService.guid)
+                              selectedServices.filter(
+                                (s: any) => s.guid !== availableService.guid,
+                              ),
                             );
                           }
                         }}
@@ -166,20 +178,26 @@ const ServicePointTable = () => {
                           pattern="[0-9]*"
                           value={priority}
                           onChange={(e) => {
-                            const value = e.target.value.replace(/[^0-9]/g, '');
-                            const newServices = selectedServices.map((s: any) =>
-                              s.guid === availableService.guid
-                                ? { ...s, priority: value === '' ? '' : Number(value) }
-                                : s
+                            const value = e.target.value.replace(/[^0-9]/g, "");
+                            const newServices = selectedServices.map(
+                              (s: any) =>
+                                s.guid === availableService.guid
+                                  ? {
+                                      ...s,
+                                      priority:
+                                        value === "" ? "" : Number(value),
+                                    }
+                                  : s,
                             );
                             onChange(newServices);
                           }}
                           onBlur={(e) => {
-                            if (e.target.value === '') {
-                              const newServices = selectedServices.map((s: any) =>
-                                s.guid === availableService.guid
-                                  ? { ...s, priority: 1 }
-                                  : s
+                            if (e.target.value === "") {
+                              const newServices = selectedServices.map(
+                                (s: any) =>
+                                  s.guid === availableService.guid
+                                    ? { ...s, priority: 1 }
+                                    : s,
                               );
                               onChange(newServices);
                             }
@@ -192,50 +210,52 @@ const ServicePointTable = () => {
                   </div>
                 );
               })}
-              
+
               {!availableServices || availableServices.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No services available</p>
+                <p className="text-sm text-gray-400 italic">
+                  No services available
+                </p>
               ) : null}
             </div>
           );
-        }
-      }
+        },
+      },
     ];
   };
 
   const getAddFields = (): AddFormField[] => {
     return [
       {
-        name: 'name',
-        label: 'Service Point Name',
-        type: 'text',
+        name: "name",
+        label: "Service Point Name",
+        type: "text",
         required: true,
         maxLength: SERVICEPOINT_NAME_LENGTH,
-        placeholder: 'Enter service point name',
-        defaultValue: ''
+        placeholder: "Enter service point name",
+        defaultValue: "",
       },
       {
-        name: 'mappedServicesList',
-        label: 'Mapped Services',
-        type: 'text',
+        name: "mappedServicesList",
+        label: "Mapped Services",
+        type: "text",
         required: true,
         defaultValue: [],
         renderCustom: (value, onChange, disabled) => {
           const selectedServices = Array.isArray(value) ? value : [];
-          
+
           return (
             <div className="space-y-3">
               <p className="text-sm text-gray-600 mb-2">Services</p>
               {availableServices?.map((availableService) => {
                 const selectedService = selectedServices.find(
-                  (s: any) => s.guid === availableService.guid
+                  (s: any) => s.guid === availableService.guid,
                 );
                 const isChecked = !!selectedService;
                 const priority = selectedService?.priority ?? 1;
 
                 return (
-                  <div 
-                    key={availableService.guid} 
+                  <div
+                    key={availableService.guid}
                     className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50 cursor-pointer"
                   >
                     <div className="flex items-center flex-1">
@@ -247,11 +267,13 @@ const ServicePointTable = () => {
                           if (e.target.checked) {
                             onChange([
                               ...selectedServices,
-                              { guid: availableService.guid, priority: 0 }
+                              { guid: availableService.guid, priority: 0 },
                             ]);
                           } else {
                             onChange(
-                              selectedServices.filter((s: any) => s.guid !== availableService.guid)
+                              selectedServices.filter(
+                                (s: any) => s.guid !== availableService.guid,
+                              ),
                             );
                           }
                         }}
@@ -277,20 +299,26 @@ const ServicePointTable = () => {
                           pattern="[0-9]*"
                           value={priority}
                           onChange={(e) => {
-                            const value = e.target.value.replace(/[^0-9]/g, '');
-                            const newServices = selectedServices.map((s: any) =>
-                              s.guid === availableService.guid
-                                ? { ...s, priority: value === '' ? '' : Number(value) }
-                                : s
+                            const value = e.target.value.replace(/[^0-9]/g, "");
+                            const newServices = selectedServices.map(
+                              (s: any) =>
+                                s.guid === availableService.guid
+                                  ? {
+                                      ...s,
+                                      priority:
+                                        value === "" ? "" : Number(value),
+                                    }
+                                  : s,
                             );
                             onChange(newServices);
                           }}
                           onBlur={(e) => {
-                            if (e.target.value === '') {
-                              const newServices = selectedServices.map((s: any) =>
-                                s.guid === availableService.guid
-                                  ? { ...s, priority: 1 }
-                                  : s
+                            if (e.target.value === "") {
+                              const newServices = selectedServices.map(
+                                (s: any) =>
+                                  s.guid === availableService.guid
+                                    ? { ...s, priority: 1 }
+                                    : s,
                               );
                               onChange(newServices);
                             }
@@ -303,14 +331,16 @@ const ServicePointTable = () => {
                   </div>
                 );
               })}
-              
+
               {!availableServices || availableServices.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No services available</p>
+                <p className="text-sm text-gray-400 italic">
+                  No services available
+                </p>
               ) : null}
             </div>
           );
-        }
-      }
+        },
+      },
     ];
   };
 
@@ -324,15 +354,19 @@ const ServicePointTable = () => {
 
       {error && (
         <div className="flex items-center justify-center p-12">
-          <div className="text-red-500">Error loading service points: {error.message}</div>
+          <div className="text-red-500">
+            Error loading service points: {error.message}
+          </div>
         </div>
       )}
 
-      {!isLoading && !error && (!servicePoints || servicePoints.length === 0) && (
-        <div className="flex items-center justify-center p-12">
-          <div className="text-gray-500">No service points found</div>
-        </div>
-      )}
+      {!isLoading &&
+        !error &&
+        (!servicePoints || servicePoints.length === 0) && (
+          <div className="flex items-center justify-center p-12">
+            <div className="text-gray-500">No service points found</div>
+          </div>
+        )}
 
       {!isLoading && !error && servicePoints && servicePoints.length > 0 && (
         <>
@@ -382,53 +416,50 @@ const ServicePointTable = () => {
                             <span className="mx-2 text-gray-400">,</span>
                           )}
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-gray-400 text-sm">No services mapped</span>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="p-0.5 flex items-center justify-center gap-x-0.5 ">
-                    <button
-                      onClick={() => handleEditClick(servicePoint)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Edit"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(servicePoint)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Delete"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-        <Pagination
-      currentPage={currentPage}
-      totalPages={totalPages}
-      totalItems={servicePoints.length}
-      itemLabel="services"
-      onPageChange={handlePageChange}
-    />
-  </>
+                      ) : (
+                        <span className="text-gray-400 text-sm">
+                          No services mapped
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="p-0.5 flex items-center justify-center gap-x-0.5 ">
+                        <button
+                          onClick={() => handleEditClick(servicePoint)}
+                          className="btn-icon btn-icon-edit cursor-pointer"
+                          title="Edit"
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClick(servicePoint)}
+                          className="btn-icon btn-icon-edit cursor-pointer"
+                          title="Delete"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={servicePoints.length}
+            itemLabel="services"
+            onPageChange={handlePageChange}
+          />
+        </>
       )}
-     
-     
 
       <DeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
-        itemName={selectedServicePoint?.name || ''}
+        itemName={selectedServicePoint?.name || ""}
         onConfirm={handleDeleteConfirm}
       />
 

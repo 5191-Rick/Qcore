@@ -309,27 +309,29 @@ app.Run();
 
 static async Task<string> GetConnectionStringAsync(WebApplicationBuilder builder)
 {
-    bool testingRdsSecretRotation = builder.Configuration.GetValue<bool>("AWSSettings:TestingRdsSecretRotation");
+    bool forceUseConnectionString = builder.Configuration.GetValue<bool>("ForceUseAppsettingsConnectionString");
 
-    if (!testingRdsSecretRotation)
+    if (forceUseConnectionString)
     {
         //Get Appsettings locally
         return builder.Configuration.GetConnectionString("QCore") ?? "No connection string found";
     }
     else
     {
-        return await GetConnectionStringFromSecretAsync(builder.Environment, builder.Configuration);
+        var useDevAccessKey = builder.Environment.IsDevelopment();
+
+        return await GetConnectionStringFromSecretAsync(useDevAccessKey, builder.Environment, builder.Configuration);
     }
 }
 
-static async Task<string> GetConnectionStringFromSecretAsync(IWebHostEnvironment env, ConfigurationManager configuration)
+static async Task<string> GetConnectionStringFromSecretAsync(bool useDevAccessKey, IWebHostEnvironment env, ConfigurationManager configuration)
 {
     var region = configuration.GetValue<String>("AWSSettings:Region");
     var rdsSecretName = configuration.GetValue<String>("AWSSettings:DbSecretName");
 
 
     IAmazonSecretsManager client;
-    if (env.IsDevelopment()){
+    if (useDevAccessKey){
         var accessKeyId = configuration.GetValue<String>("AWSSettings:Dev:AccessKeyId");
         var secretAccessKey = configuration.GetValue<String>("AWSSettings:Dev:SecretAccessKey");
 
@@ -362,15 +364,22 @@ static async Task<string> GetConnectionStringFromSecretAsync(IWebHostEnvironment
     }
 
     var secret = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(response.SecretString)!;
+    var connectionString = $"Uid={secret["username"].ToString()};Pwd={secret["password"].ToString()};Server={configuration.GetValue<String>("AWSSettings:DbServer")};Port={configuration.GetValue<uint>("AWSSettings:DbPort")};Database={configuration.GetValue<String>("AWSSettings:DbDatabase")};SslMode={ (configuration.GetValue<bool>("AWSSettings:DbSslModeRequired") ? "REQUIRED" : "DISABLED") };";
 
-    var sqlConnBuilder = new MySqlConnectionStringBuilder
+    if(configuration.GetSection("AWSSettings:DbKeepalive") != null)
     {
-        UserID = secret["username"].ToString(),
-        Password = secret["password"].ToString(),
-        Server = configuration.GetValue<String>("AWSSettings:DbHost"),
-        Port = configuration.GetValue<uint>("AWSSettings:DbPort"),
-        Database = configuration.GetValue<String>("AWSSettings:DbDatabase")
-    };
+        connectionString += $"KeepAlive={configuration.GetValue<uint>("AWSSettings:DbKeepalive")};";
+    }
 
-    return sqlConnBuilder.ConnectionString;
+    if(configuration.GetSection("AWSSettings:DbConnectionTimeout") != null)
+    {
+        connectionString += $"ConnectionTimeout={configuration.GetValue<uint>("AWSSettings:DbConnectionTimeout")};";
+    }
+
+    if(configuration.GetSection("AWSSettings:DbPooling") != null)
+    {
+        connectionString += $"Pooling={configuration.GetValue<bool>("AWSSettings:DbPooling")};";
+    }
+
+    return connectionString;
 }

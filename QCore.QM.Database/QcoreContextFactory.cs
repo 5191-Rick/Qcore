@@ -11,7 +11,8 @@ namespace QCore.QM.Database
         {
             IConfigurationRoot configuration = new ConfigurationBuilder()
                .SetBasePath(Directory.GetCurrentDirectory())
-               .AddJsonFile("dotnetMigration.json")
+               .AddJsonFile("appsettings.json")
+               .AddUserSecrets<QCoreContext>()
                .Build();
             var connectionString = configuration.GetConnectionString("QCore");
 

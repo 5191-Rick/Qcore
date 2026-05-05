@@ -1,20 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
 export interface FormField {
   name: string;
   label: string;
-  type: 'text' | 'number' | 'email' | 'select' | 'textarea' | 'multi-select';
+  type: "text" | "number" | "email" | "select" | "textarea" | "multi-select";
   value: any;
   maxLength?: number;
   placeholder?: string;
   required?: boolean;
   options?: { label: string; value: any }[]; // For select fields
   disabled?: boolean;
-  renderCustom?: (value: any, onChange: (value: any) => void, disabled: boolean, formData: Record<string, any>) => React.ReactNode;
-  min?: number;  
-  max?: number;  
-  pattern?: string; 
-  validate?: (value: any) => string | undefined; 
+  renderCustom?: (
+    value: any,
+    onChange: (value: any) => void,
+    disabled: boolean,
+    formData: Record<string, any>,
+  ) => React.ReactNode;
+  min?: number;
+  max?: number;
+  pattern?: string;
+  validate?: (value: any) => string | undefined;
 }
 
 interface EditModalProps {
@@ -28,7 +33,7 @@ interface EditModalProps {
 const EditModal: React.FC<EditModalProps> = ({
   isOpen,
   onClose,
-  title, 
+  title,
   fields,
   onConfirm,
 }) => {
@@ -39,7 +44,7 @@ const EditModal: React.FC<EditModalProps> = ({
   // Initialize form data when fields change
   useEffect(() => {
     const initialData: Record<string, any> = {};
-    fields.forEach(field => {
+    fields.forEach((field) => {
       initialData[field.name] = field.value;
     });
     setFormData(initialData);
@@ -47,89 +52,92 @@ const EditModal: React.FC<EditModalProps> = ({
   }, [fields, isOpen]);
 
   const handleChange = (name: string, value: any) => {
-  setFormData(prev => ({ ...prev, [name]: value }));
- 
-  const field = fields.find(f => f.name === name);
-  if (!field) return;
-  
-  let newError: string | undefined = undefined;
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
-  if (field.required && !value && value !== 0) {
-    newError = `${field.label} is required`;
-  }
+    const field = fields.find((f) => f.name === name);
+    if (!field) return;
 
-  if (!newError && field.type === 'number' && value !== undefined && value !== '') {
-    const numValue = Number(value);
-    if (field.min !== undefined && numValue < field.min) {
-      newError = `${field.label} must be at least ${field.min}`;
-    }
-    if (field.max !== undefined && numValue > field.max) {
-      newError = `${field.label} must not exceed ${field.max}`;
-    }
-  }
+    let newError: string | undefined = undefined;
 
-  if (!newError && field.pattern && value) {
-    const regex = new RegExp(field.pattern);
-    if (!regex.test(value)) {
-      newError = `${field.label} format is invalid`;
+    if (field.required && !value && value !== 0) {
+      newError = `${field.label} is required`;
     }
-  }
-  
-  if (!newError && field.validate) {
-    newError = field.validate(value);
-  }
-  
-  setErrors(prev => {
-    const newErrors = { ...prev };
-    if (newError) {
-      newErrors[name] = newError;
-    } else {
-      delete newErrors[name];
+
+    if (
+      !newError &&
+      field.type === "number" &&
+      value !== undefined &&
+      value !== ""
+    ) {
+      const numValue = Number(value);
+      if (field.min !== undefined && numValue < field.min) {
+        newError = `${field.label} must be at least ${field.min}`;
+      }
+      if (field.max !== undefined && numValue > field.max) {
+        newError = `${field.label} must not exceed ${field.max}`;
+      }
     }
-    return newErrors;
-  });
-};
+
+    if (!newError && field.pattern && value) {
+      const regex = new RegExp(field.pattern);
+      if (!regex.test(value)) {
+        newError = `${field.label} format is invalid`;
+      }
+    }
+
+    if (!newError && field.validate) {
+      newError = field.validate(value);
+    }
+
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      if (newError) {
+        newErrors[name] = newError;
+      } else {
+        delete newErrors[name];
+      }
+      return newErrors;
+    });
+  };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
-    fields.forEach(field => {
-      const value = formData[field.name]; 
+
+    fields.forEach((field) => {
+      const value = formData[field.name];
       if (field.required && !value && value !== 0) {
         newErrors[field.name] = `${field.label} is required`;
       }
 
-      if (field.type === 'number' && value !== undefined && value !== '') {
-      const numValue = Number(value);
-      if (field.min !== undefined && numValue < field.min) {
-        newErrors[field.name] = `${field.label} must be at least ${field.min}`;
-        return;
+      if (field.type === "number" && value !== undefined && value !== "") {
+        const numValue = Number(value);
+        if (field.min !== undefined && numValue < field.min) {
+          newErrors[field.name] =
+            `${field.label} must be at least ${field.min}`;
+          return;
+        }
+        if (field.max !== undefined && numValue > field.max) {
+          newErrors[field.name] = `${field.label} must not exceed ${field.max}`;
+          return;
+        }
       }
-      if (field.max !== undefined && numValue > field.max) {
-        newErrors[field.name] = `${field.label} must not exceed ${field.max}`;
-        return;
-      }
-    }
-    
-    if (field.pattern && value) {
-      const regex = new RegExp(field.pattern);
-      if (!regex.test(value)) {
-        newErrors[field.name] = `${field.label} is in an invalid format`;
-        return;
-      }
-    }
 
-    if (field.validate) {
-      const error = field.validate(value);
-      if (error) {
-        newErrors[field.name] = error;
-        return;
+      if (field.pattern && value) {
+        const regex = new RegExp(field.pattern);
+        if (!regex.test(value)) {
+          newErrors[field.name] = `${field.label} is in an invalid format`;
+          return;
+        }
       }
-    }
 
+      if (field.validate) {
+        const error = field.validate(value);
+        if (error) {
+          newErrors[field.name] = error;
+          return;
+        }
+      }
     });
-
-
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -143,8 +151,8 @@ const EditModal: React.FC<EditModalProps> = ({
       await onConfirm(formData);
       onClose();
     } catch (err) {
-      console.error('Save failed', err);
-      alert('Save failed. Please try again.');
+      console.error("Save failed", err);
+      alert("Save failed. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -159,25 +167,25 @@ const EditModal: React.FC<EditModalProps> = ({
         formData[field.name],
         (value) => handleChange(field.name, value),
         field.disabled || isSaving,
-        formData
+        formData,
       );
-
     }
 
     switch (field.type) {
-      case 'select':
+      case "select":
         return (
           <select
-            value={formData[field.name] || ''}
+            value={formData[field.name] || ""}
             onChange={(e) => handleChange(field.name, e.target.value)}
             disabled={field.disabled || isSaving}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               hasError
-                ? 'border-red-500 focus:ring-red-500'
-                : 'border-gray-300 focus:ring-blue-500'
-            } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                ? "border-red-500 focus:ring-red-500"
+                : "border-gray-300 focus:ring-blue-500"
+            } ${field.disabled ? "bg-gray-100 cursor-not-allowed" : ""}`}
           >
-            <option value="">Select {field.label}</option>
+            {/* <option value="">Select {field.label}</option> */}{" "}
+            {/* useless. removed */}
             {field.options?.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -186,10 +194,10 @@ const EditModal: React.FC<EditModalProps> = ({
           </select>
         );
 
-      case 'textarea':
+      case "textarea":
         return (
           <textarea
-            value={formData[field.name] || ''}
+            value={formData[field.name] || ""}
             onChange={(e) => handleChange(field.name, e.target.value)}
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
@@ -197,18 +205,22 @@ const EditModal: React.FC<EditModalProps> = ({
             maxLength={field.maxLength}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none ${
               hasError
-                ? 'border-red-500 focus:ring-red-500'
-                : 'border-gray-300 focus:ring-blue-500'
-            } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                ? "border-red-500 focus:ring-red-500"
+                : "border-gray-300 focus:ring-blue-500"
+            } ${field.disabled ? "bg-gray-100 cursor-not-allowed" : ""}`}
           />
         );
 
-        case 'number':
-          return(
-            <input
-              type="number"
-              value={formData[field.name] ?? ''}
-              onChange={(e) =>handleChange(field.name, e.target.value === '' ? '' : Number(e.target.value))
+      case "number":
+        return (
+          <input
+            type="number"
+            value={formData[field.name] ?? ""}
+            onChange={(e) =>
+              handleChange(
+                field.name,
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
             }
             maxLength={field.maxLength}
             placeholder={field.placeholder}
@@ -217,32 +229,34 @@ const EditModal: React.FC<EditModalProps> = ({
             max={field.max}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               hasError
-                ? 'border-red-500 focus:ring-red-500'
-                : 'border-gray-300 focus:ring-blue-500'
-            } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                ? "border-red-500 focus:ring-red-500"
+                : "border-gray-300 focus:ring-blue-500"
+            } ${field.disabled ? "bg-gray-100 cursor-not-allowed" : ""}`}
           />
-          );
-          
+        );
+
       default:
         return (
           <input
             type={field.type}
-            value={formData[field.name] || ''}
+            value={formData[field.name] || ""}
             onChange={(e) =>
               handleChange(
                 field.name,
-                field.type === 'number' ? Number(e.target.value) : e.target.value
+                field.type === "number"
+                  ? Number(e.target.value)
+                  : e.target.value,
               )
             }
             maxLength={field.maxLength}
             placeholder={field.placeholder}
             disabled={field.disabled || isSaving}
-            pattern= {field.pattern}
+            pattern={field.pattern}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               hasError
-                ? 'border-red-500 focus:ring-red-500'
-                : 'border-gray-300 focus:ring-blue-500'
-            } ${field.disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                ? "border-red-500 focus:ring-red-500"
+                : "border-gray-300 focus:ring-blue-500"
+            } ${field.disabled ? "bg-gray-100 cursor-not-allowed" : ""}`}
           />
         );
     }
@@ -254,7 +268,7 @@ const EditModal: React.FC<EditModalProps> = ({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-[#FF0008] flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="bg-primary flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-white">{title}</h2>
           <button
             onClick={onClose}
@@ -272,11 +286,15 @@ const EditModal: React.FC<EditModalProps> = ({
               <div key={field.name}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 {renderField(field)}
                 {errors[field.name] && (
-                  <p className="text-red-500 text-sm mt-1">{errors[field.name]}</p>
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors[field.name]}
+                  </p>
                 )}
               </div>
             ))}
@@ -295,9 +313,9 @@ const EditModal: React.FC<EditModalProps> = ({
           <button
             onClick={handleSubmit}
             disabled={isSaving}
-            className="px-4 py-2 text-white bg-[#FF0008] rounded hover:bg-red-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-4 py-2 text-white bg-primary rounded hover:bg-red-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            {isSaving ? 'Saving...' : 'Save Changes'}
+            {isSaving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </div>

@@ -66,6 +66,14 @@ namespace QCore.QM.Database.Migrations
                 column: "AppointmentReservationTypeId");
 
             migrationBuilder.AddForeignKey(
+                name: "FK_AppointmentReservation_Appointment",
+                table: "AppointmentReservations",
+                column: "AppointmentId",
+                principalTable: "Appointments",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
                 name: "FK_AppointmentReservation_AppointmentReservationType",
                 table: "AppointmentReservations",
                 column: "AppointmentReservationTypeId",
@@ -77,6 +85,10 @@ namespace QCore.QM.Database.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_AppointmentReservation_Appointment",
+                table: "AppointmentReservations");
+
             migrationBuilder.DropForeignKey(
                 name: "FK_AppointmentReservation_AppointmentReservationType",
                 table: "AppointmentReservations");
@@ -101,6 +113,14 @@ namespace QCore.QM.Database.Migrations
                 table: "AppointmentReservations",
                 column: "AppointmentId",
                 unique: true);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_AppointmentReservation_Appointment",
+                table: "AppointmentReservations",
+                column: "AppointmentId",
+                principalTable: "Appointments",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
         }
     }
 }

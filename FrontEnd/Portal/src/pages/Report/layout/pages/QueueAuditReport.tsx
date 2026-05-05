@@ -3,7 +3,12 @@ import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { getDateOnlyString, GetQueueAuditExcelApi, GetQueueAuditReportApi } from "../../../../api/reportApi";
+import {
+  getDateOnlyString,
+  GetQueueAuditExcelApi,
+  GetQueueAuditReportApi,
+  getDateTimeString,
+} from "../../../../api/reportApi";
 import { QueueAuditReportData } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
 
@@ -12,7 +17,9 @@ const QueueAuditReport: React.FC = () => {
   const [endDate, setEndDate] = useState<Date>(new Date());
 
   // Report data states
-  const [reportData, setReportData] = useState<QueueAuditReportData | null>(null);
+  const [reportData, setReportData] = useState<QueueAuditReportData | null>(
+    null,
+  );
   const [loadingReport, setLoadingReport] = useState(false);
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,10 +30,7 @@ const QueueAuditReport: React.FC = () => {
     setError(null);
 
     try {
-      const data = await GetQueueAuditReportApi(
-        startDate,
-        endDate,
-      );
+      const data = await GetQueueAuditReportApi(startDate, endDate);
       setReportData(data);
     } catch (err) {
       console.error("Failed to fetch report:", err);
@@ -41,10 +45,7 @@ const QueueAuditReport: React.FC = () => {
     setError(null);
 
     try {
-      await GetQueueAuditExcelApi(
-        startDate,
-        endDate,
-      );
+      await GetQueueAuditExcelApi(startDate, endDate);
     } catch (err) {
       console.error("Failed to export excel:", err);
       setError("Failed to export excel");
@@ -54,10 +55,9 @@ const QueueAuditReport: React.FC = () => {
   };
 
   const getReportDateRange = (): string => {
-    if (reportData == null)
-      return "";
+    if (reportData == null) return "";
 
-    return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(new Date(reportData.endDate))}`
+    return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(new Date(reportData.endDate))}`;
   };
 
   return (
@@ -71,7 +71,9 @@ const QueueAuditReport: React.FC = () => {
             </label>
             <div className="flex gap-4 items-center">
               <div>
-                <label className="block text-xs text-gray-600 mb-1">Start Date</label>
+                <label className="block text-xs text-gray-600 mb-1">
+                  Start Date
+                </label>
                 <DatePicker
                   selected={startDate}
                   onChange={(date: Date | null) => date && setStartDate(date)}
@@ -85,7 +87,9 @@ const QueueAuditReport: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">End Date</label>
+                <label className="block text-sm text-gray-600 mb-1">
+                  End Date
+                </label>
                 <DatePicker
                   selected={endDate}
                   onChange={(date: Date | null) => date && setEndDate(date)}
@@ -107,7 +111,7 @@ const QueueAuditReport: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={loadingReport}
-              className="px-8 py-2 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="px-8 py-2 bg-primary text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               {loadingReport ? "Loading..." : "View Report"}
             </button>
@@ -116,7 +120,8 @@ const QueueAuditReport: React.FC = () => {
               disabled={loadingExcel}
               className="btn-icon btn-icon-edit px-8 py-2 bg-green-800 text-white text-sm rounded hover:bg-green-900 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
-              <FaFileExcel></FaFileExcel>&nbsp; {loadingExcel ? "Loading..." : "Export Excel"}
+              <FaFileExcel></FaFileExcel>&nbsp;{" "}
+              {loadingExcel ? "Loading..." : "Export Excel"}
             </button>
           </div>
         </div>
@@ -128,14 +133,12 @@ const QueueAuditReport: React.FC = () => {
           <div className="text-lg font-semibold text-gray-800">
             Queue Audit Report
           </div>
-          <div className="text-md text-gray-800">
-            {getReportDateRange()}
-          </div>
+          <div className="text-md text-gray-800">{getReportDateRange()}</div>
         </div>
 
         <div className="overflow-auto flex-1">
           <table className="w-full">
-            <thead className="sticky top-0 bg-[#FF0008]">
+            <thead className="sticky top-0 bg-primary">
               <tr className="border-b border-gray-200">
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
                   Queue Number
@@ -190,21 +193,25 @@ const QueueAuditReport: React.FC = () => {
               {/* Report data */}
               {!error && reportData && (
                 <>
-                  {reportData.list.map((item) => (
+                  {reportData.list.map((item) =>
                     item.journeys.map((journey, j) => (
-                      <tr 
+                      <tr
                         key={`${item.queueNumber}-${j}`}
-                        className={j === item.journeys.length - 1 ? "border-b-2 border-gray-400" : ""}
+                        className={
+                          j === item.journeys.length - 1
+                            ? "border-b-2 border-gray-400"
+                            : ""
+                        }
                       >
                         {j === 0 && (
                           <>
-                            <td 
+                            <td
                               className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200 bg-gray-50"
                               rowSpan={item.journeys.length}
                             >
                               {item.queueNumber}
                             </td>
-                            <td 
+                            <td
                               className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200 bg-gray-50"
                               rowSpan={item.journeys.length}
                             >
@@ -216,7 +223,8 @@ const QueueAuditReport: React.FC = () => {
                           {journey.action}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                          {new Date(journey.timestamp).toLocaleString()}
+                          {/* {new Date(journey.timestamp).toLocaleString()} */}
+                          {getDateTimeString(journey.timestamp)}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                           {journey.status}
@@ -231,8 +239,8 @@ const QueueAuditReport: React.FC = () => {
                           {journey.servicePoint}
                         </td>
                       </tr>
-                    ))
-                  ))}
+                    )),
+                  )}
                 </>
               )}
             </tbody>

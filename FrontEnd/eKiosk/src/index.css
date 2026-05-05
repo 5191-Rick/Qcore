@@ -1,33 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary:  #FF0008;
-  --color-font-primary: #FFFFFF;
+  --color-primary: #a50034;
+  --color-hover: #fd312e;
+  --color-font-primary: #ffffff;
+  --color-grey: #f0ece4;
 
-  
-  --color-edit: #2563eb;     /* blue-600 */
+  --color-edit: #fd312e;
   --color-edit-hover: #dbeafe; /* blue-100 */
 
   --color-delete: #dc2626; /* red-600*/
   --color-delete-hover: #fee2e2; /* red-100 */
 
-
-  --color-table-header-text: #FFFFFF;
-
+  --color-table-header-text: #ffffff;
 }
 
 @layer components {
+  .title {
+    font-family: "LGEIHeadline";
+    font-weight: 700;
+  }
+
+  body {
+    font-family: "LGEIText", sans-serif;
+  }
+
+  .body-text {
+    font-family: "LGEIText";
+    font-weight: 400;
+  }
+
   .btn-primary {
     background-color: var(--color-primary);
     color: var(--color-font-primary);
     &:hover {
       @media (hover: hover) {
-        background-color: #FFFF08;
+        background-color: #ffff08;
       }
     }
   }
-
-
 
   .btn-icon {
     @apply flex items-center justify-center rounded-full p-1 transition-colors;
@@ -47,28 +58,81 @@
     background-color: var(--color-delete-hover);
   }
 
-   .table-header-row {
+  .table-header-row {
     background-color: var(--color-table-header-bg);
   }
 
- 
   .table-header-cell {
     color: var(--color-table-header-text);
     font-weight: 600;
   }
 
   .report-table-pane {
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-}
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+  }
 
   .allotment-splitter:hover {
-  background-color: #ffffff;
-}
+    background-color: #ffffff;
+  }
 
   .report-filter-container {
-    display:flex;
+    display: flex;
     flex-direction: row;
   }
+}
+
+@font-face {
+  font-family: "LGEIHeadline";
+  src: url("/font/LGEIHeadline-Thin.otf") format("opentype");
+  font-weight: 100;
+}
+
+@font-face {
+  font-family: "LGEIHeadline";
+  src: url("/font/LGEIHeadline-Light.otf") format("opentype");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "LGEIHeadline";
+  src: url("/font/LGEIHeadline-Regular.otf") format("opentype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "LGEIHeadline";
+  src: url("/font/LGEIHeadline-Semibold.otf") format("opentype");
+  font-weight: 600;
+}
+
+@font-face {
+  font-family: "LGEIHeadline";
+  src: url("/font/LGEIHeadline-Bold.otf") format("opentype");
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "LGEIText";
+  src: url("/font/LGEIText-Light.otf") format("opentype");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "LGEIText";
+  src: url("/font/LGEIText-Regular.otf") format("opentype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "LGEIText";
+  src: url("/font/LGEIText-SemiBold.otf") format("opentype");
+  font-weight: 600;
+}
+
+@font-face {
+  font-family: "LGEIText";
+  src: url("/font/LGEIText-Bold.otf") format("opentype");
+  font-weight: 700;
 }

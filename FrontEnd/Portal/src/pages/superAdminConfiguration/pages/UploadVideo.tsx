@@ -63,7 +63,10 @@ export default function VideoUploader() {
 
   const fetchCurrentVideo = async () => {
     try {
-      const res = await axiosInstanceDisplay.get<CurrentVideoResponse>("/GetCurrentVideo");
+      const res =
+        await axiosInstanceDisplay.get<CurrentVideoResponse>(
+          "/GetCurrentVideo",
+        );
       if (res.data.success && res.data.hasVideo && res.data.filename) {
         setCurrentVideos([res.data.filename]);
       }
@@ -74,7 +77,8 @@ export default function VideoUploader() {
 
   const fetchVideos = async () => {
     try {
-      const res = await axiosInstanceDisplay.get<ListVideosResponse>("/ListVideos");
+      const res =
+        await axiosInstanceDisplay.get<ListVideosResponse>("/ListVideos");
       if (res.data.success) {
         setExistingFiles(res.data.files);
         setMaxVideos(res.data.maxVideosAllowed);
@@ -85,17 +89,20 @@ export default function VideoUploader() {
   };
 
   const validateFile = (f: File): string | null => {
-    if (!f.type.startsWith("video/")) return "Please select a valid video file.";
+    if (!f.type.startsWith("video/"))
+      return "Please select a valid video file.";
     return null;
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    
+
     if (!file) return;
 
     if (existingFiles.length >= maxVideos) {
-      alert(`Cannot upload video. Library limit of ${maxVideos} videos reached.\nPlease delete the existing video and reupload again.`);
+      alert(
+        `Cannot upload video. Library limit of ${maxVideos} videos reached.\nPlease delete the existing video and reupload again.`,
+      );
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
@@ -107,14 +114,13 @@ export default function VideoUploader() {
       return;
     }
 
-   
     if (selectedFile) {
       URL.revokeObjectURL(selectedFile.previewUrl);
     }
 
     setSelectedFile({
       file,
-      previewUrl: URL.createObjectURL(file)
+      previewUrl: URL.createObjectURL(file),
     });
   };
 
@@ -144,17 +150,21 @@ export default function VideoUploader() {
           headers: { "Content-Type": "multipart/form-data" },
           onUploadProgress: (progressEvent: any) => {
             if (progressEvent.total) {
-              const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+              const percent = Math.round(
+                (progressEvent.loaded / progressEvent.total) * 100,
+              );
               setUploadProgress(percent);
             }
           },
-        } as any
+        } as any,
       );
 
       if (res.data.success && res.data.uploadedVideos) {
-        const uploadedNames = res.data.uploadedVideos.map(v => v.filename);
-        alert(` ${res.data.message}\n\nUploaded:\n${uploadedNames.join('\n')}\n\nAll displays will update automatically via SignalR.`);
-        
+        const uploadedNames = res.data.uploadedVideos.map((v) => v.filename);
+        alert(
+          ` ${res.data.message}\n\nUploaded:\n${uploadedNames.join("\n")}\n\nAll displays will update automatically via SignalR.`,
+        );
+
         setCurrentVideos(uploadedNames);
         fetchVideos();
         handleRemoveFile();
@@ -174,13 +184,13 @@ export default function VideoUploader() {
     if (!confirm(`Delete "${filename}"?`)) return;
 
     try {
-      const res = await axiosInstanceDisplay.delete<{ success: boolean; error?: string }>(
-        `/DeleteVideo`,
-        { params: { filename } }
-      );
+      const res = await axiosInstanceDisplay.delete<{
+        success: boolean;
+        error?: string;
+      }>(`/DeleteVideo`, { params: { filename } });
       if (res.data.success) {
         alert(" Video deleted");
-        setCurrentVideos(prev => prev.filter(v => v !== filename));
+        setCurrentVideos((prev) => prev.filter((v) => v !== filename));
         fetchVideos();
         fetchCurrentVideo();
       } else {
@@ -222,11 +232,17 @@ export default function VideoUploader() {
               Clear
             </button>
           </div>
-          
+
           <div className="border-2 border-gray-300 rounded overflow-hidden">
-            <video src={selectedFile.previewUrl} className="w-full h-64 object-cover" controls />
+            <video
+              src={selectedFile.previewUrl}
+              className="w-full h-64 object-cover"
+              controls
+            />
             <div className="p-3 bg-gray-50">
-              <p className="text-sm font-medium truncate">{selectedFile.file.name}</p>
+              <p className="text-sm font-medium truncate">
+                {selectedFile.file.name}
+              </p>
               <p className="text-xs text-gray-500 mt-1">
                 {(selectedFile.file.size / 1024 / 1024).toFixed(2)} MB
               </p>
@@ -241,15 +257,17 @@ export default function VideoUploader() {
           disabled={!selectedFile || isUploading}
           className="px-6 py-3 bg-green-600 text-white rounded font-semibold disabled:opacity-50 hover:bg-green-700 transition-colors cursor-pointer"
         >
-          {isUploading 
-            ? `Uploading... ${uploadProgress}%` 
-            : 'Upload Video & Broadcast'}
+          {isUploading
+            ? `Uploading... ${uploadProgress}%`
+            : "Upload Video & Broadcast"}
         </button>
       </div>
 
       {currentVideos.length > 0 && (
         <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded">
-          <p className="text-sm text-green-800 mb-2">🔴 Currently Broadcasting Playlist:</p>
+          <p className="text-sm text-green-800 mb-2">
+            🔴 Currently Broadcasting Playlist:
+          </p>
           <ul className="space-y-2">
             {currentVideos.map((filename, index) => (
               <li key={filename} className="flex justify-between items-center">
@@ -261,7 +279,7 @@ export default function VideoUploader() {
                 </div>
                 <button
                   onClick={() => deleteVideo(filename)}
-                  className="px-3 py-1 bg-[#FF0008] text-white rounded text-xs hover:bg-red-700"
+                  className="px-3 py-1 bg-primary text-white rounded text-xs hover:bg-red-700"
                 >
                   Delete
                 </button>
@@ -273,7 +291,9 @@ export default function VideoUploader() {
 
       {existingFiles.length > 0 && (
         <div>
-          <h3 className="font-semibold mb-2">Video Library ({existingFiles.length})</h3>
+          <h3 className="font-semibold mb-2">
+            Video Library ({existingFiles.length})
+          </h3>
           <ul className="space-y-2">
             {existingFiles.map((v) => {
               const isLive = currentVideos.includes(v.filename);
@@ -281,7 +301,7 @@ export default function VideoUploader() {
                 <li
                   key={v.filename}
                   className={`flex justify-between items-center bg-gray-100 p-3 rounded ${
-                    isLive ? 'border-2 border-green-500' : ''
+                    isLive ? "border-2 border-green-500" : ""
                   }`}
                 >
                   <div>
@@ -297,7 +317,7 @@ export default function VideoUploader() {
                   </div>
                   <button
                     onClick={() => deleteVideo(v.filename)}
-                    className="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-[#FF0008]"
+                    className="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-primary"
                   >
                     Delete
                   </button>
@@ -310,4 +330,3 @@ export default function VideoUploader() {
     </div>
   );
 }
-

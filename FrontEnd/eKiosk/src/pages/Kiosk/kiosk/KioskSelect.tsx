@@ -5,21 +5,27 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchKioskListApi } from "../../../api/kioskApi";
 import { KioskResponse } from "../../../types/Queue";
 
-
-
 const KioskSelect: React.FC = () => {
   const navigate = useNavigate();
 
-  const { data: kiosks, isLoading, isError, error } = useQuery<KioskResponse[]>({
+  const {
+    data: kiosks,
+    isLoading,
+    isError,
+    error,
+  } = useQuery<KioskResponse[]>({
     queryKey: ["kiosk-list"],
     queryFn: fetchKioskListApi,
   });
 
   const handleKioskSelect = (kioskGuid: string) => {
-    localStorage.setItem('selectedKiosk', JSON.stringify({ 
-      guid: kioskGuid       
-    }));
-    
+    localStorage.setItem(
+      "selectedKiosk",
+      JSON.stringify({
+        guid: kioskGuid,
+      }),
+    );
+
     // Navigate to KioskHome
     navigate("/kioskHome");
   };
@@ -66,7 +72,7 @@ const KioskSelect: React.FC = () => {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium"
+            className="bg-blue-500 hover:bg-hover text-white px-4 py-2 rounded-lg font-medium"
           >
             Refresh
           </button>
@@ -81,7 +87,7 @@ const KioskSelect: React.FC = () => {
       <h1 className="text-3xl font-bold mb-4 text-gray-800 text-center">
         Kiosk Selection
       </h1>
-      
+
       {/* Subtitle */}
       <p className="text-lg text-gray-600 mb-8 text-center">
         Please select an option below.
@@ -96,12 +102,9 @@ const KioskSelect: React.FC = () => {
             className="flex flex-col items-center justify-center p-7 bg-white shadow-lg rounded-xl text-xl font-semibold text-gray-700 border-2 border-gray-200 hover:border-blue-500 hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] w-full h-32"
           >
             <div className="flex items-center">
-         
               <div className="flex flex-col items-center">
                 <span className="text-xl">{kiosk.name}</span>
-                <span className="text-sm text-gray-500 mt-1">
-                
-                </span>
+                <span className="text-sm text-gray-500 mt-1"></span>
               </div>
             </div>
           </button>

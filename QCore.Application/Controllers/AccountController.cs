@@ -71,7 +71,7 @@ namespace QCore.Controllers
             _signInMgr.AuthenticationScheme = IdentityConstants.ApplicationScheme;
 
             var result = await _signInMgr.PasswordSignInAsync(login.UserName, login.Password, isPersistent, lockoutOnFailure: true);
-
+    
             if (!result.Succeeded){
                 await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Failure to log in as {login.UserName}", QM.Common.AuditTypeEnum.Login, _clock, QM.Common.ModuleEnum.Login, null ));
                 return TypedResults.Problem(result.ToString(), statusCode: StatusCodes.Status401Unauthorized);
