@@ -160,3 +160,15 @@ export async function confirmReservationApi(jwtToken:string,reservationGuid:stri
   );
   return response.data;
 } 
+
+export async function createEditReservationApi(jwtToken: string, reservationGuid: string, appointmentGuid: string): Promise<CreateReservationResponse> {
+  const response = await axiosInstanceAppointment.post<CreateReservationResponse>(`/CreateEditReservation?reservationGuid=${reservationGuid}`,
+    { appointmentGuid },  
+    {
+      headers: {
+        'Manage-Appointment-Jwt': jwtToken,
+      }
+    }  
+  );
+  return response.data;
+}

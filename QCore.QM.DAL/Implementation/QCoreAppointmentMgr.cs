@@ -178,22 +178,23 @@ namespace QCore.QM.DAL.Implementation
         }
 
 
-        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Service service, DateTime timeslot, string contact)
+        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Guid reservationGuid, string contact)
         {
+            var existingReservation = await GetReservationAsync(reservationGuid);
+            var service = existingReservation.Service;
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotLocal = _clock.ToLocal(existingReservation.TimeslotUTC)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
-                Appointment appt = await GetAsync(apptGuid); 
+                Appointment appt = await GetAsync(apptGuid);
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(timeslotLocal).GetValueOrDefault(),
+                    TimeslotUTC = existingReservation.TimeslotUTC,
                     ServiceId = service.Id,
                     ClientContact = contact,
                     CreateTimestampUTC = _clock.Now,
@@ -206,9 +207,7 @@ namespace QCore.QM.DAL.Implementation
 
                 var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
                 await _context.SaveChangesAsync();
-
                 await transaction.CommitAsync();
-
                 return entity.Entity;
             }
         }

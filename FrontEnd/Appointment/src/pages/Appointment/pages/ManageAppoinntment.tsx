@@ -100,7 +100,7 @@ const ManageAppointment: React.FC = () => {
   };
 
   const handleEdit = () => {
-    // not done 
+    navigate('/Appointment/Edit-Appointment');
   };
 
   const handleCheckIn = () => {

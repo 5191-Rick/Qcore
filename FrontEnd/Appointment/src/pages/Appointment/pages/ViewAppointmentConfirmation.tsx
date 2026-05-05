@@ -75,17 +75,26 @@ const ViewConfirmAppointment: React.FC = () => {
 
    // copy link
   const handleCopyLink = () => {
-    const baseUrl = window.location.origin;
-    const managementLink = `${baseUrl}/Appointment/Manage-Appointment?guid=${apptGuid}`;
+  const baseUrl = window.location.origin;
+  const managementLink = `${baseUrl}/Appointment/Manage-Appointment?guid=${apptGuid}`;
 
-    navigator.clipboard.writeText(managementLink)
-      .then(() => {
-        toast.success('Appointment link copied to clipboard!');
-      })
-      .catch(() => {
-        toast.error('Failed to copy link. Please try again.');
-      });
-  };
+  const textArea = document.createElement('textarea');
+  textArea.value = managementLink;
+  textArea.style.position = 'fixed';
+  textArea.style.opacity = '0';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+
+  try {
+    document.execCommand('copy');
+    toast.success('Appointment link copied to clipboard!');
+  } catch {
+    toast.error('Failed to copy link. Please try again.');
+  } finally {
+    document.body.removeChild(textArea);
+  }
+};
   
   const isLoading = isLoadingJwt || isLoadingDetails;
 
@@ -194,7 +203,7 @@ const ViewConfirmAppointment: React.FC = () => {
         )}
       </div>
     </div>
-  );
+  );  
 };
 
 export default ViewConfirmAppointment;
