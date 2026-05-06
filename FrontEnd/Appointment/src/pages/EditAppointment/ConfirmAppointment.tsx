@@ -10,7 +10,7 @@ const ConfirmEditAppointment: React.FC = () => {
   const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
 
   const reservationGuid = searchParams.get('reservationGuid') || '';
-  const appointmentGuid = searchParams.get('appointmentGuid') || '';
+  const appointmentGuid = sessionStorage.getItem('appointmentGuid') || '';
 
 
   const { data: reservationDetails, isLoading, isError } = useQuery({
@@ -22,7 +22,7 @@ const ConfirmEditAppointment: React.FC = () => {
   });
 
   const confirmReservationMutation = useMutation({
-    mutationFn: () => createEditReservationApi(jwtToken, appointmentGuid, reservationGuid),
+    mutationFn: () => createEditReservationApi(jwtToken,reservationGuid,appointmentGuid),
     onSuccess: (response) => {
       sessionStorage.setItem('appointmentGuid', response.guid);
       toast.success('Appointment updated successfully!');
