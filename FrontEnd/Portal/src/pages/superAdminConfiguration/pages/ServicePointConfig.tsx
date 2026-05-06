@@ -370,51 +370,55 @@ const ServicePointTable = () => {
 
       {!isLoading && !error && servicePoints && servicePoints.length > 0 && (
         <>
-      <div className="overflow-x-auto w-full min-w-0">
-        <table className="w-full">
-          <thead>
-            <tr className="bg-[#FF0008] border-b border-gray-200">
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                Service Point Name
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                Services
-              </th>
-              <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedServicePoints.map((servicePoint, index) => (
-              <tr 
-                key={servicePoint.guid || index}
-                className={`border-b border-gray-200 ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-gray-100'         
-                } hover:bg-gray-100`}       
-              >
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {servicePoint.name}
-                </td>
-                <td className="px-6 py-4 border-r border-gray-200">
-                  {servicePoint.mappedServices ? (
-                    <div className="flex items-center gap-3 text-sm min-h-[32px] flex-wrap">
-                      {(Array.isArray(servicePoint.mappedServices) 
-                        ? servicePoint.mappedServices 
-                        : [servicePoint.mappedServices]
-                      ).map((service, idx, arr) => (
-                        <div 
-                          key={idx}
-                          className="flex items-center gap-3 text-sm"
-                        >
-                          <span className="text-gray-800">{service.name}</span>
-                          <span className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs font-medium">
-                            Priority: {service.priority}
-                          </span>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-primary border-b border-gray-200">
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Service Point Name
+                  </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Services
+                  </th>
+                  <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedServicePoints.map((servicePoint, index) => (
+                  <tr
+                    key={servicePoint.guid || index}
+                    className={`border-b border-gray-200 ${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-100"
+                    } hover:bg-gray-100`}
+                  >
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {servicePoint.name}
+                    </td>
+                    <td className="px-6 py-4 border-r border-gray-200">
+                      {servicePoint.mappedServices ? (
+                        <div className="flex items-center gap-3 text-sm min-h-[32px]">
+                          {(Array.isArray(servicePoint.mappedServices)
+                            ? servicePoint.mappedServices
+                            : [servicePoint.mappedServices]
+                          ).map((service, idx, arr) => (
+                            <div
+                              key={idx}
+                              className="flex items-center gap-3 text-sm"
+                            >
+                              <span className="text-gray-800">
+                                {service.name}
+                              </span>
+                              <span className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs font-medium">
+                                Priority: {service.priority}
+                              </span>
 
-                          {idx < arr.length - 1 && (
-                            <span className="mx-2 text-gray-400">,</span>
-                          )}
+                              {idx < arr.length - 1 && (
+                                <span className="mx-2 text-gray-400">,</span>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       ) : (
                         <span className="text-gray-400 text-sm">
