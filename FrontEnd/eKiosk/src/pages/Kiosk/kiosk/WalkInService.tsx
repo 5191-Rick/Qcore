@@ -17,38 +17,46 @@ const serviceIcons: Record<string, string> = {
 interface CreateQueueParams {
   kioskId: string;
   serviceId: string;
-} 
+}
 
 const WalkInService: React.FC = () => {
   const navigate = useNavigate();
   const ticketRef = useRef<HTMLDivElement>(null);
   useKioskTimer(10000);
 
-  const selectedKioskData = localStorage.getItem('selectedKiosk');
-  const selectedKiosk = selectedKioskData ? JSON.parse(selectedKioskData) : null;
-  
+  const selectedKioskData = localStorage.getItem("selectedKiosk");
+  const selectedKiosk = selectedKioskData
+    ? JSON.parse(selectedKioskData)
+    : null;
+
   const selectedKioskId = selectedKiosk?.guid;
 
   // Query to get services for the selected kiosk using your existing fetchKiosk API
-  const { data: serviceData, isLoading, isError, error } = useQuery<KioskService | KioskService[]>({
+  const {
+    data: serviceData,
+    isLoading,
+    isError,
+    error,
+  } = useQuery<KioskService | KioskService[]>({
     queryKey: ["kiosk-services", selectedKioskId],
     queryFn: () => fetchKiosk(selectedKioskId!),
     enabled: !!selectedKioskId,
-  }); 
+  });
 
   // Normalize the data to always be an array
-  const services: KioskService[] = serviceData 
-    ? Array.isArray(serviceData) 
-      ? serviceData 
+  const services: KioskService[] = serviceData
+    ? Array.isArray(serviceData)
+      ? serviceData
       : [serviceData]
     : [];
 
   const mutation = useMutation<KioskCreate, Error, CreateQueueParams>({
-    mutationFn: (params: CreateQueueParams) => KioskCreateQueueApi(params.kioskId, params.serviceId),
+    mutationFn: (params: CreateQueueParams) =>
+      KioskCreateQueueApi(params.kioskId, params.serviceId),
     onSuccess: (queueData) => {
       // Print ticket before navigating
       if (ticketRef.current) {
-        const printWindow = window.open('', '_blank');
+        const printWindow = window.open("", "_blank");
         if (printWindow) {
           printWindow.document.write(`
             <html>
@@ -77,8 +85,8 @@ const WalkInService: React.FC = () => {
       });
     },
     onError: (error) => {
-      console.error('Failed to create queue:', error);
-    }
+      console.error("Failed to create queue:", error);
+    },
   });
 
   const handleBackToHome = () => {
@@ -87,23 +95,23 @@ const WalkInService: React.FC = () => {
 
   const handleBackToKioskSelect = () => {
     // Clear selected kiosk and go back to selection
-    localStorage.removeItem('selectedKiosk');
+    localStorage.removeItem("selectedKiosk");
     navigate("/kioskSelect");
   };
 
   const handleServiceSelect = (serviceGuid: string) => {
     if (!selectedKioskId) {
-      console.error('No kiosk selected');
+      console.error("No kiosk selected");
       return;
     }
-    
+
     mutation.mutate({
       kioskId: selectedKioskId,
-      serviceId: serviceGuid
+      serviceId: serviceGuid,
     });
   };
 
-  // Handle case where kiosk is not selected  
+  // Handle case where kiosk is not selected
   if (!selectedKiosk || !selectedKioskId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-6">
@@ -116,7 +124,7 @@ const WalkInService: React.FC = () => {
           </p>
           <button
             onClick={handleBackToKioskSelect}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium"
+            className="bg-blue-500 hover:bg-hover text-white px-4 py-2 rounded-lg font-medium"
           >
             Select Kiosk
           </button>
@@ -133,7 +141,7 @@ const WalkInService: React.FC = () => {
       </div>
     );
   }
-  
+
   if (isError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-6">
@@ -142,7 +150,8 @@ const WalkInService: React.FC = () => {
             Unable to Load Services
           </h2>
           <p className="text-red-600 mb-4">
-            {error?.message || "Failed to load services for this kiosk. Please try again."}
+            {error?.message ||
+              "Failed to load services for this kiosk. Please try again."}
           </p>
           <div className="flex gap-3 justify-center">
             <button
@@ -175,7 +184,7 @@ const WalkInService: React.FC = () => {
           </p>
           <button
             onClick={handleBackToHome}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium"
+            className="bg-blue-500 hover:bg-hover text-white px-4 py-2 rounded-lg font-medium"
           >
             Back to Home
           </button>
@@ -208,9 +217,7 @@ const WalkInService: React.FC = () => {
           </svg>
           Back to Home
         </button>
-        <div className="flex items-center justify-between mt-2">
-        
-        </div>
+        <div className="flex items-center justify-between mt-2"></div>
       </div>
 
       {/* Title */}
@@ -227,7 +234,7 @@ const WalkInService: React.FC = () => {
             disabled={mutation.isPending}
             className={`
               flex flex-col items-center justify-center p-7 bg-white shadow-lg rounded-xl text-xl font-semibold text-gray-700 border-2 border-gray-200 hover:border-blue-500 hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed ${
-                mutation.isPending ? 'animate-pulse' : ''
+                mutation.isPending ? "animate-pulse" : ""
               } w-full h-32
             `}
           >
@@ -247,7 +254,7 @@ const WalkInService: React.FC = () => {
 
       {/* Hidden ticket template for printing */}
       {mutation.data && (
-        <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <div style={{ position: "absolute", left: "-9999px", top: "-9999px" }}>
           <TicketTemplate
             ref={ticketRef}
             serviceName={mutation.data.service.name}

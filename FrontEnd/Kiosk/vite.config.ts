@@ -6,7 +6,7 @@ import zipPack, { Options } from "vite-plugin-zip-pack";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export default defineConfig(({_command, mode}) => {  var outputDir = 'dist/UNKNOWN_MODE'; 
-  var outputZip = 'eKiosk.zip'; 
+  var outputZip = 'Kiosk.zip'; 
   
   switch (mode) {
     case "production":
@@ -34,7 +34,7 @@ export default defineConfig(({_command, mode}) => {  var outputDir = 'dist/UNKNO
       postcss: './postcss.config.js',
     },
     server: {
-      port: 8083,
+      port: 8082,
     
       hmr: {
         host: 'localhost',

@@ -7,6 +7,10 @@ import SelectServices from "../../pages/Appointment/pages/SelectServices";
 import ConfirmAppointment from "../../pages/Appointment/pages/ConfirmAppointment";
 import ManageAppointment from "../../pages/Appointment/pages/ManageAppoinntment";
 import ViewConfirmAppointment from "../../pages/Appointment/pages/ViewAppointmentConfirmation";
+import path from "path";
+import EditSelectServices from "../../pages/EditAppointment/SelectServices";
+import MakeEditAppointment from "../../pages/EditAppointment/MakeAppointment";
+import ConfirmEditAppointment from "../../pages/EditAppointment/ConfirmAppointment";
 
 
 
@@ -43,6 +47,21 @@ export const appointments = [
       {
         path:"Confirm-Appointment",
         element:<ConfirmAppointment/>
+      },
+
+      {
+        path:"Edit-Appointment",
+        element:<EditSelectServices/>
+      },
+
+      {
+        path:"Edit-Make",
+        element:<MakeEditAppointment/>
+      },
+
+      {
+        path:"Confirm-Edit-Appointment",
+        element:<ConfirmEditAppointment/>
       },
 
       {

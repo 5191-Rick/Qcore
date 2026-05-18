@@ -34,7 +34,7 @@ export default defineConfig(({_command, mode}) => {  var outputDir = 'dist/UNKNO
       postcss: './postcss.config.js',
     },
     server: {
-      port: 8082,
+      port: 8085,
     
       hmr: {
         host: 'localhost',

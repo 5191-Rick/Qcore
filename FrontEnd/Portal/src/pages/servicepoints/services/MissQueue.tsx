@@ -1,19 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchStoredQueueListApi, fetchQueuesApi, fetchMissQueueApi, fetchEndedQueueApi } from '../../../api/queueApi';
-import { QueueItem } from '../../../types/Queue';
-import { useDisplaySignalR } from '../../../context/SignalRContextDisplay';  
-import { reactivateQueue } from './CoreServices';
-import UserDropdown from '../components/UserMenu';
-import ActionSidebar from '../components/ActionSidebar';
-import { useSidebarItems } from '../customHook/useSidebarItems';
-import QueueTable from '../components/QueueTable';
-import { QueuesPerPageSOT } from '../../../constants/pagination';
-import { useUserContext } from '../../hooks/useUserContext';
-import QueueDetailsCard from '../components/QueueDetialsTable';
+import React, { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  fetchStoredQueueListApi,
+  fetchQueuesApi,
+  fetchMissQueueApi,
+  fetchEndedQueueApi,
+} from "../../../api/queueApi";
+import { QueueItem } from "../../../types/Queue";
+import { useDisplaySignalR } from "../../../context/SignalRContextDisplay";
+import { reactivateQueue } from "./CoreServices";
+import UserDropdown from "../components/UserMenu";
+import ActionSidebar from "../components/ActionSidebar";
+import { useSidebarItems } from "../customHook/useSidebarItems";
+import QueueTable from "../components/QueueTable";
+import { QueuesPerPageSOT } from "../../../constants/pagination";
+import { useUserContext } from "../../hooks/useUserContext";
+import QueueDetailsCard from "../components/QueueDetialsTable";
 
-import 'primereact/resources/themes/lara-light-blue/theme.css';
-
+import "primereact/resources/themes/lara-light-blue/theme.css";
 
 const MissQueue: React.FC = () => {
   const queryClient = useQueryClient();
@@ -23,11 +27,11 @@ const MissQueue: React.FC = () => {
   const [selectedQueue, setSelectedQueue] = useState<QueueItem | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { username } = useUserContext();
-  const guid = localStorage.getItem('selectedModuleGuid');
+  const guid = localStorage.getItem("selectedModuleGuid");
 
   // Query for stored queues
   const { data: storedQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['storedQueues', guid],
+    queryKey: ["storedQueues", guid],
     queryFn: () => fetchStoredQueueListApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -37,7 +41,7 @@ const MissQueue: React.FC = () => {
   });
 
   const { data: queues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['queues', guid],
+    queryKey: ["queues", guid],
     queryFn: () => fetchQueuesApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -47,7 +51,7 @@ const MissQueue: React.FC = () => {
   });
 
   const { data: missQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['missQueues', guid],
+    queryKey: ["missQueues", guid],
     queryFn: () => fetchMissQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -57,7 +61,7 @@ const MissQueue: React.FC = () => {
   });
 
   const { data: endedQueues = [] } = useQuery<QueueItem[], Error>({
-    queryKey: ['endedQueues', guid],
+    queryKey: ["endedQueues", guid],
     queryFn: () => fetchEndedQueueApi(guid!),
     enabled: !!guid,
     refetchOnWindowFocus: false,
@@ -66,58 +70,77 @@ const MissQueue: React.FC = () => {
     retry: false,
   });
 
-
   // Shared invalidation function to prevent duplicate calls
-  const invalidateQueues = React.useCallback((source: string, action: string, queueNumber?: string) => {
-    console.log(`${source} - ${action}${queueNumber ? `: ${queueNumber}` : ''}`);
-    
-    queryClient.invalidateQueries({ queryKey: ['queues', guid] });
-    queryClient.invalidateQueries({ queryKey: ['missQueues', guid] });
-  }, [queryClient, guid]);
+  const invalidateQueues = React.useCallback(
+    (source: string, action: string, queueNumber?: string) => {
+      console.log(
+        `${source} - ${action}${queueNumber ? `: ${queueNumber}` : ""}`,
+      );
+
+      queryClient.invalidateQueries({ queryKey: ["queues", guid] });
+      queryClient.invalidateQueries({ queryKey: ["missQueues", guid] });
+    },
+    [queryClient, guid],
+  );
 
   // Display Hub events
   useEffect(() => {
-    if (!displayHub || !guid) return; 
+    if (!displayHub || !guid) return;
 
     const handleQueueStored = (queueNumber: string) => {
-      invalidateQueues('Display', 'Queue stored', queueNumber);
+      invalidateQueues("Display", "Queue stored", queueNumber);
     };
- 
+
     const handleQueueReactivated = (queueNumber: string) => {
-      invalidateQueues('Display', 'Queue reactivated', queueNumber);
+      invalidateQueues("Display", "Queue reactivated", queueNumber);
     };
 
     const handleQueueMissed = (queueNumber: string) => {
-      invalidateQueues('Display', 'Queue missed', queueNumber);
+      invalidateQueues("Display", "Queue missed", queueNumber);
     };
 
-    const handleServiceWaitingNumChanged = (serviceGuid: string, waitingCount: number) => {
-      invalidateQueues('Display', `Service ${serviceGuid} waiting count: ${waitingCount}`);
+    const handleServiceWaitingNumChanged = (
+      serviceGuid: string,
+      waitingCount: number,
+    ) => {
+      invalidateQueues(
+        "Display",
+        `Service ${serviceGuid} waiting count: ${waitingCount}`,
+      );
     };
 
-    displayHub.on('QueueStored', handleQueueStored);
-    displayHub.on('QueueReactivated', handleQueueReactivated);
-    displayHub.on('QueueMissed', handleQueueMissed);
-    displayHub.on('ServiceWaitingNumChanged', handleServiceWaitingNumChanged); 
+    displayHub.on("QueueStored", handleQueueStored);
+    displayHub.on("QueueReactivated", handleQueueReactivated);
+    displayHub.on("QueueMissed", handleQueueMissed);
+    displayHub.on("ServiceWaitingNumChanged", handleServiceWaitingNumChanged);
 
     return () => {
-      displayHub.off('QueueStored', handleQueueStored);
-      displayHub.off('QueueReactivated', handleQueueReactivated);
-      displayHub.off('QueueMissed', handleQueueMissed);
-      displayHub.off('ServiceWaitingNumChanged', handleServiceWaitingNumChanged); 
+      displayHub.off("QueueStored", handleQueueStored);
+      displayHub.off("QueueReactivated", handleQueueReactivated);
+      displayHub.off("QueueMissed", handleQueueMissed);
+      displayHub.off(
+        "ServiceWaitingNumChanged",
+        handleServiceWaitingNumChanged,
+      );
     };
   }, [displayHub, guid, invalidateQueues]);
 
-  const sidebarItems = useSidebarItems({ queues, missQueues, storedQueues, endedQueues });
+  const sidebarItems = useSidebarItems({
+    queues,
+    missQueues,
+    storedQueues,
+    endedQueues,
+  });
 
   useEffect(() => {
-    const maxPages = Math.max(1, Math.ceil(missQueues.length / QueuesPerPageSOT));
+    const maxPages = Math.max(
+      1,
+      Math.ceil(missQueues.length / QueuesPerPageSOT),
+    );
     if (currentPage > maxPages) {
       setCurrentPage(1);
     }
   }, [missQueues.length, currentPage]);
-
-  
 
   return (
     <div className="w-full min-h-screen bg-gray-50 flex">
@@ -132,7 +155,7 @@ const MissQueue: React.FC = () => {
           </div>
         </header>
 
-         {/* Content Area */}
+        {/* Content Area */}
         <div className="flex-1 p-6">
           <div className="flex gap-6 h-full">
             {/* Queue Table - Left Side - Now using reusable component */}
@@ -142,9 +165,8 @@ const MissQueue: React.FC = () => {
               onQueueSelect={setSelectedQueue}
               currentPage={currentPage}
               onPageChange={setCurrentPage}
-              timeField='endTime'
+              timeField="endTime"
               tableType="missed"
-              
             />
 
             {/* Right Panel - Queue Control */}
@@ -152,12 +174,12 @@ const MissQueue: React.FC = () => {
               {/* Queue Control Card */}
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="font-semibold text-lg mb-2">Queue Control</h3>
-                
+
                 <div className="flex justify-center">
                   {/* Reactivate Queue Button */}
                   <button
                     disabled={!selectedQueue}
-                    className="bg-[#FF0008] text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-[#f77a7a] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="bg-primary text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                     onClick={() => {
                       if (guid && selectedQueue?.guid) {
                         reactivateQueue(guid, selectedQueue.guid);

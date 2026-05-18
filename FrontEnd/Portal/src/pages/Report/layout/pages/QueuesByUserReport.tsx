@@ -4,29 +4,43 @@ import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { fetchUsersApi, getDateOnlyString, GetExcelByUserServingTimeApi, GetExcelByUserWaitingTimeApi, GetQueueReportByUserServingTimeApi, GetQueueReportByUserWaitingTimeApi } from "../../../../api/reportApi";
+import {
+  fetchUsersApi,
+  getDateOnlyString,
+  GetExcelByUserServingTimeApi,
+  GetExcelByUserWaitingTimeApi,
+  GetQueueReportByUserServingTimeApi,
+  GetQueueReportByUserWaitingTimeApi,
+} from "../../../../api/reportApi";
 import { QueueReportByUserReport, ReportType } from "../../../../types/Report";
 import { FaFileExcel } from "react-icons/fa";
 //import Select, { components, MultiValue } from "react-select";
 import Select, { components } from "react-select";
 
 const QueuesByUserReport: React.FC = () => {
-
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [endDate, setEndDate] = useState<Date>(new Date());
-  const [reportType, setReportType] = useState<ReportType>(ReportType.WaitingTime);
+  const [reportType, setReportType] = useState<ReportType>(
+    ReportType.WaitingTime,
+  );
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
   // Report data states
-  const [reportData, setReportData] = useState<QueueReportByUserReport | null>(null);
+  const [reportData, setReportData] = useState<QueueReportByUserReport | null>(
+    null,
+  );
   const [loadingReport, setLoadingReport] = useState(false);
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch users on component mount 
+  // Fetch users on component mount
 
-  const { data: users = [], isLoading: loadingUsers, error: usersError } = useQuery({
-    queryKey: ['users'],
+  const {
+    data: users = [],
+    isLoading: loadingUsers,
+    error: usersError,
+  } = useQuery({
+    queryKey: ["users"],
     queryFn: fetchUsersApi,
     staleTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -35,16 +49,14 @@ const QueuesByUserReport: React.FC = () => {
   const onReportTypeChanged = (e: any) => {
     const { value } = e.target;
 
-    setReportType(
-      value,
-    );
+    setReportType(value);
   };
 
   /* const handleUserToggle = (userGuid: string) => {
     setSelectedUsers((prev) =>
       prev.includes(userGuid)
         ? prev.filter((guid) => guid !== userGuid)
-        : [...prev, userGuid]
+        : [...prev, userGuid],
     );
   };
   */
@@ -63,15 +75,14 @@ const QueuesByUserReport: React.FC = () => {
         const data = await GetQueueReportByUserWaitingTimeApi(
           startDate,
           endDate,
-          selectedUsers
+          selectedUsers,
         );
         setReportData(data);
-      }
-      else if (reportType == ReportType.ServingTime) {
+      } else if (reportType == ReportType.ServingTime) {
         const data = await GetQueueReportByUserServingTimeApi(
           startDate,
           endDate,
-          selectedUsers
+          selectedUsers,
         );
         setReportData(data);
       }
@@ -94,19 +105,9 @@ const QueuesByUserReport: React.FC = () => {
 
     try {
       if (reportType == ReportType.WaitingTime) {
-        await GetExcelByUserWaitingTimeApi(
-          startDate,
-          endDate,
-          selectedUsers
-        );
-      }
-      else if (reportType == ReportType.ServingTime) {
-        await GetExcelByUserServingTimeApi(
-          startDate,
-          endDate,
-          selectedUsers
-        );
-
+        await GetExcelByUserWaitingTimeApi(startDate, endDate, selectedUsers);
+      } else if (reportType == ReportType.ServingTime) {
+        await GetExcelByUserServingTimeApi(startDate, endDate, selectedUsers);
       }
     } catch (err) {
       console.error("Failed to export excel:", err);
@@ -120,10 +121,8 @@ const QueuesByUserReport: React.FC = () => {
     return num.toString();
   };
 
-
   const getReportType = (): string => {
-    if (reportData == null)
-      return "";
+    if (reportData == null) return "";
 
     switch (reportData.reportType) {
       case ReportType.WaitingTime:
@@ -136,17 +135,15 @@ const QueuesByUserReport: React.FC = () => {
   };
 
   const getReportDateRange = (): string => {
-    if (reportData == null)
-      return "";
+    if (reportData == null) return "";
 
-    return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(new Date(reportData.endDate))}`
+    return `From ${getDateOnlyString(new Date(reportData.startDate))} to ${getDateOnlyString(new Date(reportData.endDate))}`;
   };
 
   const getReportFilter = (): string => {
-    if (reportData == null)
-      return "";
+    if (reportData == null) return "";
 
-    return `Users: ${reportData.filteredUsers}`
+    return `Users: ${reportData.filteredUsers}`;
   };
 
   type ServiceOption = {
@@ -160,7 +157,9 @@ const QueuesByUserReport: React.FC = () => {
     label: s.username,
   }));
   const options = [selectAllOption, ...serviceOptions];
-  const handleUsersChange = (selectedOptions: readonly ServiceOption[] | null) => {
+  const handleUsersChange = (
+    selectedOptions: readonly ServiceOption[] | null,
+  ) => {
     if (!selectedOptions) {
       setSelectedUsers([]);
       return;
@@ -207,7 +206,9 @@ const QueuesByUserReport: React.FC = () => {
             </label>
             <div className="flex gap-4 items-center">
               <div>
-                <label className="block text-xs text-gray-600 mb-1">Start Date</label>
+                <label className="block text-xs text-gray-600 mb-1">
+                  Start Date
+                </label>
                 <DatePicker
                   selected={startDate}
                   onChange={(date: Date | null) => date && setStartDate(date)}
@@ -221,7 +222,9 @@ const QueuesByUserReport: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">End Date</label>
+                <label className="block text-sm text-gray-600 mb-1">
+                  End Date
+                </label>
                 <DatePicker
                   selected={endDate}
                   onChange={(date: Date | null) => date && setEndDate(date)}
@@ -243,29 +246,24 @@ const QueuesByUserReport: React.FC = () => {
             <label className="block text-md font-medium text-gray-700 mb-2">
               Users
             </label>
-            <label className="block text-sm text-gray-600 mb-1">Filter Users</label>
+            <label className="block text-sm text-gray-600 mb-1">
+              Filter Users
+            </label>
             <Select
               isMulti
               isLoading={loadingUsers}
               isDisabled={!!usersError}
               options={options}
-
-              value={options.filter((opt) =>
-                selectedUsers.includes(opt.value)
-              )}
-
+              value={options.filter((opt) => selectedUsers.includes(opt.value))}
               onChange={handleUsersChange}
-
               closeMenuOnSelect={false}
               hideSelectedOptions={false}
-
               // components={{ MultiValue: MultiValueContainer }}
               components={{
                 MultiValue: MultiValueContainer,
-                MultiValueRemove: () => null
+                MultiValueRemove: () => null,
               }}
               isClearable
-
               className="basic-multi-select"
               classNamePrefix="select"
               placeholder={
@@ -278,7 +276,7 @@ const QueuesByUserReport: React.FC = () => {
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={{
-                menuPortal: (base) => ({ ...base, zIndex: 9999 })
+                menuPortal: (base) => ({ ...base, zIndex: 9999 }),
               }}
             />
             {/* {loadingUsers ? (
@@ -322,9 +320,7 @@ const QueuesByUserReport: React.FC = () => {
                   onChange={onReportTypeChanged}
                   className="cursor-pointer"
                 />
-                <span className="mx-2">
-                  Waiting Time
-                </span>
+                <span className="mx-2">Waiting Time</span>
               </label>
               <label className="text-sm text-gray-600 mb-1 mx-2">
                 <input
@@ -336,9 +332,7 @@ const QueuesByUserReport: React.FC = () => {
                   onChange={onReportTypeChanged}
                   className="cursor-pointer"
                 />
-                <span className="mx-2">
-                  Serving Time
-                </span>
+                <span className="mx-2">Serving Time</span>
               </label>
             </div>
           </div>
@@ -346,7 +340,7 @@ const QueuesByUserReport: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={loadingReport}
-              className="px-8 py-2 bg-[#FF0008] text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="px-8 py-2 bg-primary text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               {loadingReport ? "Loading..." : "View Report"}
             </button>
@@ -355,32 +349,25 @@ const QueuesByUserReport: React.FC = () => {
               disabled={loadingExcel}
               className="btn-icon btn-icon-edit px-8 py-2 bg-green-800 text-white text-sm rounded hover:bg-green-900 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
-              <FaFileExcel></FaFileExcel>&nbsp; {loadingExcel ? "Loading..." : "Export Excel"}
+              <FaFileExcel></FaFileExcel>&nbsp;{" "}
+              {loadingExcel ? "Loading..." : "Export Excel"}
             </button>
           </div>
         </div>
-
-
-
       </div>
       {/* Report Table */}
       <div className="h-full bg-white flex flex-col mx-3">
-
         <div className="px-4 py-3 border-b border-gray-200 text-center">
           <div className="text-lg font-semibold text-gray-800">
             Report by User {getReportType()}
           </div>
-          <div className="text-md text-gray-800">
-            {getReportDateRange()}
-          </div>
-          <div className="text-md text-gray-800">
-            {getReportFilter()}
-          </div>
+          <div className="text-md text-gray-800">{getReportDateRange()}</div>
+          <div className="text-md text-gray-800">{getReportFilter()}</div>
         </div>
 
         <div className="overflow-auto flex-1">
           <table className="w-full">
-            <thead className="sticky top-0 bg-[#FF0008]">
+            <thead className="sticky top-0 bg-primary">
               <tr className="border-b border-gray-200">
                 <th className="table-header-cell px-2 py-2 text-center text-sm font-medium text-white border-r border-gray-200">
                   User
@@ -447,7 +434,6 @@ const QueuesByUserReport: React.FC = () => {
               {/* Report data */}
               {!error && reportData && (
                 <>
-
                   {reportData.list.map((item, index) => (
                     <tr
                       key={index}
@@ -496,31 +482,51 @@ const QueuesByUserReport: React.FC = () => {
                       Total
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.lessThanTenMinsTotalCount) + " (" + reportData.lessThanTenMinsPercent + "%)"}
+                      {formatNumber(reportData.lessThanTenMinsTotalCount) +
+                        " (" +
+                        reportData.lessThanTenMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.tenToTwentyMinsTotalCount) + " (" + reportData.tenToTwentyMinsPercent + "%)"}
+                      {formatNumber(reportData.tenToTwentyMinsTotalCount) +
+                        " (" +
+                        reportData.tenToTwentyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.twentyToThirtyMinsTotalCount) + " (" + reportData.twentyToThirtyMinsPercent + "%)"}
+                      {formatNumber(reportData.twentyToThirtyMinsTotalCount) +
+                        " (" +
+                        reportData.twentyToThirtyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.thirtyToFortyMinsTotalCount) + " (" + reportData.thirtyToFortyMinsPercent + "%)"}
+                      {formatNumber(reportData.thirtyToFortyMinsTotalCount) +
+                        " (" +
+                        reportData.thirtyToFortyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.fortyToFiftyMinsTotalCount) + " (" + reportData.fortyToFiftyMinsPercent + "%)"}
+                      {formatNumber(reportData.fortyToFiftyMinsTotalCount) +
+                        " (" +
+                        reportData.fortyToFiftyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.fiftyToSixtyMinsTotalCount) + " (" + reportData.fiftyToSixtyMinsPercent + "%)"}
+                      {formatNumber(reportData.fiftyToSixtyMinsTotalCount) +
+                        " (" +
+                        reportData.fiftyToSixtyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
-                      {formatNumber(reportData.moreThanSixtyMinsTotalCount) + " (" + reportData.moreThanSixtyMinsPercent + "%)"}
+                      {formatNumber(reportData.moreThanSixtyMinsTotalCount) +
+                        " (" +
+                        reportData.moreThanSixtyMinsPercent +
+                        "%)"}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900 text-center border-r border-gray-200">
                       {formatNumber(reportData.totalCount)}
                     </td>
                   </tr>
-
                 </>
               )}
             </tbody>

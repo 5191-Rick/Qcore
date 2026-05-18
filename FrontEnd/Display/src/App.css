@@ -1,8 +1,10 @@
-
-
 @keyframes marquee {
-  0%   { transform: translateX(100vw); }
-  100% { transform: translateX(-100%); }
+  0% {
+    transform: translateX(100vw);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
 }
 
 .marquee {
@@ -11,11 +13,29 @@
   animation: marquee 15s linear infinite;
 }
 
+.bg-primary {
+  background-color: #a50034;
+}
+
+.color-bg {
+  background-color: #f0ece4;
+}
+
+div {
+  font-family: "LGEIHeadline";
+  src: url("../public/font/LGEIHeadline-Regular.otf") format("opentype");
+}
+
 @keyframes flash {
-   0%, 100% { background-color: transparent; }
-  25%, 75% { background-color: orange; }
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  25%,
+  75% {
+    background-color: orange;
+  }
 }
 .flash {
   animation: flash 1s ease-in-out 6;
 }
-

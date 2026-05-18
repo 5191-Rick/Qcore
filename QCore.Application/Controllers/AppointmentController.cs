@@ -167,21 +167,22 @@ namespace QCore.Controllers
             return dto;
         }
 
-
         [HttpPost("CreateEditReservation")]
         [ManageAppointmentActionFilter]
-        public async Task<ActionResult<AppointmentReservationDto>> CreateEditReservation([FromHeader(Name = ManageAppointmentActionFilter.HeaderName)]string header, 
-                                                                          ReserveAppointmentForEditDto input)
+        public async Task<ActionResult<AppointmentReservationDto>> CreateEditReservation(
+            [FromHeader(Name = ManageAppointmentActionFilter.HeaderName)] string header,
+            Guid reservationGuid,
+            ReserveAppointmentForEditDto input)
         {
-            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, ReserveAppointmentForEditDto>(WebAudit.CreateInstance("Attempting to create a reservation for editing an appointment...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Appointment, null), input);
+            await _auditMgr.RecordDataForCreationAuditAsyncAndSaveAsync<WebAudit, ReserveAppointmentForEditDto>(
+                WebAudit.CreateInstance("Attempting to create a reservation for editing an appointment...", AuditTypeEnum.CreationData, _clock, ModuleEnum.Appointment, null), input);
 
-            var service = await _serviceMgr.GetAsync(input.ServiceGuid);
             string contact = await GetManageAppointmentClientContactFromHeaderAsync();
-
-            var appt = await _apptMgr.CreateEditReservation(input.AppointmentGuid, service, input.Timeslot, contact);
+            var appt = await _apptMgr.CreateEditReservation(input.AppointmentGuid, reservationGuid, contact);
             var dto = _mapper.Map<AppointmentReservationDto>(appt);
 
-            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, AppointmentReservationDto>(WebAudit.CreateInstance("Reservation has been created.", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null), dto);
+            await _auditMgr.RecordCreatedActivityAuditAndSaveAsync<WebAudit, AppointmentReservationDto>(
+                WebAudit.CreateInstance("Reservation has been created.", AuditTypeEnum.Create, _clock, ModuleEnum.Appointment, null), dto);
 
             return dto;
         }
