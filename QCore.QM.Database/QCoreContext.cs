@@ -683,6 +683,12 @@ namespace QCore.QM.Database
                 b.HasMany(d => d.Modules)
                       .WithMany(m => m.Users)
                       .UsingEntity(e => e.ToTable("UserModulePermissionMapping"));
+
+                //Create a default admin user
+                b.HasData(
+                    new User { Id = 1, Guid = Guid.Parse("16dc0484-d497-11f0-802b-6432a8c5b727"), UserName = "admin", NormalizedUserName = "ADMIN", PasswordHash = "AQAAAAIAAYagAAAAEBM+HcnDK8Qlry1LFRJBopZ5GGcM0rsofrpSBiTV2ZTQdIQ3RFIUTVhRkexjtaBKug==", Email = "admin@admin.com", NormalizedEmail = "ADMIN@ADMIN.COM", IsDeleted = false, CreatedTimeUTC = Instant.FromDateTimeUtc(DateTime.UtcNow), AccessFailedCount = 0, ConcurrencyStamp = null, DisplayName = "admin", EmailConfirmed = true, IsSuperAdmin = true, LockoutEnabled = false, PhoneNumber = null, PhoneNumberConfirmed = false, SecurityStamp = null, TwoFactorEnabled = false }
+                );
+
             });
 
             modelBuilder.Entity<Role>(b =>
