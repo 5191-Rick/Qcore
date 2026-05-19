@@ -153,6 +153,7 @@ namespace QCore.QM.DAL.Implementation
                 var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
+                await CancelActiveReservationsForContactWithoutSaving(contact);
 
                 LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
@@ -164,6 +165,8 @@ namespace QCore.QM.DAL.Implementation
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Create
                 };
 
@@ -188,7 +191,8 @@ namespace QCore.QM.DAL.Implementation
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
-                Appointment appt = await GetAsync(apptGuid); 
+                Appointment appt = await GetAsync(apptGuid);
+                await CancelActiveReservationsForContactWithoutSaving(appt.ClientContact);
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
@@ -199,6 +203,8 @@ namespace QCore.QM.DAL.Implementation
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentId = appt.Id,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Edit
                 };
@@ -244,6 +250,11 @@ namespace QCore.QM.DAL.Implementation
                 if (reservation.IsConfirmed)
                 {
                     throw new ArgumentException("Reservation has already been confirmed", nameof(reservation));
+                }
+
+                if (reservation.IsCanceled)
+                {
+                    throw new ArgumentException("Reservation has been canceled due to a change in selection of timeslot or other factors.", nameof(reservation));
                 }
 
                 if (reservation.ExpiryTimestampUTC < now)
@@ -435,6 +446,35 @@ namespace QCore.QM.DAL.Implementation
             return validTimeslotFound;
         }
 
+        private async Task<List<AppointmentReservation>> GetActiveAppointmentReservationsForContact(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await _context.AppointmentReservations
+                                                .AsTracking()
+                                                .Where(a => a.ClientContact == contact &&
+                                                            !a.IsConfirmed &&
+                                                            !a.IsCanceled &&
+                                                            a.ExpiryTimestampUTC > now)
+                                                .ToListAsync();
+
+            return activeReservations;
+        }
+
+        private async Task<List<AppointmentReservation>> CancelActiveReservationsForContactWithoutSaving(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await GetActiveAppointmentReservationsForContact(contact);
+
+            foreach(var r in activeReservations)
+            {
+                r.IsCanceled = true;
+                r.CanceledTimestampUTC = now;
+            }
+
+            return activeReservations;
+        }
+
+
         private bool IsTimeslotDateValidForAppointmentCreation(LocalDate timeslotDate, AppointmentSetting setting)
         {
             switch (timeslotDate.DayOfWeek)
@@ -498,6 +538,7 @@ namespace QCore.QM.DAL.Implementation
             var reservationCount = await _context.AppointmentReservations
                                                 .Where(a => a.ServiceId == service.Id &&
                                                             !a.IsConfirmed && 
+                                                            !a.IsCanceled && 
                                                             a.ExpiryTimestampUTC > now && 
                                                             a.TimeslotUTC >= timeslotUtcStartInstant &&
                                                             a.TimeslotUTC < timeslotUtcEndInstant)

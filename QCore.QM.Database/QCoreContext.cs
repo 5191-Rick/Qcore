@@ -459,6 +459,8 @@ namespace QCore.QM.Database
                 entity.Property(e => e.ExpiryTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.ConfirmedTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
                 entity.Property(e => e.IsConfirmed);
+                entity.Property(e => e.CanceledTimestampUTC).HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.IsCanceled);
                 entity.Property(e => e.AppointmentReservationTypeId).HasDefaultValue((int)AppointmentReservationTypeEnum.Create);
             });
 

@@ -199,6 +199,9 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
+                    b.Property<DateTime?>("CanceledTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ClientContact")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -217,6 +220,9 @@ namespace QCore.QM.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)")
                         .HasDefaultValueSql("uuid()");
+
+                    b.Property<bool>("IsCanceled")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsConfirmed")
                         .HasColumnType("tinyint(1)");
@@ -1410,7 +1416,7 @@ namespace QCore.QM.Database.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            CreatedTimeUTC = new DateTime(2026, 5, 19, 6, 1, 39, 428, DateTimeKind.Utc).AddTicks(7828),
+                            CreatedTimeUTC = new DateTime(2026, 5, 19, 7, 18, 16, 63, DateTimeKind.Utc).AddTicks(155),
                             DisplayName = "admin",
                             Email = "admin@admin.com",
                             EmailConfirmed = true,

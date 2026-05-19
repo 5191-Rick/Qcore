@@ -17,6 +17,8 @@ public partial class AppointmentReservation
     public Instant ExpiryTimestampUTC { get; set; }
     public bool IsConfirmed { get; set; }
     public Instant? ConfirmedTimestampUTC { get; set; }
+    public bool IsCanceled { get; set; }
+    public Instant? CanceledTimestampUTC { get; set; }
     public long? AppointmentId { get; set; }
     public int AppointmentReservationTypeId { get; set; }
     public virtual AppointmentReservationType AppointmentReservationType { get; set; } = null!;
