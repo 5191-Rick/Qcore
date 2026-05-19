@@ -10,8 +10,6 @@ const ConfirmEditAppointment: React.FC = () => {
   const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
 
   const reservationGuid = searchParams.get('reservationGuid') || '';
-  const appointmentGuid = sessionStorage.getItem('appointmentGuid') || '';
-
 
   const { data: reservationDetails, isLoading, isError } = useQuery({
     queryKey: ['reservationDetails', reservationGuid],
