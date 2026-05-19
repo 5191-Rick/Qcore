@@ -89,3 +89,12 @@ export interface CreateReservationResponse{
   expiryTime: string;
   isExpired: boolean;
 }
+
+export interface CreateEditReservationResponse{
+  guid: string,
+  clientContact: string;
+  serviceName:string;
+  timeslot: string;
+  expiryTime: string;
+  isExpired: boolean;
+}

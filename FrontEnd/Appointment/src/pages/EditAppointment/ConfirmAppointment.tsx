@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getReservationDetailsApi, createEditReservationApi } from '../../api/registerAppointment';
+import { getReservationDetailsApi, confirmReservationApi } from '../../api/registerAppointment';
 import { toast } from 'react-toastify';
 
 const ConfirmEditAppointment: React.FC = () => {
@@ -22,7 +22,7 @@ const ConfirmEditAppointment: React.FC = () => {
   });
 
   const confirmReservationMutation = useMutation({
-    mutationFn: () => createEditReservationApi(jwtToken,reservationGuid,appointmentGuid),
+    mutationFn: () => confirmReservationApi(jwtToken, reservationGuid),
     onSuccess: (response) => {
       sessionStorage.setItem('appointmentGuid', response.guid);
       toast.success('Appointment updated successfully!');
