@@ -199,6 +199,9 @@ namespace QCore.QM.Database.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
+                    b.Property<DateTime?>("CanceledTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ClientContact")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -217,6 +220,9 @@ namespace QCore.QM.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)")
                         .HasDefaultValueSql("uuid()");
+
+                    b.Property<bool>("IsCanceled")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsConfirmed")
                         .HasColumnType("tinyint(1)");
@@ -1404,6 +1410,27 @@ namespace QCore.QM.Database.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("Users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AccessFailedCount = 0,
+                            CreatedTimeUTC = new DateTime(2026, 5, 19, 7, 18, 16, 63, DateTimeKind.Utc).AddTicks(155),
+                            DisplayName = "admin",
+                            Email = "admin@admin.com",
+                            EmailConfirmed = true,
+                            Guid = new Guid("16dc0484-d497-11f0-802b-6432a8c5b727"),
+                            IsDeleted = false,
+                            IsSuperAdmin = true,
+                            LockoutEnabled = false,
+                            NormalizedEmail = "ADMIN@ADMIN.COM",
+                            NormalizedUserName = "ADMIN",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBM+HcnDK8Qlry1LFRJBopZ5GGcM0rsofrpSBiTV2ZTQdIQ3RFIUTVhRkexjtaBKug==",
+                            PhoneNumberConfirmed = false,
+                            TwoFactorEnabled = false,
+                            UserName = "admin"
+                        });
                 });
 
             modelBuilder.Entity("QCore.QM.Database.UserRole", b =>

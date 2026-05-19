@@ -1,5 +1,5 @@
 import { axiosInstanceAppointment } from './axiosInstance';
-import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse,QueueDetails, CreateReservationResponse} from '../types/RegisterAppointment';
+import {RequestOtpResponse, AppointmentServiceListResponse, OpenAppointmentListResponse,AppointmentDetailsResponse,QueueDetails, CreateReservationResponse, CreateEditReservationResponse} from '../types/RegisterAppointment';
 
 export async function requestOtpApi(contact: string): Promise<RequestOtpResponse> {
   const response = await axiosInstanceAppointment.post<RequestOtpResponse>('/RequestOtp', 
@@ -124,7 +124,7 @@ export async function checkInAppointmentApiViaJwtApi(jwtToken:string): Promise<Q
   return response.data;
 }
 
-export async function createReservationApi(jwtToken:string,serviceGuid:string, timeslot:string): Promise<CreateReservationResponse>{
+export async function createReservationApi(jwtToken:string, serviceGuid:string, timeslot:string): Promise<CreateReservationResponse>{
 
   const response = await axiosInstanceAppointment.post<CreateReservationResponse>('/CreateReservation',
     { serviceGuid, timeslot },
@@ -161,9 +161,9 @@ export async function confirmReservationApi(jwtToken:string,reservationGuid:stri
   return response.data;
 } 
 
-export async function createEditReservationApi(jwtToken: string, reservationGuid: string, appointmentGuid: string): Promise<CreateReservationResponse> {
-  const response = await axiosInstanceAppointment.post<CreateReservationResponse>(`/CreateEditReservation?reservationGuid=${reservationGuid}`,
-    { appointmentGuid },  
+export async function createEditReservationApi(jwtToken: string, appointmentGuid: string, serviceGuid:string, timeslot:string): Promise<CreateEditReservationResponse> {
+  const response = await axiosInstanceAppointment.post<CreateReservationResponse>(`/CreateEditReservation`,
+    { appointmentGuid, serviceGuid, timeslot },
     {
       headers: {
         'Manage-Appointment-Jwt': jwtToken,

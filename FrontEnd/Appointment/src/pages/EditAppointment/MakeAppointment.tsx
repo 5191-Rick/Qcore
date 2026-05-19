@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { getAppointmentServiceListApi, getOpenAppointmentListApi, createReservationApi } from '../../api/registerAppointment';
+import { getAppointmentServiceListApi, getOpenAppointmentListApi, createEditReservationApi } from '../../api/registerAppointment';
 import { OpenAppointmentListResponse } from '../../types/RegisterAppointment';
 import { toast } from 'react-toastify';
 
@@ -14,6 +14,7 @@ const MakeEditAppointment: React.FC = () => {
 
   const serviceGuid = searchParams.get('serviceGuid') || '';
 
+  const [apptGuid, setApptGuid] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
   const [openSlotsData, setOpenSlotsData] = useState<OpenAppointmentListResponse | null>(null);
@@ -26,8 +27,8 @@ const MakeEditAppointment: React.FC = () => {
 
   const selectedService = serviceList?.find(s => s.guid === serviceGuid);
 
-  const createReservationMutation = useMutation({
-    mutationFn: () => createReservationApi(jwtToken, serviceGuid, selectedTimeSlot),
+  const createEditReservationMutation = useMutation({
+    mutationFn: () => createEditReservationApi(jwtToken, apptGuid, serviceGuid, selectedTimeSlot),
     onSuccess: (response) => {
       navigate(`/Appointment/Confirm-Edit-Appointment?reservationGuid=${response.guid}`);
     },
@@ -56,33 +57,49 @@ const MakeEditAppointment: React.FC = () => {
     }
   }, [serviceGuid]);
 
- const hasAvailableSlots = (date: Date): boolean => {
-  if (!openSlotsData) return false;
+  useEffect(() => {
+    const guidFromUrl = searchParams.get('guid');
+    
+    if (guidFromUrl) {
+      setApptGuid(guidFromUrl);
+      sessionStorage.setItem('appointmentGuid', guidFromUrl);
+      
+      window.history.replaceState({}, '', '/Appointment/Edit-Make');
+    } else {
+      const guidFromSession = sessionStorage.getItem('appointmentGuid');
+      if (guidFromSession) {
+        setApptGuid(guidFromSession);
+      }
+    }
+  }, [searchParams]);
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const dateString = `${year}-${month}-${day}`;
-  
-  return openSlotsData.openTimeSlotDates.some(slot => 
-    slot.date.split('T')[0] === dateString
-  );
-};
+  const hasAvailableSlots = (date: Date): boolean => {
+    if (!openSlotsData) return false;
 
- const getTimeSlotsForDate = (date: Date) => {
-  if (!openSlotsData) return [];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const dateString = `${year}-${month}-${day}`;
+    
+    return openSlotsData.openTimeSlotDates.some(slot => 
+      slot.date.split('T')[0] === dateString
+    );
+  };
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const dateString = `${year}-${month}-${day}`;
-  
-  const dateData = openSlotsData.openTimeSlotDates.find(slot => 
-    slot.date.split('T')[0] === dateString
-  );
+  const getTimeSlotsForDate = (date: Date) => {
+    if (!openSlotsData) return [];
 
-  return dateData?.openTimeSlots || [];
-};
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const dateString = `${year}-${month}-${day}`;
+    
+    const dateData = openSlotsData.openTimeSlotDates.find(slot => 
+      slot.date.split('T')[0] === dateString
+    );
+
+    return dateData?.openTimeSlots || [];
+  };
 
   const formatTime = (timestamp: string): string => {
     const date = new Date(timestamp);
@@ -113,7 +130,7 @@ const MakeEditAppointment: React.FC = () => {
     if (!selectedDate || !selectedTimeSlot) {
       return; 
     }
-    createReservationMutation.mutate();
+    createEditReservationMutation.mutate();
     };
 
 
@@ -136,7 +153,7 @@ const MakeEditAppointment: React.FC = () => {
   return (
     <div className="min-h-screen bg-white">
       <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Book an Appointment</h1>
+        <h1 className="text-2xl font-bold text-center">Edit an Appointment</h1>
         {selectedService && (
           <p className="text-center text-sm mt-2 opacity-90">{selectedService.name}</p>
         )}

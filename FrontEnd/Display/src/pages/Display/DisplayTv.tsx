@@ -174,6 +174,7 @@ const DisplayTv: React.FC = () => {
       QueueEnded: loadQueues,
       QueueTransferred: loadQueues,
       QueuesArchived: loadQueues,
+      QueueStored: loadQueues,
     };
 
     Object.entries(handlers).forEach(([event, handler]) =>

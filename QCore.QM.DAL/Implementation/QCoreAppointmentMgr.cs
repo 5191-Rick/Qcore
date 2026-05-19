@@ -153,6 +153,7 @@ namespace QCore.QM.DAL.Implementation
                 var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
+                await CancelActiveReservationsForContactWithoutSaving(contact);
 
                 LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
@@ -164,6 +165,8 @@ namespace QCore.QM.DAL.Implementation
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Create
                 };
 
@@ -177,37 +180,40 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
-
-        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Guid reservationGuid, string contact)
+        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Service service, DateTime timeslot)
         {
-            var existingReservation = await GetReservationAsync(reservationGuid);
-            var service = existingReservation.Service;
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var timeslotLocal = _clock.ToLocal(existingReservation.TimeslotUTC)!.Value;
+                var dayAppointments = new Dictionary<DateTime, int>();
+                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
                 Appointment appt = await GetAsync(apptGuid);
+                await CancelActiveReservationsForContactWithoutSaving(appt.ClientContact);
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = existingReservation.TimeslotUTC,
+                    TimeslotUTC = _clock.ToInstant(timeslotLocal).GetValueOrDefault(),
                     ServiceId = service.Id,
-                    ClientContact = contact,
+                    ClientContact = appt.ClientContact,
                     CreateTimestampUTC = _clock.Now,
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentId = appt.Id,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Edit
                 };
 
                 var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
+
                 return entity.Entity;
             }
         }
@@ -244,6 +250,11 @@ namespace QCore.QM.DAL.Implementation
                 if (reservation.IsConfirmed)
                 {
                     throw new ArgumentException("Reservation has already been confirmed", nameof(reservation));
+                }
+
+                if (reservation.IsCanceled)
+                {
+                    throw new ArgumentException("Reservation has been canceled due to a change in selection of timeslot or other factors.", nameof(reservation));
                 }
 
                 if (reservation.ExpiryTimestampUTC < now)
@@ -286,8 +297,6 @@ namespace QCore.QM.DAL.Implementation
             var dayAppointments = new Dictionary<DateTime, int>();
             var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
 
-            await ValidateReservation(service, appointmentSetting, timeslotLocal);
-
             var newAppointment = new Appointment
             {
                 TimeslotUTC = timeslotInstant,
@@ -312,7 +321,6 @@ namespace QCore.QM.DAL.Implementation
             var dayAppointments = new Dictionary<DateTime, int>();
             var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
 
-            await ValidateReservation(service, appointmentSetting, timeslotLocal);
             var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);
 
             appt.ServiceId = service.Id;
@@ -438,6 +446,35 @@ namespace QCore.QM.DAL.Implementation
             return validTimeslotFound;
         }
 
+        private async Task<List<AppointmentReservation>> GetActiveAppointmentReservationsForContact(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await _context.AppointmentReservations
+                                                .AsTracking()
+                                                .Where(a => a.ClientContact == contact &&
+                                                            !a.IsConfirmed &&
+                                                            !a.IsCanceled &&
+                                                            a.ExpiryTimestampUTC > now)
+                                                .ToListAsync();
+
+            return activeReservations;
+        }
+
+        private async Task<List<AppointmentReservation>> CancelActiveReservationsForContactWithoutSaving(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await GetActiveAppointmentReservationsForContact(contact);
+
+            foreach(var r in activeReservations)
+            {
+                r.IsCanceled = true;
+                r.CanceledTimestampUTC = now;
+            }
+
+            return activeReservations;
+        }
+
+
         private bool IsTimeslotDateValidForAppointmentCreation(LocalDate timeslotDate, AppointmentSetting setting)
         {
             switch (timeslotDate.DayOfWeek)
@@ -501,6 +538,7 @@ namespace QCore.QM.DAL.Implementation
             var reservationCount = await _context.AppointmentReservations
                                                 .Where(a => a.ServiceId == service.Id &&
                                                             !a.IsConfirmed && 
+                                                            !a.IsCanceled && 
                                                             a.ExpiryTimestampUTC > now && 
                                                             a.TimeslotUTC >= timeslotUtcStartInstant &&
                                                             a.TimeslotUTC < timeslotUtcEndInstant)
