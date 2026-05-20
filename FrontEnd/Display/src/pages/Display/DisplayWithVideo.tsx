@@ -131,7 +131,7 @@ LocalVideoPlayer.displayName = 'LocalVideoPlayer';
 
 // Default welcome screen
 const DefaultWelcomeScreen: React.FC = React.memo(() => (
-  <div className="flex-1 relative flex flex-col font-sans overflow-hidden inset-0 items-center justify-center" style={{ backgroundColor: '#FF0008' }}>
+  <div className="flex-1 relative flex flex-col font-sans overflow-hidden inset-0 items-center justify-center bg-primary" >
     <div className="absolute inset-0 opacity-30">
       <div className="w-full h-full bg-gradient-to-r from-transparent via-white to-transparent transform rotate-12"></div>
     </div>
@@ -330,8 +330,8 @@ const DisplayTvWithVideo: React.FC = () => {
       <div className="flex-1 flex overflow-hidden">
 
         {/* Serving Queue */}
-        <div className="w-1/2 bg-white p-1 flex flex-col overflow-hidden">
-        <div className="w-full  flex items-center" style={{ backgroundColor: '#FF0008' }}>
+        <div className="w-1/2 bg-white p-0 flex flex-col overflow-hidden">
+        <div className="w-full flex items-center bg-primary p-4">
           <img
             src="/images/logo.svg"
            className="w-2/3 "
@@ -356,7 +356,7 @@ const DisplayTvWithVideo: React.FC = () => {
                       : ''
                     }`}
                   style={{
-                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#DC2626' : '#FFFFFF'
+                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#FF6' : '#FFFFFF'
                   }}
                 />
 
@@ -385,12 +385,12 @@ const DisplayTvWithVideo: React.FC = () => {
           )}
 
           {/* Missed Queue */}
-          <div className="h-72 bg-white p-4 border-t border-red-500">
-            <h2 className="text-3xl font-bold text-red-600 mb-2 text-center">MISSED QUEUE</h2>
+          <div className="h-72 bg-white p-4 border-t border-blue-900">
+            <h2 className="text-3xl font-bold text-blue-900 mb-2 text-center">MISSED QUEUE</h2>
             <div className="grid grid-cols-3 gap-3">
               {visibleMissQueues.map(item => (
-                <div key={item.queueNumber} className={`bg-red-50 border-2 border-red-200 rounded-lg py-1 text-center`}>
-                  <span className="text-6xl font-bold text-red-600">{item.queueNumber}</span>
+                <div key={item.queueNumber} className={`rounded-lg py-1 px-3 text-center mx-3 color-bg`}>
+                  <span className="text-6xl font-bold text-blue-900">{item.queueNumber}</span>
                 </div>
               ))}
             </div>
@@ -399,7 +399,7 @@ const DisplayTvWithVideo: React.FC = () => {
       </div>
 
       {/* Bottom Marquee */}
-      <div className="fixed bottom-0 w-full text-white overflow-hidden h-16 flex items-center"  style={{ backgroundColor: '#FF0001' }}>
+      <div className="fixed bottom-0 w-full text-white overflow-hidden h-16 flex items-center bg-primary">
         <div className="marquee text-4xl font-bold">{marqueeText}&nbsp;&nbsp;&nbsp;</div>
       </div>
     </div>
