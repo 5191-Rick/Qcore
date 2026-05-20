@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getActiveAppointmentsApi } from '../../../api/registerAppointment';
+import AppLogo from '../../../components/AppLogo';
 
 const AppointmentDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -31,6 +32,13 @@ const AppointmentDashboard: React.FC = () => {
   const handleViewLess = () => {
     setShowAll(false);
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem('RegisterAppointmentToken');
+    sessionStorage.removeItem('appointmentGuid');
+
+    navigate('/Appointment/');
+  };
   
   const formatDateTime = (isoString: string): string => {
     const date = new Date(isoString);
@@ -54,7 +62,8 @@ const AppointmentDashboard: React.FC = () => {
   const hasMoreAppointments = appointments && appointments.length > 4;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-1">
+      <AppLogo />
       {/* Header */}
       <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Appointment Dashboard</h1>
@@ -80,7 +89,12 @@ const AppointmentDashboard: React.FC = () => {
           </svg>
           <span className="text-lg">Make New Appointment</span>
         </button>
-
+        <button
+          onClick={handleLogout}
+          className="w-full mt-3 bg-red-50 text-red-600 font-semibold py-3 px-6 rounded-lg border border-red-200 hover:bg-red-100 transition duration-200"
+        >
+          Logout
+        </button>
         <div className="mt-3">
           <h2 className="text-black text-xl font-semibold mb-4">
             Existing Appointment(s)

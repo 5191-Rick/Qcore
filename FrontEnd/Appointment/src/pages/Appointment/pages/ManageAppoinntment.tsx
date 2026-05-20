@@ -5,6 +5,7 @@ import { getAppointmentJwt, getAppointmentDetailsViaJwtApi, cancelAppointmentApi
 import { toast } from 'react-toastify';
 import {Copy} from 'lucide-react';
 import { config } from '../../../config';
+import AppLogo from '../../../components/AppLogo';
 
 const ManageAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -128,7 +129,8 @@ const ManageAppointment: React.FC = () => {
   const isLoading = isLoadingJwt || isLoadingDetails;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-1">
+      <AppLogo/>
       <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Manage Appointment</h1>
       </div>
@@ -189,7 +191,12 @@ const ManageAppointment: React.FC = () => {
                         <Copy className="w-5 h-5" />
                         Copy Appointment Link
                     </button>
-
+                    <button
+                      className="w-full bg-white border-2 border-blue-500 text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                      onClick={() => navigate('/Appointment/Dashboard')}
+                    >
+                      Back to Dashboard
+                    </button>
                     {appointmentDetails.canBeCanceled && (
                       <div className="flex gap-3">
                         <button

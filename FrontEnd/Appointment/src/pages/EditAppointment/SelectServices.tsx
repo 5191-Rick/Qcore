@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentServiceListApi } from '../../api/registerAppointment';
+import AppLogo from '../../components/AppLogo';
 
 const EditSelectServices: React.FC = () => {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ const EditSelectServices: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <AppLogo/>
       <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Select a Service for Appointment</h1>
       </div>

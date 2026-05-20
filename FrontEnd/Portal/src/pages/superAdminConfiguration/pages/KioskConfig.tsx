@@ -168,6 +168,25 @@ const KioskTable = () => {
         ]
       },
       {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        value: selectedKiosk.ipAddress || '',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100'
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
+        value: String(selectedKiosk.shouldVerifyViaIpAddress),
+        required: true,
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
+      {
         name: "mappedServicesGuidList",
         label: "Mapped Services",
         type: "text",
@@ -257,6 +276,25 @@ const KioskTable = () => {
         name: "isEKiosk",
         label: "Is E-Kiosk",
         type: "select",
+        required: true,
+        defaultValue: 'false',
+        options: [
+          { label: 'Yes', value: 'true' },
+          { label: 'No', value: 'false' }
+        ]
+      },
+      {
+        name: 'ipAddress',
+        label: 'Printer IP Address',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. 192.168.1.100',
+        defaultValue: ''
+      },
+      {
+        name: 'shouldVerifyViaIpAddress',
+        label: 'Verify via IP',
+        type: 'select',
         required: true,
         defaultValue: 'false',
         options: [
