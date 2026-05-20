@@ -156,6 +156,7 @@ const MakeAppointment: React.FC = () => {
               showDoubleView={false}
               prev2Label={null} 
               next2Label={null} 
+              calendarType="gregory"
               />
           </div>
           
