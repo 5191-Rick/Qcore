@@ -150,15 +150,15 @@ namespace QCore.QM.DAL.Implementation
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
                 await CancelActiveReservationsForContactWithoutSaving(contact);
 
-                LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(localTimeSlot).GetValueOrDefault(),
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
                     ClientContact = contact,
                     CreateTimestampUTC = _clock.Now,
@@ -187,7 +187,8 @@ namespace QCore.QM.DAL.Implementation
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
@@ -196,7 +197,7 @@ namespace QCore.QM.DAL.Implementation
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(timeslotLocal).GetValueOrDefault(),
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
                     ClientContact = appt.ClientContact,
                     CreateTimestampUTC = _clock.Now,
