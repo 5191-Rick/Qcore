@@ -204,7 +204,7 @@ const DisplayTv: React.FC = () => {
   return (
     <div className="w-full h-full bg-white flex flex-col font-sans overflow-hidden">
       <div className="w-full flex py-4 bg-primary">
-        <img src="/images/logo.svg" className="h-28 px-8 p-2" alt="Logo" />
+        <img src="/images/UOB_Logo.svg" className="h-28 px-8 p-2" alt="Logo" />
       </div>
 
       <div className="w-full grid grid-cols-[1fr_1fr] items-center text-[4vw] font-bold bg-white px-[6vw]">
@@ -230,7 +230,7 @@ const DisplayTv: React.FC = () => {
                   }`}
                     style={{
                       backgroundColor: flash.includes(String(item.queueNumber))
-                        ? "#FF6"
+                        ? "#F5333F"
                         : "#FFFFFF",
                     }}
                   />

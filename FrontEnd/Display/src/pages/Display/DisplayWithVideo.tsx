@@ -333,8 +333,8 @@ const DisplayTvWithVideo: React.FC = () => {
         <div className="w-1/2 bg-white p-0 flex flex-col overflow-hidden">
         <div className="w-full flex items-center bg-primary p-4">
           <img
-            src="/images/logo.svg"
-           className="w-2/3 "
+            src="/images/UOB_Logo.svg"
+           className="w-1/3 "
             alt="Logo"
           />
           </div>
@@ -356,7 +356,7 @@ const DisplayTvWithVideo: React.FC = () => {
                       : ''
                     }`}
                   style={{
-                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#FF6' : '#FFFFFF'
+                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#F5333F' : '#FFFFFF'
                   }}
                 />
 

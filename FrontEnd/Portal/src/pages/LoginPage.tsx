@@ -97,7 +97,7 @@ function LoginPage() {
       <div className="relative z-10 w-full max-w-md bg-white rounded-lg shadow-lg p-8 mx-4">
         <div className="flex justify-center mb-6">
           <motion.img
-            src="/images/logo.svg"
+            src="/images/uob_logo.svg"
             layoutId="logo"
             layout="position"
             className="max-w-[250px]"
