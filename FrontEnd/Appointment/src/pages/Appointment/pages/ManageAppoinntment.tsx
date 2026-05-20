@@ -131,7 +131,7 @@ const ManageAppointment: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       <AppLogo/>
-      <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
+      <div className="stn-bluebg-btn text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Manage Appointment</h1>
       </div>
 
@@ -192,7 +192,7 @@ const ManageAppointment: React.FC = () => {
                         Copy Appointment Link
                     </button>
                     <button
-                      className="w-full bg-white border-2 border-blue-500 text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                      className="w-full bg-white border-2 stn-blueborder-btn hover:bg-blue-50 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
                       onClick={() => navigate('/Appointment/Dashboard')}
                     >
                       Back to Dashboard
@@ -207,7 +207,7 @@ const ManageAppointment: React.FC = () => {
                           {cancelMutation.isPending ? 'Canceling...' : 'Cancel'}
                         </button>
                         <button
-                          className="flex-1 bg-white border-2 border-blue-500 text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition"
+                          className="flex-1 bg-white border-2 stn-blueborder-btn text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition"
                           onClick={handleEdit}
                         >
                           Edit

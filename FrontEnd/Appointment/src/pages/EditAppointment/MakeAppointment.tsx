@@ -152,12 +152,12 @@ const MakeEditAppointment: React.FC = () => {
   const timeSlotsForSelectedDate = selectedDate ? getTimeSlotsForDate(selectedDate) : [];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-1">
       <AppLogo/>
-      <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Edit an Appointment</h1>
         {selectedService && (
-          <p className="text-center text-sm mt-2 opacity-90">{selectedService.name}</p>
+          <p className="text-center text-xl mt-2 opacity-90">{selectedService.name}</p>
         )}
       </div>
 
@@ -173,6 +173,7 @@ const MakeEditAppointment: React.FC = () => {
               showDoubleView={false}
               prev2Label={null} 
               next2Label={null} 
+              calendarType="gregory"
               />
           </div>
           
@@ -215,7 +216,7 @@ const MakeEditAppointment: React.FC = () => {
 
             /* Selected date - blue */
             .react-calendar__tile.selected-date {
-              background-color: #3b82f6 !important;
+              background-color: #0034a2 !important;
               color: white !important;
             }
 
@@ -246,7 +247,7 @@ const MakeEditAppointment: React.FC = () => {
               <span className="text-sm text-gray-700">No Slots Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-500 rounded"></div>
+              <div className="w-6 h-6 stn-bluebg-banner rounded"></div>
               <span className="text-sm text-gray-700">Selected Date</span>
             </div>
           </div>
@@ -301,7 +302,7 @@ const MakeEditAppointment: React.FC = () => {
           disabled={!selectedDate || !selectedTimeSlot}
           className={`w-full font-semibold py-4 rounded-lg transition mb-3 ${
             selectedDate && selectedTimeSlot
-              ? 'bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
+              ? 'stn-bluebg-btn hover:bg-blue-600 text-white cursor-pointer'
               : 'bg-gray-300 text-gray-500 cursor-not-allowed'
           }`}
         >

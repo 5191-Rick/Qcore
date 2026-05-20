@@ -6,7 +6,7 @@ const AppLogo = () => {
       <img
         src={logo}
         alt="Company Logo"
-        className="h-20 object-contain"
+        className="h-15 object-contain"
       />
     </div>
   );

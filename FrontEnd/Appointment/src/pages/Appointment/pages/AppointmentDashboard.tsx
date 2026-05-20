@@ -67,20 +67,20 @@ const AppointmentDashboard: React.FC = () => {
       <div className="flex justify-end px-0 mt-0 mb-2">
         <button
           onClick={handleLogout}
-          className="bg-red-50 text-red-600 text-sm font-medium py-2 px-8 min-w-[140px] rounded-lg border border-red-200 hover:bg-red-100 transition duration-200"
+          className="bg-red-50 text-red-600 text-sm font-medium py-2 px-8 min-w-[140px] rounded-lg border border-red-200 hover:bg-red-100 transition duration-200 cursor-pointer"
         >
           Logout
         </button>
       </div>
       {/* Header */}
-      <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
+      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Appointment Dashboard</h1>
       </div>
 
       <div className="p-3">
         <button
           onClick={handleMakeAppointment}
-          className="w-full bg-white text-blue-600 font-semibold py-4 px-6 rounded-lg shadow-lg hover:bg-blue-50 transition duration-200 flex items-center justify-center gap-2 border-2 border-blue-600"
+          className="w-full bg-white  font-semibold py-4 px-6 rounded-lg shadow-lg hover:bg-blue-50 transition duration-200 flex items-center justify-center gap-2 border-2 stn-blueborder-btn"
         >
           <svg
             className="w-6 h-6"
@@ -144,7 +144,7 @@ const AppointmentDashboard: React.FC = () => {
                     <div className="mt-4 pt-4 border-t border-gray-200">
                       <button
                         onClick={() => handleManageAppointment(appointment.guid)}
-                        className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                        className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
                       >
                         Manage Appointment
                       </button>
