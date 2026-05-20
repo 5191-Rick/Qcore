@@ -154,10 +154,10 @@ const MakeEditAppointment: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       <AppLogo/>
-      <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Edit an Appointment</h1>
         {selectedService && (
-          <p className="text-center text-sm mt-2 opacity-90">{selectedService.name}</p>
+          <p className="text-center text-xl mt-2 opacity-90">{selectedService.name}</p>
         )}
       </div>
 
