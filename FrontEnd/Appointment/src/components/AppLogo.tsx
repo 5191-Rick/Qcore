@@ -2,7 +2,7 @@ import logo from '../assets/corporate-logo.png';
 
 const AppLogo = () => {
   return (
-    <div className="flex justify-center mb-6">
+    <div className="flex justify-center mb-4">
       <img
         src={logo}
         alt="Company Logo"

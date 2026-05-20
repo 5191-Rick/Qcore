@@ -64,6 +64,14 @@ const AppointmentDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       <AppLogo />
+      <div className="flex justify-end px-0 mt-0 mb-2">
+        <button
+          onClick={handleLogout}
+          className="bg-red-50 text-red-600 text-sm font-medium py-2 px-8 min-w-[140px] rounded-lg border border-red-200 hover:bg-red-100 transition duration-200"
+        >
+          Logout
+        </button>
+      </div>
       {/* Header */}
       <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Appointment Dashboard</h1>
@@ -88,12 +96,6 @@ const AppointmentDashboard: React.FC = () => {
             />
           </svg>
           <span className="text-lg">Make New Appointment</span>
-        </button>
-        <button
-          onClick={handleLogout}
-          className="w-full mt-3 bg-red-50 text-red-600 font-semibold py-3 px-6 rounded-lg border border-red-200 hover:bg-red-100 transition duration-200"
-        >
-          Logout
         </button>
         <div className="mt-3">
           <h2 className="text-black text-xl font-semibold mb-4">
