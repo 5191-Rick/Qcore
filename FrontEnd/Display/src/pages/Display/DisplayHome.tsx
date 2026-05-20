@@ -78,7 +78,7 @@ export default function DisplayHome() {
           <button
             type="submit"
             disabled={loading}
-            className="bg-blue-600 text-white text-2xl font-semibold py-4 rounded-md border border-blue-700"
+            className="bg-primary text-white text-2xl font-semibold py-4 rounded-md border bg-hover"
           >
             {loading ? 'Connecting…' : 'Connect Display'}
           </button>

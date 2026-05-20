@@ -97,8 +97,8 @@ function LoginPage() {
       <div className="relative z-10 w-full max-w-md bg-white rounded-lg shadow-lg p-8 mx-4">
         <div className="flex justify-center mb-6">
           <motion.img
-            src="/images/lglogo.png"
-            layoutId="lg-logo"
+            src="/images/logo.svg"
+            layoutId="logo"
             layout="position"
             className="max-w-[250px]"
             transition={{
@@ -156,7 +156,7 @@ function LoginPage() {
               ${
                 isLoading
                   ? "bg-blue-400 cursor-not-allowed"
-                  : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+                  : "bg-primary hover:bg-hover cursor-pointer"
               }`}
           >
             {isLoading && (
