@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getReservationDetailsApi, confirmReservationApi } from '../../api/registerAppointment';
 import { toast } from 'react-toastify';
+import AppLogo from '../../components/AppLogo'
 
 const ConfirmEditAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -26,7 +27,8 @@ const ConfirmEditAppointment: React.FC = () => {
     onSuccess: (response) => {
       sessionStorage.setItem('appointmentGuid', response.guid);
       toast.success('Appointment updated successfully!');
-      navigate('/Appointment/View-Confirmed-Appointment');
+      //navigate('/Appointment/View-Confirmed-Appointment');
+      navigate('/Appointment/Manage-Appointment');
     },
     onError: (error: any) => {
       console.error('Failed to update reservation:', error);
@@ -80,6 +82,7 @@ const ConfirmEditAppointment: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white">
+        <AppLogo/>
         <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
           <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
         </div>
@@ -98,6 +101,7 @@ const ConfirmEditAppointment: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <AppLogo/>
       <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
       </div>

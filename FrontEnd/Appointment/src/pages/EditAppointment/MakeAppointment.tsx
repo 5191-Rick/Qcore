@@ -6,6 +6,7 @@ import 'react-calendar/dist/Calendar.css';
 import { getAppointmentServiceListApi, getOpenAppointmentListApi, createEditReservationApi } from '../../api/registerAppointment';
 import { OpenAppointmentListResponse } from '../../types/RegisterAppointment';
 import { toast } from 'react-toastify';
+import AppLogo from '../../components/AppLogo';
 
 const MakeEditAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -152,6 +153,7 @@ const MakeEditAppointment: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <AppLogo/>
       <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Edit an Appointment</h1>
         {selectedService && (
