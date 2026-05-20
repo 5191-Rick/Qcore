@@ -226,7 +226,7 @@ const AppointmentLandingPage: React.FC = () => {
               <button
                 onClick={handleSendOtp}
                 disabled={isLoading}
-                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base"
+                className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base"
               >
                 {requestOtpMutation.isPending ? 'Sending...' : 'Send OTP'}
               </button>
@@ -303,7 +303,7 @@ const AppointmentLandingPage: React.FC = () => {
                   <button
                     onClick={handleResendOtp}
                     disabled={isLoading || remainingAttempts === 0}
-                    className="text-blue-500 font-semibold text-base hover:underline disabled:opacity-50"
+                    className="stn-blue-txt font-semibold text-base hover:underline disabled:opacity-50"
                   >
                     Resend OTP
                   </button>
@@ -312,7 +312,7 @@ const AppointmentLandingPage: React.FC = () => {
                 <button
                   onClick={handleVerifyOtp}
                   disabled={isLoading || remainingAttempts === 0}
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base"
+                  className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base"
                 >
                   {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify OTP'}
                 </button>

@@ -81,9 +81,9 @@ const ConfirmEditAppointment: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white pt-1">
         <AppLogo/>
-        <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+        <div className="text-white py-6 px-6 shadow-lg stn-bluebg-banner">
           <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
         </div>
         <div className="p-6">
@@ -100,9 +100,9 @@ const ConfirmEditAppointment: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-1">
       <AppLogo/>
-      <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
       </div>
 
@@ -154,7 +154,7 @@ const ConfirmEditAppointment: React.FC = () => {
         <button
           onClick={handleConfirmBooking}
           disabled={confirmReservationMutation.isPending}
-          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {confirmReservationMutation.isPending ? 'Confirming...' : 'Confirm Booking'}
         </button>
