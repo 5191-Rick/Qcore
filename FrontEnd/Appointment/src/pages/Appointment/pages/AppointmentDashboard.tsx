@@ -39,7 +39,7 @@ const AppointmentDashboard: React.FC = () => {
 
     navigate('/Appointment/');
   };
-  
+
   const formatDateTime = (isoString: string): string => {
     const date = new Date(isoString);
     const dateStr = date.toLocaleDateString('en-US', {
@@ -63,14 +63,23 @@ const AppointmentDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-1">
-      <AppLogo />
-      <div className="flex justify-end px-0 mt-0 mb-2">
-        <button
-          onClick={handleLogout}
-          className="bg-red-50 text-red-600 text-sm font-medium py-2 px-8 min-w-[140px] rounded-lg border border-red-200 hover:bg-red-100 transition duration-200 cursor-pointer"
-        >
-          Logout
-        </button>
+      {/* top logo & logout */}
+      <div className="flex items-center justify-between px-3 py-1">
+        {/* Left spacing */}
+        <div className="w-[120px]"></div>
+        {/* Center Logo */}
+        <div className="flex justify-center flex-1">
+          <AppLogo />
+        </div>
+        {/* Right Logout Button */}
+        <div className="w-[190px] flex justify-end mt-7 mr-[-10px]">
+          <button
+            onClick={handleLogout}
+            className="bg-red-50 text-red-600 text-sm font-medium py-2 px-9 rounded-lg border border-red-200 hover:bg-red-100 transition duration-200 cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
       </div>
       {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
