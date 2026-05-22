@@ -11,7 +11,7 @@ const ConfirmEditAppointment: React.FC = () => {
   const jwtToken = localStorage.getItem('RegisterAppointmentToken') || '';
 
   const reservationGuid = searchParams.get('reservationGuid') || '';
-  const appointmentGuid = sessionStorage.getItem('appointmentGuid') || '';
+  //const appointmentGuid = sessionStorage.getItem('appointmentGuid') || '';
 
 
   const { data: reservationDetails, isLoading, isError } = useQuery({
@@ -43,7 +43,7 @@ const ConfirmEditAppointment: React.FC = () => {
     const ampm = hours >= 12 ? 'PM' : 'AM';
     const displayHours = hours % 12 || 12;
     const displayMinutes = minutes.toString().padStart(2, '0');
-    
+
     return `${displayHours}:${displayMinutes} ${ampm}`;
   };
 
@@ -62,7 +62,7 @@ const ConfirmEditAppointment: React.FC = () => {
   };
 
   const handleBack = () => {
-    navigate(-1); 
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -82,7 +82,7 @@ const ConfirmEditAppointment: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white pt-1">
-        <AppLogo/>
+        <AppLogo />
         <div className="text-white py-6 px-6 shadow-lg stn-bluebg-banner">
           <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
         </div>
@@ -101,7 +101,20 @@ const ConfirmEditAppointment: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-1">
-      <AppLogo/>
+      {/* top panel logo & logout */}
+      <div className="flex items-center justify-between px-3 py-1">
+        {/* Left spacing */}
+        <div className="w-[50px] sm:w-[140px]"></div>
+        {/* Center Logo */}
+        <div className="flex justify-center flex-1">
+          <AppLogo />
+        </div>
+        {/* Right spacing */}
+        <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
+
+        </div>
+      </div>
+      {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
       </div>
@@ -109,7 +122,7 @@ const ConfirmEditAppointment: React.FC = () => {
       <div className="p-6">
         <div className="bg-gray-50 rounded-lg p-6 mb-6 shadow-sm">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Appointment Details</h2>
-          
+
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <div>

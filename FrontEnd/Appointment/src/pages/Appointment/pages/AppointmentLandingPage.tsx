@@ -176,8 +176,20 @@ const AppointmentLandingPage: React.FC = () => {
   return (
     <div className="bg-white flex items-center justify-center">
       {!showOtpModal ? (
-        <div className="flex-1 flex flex-col items-center justify-center mt-1">
-          <AppLogo />
+        <div className="flex-1 flex flex-col items-center justify-center mb-3 mt-1">
+          {/* top panel logo & logout */}
+          <div className="flex items-center justify-between px-3 py-1">
+            {/* Left spacing */}
+            <div className="w-[50px] sm:w-[140px]"></div>
+            {/* Center Logo */}
+            <div className="flex justify-center flex-1">
+              <AppLogo />
+            </div>
+            {/* Right spacing */}
+            <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
+
+            </div>
+          </div>
           <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
               Select a method for verification
@@ -236,9 +248,21 @@ const AppointmentLandingPage: React.FC = () => {
 
       ) : (
         otpData && (
-          <div className="w-full h-screen flex flex-col bg-white mb-5 mt-1">
+          <div className="w-full h-screen flex flex-col bg-white mb-3 mt-1">
             <div className="flex-1 flex flex-col items-center justify-center">
-              <AppLogo/>
+              {/* top panel logo & logout */}
+              <div className="flex items-center justify-between px-3 py-1">
+                {/* Left spacing */}
+                <div className="w-[50px] sm:w-[140px]"></div>
+                {/* Center Logo */}
+                <div className="flex justify-center flex-1">
+                  <AppLogo />
+                </div>
+                {/* Right spacing */}
+                <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
+
+                </div>
+              </div>
               <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
                 <button
                   onClick={handleGoBack}
@@ -266,20 +290,21 @@ const AppointmentLandingPage: React.FC = () => {
                 </p>
 
                 <div className="flex flex-col items-center gap-4 mb-6">
-                  <div className="px-2 py-1 rounded-lg">
-                    <span className="text-2xl font-bold text-gray-700">{otpData.prefix}- {otp.map((digit, index) => (
-                      <input
-                        key={index}
-                        ref={(el) => { inputRefs.current[index] = el; }}
-                        type="text"
-                        inputMode="numeric"
-                        value={digit}
-                        onChange={(e) => handleOtpChange(index, e.target.value)}
-                        onKeyDown={(e) => handleKeyDown(index, e)}
-                        disabled={remainingAttempts === 0}
-                        className="w-12 h-14 text-center text-xl font-semibold border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                      />
-                    ))}</span>
+                  <div className="flex items-center flex-nowrap gap-1 sm:gap-2 px-1 py-1 rounded-lg overflow-x-auto">
+                    <span className="text-lg sm:text-2xl font-bold text-gray-700 whitespace-nowrap">
+                      {otpData.prefix}- {otp.map((digit, index) => (
+                        <input
+                          key={index}
+                          ref={(el) => { inputRefs.current[index] = el; }}
+                          type="text"
+                          inputMode="numeric"
+                          value={digit}
+                          onChange={(e) => handleOtpChange(index, e.target.value)}
+                          onKeyDown={(e) => handleKeyDown(index, e)}
+                          disabled={remainingAttempts === 0}
+                          className="w-10 h-12 sm:w-12 sm:h-14 text-center text-lg sm:text-xl font-semibold border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        />
+                      ))}</span>
                   </div>
                 </div>
 
