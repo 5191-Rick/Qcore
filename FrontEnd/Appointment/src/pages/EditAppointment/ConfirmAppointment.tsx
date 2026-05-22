@@ -13,7 +13,6 @@ const ConfirmEditAppointment: React.FC = () => {
   const reservationGuid = searchParams.get('reservationGuid') || '';
   //const appointmentGuid = sessionStorage.getItem('appointmentGuid') || '';
 
-
   const { data: reservationDetails, isLoading, isError } = useQuery({
     queryKey: ['reservationDetails', reservationGuid],
     queryFn: () => getReservationDetailsApi(jwtToken, reservationGuid),

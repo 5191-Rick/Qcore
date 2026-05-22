@@ -14,7 +14,7 @@
 }
 
 .bg-primary {
-  background-color: #a50034;
+  background-color: #005CB9;
 }
 
 .color-bg {
@@ -22,8 +22,7 @@
 }
 
 div {
-  font-family: "LGEIHeadline";
-  src: url("../public/font/LGEIHeadline-Regular.otf") format("opentype");
+  font-family: "Roboto", sans-serif;
 }
 
 @keyframes flash {
