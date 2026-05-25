@@ -150,15 +150,15 @@ namespace QCore.QM.DAL.Implementation
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
                 await CancelActiveReservationsForContactWithoutSaving(contact);
 
-                LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(localTimeSlot).GetValueOrDefault(),
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
                     ClientContact = contact,
                     CreateTimestampUTC = _clock.Now,
@@ -187,7 +187,8 @@ namespace QCore.QM.DAL.Implementation
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
@@ -196,7 +197,7 @@ namespace QCore.QM.DAL.Implementation
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(timeslotLocal).GetValueOrDefault(),
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
                     ClientContact = appt.ClientContact,
                     CreateTimestampUTC = _clock.Now,
@@ -376,9 +377,10 @@ namespace QCore.QM.DAL.Implementation
         {
             RegisterAppointmentOpenTimeslotsDto result = new RegisterAppointmentOpenTimeslotsDto();
 
-            var today = _clock.LocalNow.Date;
-            var startDate = today.PlusDays(setting.BlockOutDays!.Value);
-            var endDate = today.PlusDays(setting.AvailableDaysAhead!.Value - 1);
+            var todayDate = _clock.LocalNow.Date;
+            var todayTime = _clock.LocalNow;
+            var startDate = todayDate.PlusDays(setting.BlockOutDays!.Value);
+            var endDate = todayDate.PlusDays(setting.AvailableDaysAhead!.Value - 1);
 
             result.StartDateRange = startDate.ToDateOnly().ToDateTime(TimeOnly.MinValue);
             result.EndDateRange = endDate.ToDateOnly().ToDateTime(TimeOnly.MinValue);
@@ -402,6 +404,13 @@ namespace QCore.QM.DAL.Implementation
                     RegisterAppointmentTimeslotDto timeslot = new RegisterAppointmentTimeslotDto();
 
                     var calculatedTimeslot = startingTimeslot.PlusMinutes(setting.IntervalMins!.Value * i);
+
+                    if(calculatedTimeslot < todayTime)
+                    {
+                        //Timing for appointment has already passed
+                        //Ignore this timeslot
+                        continue;
+                    }
 
                     var existingApptCount = await CountNumberOfPreexistingAppointmentsAsync(service, calculatedTimeslot, setting);
                     var availableSlots = Math.Max(setting.AppointmentPerSlot.Value - existingApptCount, 0);
@@ -610,6 +619,11 @@ namespace QCore.QM.DAL.Implementation
         private async Task ValidateReservation(Service service, AppointmentSetting appointmentSetting, LocalDateTime timeslotLocal)
         {
             if (timeslotLocal == null)
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
+            }
+
+            if (timeslotLocal < _clock.LocalNow)
             {
                 throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
             }
