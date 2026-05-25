@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getActiveAppointmentsApi } from '../../../api/registerAppointment';
-import AppLogo from '../../../components/AppLogo';
+import TopPanelLayout from '../../../components/layout/TopPanelLayout';
 
 const AppointmentDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -64,23 +64,10 @@ const AppointmentDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       {/* top panel logo & logout */}
-      <div className="flex items-center justify-between px-3 py-1">
-        {/* Left spacing */}
-        <div className="w-[40px] sm:w-[120px]"></div>
-        {/* Center Logo */}
-        <div className="flex justify-center flex-1">
-          <AppLogo />
-        </div>
-        {/* Right Logout Button */}
-        <div className="w-[70px] sm:w-[190px] flex justify-end mt-4 sm:mt-7 mr-0 sm:mr-[-10px]">
-          <button
-            onClick={handleLogout}
-            className="bg-red-50 text-red-600 text-xs sm:text-sm font-medium py-1.5 sm:py-2 px-3 sm:px-9 rounded-lg border border-red-200 hover:bg-red-100 transition duration-200 cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
+      <TopPanelLayout
+        showLogout={true}
+        onLogout={handleLogout}
+      />
       {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Appointment Dashboard</h1>

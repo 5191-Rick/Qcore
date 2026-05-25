@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { requestOtpApi, verifyOtpApi, resendOtpApi } from '../../../api/registerAppointment';
 import { RequestOtpResponse } from '../../../types/RegisterAppointment';
 import { useNavigate } from 'react-router-dom';
-import AppLogo from '../../../components/AppLogo';
+import TopPanelLayout from '../../../components/layout/TopPanelLayout';
 
 type VerificationMethod = 'phone' | 'email';
 
@@ -178,18 +178,7 @@ const AppointmentLandingPage: React.FC = () => {
       {!showOtpModal ? (
         <div className="flex-1 flex flex-col items-center justify-center mb-3 mt-1">
           {/* top panel logo & logout */}
-          <div className="flex items-center justify-between px-3 py-1">
-            {/* Left spacing */}
-            <div className="w-[50px] sm:w-[140px]"></div>
-            {/* Center Logo */}
-            <div className="flex justify-center flex-1">
-              <AppLogo />
-            </div>
-            {/* Right spacing */}
-            <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
-
-            </div>
-          </div>
+          <TopPanelLayout />
           <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
               Select a method for verification
@@ -249,20 +238,9 @@ const AppointmentLandingPage: React.FC = () => {
       ) : (
         otpData && (
           <div className="w-full h-screen flex flex-col bg-white mb-3 mt-1">
-            <div className="flex-1 flex flex-col items-center justify-center">
+            <div className="flex-1 flex flex-col items-center justify-start md:justify-center pt-0 md:pt-0">
               {/* top panel logo & logout */}
-              <div className="flex items-center justify-between px-3 py-1">
-                {/* Left spacing */}
-                <div className="w-[50px] sm:w-[140px]"></div>
-                {/* Center Logo */}
-                <div className="flex justify-center flex-1">
-                  <AppLogo />
-                </div>
-                {/* Right spacing */}
-                <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
-
-                </div>
-              </div>
+              <TopPanelLayout/>
               <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
                 <button
                   onClick={handleGoBack}

@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { getReservationDetailsApi, confirmReservationApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
 import AppLogo from '../../../components/AppLogo';
+import TopPanelLayout from '../../../components/layout/TopPanelLayout';
 
 const ConfirmAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -101,18 +102,7 @@ const ConfirmAppointment: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       {/* top panel logo & logout */}
-      <div className="flex items-center justify-between px-3 py-1">
-        {/* Left spacing */}
-        <div className="w-[50px] sm:w-[140px]"></div>
-        {/* Center Logo */}
-        <div className="flex justify-center flex-1">
-          <AppLogo />
-        </div>
-        {/* Right spacing */}
-        <div className="w-[50px] sm:w-[140px] flex justify-end mt-4 sm:mt-7 mr-0">
-
-        </div>
-      </div>
+      <TopPanelLayout />
       {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
