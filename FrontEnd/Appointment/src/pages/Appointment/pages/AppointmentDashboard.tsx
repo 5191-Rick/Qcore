@@ -33,13 +33,6 @@ const AppointmentDashboard: React.FC = () => {
     setShowAll(false);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('RegisterAppointmentToken');
-    sessionStorage.removeItem('appointmentGuid');
-
-    navigate('/Appointment/');
-  };
-
   const formatDateTime = (isoString: string): string => {
     const date = new Date(isoString);
     const dateStr = date.toLocaleDateString('en-US', {
@@ -64,10 +57,7 @@ const AppointmentDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pt-1">
       {/* top panel logo & logout */}
-      <TopPanelLayout
-        showLogout={true}
-        onLogout={handleLogout}
-      />
+      <TopPanelLayout showLogout />
       {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Appointment Dashboard</h1>

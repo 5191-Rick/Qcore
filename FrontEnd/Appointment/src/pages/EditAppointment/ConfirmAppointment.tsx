@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getReservationDetailsApi, confirmReservationApi } from '../../api/registerAppointment';
 import { toast } from 'react-toastify';
-import AppLogo from '../../components/AppLogo';
 import TopPanelLayout from '../../components/layout/TopPanelLayout';
 
 const ConfirmEditAppointment: React.FC = () => {
@@ -82,7 +81,9 @@ const ConfirmEditAppointment: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white pt-1">
-        <AppLogo />
+        {/* top panel logo & logout */}
+        <TopPanelLayout />
+        {/* Header */}
         <div className="text-white py-6 px-6 shadow-lg stn-bluebg-banner">
           <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
         </div>
