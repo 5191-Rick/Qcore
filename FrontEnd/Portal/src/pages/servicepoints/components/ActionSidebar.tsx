@@ -23,7 +23,7 @@ const ActionSidebar: React.FC<ActionSidebarProps> = ({
   return (
     <div className="w-64 bg-white border-r border-gray-200">
       <div className="flex items-center justify-center h-20 border-b border-gray-200 px-10">
-        <img src="/images/uob_logo.svg" />
+        <img src="/images/logo.svg" />
       </div>
 
       <div className="p-4">

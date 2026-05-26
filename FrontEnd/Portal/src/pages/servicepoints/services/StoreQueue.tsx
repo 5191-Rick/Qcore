@@ -8,7 +8,7 @@ import {
 } from "../../../api/queueApi";
 import { QueueItem } from "../../../types/Queue";
 import { useDisplaySignalR } from "../../../context/SignalRContextDisplay";
-import { reactivateQueue } from "./CoreServices";
+import { callSelectedQueue, reactivateQueue } from "./CoreServices";
 import UserMenu from "../components/UserMenu";
 import ActionSidebar from "../components/ActionSidebar";
 import { useSidebarItems } from "../customHook/useSidebarItems";
@@ -187,13 +187,14 @@ const StoreQueue: React.FC = () => {
                     onClick={() => {
                       if (guid && selectedQueue?.guid) {
                         reactivateQueue(guid, selectedQueue.guid);
+                        callSelectedQueue(guid, selectedQueue.guid)
                         setSelectedQueue(null);
                       } else {
                         alert("No queue selected or ServicePoint missing.");
                       }
                     }}
                   >
-                    Reactivate Queue
+                    Reactivate & Call Queue
                   </button>
                 </div>
 

@@ -13,6 +13,7 @@ const GreeterQueueTable: React.FC = () => {
     useState<GreeterQueueResponse | null>(null);
   const [modalMode, setModalMode] = useState<"view" | "edit">("view");
   const [queueNumberFilter, setQueueNumberFilter] = useState("");
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
 
   // Fetch queue list using useQuery with filter parameter
   const {
@@ -25,12 +26,26 @@ const GreeterQueueTable: React.FC = () => {
     refetchOnWindowFocus: false,
   });
 
+  const filteredQueues =
+  selectedStatusFilter === "All"
+    ? queues
+    : queues.filter(
+        (queue) => queue.statusName === selectedStatusFilter
+      );
+
   const {
     currentPage,
     totalPages,
     paginatedData: paginatedQueues,
     handlePageChange,
-  } = usePagination({ data: queues });
+  } = usePagination({ data: filteredQueues });
+
+  const handleStatusFilter = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setSelectedStatusFilter(event.target.value);
+    handlePageChange(1);
+  };
 
   const handleQRClick = (queue: GreeterQueueResponse) => {
     setSelectedQueue(queue);
@@ -63,30 +78,72 @@ const GreeterQueueTable: React.FC = () => {
     }
   };
 
+  
+
   return (
     <>
       {/* Filter Section */}
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-        <div className="flex items-center gap-4">
-          <h2 className="text-sm font-semibold whitespace-nowrap">Filter:</h2>
-          <div className="relative flex-1 max-w-md">
-            <input
-              type="int"
-              placeholder="Search by queue number..."
-              value={queueNumberFilter}
-              onChange={(e) => setQueueNumberFilter(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-            />
-            {queueNumberFilter && (
-              <button
-                onClick={handleClearFilter}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                title="Clear filter"
-              >
-                <X size={18} />
-              </button>
-            )}
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <h2 className="text-sm font-semibold whitespace-nowrap">Filter:</h2>
+            <div className="relative flex-1 max-w-md">
+              <input
+                type="int"
+                placeholder="Search by queue number..."
+                value={queueNumberFilter}
+                onChange={(e) => setQueueNumberFilter(e.target.value)}
+                onKeyPress={handleKeyPress}
+                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              />
+              {queueNumberFilter && (
+                <button
+                  onClick={handleClearFilter}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  title="Clear filter"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <label>
+              <input
+                type="radio"
+                name="status"
+                value="All"
+                checked={selectedStatusFilter === 'All'}
+                onChange={handleStatusFilter}
+              /> All
+            </label>
+            <label>
+              <input
+              type="radio"
+              name="status"
+              value="Waiting"
+              checked={selectedStatusFilter === 'Waiting'}
+              onChange={handleStatusFilter}
+              />  Waiting
+            </label>
+            <label>
+              <input
+              type="radio"
+              name="status"
+              value="Serving"
+              checked={selectedStatusFilter === 'Serving'}
+              onChange={handleStatusFilter}
+              />  Serving
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="status"
+                value="Ended"
+                checked={selectedStatusFilter === 'Ended'}
+                onChange={handleStatusFilter}
+              />  Ended
+            </label>
           </div>
         </div>
       </div>
@@ -184,7 +241,7 @@ const GreeterQueueTable: React.FC = () => {
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
-            totalItems={queues.length}
+            totalItems={filteredQueues.length}
             itemLabel="queues"
             onPageChange={handlePageChange}
           />

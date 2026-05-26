@@ -52,7 +52,7 @@ const ReportLayout = () => {
         className={`${isSidebarOpen ? "w-64" : "w-0"} bg-white border-r border-gray-200 transition-all duration-300 overflow-hidden`}
       >
         <div className="flex items-center justify-center h-20 border-b border-gray-200 px-10">
-          <img src="/images/uob_logo.svg" alt="Logo" />
+          <img src="/images/logo.svg" alt="Logo" />
         </div>
 
         <nav className="py-4 space-y-2">

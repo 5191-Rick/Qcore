@@ -333,7 +333,7 @@ const DisplayTvWithVideo: React.FC = () => {
         <div className="w-1/2 bg-white p-0 flex flex-col overflow-hidden">
         <div className="w-full flex items-center bg-primary p-4">
           <img
-            src="/images/UOB_Logo.svg"
+            src="/images/logo.svg"
            className="w-1/3 "
             alt="Logo"
           />
