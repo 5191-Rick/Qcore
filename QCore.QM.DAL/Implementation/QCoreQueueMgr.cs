@@ -241,6 +241,15 @@ namespace QCore.QM.DAL.Implementation
             return queue;
         }
 
+        public async Task<Queue> ReactivateAndCallQueueAsync(Queue queue, User? user, ServicePoint servicePoint)
+        {
+            _logger.LogTrace($"Reactivating and calling queue {queue.Guid} with queue number {queue.QueueNumber}");
+
+            var reactivatedQueue = await ReactivateQueueAsync(queue,user,servicePoint);
+
+            return await CallQueueAsync(reactivatedQueue,user,servicePoint);
+        }
+
         public async Task<Queue> TransferQueueAsync(Queue queue, Service toService, User? user, ServicePoint servicePoint)
         {
             _logger.LogTrace($"Transferring queue from service {queue.Service.Name} to service {toService.Name}");

@@ -25,7 +25,9 @@ namespace QCore.QM.DAL.Interface
         Task<Queue> CallQueueAsync(Guid guid, Guid queueGuid, User user);  
         Task<Queue> MissQueueAsync(Guid guid, User user);  
         Task<Queue> StoreQueueAsync(Guid guid, User user);  
-        Task<Queue> ReactivateQueueAsync(Guid guid, Guid queueGuid, User user);  
+        Task<Queue> ReactivateQueueAsync(Guid guid, Guid queueGuid, User user);
+        Task<Queue> ReactivateAndCallQueueAsync(Guid guid, Guid queueGuid, User user);
+
         Task<Queue> EndQueueAsync(Guid guid, User user);  
         Task<Queue> TransferQueueAsync(Guid guid, Guid serviceGuid, User user);  
 
