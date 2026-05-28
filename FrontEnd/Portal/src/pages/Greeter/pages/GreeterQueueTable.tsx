@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { GetQueueListApi } from "../../../api/greeterApi";
-import { GreeterQueueResponse } from "../../../types/greeter";
+import { GetQueueListApi, GetQueueStatusesApi } from "../../../api/greeterApi";
+import { GreeterQueueResponse, QueueStatuses } from "../../../types/greeter";
 import { Pencil, QrCode, X } from "lucide-react";
 import { usePagination } from "../hooks/usePagination";
 import Pagination from "../components/pagination";
@@ -26,8 +26,16 @@ const GreeterQueueTable: React.FC = () => {
     refetchOnWindowFocus: false,
   });
 
+  const {
+    data: queueStatuses = [],
+  } = useQuery<QueueStatuses[]>({
+    queryKey:["queueStatuses"],
+    queryFn: () => GetQueueStatusesApi(),
+    refetchOnWindowFocus: false,
+  })
+
   const filteredQueues =
-  selectedStatusFilter === "All"
+  selectedStatusFilter === 'All'
     ? queues
     : queues.filter(
         (queue) => queue.statusName === selectedStatusFilter
@@ -39,13 +47,6 @@ const GreeterQueueTable: React.FC = () => {
     paginatedData: paginatedQueues,
     handlePageChange,
   } = usePagination({ data: filteredQueues });
-
-  const handleStatusFilter = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setSelectedStatusFilter(event.target.value);
-    handlePageChange(1);
-  };
 
   const handleQRClick = (queue: GreeterQueueResponse) => {
     setSelectedQueue(queue);
@@ -107,43 +108,22 @@ const GreeterQueueTable: React.FC = () => {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <label>
-              <input
-                type="radio"
-                name="status"
-                value="All"
-                checked={selectedStatusFilter === 'All'}
-                onChange={handleStatusFilter}
-              /> All
-            </label>
-            <label>
-              <input
-              type="radio"
-              name="status"
-              value="Waiting"
-              checked={selectedStatusFilter === 'Waiting'}
-              onChange={handleStatusFilter}
-              />  Waiting
-            </label>
-            <label>
-              <input
-              type="radio"
-              name="status"
-              value="Serving"
-              checked={selectedStatusFilter === 'Serving'}
-              onChange={handleStatusFilter}
-              />  Serving
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="status"
-                value="Ended"
-                checked={selectedStatusFilter === 'Ended'}
-                onChange={handleStatusFilter}
-              />  Ended
-            </label>
+          <div className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <select
+              value={selectedStatusFilter}
+              onChange={(e) => setSelectedStatusFilter(e.target.value)}
+            >
+              <option value="All" className="cursor-pointer">All</option>
+              {queueStatuses.map((queueStatus) => (
+                <option
+                  key={queueStatus.id}
+                  value={queueStatus.name}
+                  className="cursor-pointer"
+                >
+                  {queueStatus.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

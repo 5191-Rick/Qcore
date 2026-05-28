@@ -26,3 +26,11 @@ export interface EditRemarksRequest {
   queueGuid: string;
   remarks: string;
 }
+
+export interface QueueStatuses{
+  id: number;
+  name: string;
+  description: string | undefined;
+  queueStatusTypeId: number;
+  isDeleted: boolean;
+}

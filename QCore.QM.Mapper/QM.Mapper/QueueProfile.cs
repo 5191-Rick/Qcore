@@ -30,6 +30,7 @@ namespace QCore.QM.Mapper
             //CreateMap<QCore.QM.Database.Queue, QueueDto>()// read from db to queueDTO
             //    .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status.Name));
 
+            CreateMap<QCore.QM.Database.QueueStatus, QueueStatusDto>();
         }
         private DateTime? ToLocalTime(Instant? utcTime, INodaClock clock)
         {

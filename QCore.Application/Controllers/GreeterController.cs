@@ -28,6 +28,7 @@ namespace QCore.Controllers
         private readonly IQCoreUserMgr _userMgr;
         private readonly IQCoreGreeterMgr _greeterMgr;
         private readonly IQCoreServiceMgr _serviceMgr;
+        private readonly IQCoreQueueStatusMgr _queueStatusMgr;
         private readonly IHubContext<DisplayHub, IDisplayHub> _displayHub;
         private readonly IHubContext<KioskHub, IKioskHub> _kioskHub;
 
@@ -37,6 +38,7 @@ namespace QCore.Controllers
                                 INodaClock clock, 
                                 IQCoreUserMgr userMgr, 
                                 IQCoreGreeterMgr greeterMgr, 
+                                IQCoreQueueStatusMgr queueStatusMgr,    
                                 IHubContext<DisplayHub, IDisplayHub> displayHub, 
                                 IHubContext<KioskHub, IKioskHub> kioskHub
                                 )
@@ -46,6 +48,7 @@ namespace QCore.Controllers
             _clock = clock;
             _userMgr = userMgr;
             _greeterMgr = greeterMgr;
+            _queueStatusMgr = queueStatusMgr;
             _serviceMgr = serviceMgr;
             _kioskHub = kioskHub;
             _displayHub = displayHub;
@@ -92,6 +95,17 @@ namespace QCore.Controllers
         {
             List<Service> services = await _serviceMgr.GetListAsync();
             var dtoList = _mapper.Map<List<QCoreServiceDto>>(services);
+
+            return dtoList;
+        }
+
+        [HttpGet("GetQueueStatuses")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Greeter)]
+        public async Task<ActionResult<List<QueueStatusDto>>> GetQueueStatuses()
+        {
+            List<QueueStatus> queueStatuses = await _queueStatusMgr.GetListAsync();
+
+            var dtoList = _mapper.Map<List<QueueStatusDto>>(queueStatuses);
 
             return dtoList;
         }

@@ -62,4 +62,19 @@ namespace QCore.QM.DTO.DataModel
         public string QueueEndRange { get; set; } = null!;
         public bool AllowAppointments { get; set; }
     }
+
+    public class QueueStatusDto
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = null!;
+
+        public string? Description { get; set; }
+
+        public int QueueStatusTypeId { get; set; }
+
+        public bool IsDeleted { get; set; }
+
+    }
+
 }

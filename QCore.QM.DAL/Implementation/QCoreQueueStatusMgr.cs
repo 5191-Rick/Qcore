@@ -26,6 +26,7 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<List<QueueStatus>> GetListAsync()
         {
             return await _context.QueueStatuses.ToListAsync();
+
         }
 
         public virtual async Task<QueueStatus> GetAsync(QueueStatusEnum statusEnum)
