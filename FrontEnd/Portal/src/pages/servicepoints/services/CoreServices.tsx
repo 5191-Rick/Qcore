@@ -1,4 +1,4 @@
-import { callNextQueueApi, selectCallQueueApi, endQueueApi, missQueueApi, storeQueueApi, ReactivateQueueApi} from '../../../api/queueApi';
+import { callNextQueueApi, selectCallQueueApi, endQueueApi, missQueueApi, storeQueueApi, ReactivateQueueApi, ReactivateAndCallQueueApi} from '../../../api/queueApi';
 import { toast } from 'react-toastify';
 
 export const callNextQueue = async (servicePointGuid: string): Promise<void> => {
@@ -106,6 +106,24 @@ export const reactivateQueue = async (
     const selectCallQueue= await ReactivateQueueApi(servicePointGuid,queueGuid);
     
     toast.success(`Queue ${selectCallQueue.queueNumber} marked as reactivated`, { autoClose: 2000 });
+
+  } catch (err) {
+    console.error('Error calling selected queue:', err);
+    alert('Failed to reactivate queue');
+  }
+};
+
+export const reactivateAndCallQueue = async (
+  servicePointGuid: string | null,
+  queueGuid: string
+): Promise<void> => {
+  if (!servicePointGuid)
+     return;
+
+  try {
+    const selectCallQueue= await ReactivateAndCallQueueApi(servicePointGuid,queueGuid);
+    
+    toast.success(`Queue ${selectCallQueue.queueNumber} marked as reactivated and called`, { autoClose: 2000 });
 
   } catch (err) {
     console.error('Error calling selected queue:', err);

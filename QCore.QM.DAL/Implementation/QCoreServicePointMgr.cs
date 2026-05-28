@@ -322,6 +322,14 @@ namespace QCore.QM.DAL.Implementation
 
             return await RetrieveQueueContentsFromContextAsync(reactivatedQueue);
         }
+        public async Task<Queue> ReactivateAndCallQueueAsync(Guid guid, Guid queueGuid, User user)
+        {
+            _logger.LogTrace($"Reactivating and calling queue {queueGuid} with queue number {queueGuid}");
+
+            var reactivatedQueue = await ReactivateQueueAsync(guid, queueGuid, user);
+
+            return await CallQueueAsync(guid, queueGuid, user);
+        }
 
         public virtual async Task<Queue> EndQueueAsync(Guid guid, User user)
         {
