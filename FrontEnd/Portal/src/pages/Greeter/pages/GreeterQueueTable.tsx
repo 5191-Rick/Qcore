@@ -6,6 +6,7 @@ import { Pencil, QrCode, X } from "lucide-react";
 import { usePagination } from "../hooks/usePagination";
 import Pagination from "../components/pagination";
 import QueueDetailsModal from "../components/QueueDetailsModal";
+import { QUEUE_STATUS_ENUM } from "../../../constants/enum";
 
 const GreeterQueueTable: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -182,11 +183,11 @@ const GreeterQueueTable: React.FC = () => {
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                          queue.statusName === "Waiting"
+                          queue.statusId === QUEUE_STATUS_ENUM.WAITING
                             ? "bg-yellow-100 text-yellow-700"
-                            : queue.statusName === "Serving"
+                            : queue.statusId === QUEUE_STATUS_ENUM.SERVING
                               ? "bg-green-100 text-green-700"
-                              : queue.statusName === "Ended"
+                              : queue.statusId === QUEUE_STATUS_ENUM.ENDED
                                 ? "bg-gray-100 text-gray-700"
                                 : "bg-blue-100 text-blue-700"
                         }`}
