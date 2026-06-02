@@ -180,7 +180,7 @@ function EticketGreeter() {
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <h1 className="text-2xl font-bold text-gray-800">
-            Welcome to UOB
+            Welcome to Evantek
           </h1>
         </div>
       </div>

@@ -89,6 +89,15 @@ export async function ReactivateQueueApi(servicePointGuid: string, queueGuid: st
   return response.data 
 }
 
+export async function ReactivateAndCallQueueApi(servicePointGuid: string, queueGuid: string): Promise<QueueItem> {
+   const body = {
+    servicePointGuid,   
+    queueGuid,
+  };
+  const response = await axiosInstanceServicePoint.post<QueueItem>('/ReactivateAndCallQueue',body)
+  return response.data 
+}
+
 export async function fetchMissQueueApi(guid: string): Promise<QueueItem[]>{
   const response = await axiosInstanceServicePoint.get<QueueItem[]>(`/GetMissQueueList/${guid}`);
     return response.data; 

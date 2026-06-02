@@ -9,7 +9,7 @@ function SplashScreen({ onFinish, moveUp = false }: SplashScreenProps) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-white relative">
       <motion.img
-        src="/images/uob_logo.svg"
+        src="/images/logo.svg"
         className="max-w-[10000px]"
         initial={moveUp ? { y: 0, rotate: 0 } : { scale: 0.6, rotate: 0 }}
         animate={moveUp ? { y: -180, rotate: 0 } : { scale: 1, rotate: 360 }}

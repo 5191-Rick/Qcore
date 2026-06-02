@@ -376,6 +376,32 @@ namespace QCore.Controllers
             return Ok(dto);
         }
 
+        [HttpPost("ReactivateAndCallQueue")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
+        [Authorize]
+        public async Task<ActionResult<QCoreQueueDto>> ReactivateAndCallQueue(
+        [FromBody] ServicePointCallQueueDto input)
+        {
+            var user = await GetContextUser();
+
+            Queue queue;
+
+
+            queue = await _servicePointMgr.ReactivateAndCallQueueAsync(
+                    input.ServicePointGuid,
+                    input.QueueGuid,
+                    user);
+
+            await UpdateKioskSignalRHubs(queue.Service);
+            await _displayHub.Clients.All.QueueStatusChanged(queue.QueueNumber);
+            await _eTicketHub.Clients.Group(queue.Service.Guid.ToString()).QueueStatusChanged(queue.Service.Guid.ToString());
+
+
+            var dto = _mapper.Map<QCoreQueueDto>(queue);
+
+            return Ok(dto);
+        }
+
         [HttpPost("TransferQueue")]
         [RequireModulePermissionFilter(ModulePermission = ModuleEnum.ServicePoint)]
         [Authorize]

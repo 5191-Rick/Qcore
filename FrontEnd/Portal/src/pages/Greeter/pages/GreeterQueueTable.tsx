@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { GetQueueListApi } from "../../../api/greeterApi";
-import { GreeterQueueResponse } from "../../../types/greeter";
+import { GetQueueListApi, GetQueueStatusesApi } from "../../../api/greeterApi";
+import { GreeterQueueResponse, QueueStatuses } from "../../../types/greeter";
 import { Pencil, QrCode, X } from "lucide-react";
 import { usePagination } from "../hooks/usePagination";
 import Pagination from "../components/pagination";
 import QueueDetailsModal from "../components/QueueDetailsModal";
+import { QUEUE_STATUS_ENUM } from "../../../constants/enum";
 
 const GreeterQueueTable: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -13,6 +14,7 @@ const GreeterQueueTable: React.FC = () => {
     useState<GreeterQueueResponse | null>(null);
   const [modalMode, setModalMode] = useState<"view" | "edit">("view");
   const [queueNumberFilter, setQueueNumberFilter] = useState("");
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
 
   // Fetch queue list using useQuery with filter parameter
   const {
@@ -26,11 +28,26 @@ const GreeterQueueTable: React.FC = () => {
   });
 
   const {
+    data: queueStatuses = [],
+  } = useQuery<QueueStatuses[]>({
+    queryKey:["queueStatuses"],
+    queryFn: () => GetQueueStatusesApi(),
+    refetchOnWindowFocus: false,
+  })
+
+  const filteredQueues =
+  selectedStatusFilter === 'All'
+    ? queues
+    : queues.filter(
+        (queue) => queue.statusName === selectedStatusFilter
+      );
+
+  const {
     currentPage,
     totalPages,
     paginatedData: paginatedQueues,
     handlePageChange,
-  } = usePagination({ data: queues });
+  } = usePagination({ data: filteredQueues });
 
   const handleQRClick = (queue: GreeterQueueResponse) => {
     setSelectedQueue(queue);
@@ -63,30 +80,55 @@ const GreeterQueueTable: React.FC = () => {
     }
   };
 
+  
+
   return (
     <>
       {/* Filter Section */}
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-        <div className="flex items-center gap-4">
-          <h2 className="text-sm font-semibold whitespace-nowrap">Filter:</h2>
-          <div className="relative flex-1 max-w-md">
-            <input
-              type="int"
-              placeholder="Search by queue number..."
-              value={queueNumberFilter}
-              onChange={(e) => setQueueNumberFilter(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-            />
-            {queueNumberFilter && (
-              <button
-                onClick={handleClearFilter}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                title="Clear filter"
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <h2 className="text-sm font-semibold whitespace-nowrap">Filter:</h2>
+            <div className="relative flex-1 max-w-md">
+              <input
+                type="int"
+                placeholder="Search by queue number..."
+                value={queueNumberFilter}
+                onChange={(e) => setQueueNumberFilter(e.target.value)}
+                onKeyPress={handleKeyPress}
+                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              />
+              {queueNumberFilter && (
+                <button
+                  onClick={handleClearFilter}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  title="Clear filter"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <h2 className="text-sm font-semibold whitespace-nowrap">Queue Status:</h2>
+            <div className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+
+              <select
+                value={selectedStatusFilter}
+                onChange={(e) => setSelectedStatusFilter(e.target.value)}
               >
-                <X size={18} />
-              </button>
-            )}
+                <option value="All" className="cursor-pointer">All</option>
+                {queueStatuses.map((queueStatus) => (
+                  <option
+                    key={queueStatus.id}
+                    value={queueStatus.name}
+                    className="cursor-pointer"
+                  >
+                    {queueStatus.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -145,11 +187,11 @@ const GreeterQueueTable: React.FC = () => {
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                          queue.statusName === "Waiting"
+                          queue.statusId === QUEUE_STATUS_ENUM.WAITING
                             ? "bg-yellow-100 text-yellow-700"
-                            : queue.statusName === "Serving"
+                            : queue.statusId === QUEUE_STATUS_ENUM.SERVING
                               ? "bg-green-100 text-green-700"
-                              : queue.statusName === "Ended"
+                              : queue.statusId === QUEUE_STATUS_ENUM.ENDED
                                 ? "bg-gray-100 text-gray-700"
                                 : "bg-blue-100 text-blue-700"
                         }`}
@@ -184,7 +226,7 @@ const GreeterQueueTable: React.FC = () => {
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
-            totalItems={queues.length}
+            totalItems={filteredQueues.length}
             itemLabel="queues"
             onPageChange={handlePageChange}
           />

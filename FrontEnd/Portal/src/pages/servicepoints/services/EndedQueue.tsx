@@ -8,7 +8,7 @@ import {
 } from "../../../api/queueApi";
 import { QueueItem } from "../../../types/Queue";
 import { useDisplaySignalR } from "../../../context/SignalRContextDisplay";
-import { reactivateQueue } from "./CoreServices";
+import {reactivateAndCallQueue} from "./CoreServices";
 import UserDropdown from "../components/UserMenu";
 import ActionSidebar from "../components/ActionSidebar";
 import { useSidebarItems } from "../customHook/useSidebarItems";
@@ -25,6 +25,7 @@ const EndedQueue: React.FC = () => {
   const [selectedQueue, setSelectedQueue] = useState<QueueItem | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { username } = useUserContext();
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const guid = localStorage.getItem("selectedModuleGuid");
 
   // Query for stored queues
@@ -169,22 +170,64 @@ const EndedQueue: React.FC = () => {
                 <h3 className="font-semibold text-lg mb-2">Queue Control</h3>
 
                 <div className="flex justify-center">
-                  {/* Reactivate Queue Button */}
                   <button
                     disabled={!selectedQueue}
                     className="bg-primary text-white py-3 px-3 text-sm font-medium rounded-md hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                     onClick={() => {
-                      if (guid && selectedQueue?.guid) {
-                        reactivateQueue(guid, selectedQueue.guid);
-                        setSelectedQueue(null); // Clear selection after reactivation
-                      } else {
+                      if (!guid || !selectedQueue?.guid) {
                         alert("No queue selected or ServicePoint missing.");
+                        return;
                       }
+
+                      setShowConfirmModal(true);
                     }}
                   >
-                    Reactivate Queue
+                    Reactivate & Call Queue
                   </button>
                 </div>
+
+                {showConfirmModal && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="bg-white rounded-lg shadow-lg p-6 w-[350px]">
+                      <h2 className="text-lg font-semibold mb-3">
+                        Confirm Reactivation
+                      </h2>
+
+                      <p className="text-sm text-gray-600 mb-6">
+                        This will end the currently serving queue and call the selected queue.
+                      </p>
+
+                      <div className="flex justify-end gap-3">
+                        <button
+                          className="px-4 py-2 rounded border border-gray-300 hover:bg-gray-100 cursor-pointer"
+                          onClick={() => setShowConfirmModal(false)}
+                        >
+                          Cancel
+                        </button>
+
+                        <button
+                          className="px-4 py-2 rounded bg-primary text-white hover:bg-hover cursor-pointer"
+                          onClick={async () => {
+                            if (guid && selectedQueue?.guid) {
+                              await reactivateAndCallQueue(guid, selectedQueue.guid);
+
+                              setSelectedQueue(null);
+
+                              queryClient.invalidateQueries({ queryKey: ["queues", guid] });
+                              queryClient.invalidateQueries({ queryKey: ["endedQueues", guid] });
+                              queryClient.invalidateQueries({ queryKey: ["storedQueues", guid] });
+                              queryClient.invalidateQueries({ queryKey: ["missQueues", guid] });
+                            }
+
+                            setShowConfirmModal(false);
+                          }}
+                        >
+                          Confirm
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {!selectedQueue && (
                   <p className="text-center text-sm text-gray-500 mt-3">
