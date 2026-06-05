@@ -48,7 +48,9 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
         {/* Content */}
         <div className="px-6 py-6">
           <p className="text-gray-700">
-            Are you sure you want to delete <strong>"{itemName}"</strong>?
+            Are you sure you want to delete <strong className="break-words whitespace-normal">
+            "{itemName}"
+          </strong>?
           </p>
           <p className="text-gray-500 text-sm mt-2">
             This action cannot be undone.

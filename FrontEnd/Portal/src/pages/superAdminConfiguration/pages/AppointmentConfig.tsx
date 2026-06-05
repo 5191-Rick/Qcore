@@ -368,7 +368,7 @@ const AppointmentConfig = () => {
           <div className="flex justify-end">
             <button
               onClick={() => handleEditClick(appointmentSetting)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm rounded hover:bg-blue-950 transition-colors cursor-pointer"
             >
               <Pencil size={16} />
               Edit Configuration

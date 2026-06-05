@@ -75,4 +75,16 @@
     display: flex;
     flex-direction: row;
   }
+
+  .file-selector {
+    border-color: #666;
+    border-style: solid;
+    border-width: 1px;
+    padding: 40x;
+    display: flex;
+  }
+
+  .file-selector > ::file-selector-button {
+    display: none;
+  }
 }

@@ -1,10 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DocumentFormat.OpenXml.Office2010.PowerPoint;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MimeKit.Text;
 using NodaTime;
 using QCore.QM.Clock.Interface;
 using QCore.QM.Common;
+using QCore.QM.Common.QM.Options;
 using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.DTO.DataModel;
@@ -19,13 +22,17 @@ namespace QCore.QM.DAL.Implementation
         private readonly ILogger<QCoreKioskMgr> _logger;
         private readonly IQCoreServiceMgr _serviceMgr;
         private readonly IQCoreQueueMgr _queueMgr;
+        private readonly MediaOptions _media;
 
-        public QCoreKioskMgr(QCoreContext context, ILogger<QCoreKioskMgr> logger, IQCoreServiceMgr serviceMgr, IQCoreQueueMgr queueMgr)
+
+        public QCoreKioskMgr(QCoreContext context, ILogger<QCoreKioskMgr> logger, IQCoreServiceMgr serviceMgr, IOptions<MediaOptions> mediaOptions, IQCoreQueueMgr queueMgr)
         {
             _context = context;
             _logger = logger;
             _serviceMgr = serviceMgr;
             _queueMgr = queueMgr;
+            _media = mediaOptions.Value;
+
         }
 
         public async Task<Kiosk> GetAsync(Guid guid)
@@ -45,11 +52,11 @@ namespace QCore.QM.DAL.Implementation
         {
             var kiosk = await _context.Kiosks
                                         .Include(k => k.Services.Where(s => !s.IsDeleted))
-                                            .ThenInclude(s => s.Queues)                 
+                                            .ThenInclude(s => s.Queues)
                                         .Where(k => k.Code != null && k.Code != "" && !k.IsDeleted)
                                         .SingleOrDefaultAsync(k => k.Code == code);
 
-            if(kiosk == null)
+            if (kiosk == null)
             {
                 var errorMsg = $"Unable to find Kiosk with code of {code} ";
                 throw new ArgumentException(errorMsg, nameof(code));
@@ -62,11 +69,11 @@ namespace QCore.QM.DAL.Implementation
         {
             var kiosk = await _context.Kiosks
                                         .Include(k => k.Services.Where(s => !s.IsDeleted))
-                                            .ThenInclude(s => s.Queues)                 
+                                            .ThenInclude(s => s.Queues)
                                         .Where(k => k.IsEKiosk && k.Code != null && k.Code != "" && !k.IsDeleted)
                                         .SingleOrDefaultAsync(k => k.Code == code);
 
-            if(kiosk == null)
+            if (kiosk == null)
             {
                 var errorMsg = $"Unable to find eKiosk with code of {code} ";
                 throw new ArgumentException(errorMsg, nameof(code));
@@ -80,6 +87,7 @@ namespace QCore.QM.DAL.Implementation
             return await _context.Kiosks
                                     .Include(k => k.Services.Where(s => !s.IsDeleted))
                                         .ThenInclude(s => s.Queues)
+                                    .Include(m => m.Medias)
                                     .Where(k => !k.IsDeleted)
                                     .ToListAsync();
         }
@@ -109,7 +117,7 @@ namespace QCore.QM.DAL.Implementation
         public virtual async Task<Kiosk> EditAsync(QCoreKioskEditDto data)
         {
             var kiosk = await RetrieveKioskAsync(data.Guid, asTrackable: true);
-                
+
             kiosk.Name = data.Name.Trim();
             kiosk.Services = await RetrieveMappedServices(data.MappedServicesGuidList);
             kiosk.ShouldVerifyViaIpAddress = data.ShouldVerifyViaIpAddress;
@@ -186,7 +194,7 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task ValidateKioskBeforeUpdateInsert(Kiosk kiosk)
         {
-            if(kiosk.IsDeleted)
+            if (kiosk.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted kiosk of {kiosk.Guid}!";
                 throw new ArgumentException(errorMsg, nameof(kiosk));
@@ -202,7 +210,8 @@ namespace QCore.QM.DAL.Implementation
                 throw new ArgumentException(errorMsg, nameof(kiosk));
             }
 
-            if (!kiosk.Code.IsNullOrEmpty()) {
+            if (!kiosk.Code.IsNullOrEmpty())
+            {
                 //Try to find duplicate code in the system if not null/empty
                 bool duplicateCodeFound = await _context.Kiosks.AnyAsync(k => k.Code == kiosk.Code &&
                                                                                     !k.IsDeleted &&
@@ -225,12 +234,12 @@ namespace QCore.QM.DAL.Implementation
                 }
 
                 IPAddress? output = null;
-                if(!IPAddress.TryParse(kiosk.IpAddress, out output))
+                if (!IPAddress.TryParse(kiosk.IpAddress, out output))
                 {
                     var errorMsg = $"Failed to parse IP address: {kiosk.IpAddress}";
                     throw new ArgumentException(errorMsg, nameof(kiosk));
                 }
-                
+
                 kiosk.IpAddress = kiosk.IpAddress?.Trim();
             }
             else
@@ -259,23 +268,24 @@ namespace QCore.QM.DAL.Implementation
 
             var queryString = _context.Kiosks
                                         .Include(k => k.Services.Where(s => !s.IsDeleted))
-                                            .ThenInclude(s => s.Queues)                 
+                                            .ThenInclude(s => s.Queues)
+                                        .Include(d => d.Medias.Where(m => !m.IsDeleted))
                                         .AsQueryable();
 
             if (asTracking)
                 queryString = queryString.AsTracking();
 
-            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || 
+            var kiosk = await queryString.SingleOrDefaultAsync(s => s.Guid == guid ||
                                                                     s.Id == id);
 
 
-            if(kiosk == null)
+            if (kiosk == null)
             {
                 var errorMsg = $"Unable to find kiosk with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
                 throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
-            if(throwIfDeleted && kiosk.IsDeleted)
+            if (throwIfDeleted && kiosk.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted kiosk of {(id.HasValue ? "id " + id : "guid " + guid)}";
                 throw new InvalidOperationException(errorMsg);
@@ -301,9 +311,9 @@ namespace QCore.QM.DAL.Implementation
             var queuesAhead = await _context.Queues
                 .CountAsync(q => !q.IsArchived &&
                                 q.ServiceId == queue.ServiceId &&
-                                q.StatusId == (int)QueueStatusEnum.Waiting && 
-                                q.CreateTimeUTC < queue.CreateTimeUTC); 
-                                                                      
+                                q.StatusId == (int)QueueStatusEnum.Waiting &&
+                                q.CreateTimeUTC < queue.CreateTimeUTC);
+
             var position = queue.StatusId == (int)QueueStatusEnum.Waiting
                 ? queuesAhead + 1
                 : 0;
@@ -323,36 +333,147 @@ namespace QCore.QM.DAL.Implementation
             };
         }
 
+        public async Task<QCoreCurrentMediaDto> GetCurrentKioskMediaAsync(Guid kioskGuid)
+        {
+            var kiosk = await RetrieveKioskAsync(kioskGuid, asTrackable: true);
 
-       public async Task<Guid> GetSecretKeyByCodeAsync(string code)
-{
-    if (string.IsNullOrWhiteSpace(code))
-    {
-        throw new ArgumentException("Code cannot be null or empty", nameof(code));
-    }
+            if (kiosk == null)
+                return new QCoreCurrentMediaDto { Success = false, IsVideo = false, IsImages = false };
 
-    var kiosk = await _context.Kiosks
-        .Where(k => !k.IsDeleted && k.Code == code)
-        .FirstOrDefaultAsync();
+            var hasVideo = kiosk.Medias.Any(m => m.MediaTypeId == (int)MediaTypeEnum.Video);
+            var hasImages = kiosk.Medias.Any(m => m.MediaTypeId == (int)MediaTypeEnum.Image);
 
-    if (kiosk == null)
-    {
-        var errorMsg = $"Unable to find kiosk with code: {code}";
-        throw new ArgumentException(errorMsg, nameof(code));
-    }
+            List<QCoreMediaInfoDto> mediaList;
 
-    // Convert string SecretKey to Guid
-    if (Guid.TryParse(kiosk.SecretKey, out Guid secretKeyGuid))
-    {
-        return secretKeyGuid;
-    }
-    else
-    {
-        throw new InvalidOperationException($"SecretKey for kiosk with code {code} is not a valid GUID");
-    }
-}
+            if (hasVideo)
+            {
+                var video = kiosk.Medias.First(m => m.MediaTypeId == (int)MediaTypeEnum.Video);
+                mediaList = new List<QCoreMediaInfoDto>
+        {
+            new QCoreMediaInfoDto
+            {
+                Guid           = video.Guid,
+                Filename       = video.Filename,
+                Size           = video.Filesize,
+                UploadTime     = video.UploadTimestampUTC.ToString(),
+                WebPath        = $"{_media.RequestPath}/{video.Filename}",
+                FullUrl        = _media.GetMediaUrl(video.Filename),
+                Priority       = video.Priority
+            }
+        };
+            }
+            else if (hasImages)
+            {
+                mediaList = kiosk.Medias
+                    .Where(m => m.MediaTypeId == (int)MediaTypeEnum.Image)
+                    .OrderBy(m => m.Priority)
+                    .ThenByDescending(m => m.UploadTimestampUTC)
+                    .Select(m => new QCoreMediaInfoDto
+                    {
+                        Guid = m.Guid,
+                        Filename = m.Filename,
+                        Size = m.Filesize,
+                        UploadTime = m.UploadTimestampUTC.ToString(),
+                        WebPath = $"{_media.RequestPath}/{m.Filename}",
+                        FullUrl = _media.GetMediaUrl(m.Filename),
+                        Priority = m.Priority
+                    })
+                    .ToList();
+            }
+            else
+            {
+                return new QCoreCurrentMediaDto { Success = true, IsVideo = false, IsImages = false };
+            }
 
-        protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue) 
+            return new QCoreCurrentMediaDto
+            {
+                Success = true,
+                IsVideo = hasVideo,
+                IsImages = hasImages,
+                MediaList = mediaList
+            };
+        }
+
+
+        public async Task AssignVideoAsync(Guid kioskGuid, Guid videoGuid)
+        {
+            var kiosk = await RetrieveKioskAsync(kioskGuid, asTrackable: true);
+
+            var media = await _context.Medias.AsTracking().SingleOrDefaultAsync(m => m.Guid == videoGuid && m.MediaTypeId == (int)MediaTypeEnum.Video);
+            if (media == null)
+            {
+                var errorMsg = $"Unable to find video with guid {videoGuid}!";
+                throw new ArgumentException(errorMsg, nameof(videoGuid));
+            }
+
+            kiosk.Medias.Clear();
+            kiosk.Medias.Add(media);
+
+            _context.Kiosks.Update(kiosk);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task AssignImagesAsync(Guid kioskGuid, List<Guid> imagesGuids)
+        {
+            var kiosk = await RetrieveKioskAsync(kioskGuid, asTrackable: true);
+            var medias = await _context.Medias.AsTracking().Where(m => imagesGuids.Contains(m.Guid) && m.MediaTypeId == (int)MediaTypeEnum.Image).ToListAsync();
+            if (medias.Count != imagesGuids.Count)
+            {
+                var differenceSet = imagesGuids.ExceptBy(medias.Select(m => m.Guid), (guid) => guid);
+                var errorMsg = $"Unable to find images with guids {{{String.Join(",", differenceSet)}}}!";
+                throw new ArgumentException(errorMsg, nameof(imagesGuids));
+            }
+            kiosk.Medias.Clear();
+            foreach (var media in medias)
+            {
+                kiosk.Medias.Add(media);
+            }
+            _context.Kiosks.Update(kiosk);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> ClearMediaAsync(Guid kioskGuid)
+        {
+            var kiosk = await RetrieveKioskAsync(kioskGuid, asTrackable: true);
+
+            kiosk.Medias.Clear();
+
+            _context.Kiosks.Update(kiosk);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public async Task<Guid> GetSecretKeyByCodeAsync(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                throw new ArgumentException("Code cannot be null or empty", nameof(code));
+            }
+
+            var kiosk = await _context.Kiosks
+                .Where(k => !k.IsDeleted && k.Code == code)
+                .FirstOrDefaultAsync();
+
+            if (kiosk == null)
+            {
+                var errorMsg = $"Unable to find kiosk with code: {code}";
+                throw new ArgumentException(errorMsg, nameof(code));
+            }
+
+            // Convert string SecretKey to Guid
+            if (Guid.TryParse(kiosk.SecretKey, out Guid secretKeyGuid))
+            {
+                return secretKeyGuid;
+            }
+            else
+            {
+                throw new InvalidOperationException($"SecretKey for kiosk with code {code} is not a valid GUID");
+            }
+        }
+
+        protected virtual async Task<Queue> RetrieveQueueContentsFromContextAsync(Queue queue)
         {
             await _context.Entry(queue).Reference(q => q.Status).LoadAsync();
             await _context.Entry(queue).Reference(q => q.Service).LoadAsync();

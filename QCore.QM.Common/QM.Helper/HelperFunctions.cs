@@ -7,7 +7,7 @@ namespace QCore.QM.Common.Helper
 {
     public class HelperFunctions
     {
-        /*
+        
         public static String SHA256_Hash(string value)
         {
             StringBuilder Sb = new StringBuilder();
@@ -23,7 +23,7 @@ namespace QCore.QM.Common.Helper
 
             return Sb.ToString();
         }
-        */
+        
         public static bool IsValidEmail(string emailString)
         {
             bool isEmail = Regex.IsMatch(emailString, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);

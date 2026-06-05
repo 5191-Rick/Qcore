@@ -23,4 +23,6 @@ public partial class Kiosk
     public virtual ICollection<Service> Services { get; set; } = new List<Service>();
     public virtual ICollection<QueueJourney> QueueJourneys { get; set; } = new List<QueueJourney>();
     public virtual ICollection<KioskAudit> KioskAudits { get; set; } = new List<KioskAudit>();
+    public virtual ICollection<Media> Medias { get; set; } = new List<Media>();
+
 }

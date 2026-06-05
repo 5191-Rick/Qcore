@@ -172,3 +172,53 @@ export async function changePasswordApi(guid: string, newPassword: string): Prom
   );
 }
 
+//for media mapping
+export async function assignVideoDisplay(displayGuid: string, videoGuid: string): Promise<void>{
+  await axiosInstanceDisplay.put(
+    '/AssignVideo',
+    {
+      videoGuid: videoGuid,
+      displayGuid: displayGuid,
+    }
+  )
+}
+
+export async function assignImagesDisplay(displayGuid: string, imageGuids: string[]): Promise<void> {
+  await axiosInstanceDisplay.put(
+    '/AssignImages',
+    {
+      imageGuids: imageGuids,
+      displayGuid: displayGuid,
+    }
+  );
+}
+
+export async function assignVideoKiosk(kioskGuid: string, videoGuid: string): Promise<void>{
+  await axiosInstanceKiosk.put(
+    '/AssignVideo',
+    {
+      videoGuid: videoGuid,
+      kioskGuid: kioskGuid,
+    }
+  )
+}
+
+export async function assignImagesKiosk(kioskGuid: string, imageGuids: string[]): Promise<void> {
+  await axiosInstanceKiosk.put(
+    '/AssignImages',
+    {
+      imageGuids: imageGuids,
+      kioskGuid: kioskGuid,    
+    }
+  );
+}
+
+export async function clearKioskMedia(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceKiosk.delete<DeleteResponse>(`/ClearMedia/${guid}`);
+  return response.data; 
+}
+
+export async function clearDisplayMedia(guid: string): Promise<DeleteResponse> {
+  const response = await axiosInstanceDisplay.delete<DeleteResponse>(`/ClearMedia/${guid}`);
+  return response.data; 
+}

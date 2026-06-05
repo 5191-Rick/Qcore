@@ -7,6 +7,9 @@ import {
   deleteKioskApi,
   editKioskApi,
   createKioskApi,
+  assignVideoKiosk,
+  assignImagesKiosk,
+  clearKioskMedia,
 } from "../../../api/configuration";
 import { Pencil, Trash2 } from "lucide-react";
 import DeleteModal from "../components/DeleteModal";
@@ -15,6 +18,7 @@ import AddModal, { FormField as AddFormField } from "../components/AddModal";
 import { KioskResponse } from "../../../types/Configuration";
 import Pagination from "../components/pagination";
 import { usePagination } from "../hooks/usePagination";
+import { getImagesList, getVideoList } from "../../../api/mediaApi";
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -48,6 +52,16 @@ const KioskTable = () => {
     queryFn: fetchServiceListApi,
   });
 
+  const { data: videoList } = useQuery({
+    queryKey: ["videoList"],
+    queryFn: getVideoList,
+  });
+
+  const { data: imagesList } = useQuery({
+    queryKey: ["imagesList"],
+    queryFn: getImagesList,
+  });
+
   const {
     currentPage,
     totalPages,
@@ -67,6 +81,7 @@ const KioskTable = () => {
 
   const handleDeleteConfirm = async () => {
     if (!selectedKiosk) return;
+    await clearKioskMedia(selectedKiosk.guid);
     await deleteKioskApi(selectedKiosk.guid);
     queryClient.invalidateQueries({ queryKey: ["kiosks"] });
   };
@@ -74,11 +89,14 @@ const KioskTable = () => {
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedKiosk) return;
 
+  const media: {type: "images" | "videos" | null; guids: string[] } =
+      formData.mappedMediaList ?? { type: null, guids: [] };
+
     // Convert boolean string values to actual booleans
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
     const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' ||
       formData.shouldVerifyViaIpAddress === true;
-    
+
     console.log('EDIT FORM DATA:', formData);
     await editKioskApi({
       guid: selectedKiosk.guid,
@@ -90,6 +108,13 @@ const KioskTable = () => {
       shouldVerifyViaIpAddress: shouldVerifyViaIpAddress  //add
     });
 
+      if (media.type === "videos" && media.guids.length > 0) {
+            await assignVideoKiosk(selectedKiosk.guid, media.guids[0]);
+          } else if (media.type === "images" && media.guids.length > 0) {
+            await assignImagesKiosk(selectedKiosk.guid, media.guids);
+          } else {
+            await clearKioskMedia(selectedKiosk.guid);
+          }
     queryClient.invalidateQueries({ queryKey: ["kiosks"] });
   };
 
@@ -97,7 +122,7 @@ const KioskTable = () => {
     // Convert boolean string values to actual booleans
     const isEKiosk = formData.isEKiosk === 'true' || formData.isEKiosk === true;
     const shouldVerifyViaIpAddress = formData.shouldVerifyViaIpAddress === 'true' || formData.shouldVerifyViaIpAddress === true;
-    
+
     console.log('ADD FORM DATA:', formData);
     await createKioskApi({
       name: formData.name,
@@ -118,6 +143,10 @@ const KioskTable = () => {
       (s) => s.guid,
     );
 
+    const selectedMediasGuid = selectedKiosk.mappedMedias.map(
+      (md) => md.guid,
+    );
+
     return [
       {
         name: "name",
@@ -133,58 +162,9 @@ const KioskTable = () => {
         label: "Kiosk Code",
         type: "text",
         value: selectedKiosk.code,
+        required: true,
         maxLength: KIOSK_CODE_LENGTH,
-        required: true,
         placeholder: "Enter kiosk code",
-      },
-      {
-        name: 'isEKiosk',
-        label: 'Is E-Kiosk',
-        type: 'select',
-        value: String(selectedKiosk.isEKiosk),
-        required: true,
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
-      },
-      {
-        name: 'ipAddress',
-        label: 'Printer IP Address',
-        type: 'text',
-        value: selectedKiosk.ipAddress || '',
-        required: false,
-        placeholder: 'e.g. 192.168.1.100'
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify via IP',
-        type: 'select',
-        value: String(selectedKiosk.shouldVerifyViaIpAddress),
-        required: true,
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
-      },
-      {
-        name: 'ipAddress',
-        label: 'Printer IP Address',
-        type: 'text',
-        value: selectedKiosk.ipAddress || '',
-        required: false,
-        placeholder: 'e.g. 192.168.1.100'
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify via IP',
-        type: 'select',
-        value: String(selectedKiosk.shouldVerifyViaIpAddress),
-        required: true,
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
       },
       {
         name: "mappedServicesGuidList",
@@ -248,6 +228,132 @@ const KioskTable = () => {
           );
         },
       },
+      //Kiosk Media
+      // {
+      //   name: "mappedMediaList",
+      //   label: "Mapped Media",
+      //   type: "text",
+      //   value: (() => {
+      //     const firstMedia = selectedKiosk.mappedMedias?.[0];
+      //     const inferredType = firstMedia
+      //       ? firstMedia.mediaTypeId === 1
+      //         ? "videos"
+      //         : "images"
+      //       : null;
+      //     return {
+      //       type: inferredType as "images" | "videos" | null,
+      //       guids: selectedMediasGuid,
+      //     };
+      //   })(),
+      //   required: true,
+      //   renderCustom: (value, onChange, disabled) => {
+      //     const mediaValue: { type: "images" | "videos" | null; guids: string[] } =
+      //       value ?? { type: null, guids: [] };
+      //     const selectedGuids = Array.isArray(mediaValue.guids)
+      //       ? mediaValue.guids
+      //       : [];
+      //     const activeType = mediaValue.type;
+
+      //     const activeList =
+      //       activeType === "images"
+      //         ? (imagesList?.files ?? [])
+      //         : activeType === "videos"
+      //         ? (videoList?.files ?? [])
+      //         : [];
+
+      //     return (
+      //       <div className="space-y-3">
+      //         {/* Toggle */}
+      //         <div className="flex items-center gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+      //           {(["images", "videos"] as const).map((type) => (
+      //             <button
+      //               key={type}
+      //               type="button"
+      //               disabled={disabled}
+      //               onClick={() =>
+      //                 onChange({
+      //                   type: activeType === type ? null : type,
+      //                   guids: [],
+      //                 })
+      //               }
+      //               className={`px-4 py-1.5 text-sm rounded-md font-medium transition-colors capitalize ${
+      //                 activeType === type
+      //                   ? "bg-white text-blue-600 shadow-sm"
+      //                   : "text-gray-500 hover:text-gray-700"
+      //               }`}
+      //             >
+      //               {type}
+      //             </button>
+      //           ))}
+      //         </div>
+
+      //         {/* List — only shown once a type is selected */}
+      //         {activeType !== null && (
+      //           <>
+      //             <p className="text-sm text-gray-600 capitalize">{activeType}</p>
+
+      //             {activeList.map((file) => {
+      //               const isChecked = selectedGuids.includes(file.guid);
+
+      //               return (
+      //                 <div
+      //                   key={file.guid}
+      //                   className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
+      //                 >
+      //                   {activeType === "videos" ? (
+      //                     // Radio — single select for videos
+      //                     <input
+      //                       type="radio"
+      //                       id={`edit-media-${file.guid}`}
+      //                       name="mappedMediaList-video"
+      //                       checked={isChecked}
+      //                       onChange={() =>
+      //                         onChange({ type: activeType, guids: [file.guid] })
+      //                       }
+      //                       disabled={disabled}
+      //                       className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+      //                     />
+      //                   ) : (
+      //                     // Checkbox — multi select for images
+      //                     <input
+      //                       type="checkbox"
+      //                       id={`edit-media-${file.guid}`}
+      //                       checked={isChecked}
+      //                       onChange={(e) => {
+      //                         onChange({
+      //                           type: activeType,
+      //                           guids: e.target.checked
+      //                             ? [...selectedGuids, file.guid]
+      //                             : selectedGuids.filter(
+      //                                 (guid: string) => guid !== file.guid,
+      //                               ),
+      //                         });
+      //                       }}
+      //                       disabled={disabled}
+      //                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+      //                     />
+      //                   )}
+      //                   <label
+      //                     htmlFor={`edit-media-${file.guid}`}
+      //                     className="ml-3 text-sm text-gray-800 cursor-pointer"
+      //                   >
+      //                     {file.filename}
+      //                   </label>
+      //                 </div>
+      //               );
+      //             })}
+
+      //             {activeList.length === 0 && (
+      //               <p className="text-sm text-gray-400 italic">
+      //                 No {activeType} available
+      //               </p>
+      //             )}
+      //           </>
+      //         )}
+      //       </div>
+      //     );
+      //   },
+      // },
     ];
   };
 
@@ -270,56 +376,6 @@ const KioskTable = () => {
         maxLength: KIOSK_CODE_LENGTH,
         placeholder: "Enter kiosk code",
         defaultValue: "",
-      },
-
-      {
-        name: "isEKiosk",
-        label: "Is E-Kiosk",
-        type: "select",
-        required: true,
-        defaultValue: 'false',
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
-      },
-      {
-        name: 'ipAddress',
-        label: 'Printer IP Address',
-        type: 'text',
-        required: false,
-        placeholder: 'e.g. 192.168.1.100',
-        defaultValue: ''
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify via IP',
-        type: 'select',
-        required: true,
-        defaultValue: 'false',
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
-      },
-      {
-        name: 'ipAddress',
-        label: 'Printer IP Address',
-        type: 'text',
-        required: false,
-        placeholder: 'e.g. 192.168.1.100',
-        defaultValue: ''
-      },
-      {
-        name: 'shouldVerifyViaIpAddress',
-        label: 'Verify via IP',
-        type: 'select',
-        required: true,
-        defaultValue: 'false',
-        options: [
-          { label: 'Yes', value: 'true' },
-          { label: 'No', value: 'false' }
-        ]
       },
       {
         name: "mappedServicesGuidList",
@@ -408,92 +464,90 @@ const KioskTable = () => {
 
       {!isLoading && !error && kiosks && kiosks.length > 0 && (
         <>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="bg-primary border-b border-gray-200">
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                Kiosk Name
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                Code
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                E-Kiosk
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                IP Address
-              </th>
-              <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
-                Services
-              </th>
-              <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedKiosks.map((kiosk, index) => (
-              <tr 
-                key={kiosk.guid || index}
-                className={`border-b border-gray-200 ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-gray-100'         
-                } hover:bg-gray-100`}       
-              >
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {kiosk.name}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {kiosk.code}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                    kiosk.isEKiosk 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-gray-100 text-gray-700'
-                  }`}>
-                    {kiosk.isEKiosk ? 'Yes' : 'No'}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {kiosk.ipAddress || '-'}
-                </td>
-                <td className="px-6 py-4 border-r border-gray-200">
-                  {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {kiosk.mappedServices.map((service, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-primary border-b border-gray-200">
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Kiosk Name
+                  </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Code
+                  </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Services
+                  </th>
+                  {/* <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Media
+                  </th> */}
+                  <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedKiosks.map((kiosk, index) => (
+                  <tr
+                    key={kiosk.guid || index}
+                    className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-100'
+                      } hover:bg-gray-100`}
+                  >
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {kiosk.name}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {kiosk.code}
+                    </td>
+                    <td className="px-6 py-4 border-r border-gray-200">
+                      {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {kiosk.mappedServices.map((service, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs"
+                            >
+                              {service.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span>-</span>
+                      )}
+                    </td>
+                    {/* <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {(() => {
+                        const videos = kiosk.mappedMedias?.filter((m) => m.mediaTypeId === 1).length ?? 0;
+                        const images = kiosk.mappedMedias?.filter((m) => m.mediaTypeId === 2).length ?? 0;
+                        return [
+                          videos > 0 && `Videos: ${videos}`,
+                          images > 0 && `Images: ${images}`,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || "—";
+                      })()}
+                    </td> */}
+                    <td className="px-6 py-4">
+                      <div className="p-0.5 flex items-center justify-center gap-x-0.5">
+                        <button
+                          onClick={() => handleEditClick(kiosk)}
+                          className="btn-icon btn-icon-edit cursor-pointer"
+                          title="Edit"
                         >
-                          {service.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <span>-</span>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="p-0.5 flex items-center justify-center gap-x-0.5">
-                    <button
-                      onClick={() => handleEditClick(kiosk)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Edit"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(kiosk)}
-                      className="btn-icon btn-icon-edit cursor-pointer"
-                      title="Delete"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              ))}
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClick(kiosk)}
+                          className="btn-icon btn-icon-edit cursor-pointer"
+                          title="Delete"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
               </tbody>
             </table>
           </div>

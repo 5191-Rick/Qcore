@@ -111,7 +111,7 @@ const QueueAuditReport: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={loadingReport}
-              className="px-8 py-2 bg-primary text-white text-sm rounded hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="px-8 py-2 bg-primary text-white text-sm rounded hover:bg-blue-950 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               {loadingReport ? "Loading..." : "View Report"}
             </button>

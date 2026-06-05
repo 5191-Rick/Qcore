@@ -11,7 +11,7 @@ namespace QCore.QM.Common.QM.Options
         public string PhysicalPath { get; set; } = default!;
         public string RequestPath { get; set; } = default!;
         public string BaseUrl { get; set; } = default!;
-        public int MaxVideoFilesToKeep { get; set; }
+        public int MaxMediaAllowed { get; set; }
         public string GetMediaUrl(string fileName)
         {
             return $"{BaseUrl.TrimEnd('/')}{RequestPath.TrimEnd('/')}/{fileName}";

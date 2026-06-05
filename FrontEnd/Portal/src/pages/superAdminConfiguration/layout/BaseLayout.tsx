@@ -23,6 +23,8 @@ const Configuration = () => {
         { label: "User", path: "user" },
         { label: "Appointment", path: "Appointment-Global" },
         { label: "Appointment Service", path: "Appointment-Service" },
+        { label: "Videos", path: "videosmedia" },
+        { label: "Images", path: "imagesmedia" },
       ],
     },
   ];
@@ -38,7 +40,8 @@ const Configuration = () => {
       return "Appointment Configuration (Global)";
     if (path.includes("Appointment-Service"))
       return "Appointment Configuration (Service)";
-
+    if (path.includes("video")) return "Video Upload";
+    if (path.includes("images")) return "Images Upload";
     return "Configuration";
   };
 
@@ -116,7 +119,7 @@ const Configuration = () => {
               {shouldShowAddButton() && (
                 <button
                   onClick={() => setIsAddModalOpen(true)}
-                  className="w-9 h-9 rounded-full bg-primary text-white hover:bg-red-700 flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-primary text-white hover:blue-900 flex items-center justify-center cursor-pointer"
                 >
                   <Plus size={18} />
                 </button>

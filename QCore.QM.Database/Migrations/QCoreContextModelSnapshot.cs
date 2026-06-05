@@ -22,6 +22,21 @@ namespace QCore.QM.Database.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("DisplayMedia", b =>
+                {
+                    b.Property<int>("DisplaysId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MediasId")
+                        .HasColumnType("int");
+
+                    b.HasKey("DisplaysId", "MediasId");
+
+                    b.HasIndex("MediasId");
+
+                    b.ToTable("DisplayMediaMapping", (string)null);
+                });
+
             modelBuilder.Entity("DisplayServicePoint", b =>
                 {
                     b.Property<int>("DisplaysId")
@@ -35,6 +50,21 @@ namespace QCore.QM.Database.Migrations
                     b.HasIndex("ServicePointsId");
 
                     b.ToTable("DisplayServicePointMapping", (string)null);
+                });
+
+            modelBuilder.Entity("KioskMedia", b =>
+                {
+                    b.Property<int>("KiosksId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MediasId")
+                        .HasColumnType("int");
+
+                    b.HasKey("KiosksId", "MediasId");
+
+                    b.HasIndex("MediasId");
+
+                    b.ToTable("KioskMediaMapping", (string)null);
                 });
 
             modelBuilder.Entity("KioskService", b =>
@@ -631,6 +661,97 @@ namespace QCore.QM.Database.Migrations
                             Id = 3,
                             Description = "Kiosk that is hosted on Android Machines, NOT the ones accessible via phone. Typically a V8 machine. ",
                             Name = "Android Machine Kiosk"
+                        });
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.Media", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Extension")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<string>("Filename")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<long>("Filesize")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasDefaultValueSql("uuid()");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("MediaTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("UploadTimestampUTC")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Guid");
+
+                    b.HasIndex("MediaTypeId");
+
+                    b.ToTable("Medias", (string)null);
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.MediaType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MediaTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Video files (.avi, .mp4 etc)",
+                            Name = "Video"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Image files (.jpg, .png etc)",
+                            Name = "Images"
                         });
                 });
 
@@ -1416,7 +1537,7 @@ namespace QCore.QM.Database.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            CreatedTimeUTC = new DateTime(2026, 5, 19, 7, 18, 16, 63, DateTimeKind.Utc).AddTicks(155),
+                            CreatedTimeUTC = new DateTime(2026, 6, 2, 7, 4, 48, 771, DateTimeKind.Utc).AddTicks(7940),
                             DisplayName = "admin",
                             Email = "admin@admin.com",
                             EmailConfirmed = true,
@@ -1558,6 +1679,21 @@ namespace QCore.QM.Database.Migrations
                     b.ToTable("WebAudits", (string)null);
                 });
 
+            modelBuilder.Entity("DisplayMedia", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Display", null)
+                        .WithMany()
+                        .HasForeignKey("DisplaysId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.Media", null)
+                        .WithMany()
+                        .HasForeignKey("MediasId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DisplayServicePoint", b =>
                 {
                     b.HasOne("QCore.QM.Database.Display", null)
@@ -1569,6 +1705,21 @@ namespace QCore.QM.Database.Migrations
                     b.HasOne("QCore.QM.Database.ServicePoint", null)
                         .WithMany()
                         .HasForeignKey("ServicePointsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KioskMedia", b =>
+                {
+                    b.HasOne("QCore.QM.Database.Kiosk", null)
+                        .WithMany()
+                        .HasForeignKey("KiosksId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QCore.QM.Database.Media", null)
+                        .WithMany()
+                        .HasForeignKey("MediasId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1691,6 +1842,17 @@ namespace QCore.QM.Database.Migrations
                     b.HasOne("QCore.QM.Database.Service", null)
                         .WithMany("Displays")
                         .HasForeignKey("ServiceId");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.Media", b =>
+                {
+                    b.HasOne("QCore.QM.Database.MediaType", "MediaType")
+                        .WithMany("Medias")
+                        .HasForeignKey("MediaTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MediaType");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.OTP", b =>
@@ -1984,6 +2146,11 @@ namespace QCore.QM.Database.Migrations
             modelBuilder.Entity("QCore.QM.Database.KioskType", b =>
                 {
                     b.Navigation("KioskAudits");
+                });
+
+            modelBuilder.Entity("QCore.QM.Database.MediaType", b =>
+                {
+                    b.Navigation("Medias");
                 });
 
             modelBuilder.Entity("QCore.QM.Database.Module", b =>

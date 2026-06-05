@@ -40,6 +40,14 @@ export interface KioskResponse {
     guid: string;
     name: string;
   }[];
+  mappedMedias: {
+    guid: string;
+    filename: string;
+    filesize: number;
+    uploadTimestampUTC:string;
+    priority: number;
+    mediaTypeId: number;
+  }[];
   code: string;
   isEKiosk: boolean;
   ipAddress: string;
@@ -86,6 +94,14 @@ export interface DisplayResponse {
       name: string;
       priority: number;
     }[];
+  }[];
+  mappedMedias: {
+    guid: string;
+    filename: string;
+    filesize: number;
+    uploadTimestampUTC:string;
+    priority: number;
+    mediaTypeId: number;
   }[];
   marquee: string ;
   code: string ;
