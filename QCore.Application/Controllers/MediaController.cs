@@ -49,6 +49,7 @@ namespace QCore.Controllers
         [HttpPost("UploadMedia")]
         [AllowAnonymous]
         [RequestSizeLimit(2000 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 2000 * 1024 * 1024)] //2GB
         public async Task<QCoreMediaUploadResultDto> UploadMedia([Required] List<IFormFile> files)
         {
             var uploadDto = new QCoreMediaUploadDto { Files = files };
