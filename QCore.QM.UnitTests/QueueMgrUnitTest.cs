@@ -30,14 +30,26 @@ namespace QCore.QM.UnitTests
             _queueMgr = new QCoreQueueMgr(_context, _queueStatusMgr, queueLogger, clock);
 
         }
+
+        private async Task<(User User, ServicePoint ServicePoint)> SeedActorAsync()
+        {
+            var user = await QueueTestHelper.SeedUserAsync(_context);
+            var servicePoint = await QueueTestHelper.SeedServicePointAsync(_context);
+            return (user, servicePoint);
+        }
+
         private async Task<Queue> BuildNewQueueAsync()
         {
-            Queue queue = new Queue
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var queue = new Queue
             {
-                Id = 1,
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
                 QueueNumber = "Q20250424110000",
                 StatusId = (int)QueueStatusEnum.Waiting,
                 CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                WaitingTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                Remarks = "",
                 ServingTimeUTC = null,
                 EndTimeUTC = null,
             };
@@ -51,13 +63,17 @@ namespace QCore.QM.UnitTests
 
         private async Task<Queue> BuildNewServingQueueAsync()
         {
-            Queue queue = new Queue
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var queue = new Queue
             {
-                Id = 2,
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
                 QueueNumber = "Q20250424110000",
                 StatusId = (int)QueueStatusEnum.Serving,
                 CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                WaitingTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
                 ServingTimeUTC = Instant.FromUtc(2025, 4, 24, 13, 0),
+                Remarks = "",
                 EndTimeUTC = null,
             };
 
@@ -132,12 +148,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewServingQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             var originalServingTime = queue.ServingTimeUTC;
 
@@ -166,12 +177,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);    
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             Assert.Null(queue.ServingTimeUTC);
 
@@ -181,7 +187,7 @@ namespace QCore.QM.UnitTests
             // Assert
             Assert.NotNull(result);
             Assert.Equal((int)QueueStatusEnum.Ended, result.StatusId);
-            Assert.NotNull(result.ServingTimeUTC); 
+            Assert.NotNull(result.ServingTimeUTC);
             Assert.Equal(Instant.FromUtc(2025, 4, 24, 11, 0), result.ServingTimeUTC);
             Assert.Equal(Instant.FromUtc(2025, 4, 24, 11, 0), result.EndTimeUTC);
         }
@@ -189,26 +195,31 @@ namespace QCore.QM.UnitTests
         [Fact]
         public async Task CallQueueAsync_WithCompletedQueue_ShouldThrowInvalidOperationException()
         {
-            // Arrange
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var endedStatus = await _context.QueueStatuses
+                .Include(s => s.QueueStatusType)
+                .FirstAsync(s => s.Id == (int)QueueStatusEnum.Ended);
+
             var queue = new Queue
             {
-
-                Status = new QueueStatus
-                {
-
-                    QueueStatusTypeId = (int)QueueStatusTypeEnum.QueueIsCompleted
-                }
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
+                QueueNumber = "ENDED001",
+                StatusId = (int)QueueStatusEnum.Ended,
+                CreateTimeUTC = Instant.FromUtc(2025, 4, 24, 11, 0),
+                Remarks = "",
+                Status = endedStatus
             };
+            await _context.Queues.AddAsync(queue);
+            await _context.SaveChangesAsync();
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1 };
+            var user = await QueueTestHelper.SeedUserAsync(_context);
+            var servicePoint = await QueueTestHelper.SeedServicePointAsync(_context);
 
-            // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
                 () => _queueMgr.CallQueueAsync(queue, user, servicePoint)
             );
 
-            // Assert
             Assert.Equal("Calling a completed queue is forbidden", exception.Message);
         }
 
@@ -217,12 +228,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewServingQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.CallQueueAsync(queue, user, servicePoint);
@@ -235,7 +241,7 @@ namespace QCore.QM.UnitTests
             Assert.Equal((int)QueueStatusEnum.Serving, servingQueue?.StatusId);
 
             var journey = await _context.QueueJourneys
-                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueStatusTypeEnum.QueueIsServing);
+                .FirstOrDefaultAsync(j => j.QueueId == queue.Id && j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Call);
 
             Assert.NotNull(journey);
             Assert.Equal(user.Id, journey.UserId);
@@ -247,12 +253,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewServingQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.MissQueueAsync(queue, user, servicePoint);
@@ -285,8 +286,7 @@ namespace QCore.QM.UnitTests
                 }
             };
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1 };
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -309,8 +309,7 @@ namespace QCore.QM.UnitTests
                 }
             };
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1 };
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -327,12 +326,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewServingQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.MissQueueAsync(queue, user, servicePoint);
@@ -358,12 +352,7 @@ namespace QCore.QM.UnitTests
         {
             // Arrange
             var queue = await BuildNewServingQueueAsync();
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.StoreQueueAsync(queue, user, servicePoint);
@@ -396,8 +385,7 @@ namespace QCore.QM.UnitTests
                 }
             };
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1 };
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -416,11 +404,7 @@ namespace QCore.QM.UnitTests
             queue.StatusId = (int)QueueStatusEnum.Stored;
             queue.EndTimeUTC = Instant.FromUtc(2025, 4, 24, 10, 0);
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.ReactivateQueueAsync(queue, user, servicePoint);
@@ -444,11 +428,7 @@ namespace QCore.QM.UnitTests
             queue.StatusId = (int)QueueStatusEnum.Missed;
             queue.EndTimeUTC = Instant.FromUtc(2025, 4, 24, 10, 0);
 
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1, Name = "Teller1" };
-            await _context.Users.AddAsync(user);
-            await _context.ServicePoints.AddAsync(servicePoint);
-            await _context.SaveChangesAsync();
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var result = await _queueMgr.ReactivateQueueAsync(queue, user, servicePoint);
@@ -475,8 +455,7 @@ namespace QCore.QM.UnitTests
             };
 
             var toService = new Service { Id = 1, Name = "Enquiry" };
-            var user = new User { Id = 1 };
-            var servicePoint = new ServicePoint { Id = 1 };
+            var (user, servicePoint) = await SeedActorAsync();
 
             // Act
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -487,99 +466,286 @@ namespace QCore.QM.UnitTests
             Assert.Equal("Attempting to transfer to a service that queue is already in", exception.Message);
         }
 
-        /*
         [Fact]
-        public async Task ChangeQueueStatus_WaitingStatus_ThrowsInvalidOperationException()
+        public async Task GetListAsync_ReturnsAllQueues()
         {
-            // Arrange
-            var queue = await BuildNewQueueAsync();
+            await BuildNewQueueAsync();
 
-            // Act & Assert
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Waiting));
+            var result = await _queueMgr.GetListAsync();
+
+            Assert.Single(result);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_ServingStatus_SetsServingState()
+        public async Task CreateQueueViaServicePointAsync_CreatesQueueAndJourney()
         {
-            // Arrange
-            var queue = await BuildNewQueueAsync();
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var servicePoint = await QueueTestHelper.SeedServicePointAsync(_context);
+            var user = await QueueTestHelper.SeedUserAsync(_context);
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Serving);
+            var result = await _queueMgr.CreateQueueViaServicePointAsync(
+                service, "A001", "walk-in", user, servicePoint);
 
-            // Assert
-            Assert.Equal((int)QueueStatusEnum.Serving, queue.StatusId);
+            Assert.True(result.Id > 0);
+            Assert.Equal((int)QueueStatusEnum.Waiting, result.StatusId);
+            Assert.Equal(service.Id, result.ServiceId);
+            Assert.Equal("A001", result.QueueNumber);
+            Assert.Equal(Instant.FromUtc(2025, 4, 24, 11, 0), result.CreateTimeUTC);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j =>
+                    j.QueueId == result.Id &&
+                    j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Create);
+
+            Assert.NotNull(journey);
+            Assert.Equal(user.Id, journey.UserId);
+            Assert.Equal(servicePoint.Id, journey.ServicePointId);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_ServingStatus_SetsServingTime()
+        public async Task CreateQueueViaKioskAsync_CreatesQueueAndJourney()
         {
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var kiosk = await QueueTestHelper.SeedKioskAsync(_context);
 
-            // Arrange
-            var queue = await BuildNewQueueAsync();
+            var result = await _queueMgr.CreateQueueViaKioskAsync(service, "A002", "", kiosk);
 
-            Assert.Null(queue.ServingTimeUTC);
+            Assert.Equal((int)QueueStatusEnum.Waiting, result.StatusId);
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Serving);
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j =>
+                    j.QueueId == result.Id &&
+                    j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Create);
 
-            // Assert
-            Assert.NotNull(queue.ServingTimeUTC);
+            Assert.NotNull(journey);
+            Assert.Equal(kiosk.Id, journey.KioskId);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_CompletedFromServing_ServingTimeUnchanged()
+        public async Task CreateQueueViaGreeterAsync_CreatesQueueAndJourney()
         {
-            // Arrange
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var user = await QueueTestHelper.SeedUserAsync(_context);
+
+            var result = await _queueMgr.CreateQueueViaGreeterAsync(service, "A003", "greeter", user);
+
+            Assert.Equal((int)QueueStatusEnum.Waiting, result.StatusId);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j =>
+                    j.QueueId == result.Id &&
+                    j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Create);
+
+            Assert.NotNull(journey);
+            Assert.Equal(user.Id, journey.UserId);
+        }
+
+        [Fact]
+        public async Task CreateQueueViaAppointmentCheckinAsync_CreatesQueueLinkedToAppointment()
+        {
+            var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var appt = new Appointment
+            {
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
+                Service = service,
+                ClientContact = "91234567",
+                TimeslotUTC = fixedInstant,
+                CreateTimestampUTC = fixedInstant
+            };
+            await _context.Appointments.AddAsync(appt);
+            await _context.SaveChangesAsync();
+
+            var result = await _queueMgr.CreateQueueViaAppointmentCheckinAsync(appt, "A004", "appt");
+
+            Assert.Equal(appt.Id, result.AppointmentId);
+            Assert.Equal((int)QueueStatusEnum.Waiting, result.StatusId);
+
+            var journey = await _context.QueueJourneys
+                .FirstOrDefaultAsync(j =>
+                    j.QueueId == result.Id &&
+                    j.QueueJourneyActionId == (int)QueueJourneyActionEnum.Create);
+
+            Assert.NotNull(journey);
+        }
+
+        [Fact]
+        public async Task EditQueueRemarksAsync_UpdatesRemarks()
+        {
+            var queue = await BuildNewQueueAsync();
+            var user = await QueueTestHelper.SeedUserAsync(_context);
+
+            var result = await _queueMgr.EditQueueRemarksAsync(queue, "updated remarks", user);
+
+            Assert.Equal("updated remarks", result.Remarks);
+
+            var fromDb = await _context.Queues.FindAsync(queue.Id);
+            Assert.Equal("updated remarks", fromDb?.Remarks);
+        }
+
+        [Fact]
+        public async Task GetQueuePositionAsync_WhenWaiting_ReturnsPositivePosition()
+        {
+            var service = await QueueTestHelper.SeedServiceAsync(_context, queuePrefix: "POS");
+            var earlier = Instant.FromUtc(2025, 4, 24, 10, 0);
+            var later = Instant.FromUtc(2025, 4, 24, 11, 30);
+
+            await _context.Queues.AddRangeAsync(
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "POS001",
+                    StatusId = (int)QueueStatusEnum.Waiting,
+                    CreateTimeUTC = earlier,
+                    WaitingTimeUTC = earlier,
+                    Remarks = ""
+                },
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "POS002",
+                    StatusId = (int)QueueStatusEnum.Waiting,
+                    CreateTimeUTC = later,
+                    WaitingTimeUTC = later,
+                    Remarks = ""
+                });
+            await _context.SaveChangesAsync();
+
+            var laterQueue = await _queueMgr.GetAsync(
+                (await _context.Queues.SingleAsync(q => q.QueueNumber == "POS002")).Guid);
+
+            var position = await _queueMgr.GetQueuePositionAsync(laterQueue);
+            Assert.True(position > 1);
+        }
+
+        [Fact]
+        public async Task GetQueuePositionAsync_WhenNotWaiting_ReturnsZero()
+        {
             var queue = await BuildNewServingQueueAsync();
-            var servingTime = queue.ServingTimeUTC;
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            queue.Service = service;
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
+            var position = await _queueMgr.GetQueuePositionAsync(queue);
 
-            // Assert
-            Assert.Equal(servingTime, queue.ServingTimeUTC);
+            Assert.Equal(0, position);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_CompletedFromServing_StatusSet()
+        public async Task SearchActiveQueues_WithFilter_ReturnsMatchingQueues()
         {
-            // Arrange
-            var queue = await BuildNewServingQueueAsync();
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
+            await _context.Queues.AddRangeAsync(
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "MATCH001",
+                    StatusId = (int)QueueStatusEnum.Waiting,
+                    CreateTimeUTC = fixedInstant,
+                    WaitingTimeUTC = fixedInstant,
+                    Remarks = "",
+                    IsArchived = false
+                },
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "OTHER999",
+                    StatusId = (int)QueueStatusEnum.Waiting,
+                    CreateTimeUTC = fixedInstant,
+                    WaitingTimeUTC = fixedInstant,
+                    Remarks = "",
+                    IsArchived = false
+                });
+            await _context.SaveChangesAsync();
 
-            // Assert
-            Assert.Equal((int)QueueStatusEnum.Ended, queue.StatusId);
+            var result = await _queueMgr.SearchActiveQueues("MATCH");
+
+            Assert.Single(result);
+            Assert.Equal("MATCH001", result[0].QueueNumber);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_CompletedFromServing_EndTimeSet()
+        public async Task SearchActiveQueues_ExcludesArchivedQueues()
         {
-            // Arrange
-            var queue = await BuildNewServingQueueAsync();
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var fixedInstant = Instant.FromUtc(2025, 4, 24, 11, 0);
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
+            await _context.Queues.AddRangeAsync(
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "ACTIVE001",
+                    StatusId = (int)QueueStatusEnum.Waiting,
+                    CreateTimeUTC = fixedInstant,
+                    WaitingTimeUTC = fixedInstant,
+                    Remarks = "",
+                    IsArchived = false
+                },
+                new Queue
+                {
+                    Guid = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    QueueNumber = "ARCHIVED001",
+                    StatusId = (int)QueueStatusEnum.Ended,
+                    CreateTimeUTC = fixedInstant,
+                    Remarks = "",
+                    IsArchived = true
+                });
+            await _context.SaveChangesAsync();
 
-            // Assert
-            Assert.NotNull(queue.EndTimeUTC);
+            var result = await _queueMgr.SearchActiveQueues("");
+
+            Assert.Single(result);
+            Assert.Equal("ACTIVE001", result[0].QueueNumber);
         }
 
         [Fact]
-        public async Task ChangeQueueStatus_CompletedFromWaiting_EndTimeSet()
+        public async Task ArchiveQueuesAsync_ArchivesQueuesFromPreviousDay()
         {
-            // Arrange
-            var queue = await BuildNewQueueAsync();
+            var service = await QueueTestHelper.SeedServiceAsync(_context);
+            var yesterday = Instant.FromUtc(2025, 4, 23, 3, 0);
+            var today = Instant.FromUtc(2025, 4, 24, 3, 0);
 
-            // Act
-            await _queueMgr.ChangeQueueStatusAsync(queue, QueueStatusEnum.Ended);
+            await _context.Queues.AddAsync(new Queue
+            {
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
+                QueueNumber = "OLD001",
+                StatusId = (int)QueueStatusEnum.Ended,
+                CreateTimeUTC = yesterday,
+                Remarks = "",
+                IsArchived = false
+            });
+            await _context.Queues.AddAsync(new Queue
+            {
+                Guid = Guid.NewGuid(),
+                ServiceId = service.Id,
+                QueueNumber = "TODAY001",
+                StatusId = (int)QueueStatusEnum.Waiting,
+                CreateTimeUTC = today,
+                WaitingTimeUTC = today,
+                Remarks = "",
+                IsArchived = false
+            });
+            await _context.SaveChangesAsync();
 
-            // Assert
-            Assert.NotNull(queue.EndTimeUTC);
+            await _queueMgr.ArchiveQueuesAsync();
+
+            var oldQueue = await _context.Queues.SingleAsync(q => q.QueueNumber == "OLD001");
+            var todayQueue = await _context.Queues.SingleAsync(q => q.QueueNumber == "TODAY001");
+
+            Assert.True(oldQueue.IsArchived);
+            Assert.NotNull(oldQueue.ArchivalTimeUTC);
+            Assert.False(todayQueue.IsArchived);
         }
-        */
+
         public void Dispose()
         {
             _context.Database.EnsureDeleted();
