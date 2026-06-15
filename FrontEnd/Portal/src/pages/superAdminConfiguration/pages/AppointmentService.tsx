@@ -140,7 +140,10 @@ const AppointmentServiceConfig = () => {
         name: "startTimeSG",
         label: "Start Time (SG)",
         type: "text",
-        value: selectedSetting.startTimeSG,
+        //value: selectedSetting.startTimeSG,
+        value: selectedSetting.startTimeSG ||
+        globalSetting?.startTimeSG ||
+        "09:00:00",
         placeholder: "00:00:00",
         pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
         validate: (value) => {
@@ -410,7 +413,8 @@ const AppointmentServiceConfig = () => {
                   Start Time (SG)
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.startTimeSG}
+                  {/* {appointmentSetting.startTimeSG} */}
+                  {appointmentSetting.startTimeSG ?? globalSetting?.startTimeSG}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -418,7 +422,8 @@ const AppointmentServiceConfig = () => {
                   Interval (Minutes)
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.intervalMins}
+                  {/* {appointmentSetting.intervalMins} */}
+                  {appointmentSetting.intervalMins ?? globalSetting?.intervalMins}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -426,7 +431,8 @@ const AppointmentServiceConfig = () => {
                   Number of Timeslots
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.timeslotNumber}
+                  {/* {appointmentSetting.timeslotNumber} */}
+                  {appointmentSetting.timeslotNumber ?? globalSetting?.timeslotNumber}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -434,7 +440,8 @@ const AppointmentServiceConfig = () => {
                   Appointments Per Slot
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.appointmentPerSlot}
+                  {/* {appointmentSetting.appointmentPerSlot} */}
+                  {appointmentSetting.appointmentPerSlot ?? globalSetting?.appointmentPerSlot}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -442,7 +449,8 @@ const AppointmentServiceConfig = () => {
                   Available Days Ahead
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.availableDaysAhead}
+                  {/* {appointmentSetting.availableDaysAhead} */}
+                  {appointmentSetting.availableDaysAhead ?? globalSetting?.availableDaysAhead}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -450,7 +458,8 @@ const AppointmentServiceConfig = () => {
                   Block Out Days
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
-                  {appointmentSetting.blockOutDays}
+                  {/* {appointmentSetting.blockOutDays} */}
+                  {appointmentSetting.blockOutDays ?? globalSetting?.blockOutDays}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
