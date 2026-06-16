@@ -348,7 +348,7 @@ const AppointmentServiceConfig = () => {
     return isGlobal ? (
       <>
         <span className="text-gray-400">
-          {globalValue} (from global)
+          {globalValue} (Inherited from Global)
         </span>
       </>
     ) : (
