@@ -94,12 +94,12 @@ const AppointmentServiceConfig = () => {
           : Number(formData.timeslotNumber),
       appointmentPerSlot:
         formData.appointmentPerSlot === "" ||
-        formData.appointmentPerSlot === null
+          formData.appointmentPerSlot === null
           ? null
           : Number(formData.appointmentPerSlot),
       availableDaysAhead:
         formData.availableDaysAhead === "" ||
-        formData.availableDaysAhead === null
+          formData.availableDaysAhead === null
           ? null
           : Number(formData.availableDaysAhead),
       blockOutDays:
@@ -108,7 +108,7 @@ const AppointmentServiceConfig = () => {
           : Number(formData.blockOutDays),
       earlyThresholdMins:
         formData.earlyThresholdMins === "" ||
-        formData.earlyThresholdMins === null
+          formData.earlyThresholdMins === null
           ? null
           : Number(formData.earlyThresholdMins),
       lateThresholdMins:
@@ -142,8 +142,8 @@ const AppointmentServiceConfig = () => {
         type: "text",
         //value: selectedSetting.startTimeSG,
         value: selectedSetting.startTimeSG ||
-        globalSetting?.startTimeSG ||
-        "09:00:00",
+          globalSetting?.startTimeSG ||
+          "09:00:00",
         placeholder: "00:00:00",
         pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
         validate: (value) => {
@@ -339,6 +339,23 @@ const AppointmentServiceConfig = () => {
   const selectedServiceName =
     services?.find((s) => s.guid === selectedServiceGuid)?.name || "";
 
+  const showSettingOrGlobalValue = (
+    serviceValue: any,
+    globalValue: any
+  ) => {
+    const isGlobal = serviceValue === null || serviceValue === undefined;
+
+    return isGlobal ? (
+      <>
+        <span className="text-gray-400">
+          {globalValue} (from global)
+        </span>
+      </>
+    ) : (
+      serviceValue
+    );
+  };
+
   return (
     <>
       {/* Service Selector */}
@@ -414,7 +431,11 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.startTimeSG} */}
-                  {appointmentSetting.startTimeSG ?? globalSetting?.startTimeSG}
+                  {/* {appointmentSetting.startTimeSG ?? globalSetting?.startTimeSG} */}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.startTimeSG,
+                    globalSetting?.startTimeSG
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -423,7 +444,11 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.intervalMins} */}
-                  {appointmentSetting.intervalMins ?? globalSetting?.intervalMins}
+                  {/* {appointmentSetting.intervalMins ?? globalSetting?.intervalMins} */}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.intervalMins,
+                    globalSetting?.intervalMins
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -432,7 +457,10 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.timeslotNumber} */}
-                  {appointmentSetting.timeslotNumber ?? globalSetting?.timeslotNumber}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.timeslotNumber,
+                    globalSetting?.timeslotNumber
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -441,7 +469,10 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.appointmentPerSlot} */}
-                  {appointmentSetting.appointmentPerSlot ?? globalSetting?.appointmentPerSlot}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.appointmentPerSlot,
+                    globalSetting?.appointmentPerSlot
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
@@ -450,7 +481,10 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.availableDaysAhead} */}
-                  {appointmentSetting.availableDaysAhead ?? globalSetting?.availableDaysAhead}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.availableDaysAhead,
+                    globalSetting?.availableDaysAhead
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-white hover:bg-gray-100">
@@ -459,7 +493,10 @@ const AppointmentServiceConfig = () => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                   {/* {appointmentSetting.blockOutDays} */}
-                  {appointmentSetting.blockOutDays ?? globalSetting?.blockOutDays}
+                  {showSettingOrGlobalValue(
+                    appointmentSetting.blockOutDays,
+                    globalSetting?.blockOutDays
+                  )}
                 </td>
               </tr>
               <tr className="border-b border-gray-200 bg-gray-100 hover:bg-gray-100">
