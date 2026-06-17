@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getReservationDetailsApi, confirmReservationApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
-import AppLogo from '../../../components/AppLogo';
+import TopPanelLayout from '../../../components/layout/TopPanelLayout';
 
 const ConfirmAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -41,7 +41,7 @@ const ConfirmAppointment: React.FC = () => {
     const ampm = hours >= 12 ? 'PM' : 'AM';
     const displayHours = hours % 12 || 12;
     const displayMinutes = minutes.toString().padStart(2, '0');
-    
+
     return `${displayHours}:${displayMinutes} ${ampm}`;
   };
 
@@ -60,7 +60,7 @@ const ConfirmAppointment: React.FC = () => {
   };
 
   const handleBack = () => {
-    navigate(-1); 
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -79,10 +79,12 @@ const ConfirmAppointment: React.FC = () => {
 
   if (isLoading) {
     return (
-      
+
       <div className="min-h-screen bg-white">
-        <AppLogo/>
-        <div className="bg-blue-500 text-white py-6 px-6 shadow-lg">
+        {/* top panel logo & logout */}
+        <TopPanelLayout />
+        {/* Header */}
+        <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
           <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
         </div>
         <div className="p-6">
@@ -100,7 +102,9 @@ const ConfirmAppointment: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-1">
-      <AppLogo/>
+      {/* top panel logo & logout */}
+      <TopPanelLayout />
+      {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
       </div>
@@ -108,7 +112,7 @@ const ConfirmAppointment: React.FC = () => {
       <div className="p-6">
         <div className="bg-gray-50 rounded-lg p-6 mb-6 shadow-sm">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Appointment Details</h2>
-          
+
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <div>

@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentServiceListApi } from '../../api/registerAppointment';
-import AppLogo from '../../components/AppLogo';
+import TopPanelLayout from '../../components/layout/TopPanelLayout';
 
 const EditSelectServices: React.FC = () => {
   const navigate = useNavigate();
@@ -24,7 +24,9 @@ const EditSelectServices: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-1">
-      <AppLogo/>
+      {/* top panel logo & logout */}
+      <TopPanelLayout />
+      {/* Header */}
       <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Select a Service for Appointment</h1>
       </div>
@@ -70,7 +72,7 @@ const EditSelectServices: React.FC = () => {
           onClick={handleBack}
           className="w-full mt-6 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition duration-200"
         >
-          Back      
+          Back
         </button>
       </div>
     </div>
