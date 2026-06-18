@@ -12,12 +12,12 @@ namespace QCore.QM.UnitTests
     {
         private readonly QCoreContext _context;
         private readonly QCoreGreeterMgr _greeterMgr;
-        private readonly ServicesTestHelper.QueueStack _stack;
+        private readonly Phase3TestHelper.QueueStack _stack;
 
         public GreeterMgrTests()
         {
             _context = QueueTestHelper.CreateInMemoryDbContext(Guid.NewGuid().ToString());
-            _stack = ServicesTestHelper.CreateQueueStack(_context);
+            _stack = Phase3TestHelper.CreateQueueStack(_context);
             _greeterMgr = new QCoreGreeterMgr(
                 _context,
                 QueueTestHelper.CreateMockLogger<QCoreGreeterMgr>().Object,
@@ -29,7 +29,7 @@ namespace QCore.QM.UnitTests
         public async Task GetQueueListAsync_WithFilter_ReturnsMatchingQueues()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("Greet", "G"));
+                Phase3TestHelper.ValidServiceCreateDto("Greet", "G"));
             var user = await QueueTestHelper.SeedUserAsync(_context);
             await _greeterMgr.CreateQueueAsync(service.Guid, "", user);
 
@@ -43,7 +43,7 @@ namespace QCore.QM.UnitTests
         public async Task CreateQueueAsync_CreatesWaitingQueueWithGeneratedNumber()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("WalkIn", "W"));
+                Phase3TestHelper.ValidServiceCreateDto("WalkIn", "W"));
             var user = await QueueTestHelper.SeedUserAsync(_context);
 
             var result = await _greeterMgr.CreateQueueAsync(service.Guid, "guest", user);
@@ -65,7 +65,7 @@ namespace QCore.QM.UnitTests
         public async Task EditQueueRemarksAsync_UpdatesRemarks()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto());
+                Phase3TestHelper.ValidServiceCreateDto());
             var user = await QueueTestHelper.SeedUserAsync(_context);
             var queue = await _greeterMgr.CreateQueueAsync(service.Guid, "old", user);
 

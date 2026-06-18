@@ -12,12 +12,12 @@ namespace QCore.QM.UnitTests
     {
         private readonly QCoreContext _context;
         private readonly QCoreKioskMgr _kioskMgr;
-        private readonly ServicesTestHelper.QueueStack _stack;
+        private readonly Phase3TestHelper.QueueStack _stack;
 
         public KioskMgrTests()
         {
             _context = QueueTestHelper.CreateInMemoryDbContext(Guid.NewGuid().ToString());
-            _stack = ServicesTestHelper.CreateQueueStack(_context);
+            _stack = Phase3TestHelper.CreateQueueStack(_context);
             _kioskMgr = new QCoreKioskMgr(
                 _context,
                 QueueTestHelper.CreateMockLogger<QCoreKioskMgr>().Object,
@@ -29,7 +29,7 @@ namespace QCore.QM.UnitTests
         public async Task CreateAsync_WithMappedService_PersistsKiosk()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("KioskSvc", "K"));
+                Phase3TestHelper.ValidServiceCreateDto("KioskSvc", "K"));
 
             var result = await _kioskMgr.CreateAsync(new QCoreKioskCreateDto
             {
@@ -49,7 +49,7 @@ namespace QCore.QM.UnitTests
         public async Task CreateAsync_WithDuplicateName_ThrowsArgumentException()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("S1", "S1"));
+                Phase3TestHelper.ValidServiceCreateDto("S1", "S1"));
             await _kioskMgr.CreateAsync(new QCoreKioskCreateDto
             {
                 Name = "SameName",
@@ -68,8 +68,8 @@ namespace QCore.QM.UnitTests
         public async Task GetKioskViaCode_ReturnsKiosk()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("CodeSvc", "C"));
-            await ServicesTestHelper.SeedKioskWithServiceAsync(_context, service, "FINDME");
+                Phase3TestHelper.ValidServiceCreateDto("CodeSvc", "C"));
+            await Phase3TestHelper.SeedKioskWithServiceAsync(_context, service, "FINDME");
 
             var result = await _kioskMgr.GetKioskViaCode("FINDME");
 
@@ -80,8 +80,8 @@ namespace QCore.QM.UnitTests
         public async Task GetEKioskViaCode_NonEKiosk_ThrowsArgumentException()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("E1", "E"));
-            await ServicesTestHelper.SeedKioskWithServiceAsync(_context, service, "NOTEK", isEKiosk: false);
+                Phase3TestHelper.ValidServiceCreateDto("E1", "E"));
+            await Phase3TestHelper.SeedKioskWithServiceAsync(_context, service, "NOTEK", isEKiosk: false);
 
             await Assert.ThrowsAsync<ArgumentException>(
                 () => _kioskMgr.GetEKioskViaCode("NOTEK"));
@@ -91,8 +91,8 @@ namespace QCore.QM.UnitTests
         public async Task CreateQueueAsync_WithMappedService_CreatesQueue()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("Ticket", "T"));
-            var kiosk = await ServicesTestHelper.SeedKioskWithServiceAsync(_context, service, "QK001");
+                Phase3TestHelper.ValidServiceCreateDto("Ticket", "T"));
+            var kiosk = await Phase3TestHelper.SeedKioskWithServiceAsync(_context, service, "QK001");
 
             var result = await _kioskMgr.CreateQueueAsync(kiosk.Guid, service.Guid, "");
 
@@ -105,10 +105,10 @@ namespace QCore.QM.UnitTests
         public async Task CreateQueueAsync_UnmappedService_ThrowsArgumentException()
         {
             var mapped = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("Mapped", "M"));
+                Phase3TestHelper.ValidServiceCreateDto("Mapped", "M"));
             var other = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("Other", "O"));
-            var kiosk = await ServicesTestHelper.SeedKioskWithServiceAsync(_context, mapped, "UNMAP");
+                Phase3TestHelper.ValidServiceCreateDto("Other", "O"));
+            var kiosk = await Phase3TestHelper.SeedKioskWithServiceAsync(_context, mapped, "UNMAP");
 
             await Assert.ThrowsAsync<ArgumentException>(
                 () => _kioskMgr.CreateQueueAsync(kiosk.Guid, other.Guid, ""));
@@ -118,9 +118,9 @@ namespace QCore.QM.UnitTests
         public async Task GetSecretKeyByCodeAsync_ReturnsParsedGuid()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto("Sec", "S"));
+                Phase3TestHelper.ValidServiceCreateDto("Sec", "S"));
             var secret = Guid.NewGuid();
-            var kiosk = await ServicesTestHelper.SeedKioskWithServiceAsync(_context, service, "SECRET");
+            var kiosk = await Phase3TestHelper.SeedKioskWithServiceAsync(_context, service, "SECRET");
             kiosk.SecretKey = secret.ToString();
             await _context.SaveChangesAsync();
 
@@ -133,8 +133,8 @@ namespace QCore.QM.UnitTests
         public async Task DeleteAsync_SoftDeletesKiosk()
         {
             var service = await _stack.ServiceMgr.CreateAsync(
-                ServicesTestHelper.ValidServiceCreateDto());
-            var kiosk = await ServicesTestHelper.SeedKioskWithServiceAsync(_context, service, "DEL");
+                Phase3TestHelper.ValidServiceCreateDto());
+            var kiosk = await Phase3TestHelper.SeedKioskWithServiceAsync(_context, service, "DEL");
 
             var result = await _kioskMgr.DeleteAsync(kiosk.Guid);
 
