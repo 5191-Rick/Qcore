@@ -81,4 +81,10 @@ namespace QCore.QM.DTO.DataModel
         public Guid KioskGuid { get; set; }
 
     }
+
+    public class QCoreAndroidGenerateJwtDto
+    {
+        public Guid KioskGuid { get; set; }
+
+    }
 }

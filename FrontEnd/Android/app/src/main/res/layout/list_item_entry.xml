@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+  
+  <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:minHeight="?android:attr/listPreferredItemHeight"
+    android:gravity="center_vertical"
+    android:paddingRight="?android:attr/scrollbarSize"
+    android:background="@color/white"
+    android:orientation="horizontal">
+    
+    <ImageView
+        android:contentDescription="@drawable/icon_teller_services"
+        android:id="@+id/list_item_entry_drawable"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:src="@drawable/icon_teller_services"
+        android:paddingLeft="30dp" />
+    
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="0dip"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dip"
+        android:layout_marginRight="6dip"
+
+        android:layout_weight="5"
+        android:gravity="center">
+
+        <LinearLayout
+            android:id="@+id/list_item_entry_title_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:background="@drawable/list_selector_evantek">
+
+            <TextView
+                android:id="@+id/list_item_entry_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="false"
+                android:textColor="@drawable/list_selector_evantek_text"
+                android:gravity="center"
+                android:padding="12dp"
+                />
+        </LinearLayout>
+
+
+
+        <TextView android:id="@+id/list_item_entry_summary1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="false"
+            android:textColor="@drawable/list_selector_evantek_text" />
+            
+        <TextView android:id="@+id/list_item_entry_summary2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="false"
+            android:textColor="@drawable/list_selector_evantek_text" />
+                    
+        <TextView android:id="@+id/list_item_entry_summary3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="false"
+            android:textColor="@drawable/list_selector_evantek_text" />
+                    
+        <TextView android:id="@+id/list_item_entry_summary4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="false"
+            android:textColor="@drawable/list_selector_evantek_text" />
+                    
+        <TextView android:id="@+id/list_item_entry_summary5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="false"
+            android:textColor="@drawable/list_selector_evantek_text" />
+        
+    </LinearLayout>
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:background="@drawable/eta_background_evaq"
+        android:id="@+id/list_item_eta_info"
+        android:layout_width="0dip"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dip"
+        android:layout_marginRight="10dip"
+        android:layout_marginTop="5dip"
+        android:layout_marginBottom="5dip"
+        android:paddingTop="5dip"
+        android:paddingBottom="5dip"
+        android:layout_weight="1"
+        android:onClick="onEtaClick" >
+
+        <TextView
+            android:id="@+id/list_item_lbl_eta"
+            android:layout_width="fill_parent"
+            android:layout_height="0dip"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:text="@string/lbl_ETA"
+            android:gravity="center"
+            android:textColor="@color/listitemtext" />
+
+        <TextView
+            android:id="@+id/list_item_eta"
+            android:layout_width="fill_parent"
+            android:layout_height="0dip"
+            android:layout_weight="2"
+            android:singleLine="false"
+            android:gravity="center"
+            android:textColor="@color/listitemtext" />
+
+    </LinearLayout>
+    
+</LinearLayout>

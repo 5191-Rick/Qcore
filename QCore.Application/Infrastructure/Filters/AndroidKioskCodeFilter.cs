@@ -35,7 +35,7 @@ namespace QCore.Infrastructure.Filters
 
             var kiosk = await kioskMgr.GetKioskViaCode(aKioskCodeStr);
 
-            if(kiosk == null) 
+            if (kiosk == null)
             {
                 context.Result = new ContentResult
                 {
@@ -49,5 +49,6 @@ namespace QCore.Infrastructure.Filters
 
             await next();
         }
+
     }
 }

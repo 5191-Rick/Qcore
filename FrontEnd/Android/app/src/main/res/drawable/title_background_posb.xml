@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--Layer 0-->
+    <!--Layer 1-->
+    <!--Layer 2-->
+    <!--Layer 3-->
+    <!--Layer 4 (content background)-->
+
+    <!-- dropshadow -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="@color/shadow_bg_1"
+                android:endColor="@color/shadow_bg_1"
+                android:centerColor="@color/shadow_bg_1"
+                android:angle="0"/>
+            <padding android:top="0dp" android:right="0dp" android:bottom="1dp" android:left="0dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape>
+            <gradient
+                android:startColor="@color/shadow_bg_2"
+                android:endColor="@color/shadow_bg_2"
+                android:centerColor="@color/shadow_bg_2"
+                android:angle="0"/>
+            <padding android:top="0dp" android:right="0dp" android:bottom="1dp" android:left="0dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape>
+            <gradient
+                android:startColor="@color/shadow_bg_3"
+                android:endColor="@color/shadow_bg_3"
+                android:centerColor="@color/shadow_bg_3"
+                android:angle="0"/>
+
+            <padding android:top="0dp" android:right="0dp" android:bottom="1dp" android:left="0dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape>
+            <gradient
+                android:startColor="@color/shadow_bg_4"
+                android:endColor="@color/shadow_bg_4"
+                android:centerColor="@color/shadow_bg_4"
+                android:angle="0"/>
+            <padding android:top="0dp" android:right="0dp" android:bottom="1dp" android:left="0dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape>
+            <gradient
+                android:startColor="@color/shadow_red_bg_posb"
+                android:endColor="@color/shadow_red_bg_posb"
+                android:centerColor="@color/shadow_red_bg_posb"
+                android:angle="0"/>
+            <padding android:top="0dp" android:right="0dp" android:bottom="1dp" android:left="0dp" />
+        </shape>
+    </item>
+
+    <!-- content background -->
+    <item>
+        <shape>
+            <solid android:color="@color/main_title_bg_posb" />
+        </shape>
+    </item>
+
+</layer-list>

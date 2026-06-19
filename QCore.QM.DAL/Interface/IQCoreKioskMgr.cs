@@ -20,7 +20,7 @@ namespace QCore.QM.DAL.Interface
         public Task AssignVideoAsync(Guid kioskGuid, Guid videoGuid);
         public Task AssignImagesAsync(Guid kioskGuid, List<Guid> imagesGuid);
         public Task<bool> ClearMediaAsync(Guid kioskGuid);
-
+        
         Task<Queue?> CreateQueueAsync(Guid guid, Guid serviceGuid, string remarks);
 
         Task<Guid> GetSecretKeyByCodeAsync(string code);

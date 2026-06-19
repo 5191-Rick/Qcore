@@ -18,7 +18,6 @@ import AddModal, { FormField as AddFormField } from "../components/AddModal";
 import { KioskResponse } from "../../../types/Configuration";
 import Pagination from "../components/pagination";
 import { usePagination } from "../hooks/usePagination";
-import { getImagesList, getVideoList } from "../../../api/mediaApi";
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -52,15 +51,15 @@ const KioskTable = () => {
     queryFn: fetchServiceListApi,
   });
 
-  const { data: videoList } = useQuery({
-    queryKey: ["videoList"],
-    queryFn: getVideoList,
-  });
+  // const { data: videoList } = useQuery({
+  //   queryKey: ["videoList"],
+  //   queryFn: getVideoList,
+  // });
 
-  const { data: imagesList } = useQuery({
-    queryKey: ["imagesList"],
-    queryFn: getImagesList,
-  });
+  // const { data: imagesList } = useQuery({
+  //   queryKey: ["imagesList"],
+  //   queryFn: getImagesList,
+  // });
 
   const {
     currentPage,
@@ -143,9 +142,9 @@ const KioskTable = () => {
       (s) => s.guid,
     );
 
-    const selectedMediasGuid = selectedKiosk.mappedMedias.map(
-      (md) => md.guid,
-    );
+    // const selectedMediasGuid = selectedKiosk.mappedMedias.map(
+    //   (md) => md.guid,
+    // );
 
     return [
       {

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popup"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/popup_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/textPopupTitle"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/Popup_Title_EN"
+            android:textColor="@color/black"
+            android:layout_weight="5"
+            android:paddingTop="10dp"
+            android:textSize="35px"/>
+
+        <ImageView
+            android:id="@+id/close_button"
+            android:clickable="true"
+            android:layout_width="40px"
+            android:layout_height="40px"
+            android:layout_weight="0.5"
+            android:scaleType="fitCenter"
+            android:src="@drawable/close_button"
+            />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textPopupSubTitle"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/Popup_Sub_Title_EN"
+        android:layout_marginTop="20px"
+        android:textSize="25px"
+        android:textColor="@color/background_material_dark"
+        android:textAppearance="?android:attr/textAppearanceMedium" />
+
+    <TextView
+        android:id="@+id/textHandPhone"
+        android:layout_marginTop="25px"
+        android:layout_gravity="center"
+        android:layout_width="fill_parent"
+        android:layout_height="70px"
+        android:maxLength="8"
+        android:text=""
+        android:textSize="50px"
+        android:textColor="@color/black"
+        android:background="@drawable/handphone_textbox">
+    </TextView>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="15px"
+        android:layout_gravity="top|center">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/btnNumber1"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="1"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber2"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="2"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber3"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="3"
+                    android:textSize="50px" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/btnNumber4"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="4"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber5"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="5"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber6"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="6"
+                    android:textSize="50px" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/btnNumber7"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="7"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber8"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="8"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnNumber9"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="9"
+                    android:textSize="50px" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/btnNumber0"
+                    android:layout_width="100px"
+                    android:layout_height="100px"
+                    android:text="0"
+                    android:textSize="50px" />
+
+                <Button
+                    android:id="@+id/btnBackspace"
+                    android:layout_width="200px"
+                    android:layout_height="100px"
+                    android:text="@string/Popup_Clear_EN"
+                    android:textSize="50px" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_marginLeft="20px"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="top|center">
+            <Button
+                android:id="@+id/close_popup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/green"
+                android:textSize="30px"
+                android:text="@string/Popup_Continue_EN" />
+            <Button
+                android:layout_marginTop="20px"
+                android:id="@+id/cancel_popup"
+                android:textColor="@color/red"
+                android:layout_width="fill_parent"
+                android:layout_height="fill_parent"
+                android:textSize="30px"
+                android:text="@string/Popup_Skip_EN" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

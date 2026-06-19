@@ -476,7 +476,7 @@ const DisplayWithVideo: React.FC = () => {
                       : ''
                     }`}
                   style={{
-                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#FD312E' : '#FFFFFF'
+                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#FF6' : '#FFFFFF'
                   }}
                 />
 

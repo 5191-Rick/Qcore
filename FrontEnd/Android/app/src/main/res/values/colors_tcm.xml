@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="main_title_bg_tcm">#76232f</color>
+
+    <color name="shadow_red_bg_tcm">#000000</color>
+
+    <color name="eta_bg_solid_tcm">#76232f</color>
+    <color name="eta_bg_stroke_tcm">#76232f</color>
+
+    <color name="gradient_bg_hover_start_tcm">#FFFFFF</color>
+    <color name="gradient_bg_hover_center_tcm">#FFFFFF</color>
+    <color name="gradient_bg_hover_end_tcm">#FFFFFF</color>
+
+    <color name="gradient_bg_start_tcm">#FFFFFF</color>
+    <color name="gradient_bg_center_tcm">#FFFFFF</color>
+    <color name="gradient_bg_end_tcm">#FFFFFF</color>
+
+</resources>

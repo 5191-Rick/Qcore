@@ -1,0 +1,82 @@
+<resources>
+    <string name="app_name">EvaQueue</string>
+    <string name="title_activity_main">MainActivity</string>
+
+    <string name="hello_world">Hello world!</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="title_activity_list_branch">ListBranchActivity</string>
+    <string name="get_queue_ticket">Get Queue Ticket</string>
+    <string name="drive">Drive</string>
+    <string name="transit">Transit</string>
+    <string name="walking">Walking</string>
+    <string name="title_activity_queue_info">QueueInfo</string>
+    <string name="queue_lable">Queue Number:</string>
+    <string name="travel_lable">Estimated Time to Arrival:</string>
+    <string name="more">…</string>
+    <string name="title_activity_branch_info">BranchInfo</string>
+    <string name="lbl_ETA">In Q.</string>
+    <string name="lbl_mins">mins</string>
+    <string name="lbl_back">Back</string>
+    <string name="title_activity_main_activity_client">MainActivityClient</string>
+
+    <string name="Menu_Title_EN">Please select one of the following services</string>
+    <string name="Menu_Title_CH">请选择以下的服务</string>
+    <string name="Main_Title_Staff_Mode">Staff Mode</string>
+
+    <string name="Lang_EN">Home</string>
+    <string name="Lang_CH">Home</string>
+
+    <string name="Popup_Title_EN">To enjoy the convenience of SMS Q notification</string>
+    <string name="Popup_Sub_Title_EN">Please provide your hand phone number</string>
+    <string name="Popup_Continue_EN">Proceed</string>
+    <string name="Popup_Skip_EN">Skip</string>
+    <string name="Popup_Clear_EN">Clear</string>
+
+    <string name="Popup_Title_CH">享用SMS简讯通知排列编号的服务</string>
+    <string name="Popup_Sub_Title_CH">请提供您的手机号码</string>
+    <string name="Popup_Continue_CH">进行</string>
+    <string name="Popup_Skip_CH">取消</string>
+    <string name="Popup_Clear_CH">更正</string>
+
+    <string name="Popup_Conformation_Title_EN">Your Queue number is</string>
+    <string name="Popup_Conformation_Sub_Title_Line1_EN">You will be receiving your SMS notification shortly.</string>
+    <string name="Popup_Conformation_Sub_Title_Line2_EN">Thank you.</string>
+
+    <string name="Popup_Conformation_Title_CH">您的排列编号是</string>
+    <string name="Popup_Conformation_Sub_Title_Line1_CH">您将会收到SMS 排列编号通知。</string>
+    <string name="Popup_Conformation_Sub_Title_Line2_CH">谢谢。</string>
+
+    <string name="Password_Popup_Title">Switch Services!</string>
+    <string name="Password_Popup_Sub_Title">Please provide the password.</string>
+
+    <string name="pref_lang_selection">Enable Language Selection</string>
+    <string name="pref_lang_selection_summary">Enables the language selection button on the main menu!</string>
+
+    <string name="pref_server_ip">QMS Server IP Address</string>
+    <string name="pref_server_ip_summary">QMS Server IP Address used for generating queue numbers!</string>
+
+    <string name="pref_switch_menu_pass">Switch Services Password</string>
+    <string name="pref_switch_menu_pass_summary">Password used for switiching between the Main and Missed Service Menu!</string>
+
+    <string name="pref_Navigation_Buttons_State">Show Navigation Buttons</string>
+    <string name="pref_Navigation_Buttons_State_Summary">Displays the OS Navigation Buttons!</string>
+
+    <string name="pref_change_kioskid">Change Kiosk ID</string>
+    <string name="pref_change_kioskid_summary">Change Kiosk ID for API</string>
+
+    <string name="pref_change_apikey">Change API Key</string>
+    <string name="pref_change_apikey_summary">Change API Key for API</string>
+
+    <string name="pref_change_div">Change Div</string>
+    <string name="pref_change_div_summary">Based on AQMS Div (type the Division name)</string>
+
+    <string name="restart_preference">Close Menu</string>
+    <string name="restart_preference_Summary">Exit Settings Menu and refresh API call</string>
+
+    <string name="exit_preference1">Quit</string>
+    <string name="exitApp_Summary">Exit Application</string>
+
+    <string name="pref_change_div2">Click to Select Division</string>
+    <string name="pref_change_div2_summary">Select your preferred Division</string>
+</resources>

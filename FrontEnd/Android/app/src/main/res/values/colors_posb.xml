@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="main_title_bg_posb">#10217D</color>
+
+    <color name="shadow_red_bg_posb">#FFB901</color>
+
+    <color name="eta_bg_solid_posb">#0B3790</color>
+    <color name="eta_bg_stroke_posb">#046BBA</color>
+
+    <color name="gradient_bg_hover_start_posb">#0654A6</color>
+    <color name="gradient_bg_hover_center_posb">#094299</color>
+    <color name="gradient_bg_hover_end_posb">#0654A6</color>
+
+    <color name="gradient_bg_start_posb">#094299</color>
+    <color name="gradient_bg_center_posb">#0654A6</color>
+    <color name="gradient_bg_end_posb">#094299</color>
+
+</resources>

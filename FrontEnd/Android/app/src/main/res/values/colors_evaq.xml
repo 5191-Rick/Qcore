@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="main_title_bg_evaq">#1E4499
+    </color>
+
+    <color name="shadow_red_bg_evaq">#FFFFFF</color>
+
+    <color name="eta_bg_solid_evaq">#883E89</color>
+    <color name="eta_bg_stroke_evaq">#FFFFFF
+    </color>
+
+    <color name="gradient_bg_hover_start_evaq">#FFFFFF</color>
+    <color name="gradient_bg_hover_center_evaq">#FFFFFF</color>
+    <color name="gradient_bg_hover_end_evaq">#FFFFFF</color>
+
+    <color name="gradient_bg_start_evaq">#FFFFFF</color>
+    <color name="gradient_bg_center_evaq">#FFFFFF</color>
+    <color name="gradient_bg_end_evaq">#FFFFFF</color>
+
+</resources>
