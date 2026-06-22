@@ -11,7 +11,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - ForceUseAppsettingsConnectionString=true
-      - ConnectionStrings__QCore=Server=host.docker.internal;Port=3307;Database=QCore;Uid=brandon_wolf;Pwd=password123;SslMode=DISABLED;AllowPublicKeyRetrieval=True;
+      - ConnectionStrings__QCore=Server=host.docker.internal;Port=${Ports};Database=QCore;Uid=${User};Pwd=${password};SslMode=DISABLED;AllowPublicKeyRetrieval=True;
       - Media__PhysicalPath=/app/media
       - Media__RequestPath=/media
       - Media__BaseUrl=http://localhost:5000
