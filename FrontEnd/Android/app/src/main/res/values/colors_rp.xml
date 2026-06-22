@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="main_title_bg_rp">#FFFFFF</color>
+
+    <color name="shadow_red_bg_rp">#7ABF43</color>
+
+    <color name="eta_bg_solid_rp">#000000</color>
+    <color name="eta_bg_stroke_rp">#7ABF43</color>
+
+    <color name="gradient_bg_hover_start_rp">#000000</color>
+    <color name="gradient_bg_hover_center_rp">#000000</color>
+    <color name="gradient_bg_hover_end_rp">#000000</color>
+
+    <color name="gradient_bg_start_rp">#000000</color>
+    <color name="gradient_bg_center_rp">#000000</color>
+    <color name="gradient_bg_end_rp">#000000</color>
+
+</resources>

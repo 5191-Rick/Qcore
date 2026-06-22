@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <EditTextPreference
+        android:key="pref_server_ip"
+        android:title="@string/pref_server_ip"
+        android:summary="@string/pref_server_ip_summary"
+        android:inputType="textUri"
+        android:defaultValue="https://slapi.takeq.online" />
+
+    <EditTextPreference
+        android:key="pref_switch_menu_pass"
+        android:title="@string/pref_switch_menu_pass"
+        android:summary="@string/pref_switch_menu_pass_summary"
+        android:inputType="number"
+        android:defaultValue="22222" />
+
+    <EditTextPreference
+        android:key="pref_kiosk_id"
+        android:title="@string/pref_change_kioskid"
+        android:summary="@string/pref_change_kioskid_summary"
+        android:inputType="text"
+        android:defaultValue="string" />
+
+    <EditTextPreference
+        android:key="pref_kiosk_id"
+        android:title="@string/pref_change_apikey"
+        android:summary="@string/pref_change_apikey_summary"
+        android:inputType="text"
+        android:defaultValue="d4f8c2a7-9e31-4b6d-a8f5-73c91e2b5f4a" />
+
+    <CheckBoxPreference
+        android:key="pref_Navigation_Buttons_State"
+        android:title="@string/pref_Navigation_Buttons_State"
+        android:summary="@string/pref_Navigation_Buttons_State_Summary"
+        android:defaultValue="true" />
+
+    <SwitchPreference
+        android:key="restart_preference"
+        android:title="@string/restart_preference"
+        android:summary="@string/restart_preference_Summary"
+        android:defaultValue="false"/>
+
+    <SwitchPreference
+        android:key="exit_preference1"
+        android:title="@string/exit_preference1"
+        android:summary="@string/exitApp_Summary"
+        android:defaultValue="false"/>
+
+</PreferenceScreen>

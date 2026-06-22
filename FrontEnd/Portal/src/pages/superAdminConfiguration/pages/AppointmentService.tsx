@@ -539,14 +539,14 @@ const AppointmentServiceConfig = () => {
           <div className="flex justify-end gap-2 mt-4">
             <button
               onClick={() => handleEditClick(appointmentSetting)}
-              className="flex items-center gap-2 px-4 py-3 bg-primary text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-4 py-3 bg-primary text-white text-sm rounded hover:bg-blue-950 transition-colors cursor-pointer"
             >
               <Pencil size={16} />
               Edit Configuration
             </button>
             <button
               onClick={() => handleDeleteClick()}
-              className="flex items-center gap-2 px-4 py-3 bg-primary text-white text-sm rounded hover:bg-red-700 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-4 py-3 bg-primary text-white text-sm rounded hover:bg-blue-950 transition-colors cursor-pointer"
             >
               <Trash2 size={16} />
               Delete

@@ -146,6 +146,49 @@ namespace QCore.Controllers
             return _mapper.Map<List<QCoreQueueDto>>(queues);
         }
 
+        [HttpGet("GetCurrentDisplayMedia/{displayGuid:guid}")]
+        [AllowAnonymous]
+        public async Task<QCoreCurrentMediaDto> GetCurrentDisplayMedia([Required] Guid displayGuid)
+        {
+            return await _displayMgr.GetCurrentDisplayMediaAsync(displayGuid);
+        }
+
+        [HttpPut("AssignVideo")]
+        [AllowAnonymous]
+        public async Task AssignVideo([Required][FromBody] QCoreMediaDisplayAssignVideoDto dto)
+        {
+            await _displayMgr.AssignVideoAsync(dto.DisplayGuid, dto.VideoGuid);
+            await _hubContext.Clients.All.DisplayMediaUpdated();
+        }
+
+        [HttpPut("AssignImages")]
+        [AllowAnonymous]
+        public async Task AssignImages([Required][FromBody] QCoreMediaDisplayAssignImageDto dto)
+        {
+            await _displayMgr.AssignImagesAsync(dto.DisplayGuid, dto.ImageGuids);
+            await _hubContext.Clients.All.DisplayMediaUpdated();
+
+        }
+
+        [HttpDelete("ClearMedia/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
+        [Authorize]
+        public async Task<bool> ClearMedia(Guid guid)
+        {
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to clear media of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+
+            var displayToBeCleared = await _displayMgr.GetAsync(guid);
+            var mediaCleared = await _displayMgr.ClearMediaAsync(guid);
+            var dto = _mapper.Map<QCoreDisplayDto>(displayToBeCleared);
+            if (mediaCleared)
+            {
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreDisplayDto>(WebAudit.CreateInstance("Display media has been cleared.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
+
+            return mediaCleared;
+        }
+
+
         [HttpPost("GenerateJwtToken")]
         [AllowAnonymous]
         [DisplayCodeFilter]
@@ -173,47 +216,6 @@ namespace QCore.Controllers
             return jwtStr;
         }
 
-        [HttpPost("UploadVideo")]
-        [AllowAnonymous]
-        [RequestSizeLimit(2000 * 1024 * 1024)]
-        public async Task<QCoreDisplayVideoUploadResultDto> UploadVideo([Required] List<IFormFile> files)
-        {
-            var uploadDto = new QCoreDisplayVideoUploadDto { Files = files };
-
-            var result = await _displayMgr.UploadVideoAsync(
-                uploadDto);
-
-            // Notify all displays via SignalR
-            if (result.Success)
-            {
-                var videoUrls = result.UploadedVideos.Select(v => v.FullUrl).ToList();
-                await _hubContext.Clients.All.VideosUpdated(videoUrls);
-            }
-
-            return result;
-        }
-
-        [HttpDelete("DeleteVideo")]
-        [AllowAnonymous]
-        public async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideo([Required] string filename)
-        {
-            var deleteDto = new QCoreDisplayVideoDeleteDto { Filename = filename };
-            return await _displayMgr.DeleteVideoAsync(deleteDto);
-        }
-
-        [HttpGet("GetCurrentVideo")]
-        [AllowAnonymous]
-        public async Task<QCoreDisplayCurrentVideoDto> GetCurrentVideo()
-        {
-            return await _displayMgr.GetCurrentVideoAsync();
-        }
-
-        [HttpGet("ListVideos")]
-        [AllowAnonymous]
-        public async Task<QCoreDisplayVideoListResultDto> ListVideos()
-        {
-            return await _displayMgr.ListVideosAsync();
-        }
 
         [NonAction]
         public async Task<Display> GetDisplayViaHeaderAsync()

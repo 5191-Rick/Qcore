@@ -15,11 +15,10 @@ namespace QCore.QM.DAL.Interface
         public Task<bool> DeleteAsync(Guid guid);
         public Task<List<Queue>> GetQueuesAsync(Guid displayGuid);
         public Task<List<Queue>> GetMissedQueuesAsync(Guid displayGuid);
-
-        public Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(QCoreDisplayVideoUploadDto data);
-        public Task<QCoreDisplayVideoDeleteResultDto> DeleteVideoAsync(QCoreDisplayVideoDeleteDto data);
-        public Task<QCoreDisplayCurrentVideoDto> GetCurrentVideoAsync();
-        public Task<QCoreDisplayVideoListResultDto> ListVideosAsync();
+        public Task<QCoreCurrentMediaDto> GetCurrentDisplayMediaAsync(Guid displayGuid);
+        public Task AssignVideoAsync(Guid displayGuid, Guid videoGuid);
+        public Task AssignImagesAsync(Guid displayGuid, List<Guid> imagesGuids);
+        public Task<bool> ClearMediaAsync(Guid displayGuid);
 
     }
 }

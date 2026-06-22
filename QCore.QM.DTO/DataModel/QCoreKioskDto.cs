@@ -12,6 +12,7 @@ namespace QCore.QM.DTO.DataModel
 
         public string Name { get; set; } = null!;
         public List<QCoreServiceCompactForKioskDto> MappedServices { get; set; } = null!;
+        public List<QCoreMediaDto> MappedMedias { get; set; } = null!;
         public string? Code { get; set; } = null!;
         public bool IsEKiosk { get; set; }
         public string? IpAddress { get; set; } = null!;
@@ -23,6 +24,8 @@ namespace QCore.QM.DTO.DataModel
         public Guid Guid { get; set; }
         public string Name { get; set; } = null!;
         public List<QCoreServiceCompactForKioskDto> MappedServices { get; set; } = null!;
+        public List<QCoreMediaDto> MappedMedias { get; set; } = null!;
+
         public bool IsEKiosk { get; set; }
     }
 
@@ -63,19 +66,25 @@ namespace QCore.QM.DTO.DataModel
     public class QCoreKioskSecretKeyDto
     {
         public string Code { get; set; } = null!;
-      
+
     }
 
     public class QCoreKioskSecretKeyResponseDto
     {
         public string SecretKey { get; set; }
-        public Guid KioskGuid { get; set; } 
+        public Guid KioskGuid { get; set; }
     }
 
     public class QCoreEKioskGenerateJwtDto
     {
         public string Totp { get; set; }
-         public Guid KioskGuid { get; set; } 
+        public Guid KioskGuid { get; set; }
+
+    }
+
+    public class QCoreAndroidGenerateJwtDto
+    {
+        public Guid KioskGuid { get; set; }
 
     }
 }

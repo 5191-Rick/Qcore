@@ -107,4 +107,10 @@ namespace QCore.QM.Common
     {
         Appointment = 1,
     }
+
+    public enum MediaTypeEnum
+    {
+        Video = 1,
+        Image = 2,
+    }
 }

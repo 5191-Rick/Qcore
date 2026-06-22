@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+
+android {
+    //useLibrary 'org.apache.http.legacy'
+    compileSdkVersion 22
+    buildToolsVersion '28.0.2'
+    defaultConfig {
+        applicationId "com.evantek.evaqueue"
+        minSdkVersion 15
+        //targetSdkVersion 22
+        targetSdkVersion 22
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    productFlavors {
+    }
+    packagingOptions {
+
+        exclude 'META-INF/DEPENDENCIES.txt'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/NOTICE.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/notice.txt'
+        exclude 'META-INF/license.txt'
+        exclude 'META-INF/dependencies.txt'
+        exclude 'META-INF/LGPL2.1'
+    }
+
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'com.android.support:appcompat-v7:22.1.1'
+
+    // for aws
+    implementation 'com.amazonaws:aws-java-sdk-cognitoidp:1.12.235'
+    //implementation 'com.amazonaws:aws-java-sdk-ec2:1.12.235'
+   // implementation 'com.amazonaws:aws-java-sdk-s3:1.12.235'
+//    implementation 'com.amazonaws:aws-android-sdk-core:2.29.0'
+//    implementation 'com.amazonaws:aws-android-sdk-cognitoidentityprovider:2.29.0'
+}

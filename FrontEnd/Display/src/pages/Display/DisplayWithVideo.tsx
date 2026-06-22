@@ -1,14 +1,18 @@
-//Display
-import React, { useEffect, useState, useRef } from 'react';
+//For signage os
+
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchServingQueueApi, fetchMissedQueueApi, fetchMarqueeApi } from '../../api/displayApi';
 import { DisplayQueueItem } from '../../types/Queue';
 import { useDisplaySignalR } from '../../context/SignalRContextDisplay';
 import { flashAndSound, initDoorbellAudio } from './utils/queueNotification';
-import { getJwtToken, isDisplayAuthenticated, clearDisplayConfig, saveDisplayConfig } from './utils/displayStorage';
+import { getJwtToken, isDisplayAuthenticated, clearDisplayConfig, saveDisplayConfig, getGuidFromToken } from './utils/displayStorage';
 import { generateJwtTokenApi } from '../../api/displayApi';
 import { useSearchParams } from 'react-router-dom';
-import { VideoManager } from '../webOSNative/VideoManager';
+import { CurrentMediaResponse, VideoManager } from '../webOSNative/VideoManager';
+import { config } from '../../config';
+import { axiosInstanceDisplay } from '../../api/axiosInstance';
+import { useQuery } from '@tanstack/react-query';
 
 // Clock component
 const ClockDisplay: React.FC<{ className?: string }> = ({ className }) => {
@@ -106,14 +110,14 @@ const LocalVideoPlayer: React.FC<{
   }, [localVideoPath, onError]);
 
   return (
-    <div className="flex-1 relative bg-black flex items-center justify-center">
+    <div className="video-aspect bg-black flex items-center justify-center max-h-[70vh]" >
       <video
         ref={videoRef}
         autoPlay
         loop
         playsInline
-     
-        className="w-full h-full object-cover"
+        // NO muted - webOS Signage supports AAC audio
+        className="w-full h-full"
         style={{ opacity: isReady ? 1 : 0 }}
       />
       {!isReady && (
@@ -131,26 +135,93 @@ LocalVideoPlayer.displayName = 'LocalVideoPlayer';
 
 // Default welcome screen
 const DefaultWelcomeScreen: React.FC = React.memo(() => (
-  <div className="flex-1 relative flex flex-col font-sans overflow-hidden inset-0 items-center justify-center bg-primary" >
-    <div className="absolute inset-0 opacity-30">
-      <div className="w-full h-full bg-gradient-to-r from-transparent via-white to-transparent transform rotate-12"></div>
-    </div>
-    <div className="relative z-10 text-center">
-      <div className="mb-8">
-        <h1 className="text-8xl font-bold text-white drop-shadow-2xl transform">Welcome!</h1>
-        <WelcomeClockDisplay />
+  <div className='h-full max-h-[70vh]' >
+    <div className="h-full flex flex-col font-sans overflow-hidden inset-0 items-center justify-center bg-primary">
+      <div className="absolute inset-0 opacity-30 flex justify-end">
+        <div className="h-full max-h-[70vh] w-3/4 bg-gradient-to-r from-transparent via-white to-transparent transform rotate-12" ></div>
       </div>
-      <div className="flex justify-center space-x-4 mt-8">
-        <div className="w-4 h-4 bg-white rounded-full animate-bounce"></div>
-        <div className="w-4 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-        <div className="w-4 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+      <div className="relative z-10 text-center">
+        <div className="mb-8">
+          <h1 className="text-8xl font-bold text-white drop-shadow-2xl transform">Welcome!</h1>
+          <WelcomeClockDisplay />
+        </div>
+        <div className="flex justify-center space-x-4 mt-8">
+          <div className="w-4 h-4 bg-white rounded-full animate-bounce"></div>
+          <div className="w-4 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+          <div className="w-4 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+        </div>
       </div>
     </div>
   </div>
 ));
 DefaultWelcomeScreen.displayName = 'DefaultWelcomeScreen';
 
-const DisplayTvWithVideo: React.FC = () => {
+const ImagesPlayer: React.FC<{ updateTick: number }> = React.memo(({ updateTick }) => {
+  const displayGuid = getGuidFromToken();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  const { data, isPending, error } = useQuery({
+    queryKey: ['currentDisplayMedia', displayGuid, updateTick], 
+    queryFn: async () => {
+      const res = await axiosInstanceDisplay.get<CurrentMediaResponse>(
+        `/GetCurrentDisplayMedia/${displayGuid}`,
+      );
+      return res.data;
+    },
+    enabled: !!displayGuid,
+  });
+
+  useEffect(() => {
+  const mediaList = data?.mediaList;
+  if (!mediaList || mediaList.length <= 1) return;
+
+  const interval = setInterval(() => {
+    setVisible(false);
+
+    setTimeout(() => {
+      setCurrentIndex(prev => (prev + 1) % mediaList.length);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    }, 1000);
+
+  }, 6000);
+
+  return () => clearInterval(interval);
+}, [data?.mediaList]);
+
+  if (isPending) return <div>Loading...</div>;
+  if (error) return <div>Failed to load images</div>;
+
+  const mediaList = data?.mediaList ?? [];
+  const current = mediaList[currentIndex];
+
+  return (
+    <div className="h-full max-h-[70vh] flex justify-center relative">
+      <img
+        key={current?.guid}
+        src={`${config.apiUrl}/api/Media/Media/${current?.guid}`}
+        alt={current?.filename}
+        className="h-full w-auto"
+        style={{
+          opacity: visible ? 1 : 0,
+          transition: 'opacity 1s ease-in-out', //must match transition duration above
+        }}
+      />
+      <ClockDisplay className="absolute top-4 right-4 bg-black bg-opacity-60 text-white p-3 rounded-lg" />
+    </div>
+  );
+});
+
+ImagesPlayer.displayName = 'ImagesPlayer';
+
+
+        
+
+const DisplayWithVideo: React.FC = () => {
   const navigate = useNavigate();
   const [missQueuePage, setMissQueuePage] = useState(0);
   const [flash, setFlash] = useState<string[]>([]);
@@ -162,14 +233,19 @@ const DisplayTvWithVideo: React.FC = () => {
   // NEW VIDEO STATE - now stores local file path
   const [localVideoPath, setLocalVideoPath] = useState<string>("");
   const [isVideoEnabled, setIsVideoEnabled] = useState(false);
+  const [isImage, setIsImage] = useState(false);
+  const [mediaUpdateTick, setMediaUpdateTick] = useState(0);
+  // mediaKey forces full unmount+remount of the active player on media update
+  const [mediaKey, setMediaKey] = useState(0);
   const videoManagerRef = useRef<VideoManager | null>(null);
 
   const { displayHub, reconnectTick, isConnected } = useDisplaySignalR();
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
+  const guid = getGuidFromToken();
 
-    useEffect(() => {
+  useEffect(() => {
     initDoorbellAudio();
   }, []);
 
@@ -196,6 +272,7 @@ const DisplayTvWithVideo: React.FC = () => {
   const loadQueues = async () => {
     try {
       const jwt = getJwtToken();
+    
       if (!jwt) throw new Error('No token');
 
       const [serving, missed] = await Promise.all([
@@ -233,16 +310,36 @@ const DisplayTvWithVideo: React.FC = () => {
     }
   };
 
-   useEffect(() => {
-  if (checkingAuth || !isConnected) return;
-  loadQueues();
-  loadMarquee();
-}, [checkingAuth, isConnected, reconnectTick]);
+  const checkIsImage = async () => {
+    try {
+      const displayGuid = getGuidFromToken();
+
+      const res = await axiosInstanceDisplay.get<CurrentMediaResponse>(
+        `/GetCurrentDisplayMedia/${displayGuid}`
+      );
+
+      if (res.data.isImages) {
+        setIsImage(true);
+      } else {
+        setIsImage(false);
+      }
+    } catch (error) {
+      console.error('Check image error', error);
+    }
+  };
+
+  useEffect(() => {
+    if (checkingAuth || !isConnected) return;
+    loadQueues();
+    loadMarquee();
+    checkIsImage();
+  }, [checkingAuth, isConnected, reconnectTick]);
 
   // NEW VIDEO INITIALIZATION - uses VideoManager
   useEffect(() => {
     const initializeVideo = async () => {
       const manager = new VideoManager(
+        guid,
         (localPath) => {
           console.log('[DisplayTv] Video ready:', localPath);
           setLocalVideoPath(localPath);
@@ -264,6 +361,34 @@ const DisplayTvWithVideo: React.FC = () => {
     };
 
     initializeVideo();
+  }, []);
+
+  const initializeMedia = useCallback(async () => {
+    console.log(`called`)
+    try {
+      const displayGuid = getGuidFromToken();
+      const res = await axiosInstanceDisplay.get<CurrentMediaResponse>(
+        `/GetCurrentDisplayMedia/${displayGuid}`
+      );
+
+      if (res.data.isImages) {
+        console.log('[initializeMedia] Switching to image mode');
+        setIsImage(true);
+        setIsVideoEnabled(false);
+        setLocalVideoPath("");
+        setMediaUpdateTick(prev => prev + 1);
+        setMediaKey(prev => prev + 1); 
+      } else {
+        console.log('[initializeMedia] Switching to video mode');
+        setIsImage(false);
+        setMediaKey(prev => prev + 1);
+        if (videoManagerRef.current) {
+          await videoManagerRef.current.handleVideoUpdate();
+        }
+      }
+    } catch (error) {
+      console.error('[initializeMedia] error:', error);
+    }
   }, []);
 
   useEffect(() => {
@@ -301,12 +426,11 @@ const DisplayTvWithVideo: React.FC = () => {
       QueueEnded: loadQueues,
       QueueTransferred: loadQueues,
       QueuesArchived: loadQueues,
+      QueueStored: loadQueues,
 
-      VideosUpdated: async (urls: string[]) => {
-        console.log('[DisplayTv] VideosUpdated event:', urls);
-        if (videoManagerRef.current) {
-          await videoManagerRef.current.handleVideoUpdate(urls);
-        }
+      DisplayMediaUpdated: async () => {
+        console.log('[SignalR] DisplayMediaUpdated — reinitializing media');
+        await initializeMedia();
       },
     };
 
@@ -315,7 +439,7 @@ const DisplayTvWithVideo: React.FC = () => {
     return () => {
       Object.entries(handlers).forEach(([event, handler]) => displayHub.off(event, handler));
     };
-  }, [displayHub]);
+  }, [displayHub, initializeMedia]);
 
   if (checkingAuth) {
     return (
@@ -326,27 +450,23 @@ const DisplayTvWithVideo: React.FC = () => {
   }
 
   return (
-    <div className="h-screen w-screen bg-gray-900 flex flex-col font-sans overflow-hidden fixed inset-0">
+    <div className="h-screen w-screen bg-white flex flex-col font-sans overflow-hidden fixed inset-0">
       <div className="flex-1 flex overflow-hidden">
 
         {/* Serving Queue */}
-        <div className="w-1/2 bg-white p-0 flex flex-col overflow-hidden">
-        <div className="w-full flex items-center bg-primary p-4">
-          <img
-            src="/images/logo.svg"
-           className="w-1/3 "
-            alt="Logo"
-          />
+        <div className="w-2/6 shrink-0 bg-white flex flex-col overflow-hidden">
+        <div className="w-full flex py-4 bg-primary justify-center">
+            <img src="/images/logo.svg" className="px-8 p-2 mb-4" alt="Logo" />
           </div>
-          <div className="max-w-4xl grid grid-cols-[2fr_1fr] items-center text-5xl font-bold bg-white py-1 mb-1">
+          <div className="max-w-4xl grid grid-cols-[3fr_2fr] items-center text-5xl font-bold bg-white mb-1 text-center pt-4">
             <div>NOW SERVING</div>
             <div className="text-5xl">COUNTER</div>
           </div>
-          <div className="flex-1 space-y-4 overflow-y-auto">
+          <div className="flex-1 space-y-4 overflow-y-auto2">
             {servingQueue.map(item => (
               <div
                 key={item.queueNumber}
-                className="rounded-lg p-1 grid grid-cols-[2fr_1fr] items-center relative overflow-hidden"
+                className="rounded-lg grid grid-cols-[3fr_2fr] items-center relative overflow-hidden text-center pt-2"
               >
                 {/* Flashing background layer - separate from content */}
                 <div
@@ -356,7 +476,7 @@ const DisplayTvWithVideo: React.FC = () => {
                       : ''
                     }`}
                   style={{
-                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#F5333F' : '#FFFFFF'
+                    backgroundColor: flash.includes(String(item.queueNumber)) ? '#FF6' : '#FFFFFF'
                   }}
                 />
 
@@ -373,24 +493,27 @@ const DisplayTvWithVideo: React.FC = () => {
         </div>
 
         {/* Video / Welcome + Missed */}
-        <div className="w-1/2 flex flex-col overflow-hidden">
-          {/* NEW VIDEO PLAYER - plays from local file */}
-          {isVideoEnabled && localVideoPath ? (
+        <div className="w-full flex flex-col overflow-hidden border-l-4 border-theme">
+          {/* mediaKey forces full unmount+remount whenever DisplayMediaUpdated fires */}
+          {isImage ? (
+            <ImagesPlayer key={mediaKey} updateTick={mediaUpdateTick} />
+          ) : isVideoEnabled && localVideoPath ? (
             <LocalVideoPlayer
+              key={mediaKey}
               localVideoPath={localVideoPath}
               onError={() => setIsVideoEnabled(false)}
             />
           ) : (
-            <DefaultWelcomeScreen />
+            <DefaultWelcomeScreen key={mediaKey} />
           )}
 
           {/* Missed Queue */}
-          <div className="h-72 bg-white p-4 border-t border-blue-900">
-            <h2 className="text-3xl font-bold text-blue-900 mb-2 text-center">MISSED QUEUE</h2>
+          <div className="flex-1 bg-white p-4 border-t-4 border-theme">
+            <h2 className="text-3xl font-bold text-red-600 mb-2 text-center">MISSED QUEUE</h2>
             <div className="grid grid-cols-3 gap-3">
               {visibleMissQueues.map(item => (
-                <div key={item.queueNumber} className={`rounded-lg py-1 px-3 text-center mx-3 color-bg`}>
-                  <span className="text-6xl font-bold text-blue-900">{item.queueNumber}</span>
+                <div key={item.queueNumber} className={`bg-red-50 border-2 border-red-200 rounded-lg py-1 text-center`}>
+                  <span className="text-6xl font-bold text-red-600">{item.queueNumber}</span>
                 </div>
               ))}
             </div>
@@ -399,11 +522,11 @@ const DisplayTvWithVideo: React.FC = () => {
       </div>
 
       {/* Bottom Marquee */}
-      <div className="fixed bottom-0 w-full text-white overflow-hidden h-16 flex items-center bg-primary">
-        <div className="marquee text-4xl font-bold">{marqueeText}&nbsp;&nbsp;&nbsp;</div>
+      <div className="fixed bottom-0 w-full text-white overflow-hidden h-20 flex items-center bg-primary">
+        <div className="marquee text-7xl font-bold">{marqueeText}&nbsp;&nbsp;&nbsp;</div>
       </div>
     </div>
   );
 };
 
-export default DisplayTvWithVideo;
+export default DisplayWithVideo;

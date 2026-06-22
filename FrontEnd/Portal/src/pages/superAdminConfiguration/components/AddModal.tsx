@@ -65,8 +65,16 @@ const AddModal: React.FC<AddModalProps> = ({
     const newErrors: Record<string, string> = {};
 
     fields.forEach((field) => {
-      if (field.required && !formData[field.name]) {
-        newErrors[field.name] = `${field.label} is required`;
+      if (field.required && field.name !== "file") {
+        const value = formData[field.name];
+
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          newErrors[field.name] = `${field.label} is required`;
+        }
       }
     });
 
@@ -229,3 +237,4 @@ const AddModal: React.FC<AddModalProps> = ({
 };
 
 export default AddModal;
+

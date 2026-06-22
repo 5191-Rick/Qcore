@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<color name="main_title_bg_dbs">#000000</color>
+
+	<color name="shadow_red_bg_dbs">#C53D3D</color>
+
+	<color name="eta_bg_solid_dbs">#720000</color>
+	<color name="eta_bg_stroke_dbs">#C53D3D</color>
+
+	<color name="gradient_bg_hover_start_dbs">#AF0000</color>
+	<color name="gradient_bg_hover_center_dbs">#960000</color>
+	<color name="gradient_bg_hover_end_dbs">#AF0000</color>
+
+	<color name="gradient_bg_start_dbs">#960000</color>
+	<color name="gradient_bg_center_dbs">#AF0000</color>
+	<color name="gradient_bg_end_dbs">#960000</color>
+
+
+</resources>

@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router-dom";
 import {
+  assignImagesDisplay,
+  assignVideoDisplay,
+  clearDisplayMedia,
   fetchDisplayListApi,
   fetchServicePointListApi,
 } from "../../../api/configuration";
@@ -17,6 +20,7 @@ import AddModal, { FormField as AddFormField } from "../components/AddModal";
 import { DisplayResponse } from "../../../types/Configuration";
 import Pagination from "../components/pagination";
 import { usePagination } from "../hooks/usePagination";
+import { getImagesList, getVideoList } from "../../../api/mediaApi";
 
 interface OutletContext {
   isAddModalOpen: boolean;
@@ -50,6 +54,16 @@ const DisplayTable = () => {
     queryFn: fetchServicePointListApi,
   });
 
+    const { data: videoList } = useQuery({
+    queryKey: ["videoList"],
+    queryFn: getVideoList,
+  });
+
+    const { data: imagesList } = useQuery({
+    queryKey: ["imagesList"],
+    queryFn: getImagesList,
+  });
+
   const {
     currentPage,
     totalPages,
@@ -70,12 +84,16 @@ const DisplayTable = () => {
 
   const handleDeleteConfirm = async () => {
     if (!selectedDisplay) return;
+    await clearDisplayMedia(selectedDisplay.guid);
     await deleteDisplayApi(selectedDisplay.guid);
     queryClient.invalidateQueries({ queryKey: ["displays"] });
   };
 
   const handleEditConfirm = async (formData: Record<string, any>) => {
     if (!selectedDisplay) return;
+
+    const media: { type: "images" | "videos" | null; guids: string[] } =
+      formData.mappedMediaList ?? { type: null, guids: [] };
 
     await editDisplayApi({
       guid: selectedDisplay.guid,
@@ -85,10 +103,20 @@ const DisplayTable = () => {
       mappedServicePointsGuidList: formData.mappedServicePointsGuidList || [],
     });
 
+    if (media.type === "videos" && media.guids.length > 0) {
+      await assignVideoDisplay(selectedDisplay.guid, media.guids[0]);
+    } else if (media.type === "images" && media.guids.length > 0) {
+      await assignImagesDisplay(selectedDisplay.guid, media.guids);
+    } else {
+      await clearDisplayMedia(selectedDisplay.guid);
+    }
+
     queryClient.invalidateQueries({ queryKey: ["displays"] });
   };
 
+
   const handleAddConfirm = async (formData: Record<string, any>) => {
+
     await createDisplayApi({
       name: formData.name,
       code: formData.code,
@@ -105,6 +133,10 @@ const DisplayTable = () => {
 
     const selectedServicePointGuids = selectedDisplay.mappedServicePoints.map(
       (sp) => sp.guid,
+    );
+
+    const selectedMediasGuid = selectedDisplay.mappedMedias.map(
+      (md) => md.guid,
     );
 
     return [
@@ -195,6 +227,131 @@ const DisplayTable = () => {
                   No service points available
                 </p>
               ) : null}
+            </div>
+          );
+        },
+      },
+      {
+        name: "mappedMediaList",
+        label: "Mapped Media",
+        type: "text",
+        value: (() => {
+          const firstMedia = selectedDisplay.mappedMedias?.[0];
+          const inferredType = firstMedia
+            ? firstMedia.mediaTypeId === 1
+              ? "videos"
+              : "images"
+            : null;
+          return {
+            type: inferredType as "images" | "videos" | null,
+            guids: selectedMediasGuid,
+          };
+        })(),
+        required: true,
+        renderCustom: (value, onChange, disabled) => {
+          const mediaValue: { type: "images" | "videos" | null; guids: string[] } =
+            value ?? { type: null, guids: [] };
+          const selectedGuids = Array.isArray(mediaValue.guids)
+            ? mediaValue.guids
+            : [];
+          const activeType = mediaValue.type;
+
+          const activeList =
+            activeType === "images"
+              ? (imagesList?.files ?? [])
+              : activeType === "videos"
+              ? (videoList?.files ?? [])
+              : [];
+
+          return (
+            <div className="space-y-3">
+              {/* Toggle */}
+              <div className="flex items-center gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                {(["images", "videos"] as const).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      onChange({
+                        type: activeType === type ? null : type,
+                        guids: [],
+                      })
+                    }
+                    className={`px-4 py-1.5 text-sm rounded-md font-medium transition-colors capitalize ${
+                      activeType === type
+                        ? "bg-white text-blue-600 shadow-sm"
+                        : "text-gray-500 hover:text-gray-700"
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+
+              {/* List — only shown once a type is selected */}
+              {activeType !== null && (
+                <>
+                  <p className="text-sm text-gray-600 capitalize">{activeType}</p>
+
+                  {activeList.map((file) => {
+                    const isChecked = selectedGuids.includes(file.guid);
+
+                    return (
+                      <div
+                        key={file.guid}
+                        className="flex items-center gap-3 p-3 border border-gray-200 rounded-md bg-gray-50"
+                      >
+                        {activeType === "videos" ? (
+                          // Radio — single select for videos
+                          <input
+                            type="radio"
+                            id={`edit-media-${file.guid}`}
+                            name="mappedMediaList-video"
+                            checked={isChecked}
+                            onChange={() =>
+                              onChange({ type: activeType, guids: [file.guid] })
+                            }
+                            disabled={disabled}
+                            className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                          />
+                        ) : (
+                          // Checkbox — multi select for images
+                          <input
+                            type="checkbox"
+                            id={`edit-media-${file.guid}`}
+                            checked={isChecked}
+                            onChange={(e) => {
+                              onChange({
+                                type: activeType,
+                                guids: e.target.checked
+                                  ? [...selectedGuids, file.guid]
+                                  : selectedGuids.filter(
+                                      (guid: string) => guid !== file.guid,
+                                    ),
+                              });
+                            }}
+                            disabled={disabled}
+                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                          />
+                        )}
+                        <label
+                          htmlFor={`edit-media-${file.guid}`}
+                          className="ml-3 text-sm text-gray-800 cursor-pointer"
+                        >
+                          {file.filename}
+                        </label>
+                      </div>
+                    );
+                  })}
+
+                  {activeList.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">
+                      No {activeType} available
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           );
         },
@@ -336,6 +493,9 @@ const DisplayTable = () => {
                   <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                     Code
                   </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    Media
+                  </th>
                   <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
                     Actions
                   </th>
@@ -378,6 +538,18 @@ const DisplayTable = () => {
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       {display.code}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      {(() => {
+                        const videos = display.mappedMedias?.filter((m) => m.mediaTypeId === 1).length ?? 0;
+                        const images = display.mappedMedias?.filter((m) => m.mediaTypeId === 2).length ?? 0;
+                        return [
+                          videos > 0 && `Videos: ${videos}`,
+                          images > 0 && `Images: ${images}`,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || "—";
+                      })()}
                     </td>
                     <td className="px-6 py-4">
                       <div className="p-0.5 flex items-center justify-center gap-x-0.5">

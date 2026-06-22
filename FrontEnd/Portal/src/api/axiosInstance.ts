@@ -127,6 +127,19 @@ export const axiosInstanceAppointment= axios.create({
 })
 axiosInstanceAppointment.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
+export const axiosInstanceMedia = axios.create({
+  baseURL: `${config.apiUrl}/api/Media/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+});
+axiosInstanceMedia.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
+
+export const axiosInstanceTimeZone= axios.create({
+  baseURL: `${config.apiUrl}/api/TimeZone/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+})
+axiosInstanceTimeZone.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
 export default axiosInstance;
 

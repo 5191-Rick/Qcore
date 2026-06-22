@@ -47,7 +47,8 @@ namespace QCore
             services.AddScoped<IPhoneNumberMgr, PhoneNumberMgr>();
             services.AddScoped<IQCoreAppointmentMgr, QCoreAppointmentMgr>();
             services.AddScoped<IQCoreAppointmentSettingMgr, QCoreAppointmentSettingMgr>();
-            
+            services.AddScoped<IQCoreMediaMgr, QCoreMediaMgr>();
+
 
             services.AddAutoMapper(typeof(QueueProfile));
             services.AddAutoMapper(typeof(DisplayProfile));
@@ -58,6 +59,8 @@ namespace QCore
             services.AddAutoMapper(typeof(UserProfile));
             services.AddAutoMapper(typeof(OtpProfile));
             services.AddAutoMapper(typeof(AppointmentProfile));
+            services.AddAutoMapper(typeof(MediaProfile));
+
 
             // Add background services that runs automatically
             //services.AddSingleton<DailyEndOfDayCheckerBackgroundService>(); //This is needed to get changes when config is made

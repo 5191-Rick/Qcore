@@ -22,4 +22,6 @@ public partial class Display
     public bool IsDeleted { get; set; } 
 
     public virtual ICollection<ServicePoint> ServicePoints { get; set; } = new List<ServicePoint>();
+    public virtual ICollection<Media> Medias { get; set; } = new List<Media>();
+
 }

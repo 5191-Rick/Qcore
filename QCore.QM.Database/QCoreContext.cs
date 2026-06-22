@@ -39,6 +39,8 @@ namespace QCore.QM.Database
         public virtual DbSet<KioskAudit> KioskAudits { get; set; }
         public virtual DbSet<SmsAudit> SmsAudits { get; set; }
         public virtual DbSet<EmailAudit> EmailAudits { get; set; }
+        public virtual DbSet<Media> Medias { get; set; }
+        public virtual DbSet<MediaType> MediaTypes { get; set; }
 
         //Identity Framework
 
@@ -70,6 +72,9 @@ namespace QCore.QM.Database
         private readonly int PHONE_NUMBER_MAX_LENGTH = 15;
         private readonly int OTP_MAX_LENGTH = 16;
         private readonly int AUDIT_DESCRIPTION_MAX_LENGTH = 8192;
+        private readonly int FILENAME_MAX_LENGTH = 256;
+        private readonly int EXTENSION_MAX_LENGTH = 256;
+        private readonly int SHA256_HASH_MAX_LENGTH = 64;
 
         protected sealed override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
@@ -625,6 +630,50 @@ namespace QCore.QM.Database
                 entity.Property(e => e.IsSent).IsRequired();
                 entity.Property(e => e.Handphone).HasMaxLength(PHONE_NUMBER_MAX_LENGTH).IsRequired();
                 entity.Property(e => e.Content).HasMaxLength(SMS_CONTENT_MAX_LENGTH).IsRequired();
+            });
+
+            modelBuilder.Entity<Media>(entity =>
+            {
+                entity.ToTable("Medias");
+
+                entity.HasKey(e => e.Id);
+
+                entity.HasAlternateKey(e => e.Guid);
+                entity.Property(e => e.Guid)
+                    .HasDefaultValueSql("uuid()");
+
+                entity.Property(e => e.Filename).HasMaxLength(FILENAME_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Extension).HasMaxLength(EXTENSION_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.Filesize).IsRequired();
+                entity.Property(e => e.UploadTimestampUTC).IsRequired().HasColumnType("datetime(6)").HasConversion(instantConverter);
+                entity.Property(e => e.Hash).HasMaxLength(SHA256_HASH_MAX_LENGTH).IsRequired();
+                entity.Property(e => e.IsDeleted).IsRequired();
+                entity.Property(e => e.Priority).HasDefaultValue(0);
+
+
+                entity.HasMany(e => e.Kiosks)
+              .WithMany(p => p.Medias)
+              .UsingEntity(e => e.ToTable("KioskMediaMapping"));
+                entity.HasMany(e => e.Displays)
+                  .WithMany(p => p.Medias)
+                  .UsingEntity(e => e.ToTable("DisplayMediaMapping"));
+
+            });
+
+
+            modelBuilder.Entity<MediaType>(entity =>
+            {
+                entity.ToTable("MediaTypes");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Description).HasMaxLength(DESCRIPTION_MAX_LENGTH);
+                entity.Property(e => e.Name).HasMaxLength(NAME_MAX_LENGTH);
+
+                entity.HasData(
+                    new MediaType { Id = (int)MediaTypeEnum.Video, Name = "Video", Description = "Video files (.avi, .mp4 etc)" },
+                    new MediaType { Id = (int)MediaTypeEnum.Image, Name = "Images", Description = "Image files (.jpg, .png etc)" }
+                );
             });
 
             BuildIdentityTables(modelBuilder);

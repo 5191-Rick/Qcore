@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="android_green">#FFA4C639</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="red">#FF0000</color>
+    <color name="green">#008000</color>
+
+    <color name="main_title_text">#FFFFFF</color>
+
+    <color name="shadow_bg_1">#10000000</color>
+    <color name="shadow_bg_2">#20000000</color>
+    <color name="shadow_bg_3">#30000000</color>
+    <color name="shadow_bg_4">#40000000</color>
+    <color name="shadow_bg_5">#50FFFFFF</color>
+
+    <color name="listitemtext">#FFA168</color>
+    <color name="listsectiontext">#FFA168</color>
+
+    <color name="eta_label">#666666</color>
+    <color name="eta_text">#333333</color>
+
+    <color name="round_corner_solid">#ffffff</color>
+    <color name="round_corner_stroke">#3b5998</color>
+
+    <color name="maptransparency">#E1FFFFFF</color>
+
+    <color name="gen_queue_btn_text">#FFFFFF</color>
+
+    <color name="sel_service_text">#CC0000</color>
+    <color name="sel_branch_text">#000000</color>
+
+    <color name="queue_label">#666666</color>
+    <color name="queue_text">#333333</color>
+
+    <color name="radio_btn_text">#333333</color>
+
+</resources>

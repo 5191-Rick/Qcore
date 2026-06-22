@@ -230,7 +230,7 @@ const DisplayTv: React.FC = () => {
                   }`}
                     style={{
                       backgroundColor: flash.includes(String(item.queueNumber))
-                        ? "#F5333F"
+                        ? "#FF6"
                         : "#FFFFFF",
                     }}
                   />

@@ -11,6 +11,7 @@ using QCore.QM.DAL.Interface;
 using QCore.QM.Database;
 using QCore.QM.Dto;
 using QCore.QM.DTO.DataModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace QCore.Controllers
 {
@@ -175,6 +176,49 @@ namespace QCore.Controllers
             {
                 return StatusCode(500, new { message = "An error occurred while retrieving queue position" });
             }
+        }
+
+        [HttpGet("GetCurrentKioskMedia/{kioskGuid:guid}")]
+        [AllowAnonymous]
+        public async Task<QCoreCurrentMediaDto> GetCurrentKioskMedia([Required] Guid kioskGuid)
+        {
+            return await _kioskMgr.GetCurrentKioskMediaAsync(kioskGuid);
+        }
+
+        [HttpPut("AssignVideo")]
+        [AllowAnonymous]
+        public async Task AssignVideo([Required][FromBody] QCoreMediaKioskAssignVideoDto dto)
+        {
+            await _kioskMgr.AssignVideoAsync(dto.KioskGuid, dto.VideoGuid);
+            await _kioskHub.Clients.All.KioskMediaUpdated();
+
+        }
+
+        [HttpPut("AssignImages")]
+        [AllowAnonymous]
+        public async Task AssignImages([Required][FromBody] QCoreMediaKioskAssignImageDto dto)
+        {
+            await _kioskMgr.AssignImagesAsync(dto.KioskGuid, dto.ImageGuids);
+            await _kioskHub.Clients.All.KioskMediaUpdated();
+
+        }
+
+        [HttpDelete("ClearMedia/{guid}")]
+        [RequireModulePermissionFilter(ModulePermission = ModuleEnum.Configuration)]
+        [Authorize]
+        public async Task<bool> ClearMedia(Guid guid)
+        {
+            await _auditMgr.RecordActivityAuditAndSaveAsync<WebAudit>(WebAudit.CreateInstance($"Attempting to clear media of GUID {guid}...", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()));
+
+            var kioskToBeCleared = await _kioskMgr.GetAsync(guid);
+            var mediaCleared = await _kioskMgr.ClearMediaAsync(guid);
+            var dto = _mapper.Map<QCoreKioskDto>(kioskToBeCleared);
+            if (mediaCleared)
+            {
+                await _auditMgr.RecordDeletedActivityAuditAndSaveAsync<WebAudit, QCoreKioskDto>(WebAudit.CreateInstance("Kiosk media has been cleared.", AuditTypeEnum.Delete, _clock, ModuleEnum.Configuration, await GetContextUser()), dto);
+            }
+
+            return mediaCleared;
         }
 
         [HttpGet("GetSecretKey")]

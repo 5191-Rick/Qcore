@@ -28,7 +28,7 @@ namespace QCore.QM.DAL.Implementation
 
         private readonly int _queueNumToRetrieve = 50;
         private readonly int _missedQueueNumToRetrieve = 30;
-      
+
 
         public QCoreDisplayMgr(QCoreContext context, ILogger<QCoreDisplayMgr> logger,
             IQCoreServicePointMgr servicePointMgr, IOptions<MediaOptions> mediaOptions, IQCoreAuditMgr auditMgr, INodaClock clock)
@@ -50,7 +50,7 @@ namespace QCore.QM.DAL.Implementation
                                         .Where(d => d.Code != null && d.Code != "" && !d.IsDeleted)
                                         .SingleOrDefaultAsync(k => k.Code == code);
 
-            if(kiosk == null)
+            if (kiosk == null)
             {
                 var errorMsg = $"Unable to find Display with code of {code} ";
                 throw new ArgumentException(errorMsg, nameof(code));
@@ -76,6 +76,7 @@ namespace QCore.QM.DAL.Implementation
             return await _context.Displays
                                     .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
                                         .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
+                                    .Include(m => m.Medias)
                                     .Where(d => !d.IsDeleted)
                                     .ToListAsync();
         }
@@ -134,7 +135,7 @@ namespace QCore.QM.DAL.Implementation
                 //Retrieve queues currently being served by mapped service points
                 var servingQueue = await _servicePointMgr.GetServingQueueAsync(servicePoint);
 
-                if(servingQueue != null)
+                if (servingQueue != null)
                     queues.Add(servingQueue);
             }
 
@@ -169,162 +170,119 @@ namespace QCore.QM.DAL.Implementation
             return changedRowCount > 0;
         }
 
-
-
-        public async Task<QCoreDisplayVideoUploadResultDto> UploadVideoAsync(QCoreDisplayVideoUploadDto dto)
+        public async Task<QCoreCurrentMediaDto> GetCurrentDisplayMediaAsync(Guid displayGuid)
         {
-            Directory.CreateDirectory(_media.PhysicalPath);
+            var display = await RetrieveDisplay(displayGuid, asTrackable: true);
 
-            var existingCount = Directory.GetFiles(_media.PhysicalPath).Length;
-            if (existingCount + dto.Files.Count > _media.MaxVideoFilesToKeep)
+            if (display == null)
+                return new QCoreCurrentMediaDto { Success = false, IsVideo = false, IsImages = false };
+
+            var hasVideo = display.Medias.Any(m => m.MediaTypeId == (int)MediaTypeEnum.Video);
+            var hasImages = display.Medias.Any(m => m.MediaTypeId == (int)MediaTypeEnum.Image);
+
+            List<QCoreMediaInfoDto> mediaList;
+
+            if (hasVideo)
             {
-                return new QCoreDisplayVideoUploadResultDto
-                {
-                    Success = false,
-                    Error = $"Max {_media.MaxVideoFilesToKeep} videos allowed"
-                };
+                var video = display.Medias.First(m => m.MediaTypeId == (int)MediaTypeEnum.Video);
+                mediaList = new List<QCoreMediaInfoDto>
+        {
+            new QCoreMediaInfoDto
+            {
+                Guid           = video.Guid,
+                Filename       = video.Filename,
+                Size           = video.Filesize,
+                UploadTime     = video.UploadTimestampUTC.ToString(),
+                WebPath        = $"{_media.RequestPath}/{video.Filename}",
+                FullUrl        = _media.GetMediaUrl(video.Filename),
+                Priority       = video.Priority
+            }
+        };
+            }
+            else if (hasImages)
+            {
+                mediaList = display.Medias
+                    .Where(m => m.MediaTypeId == (int)MediaTypeEnum.Image)
+                    .OrderBy(m => m.Priority)
+                    .ThenByDescending(m => m.UploadTimestampUTC)
+                    .Select(m => new QCoreMediaInfoDto
+                    {
+                        Guid = m.Guid,
+                        Filename = m.Filename,
+                        Size = m.Filesize,
+                        UploadTime = m.UploadTimestampUTC.ToString(),
+                        WebPath = $"{_media.RequestPath}/{m.Filename}",
+                        FullUrl = _media.GetMediaUrl(m.Filename),
+                        Priority = m.Priority
+                    })
+                    .ToList();
+            }
+            else
+            {
+                return new QCoreCurrentMediaDto { Success = true, IsVideo = false, IsImages = false };
             }
 
-            var uploaded = new List<QCoreDisplayVideoInfoDto>();
-
-            foreach (var file in dto.Files)
+            return new QCoreCurrentMediaDto
             {
-                //Call internal method instead of Func parameter
-                var error = ValidateVideoFile(file);
-                if (error != null)
-                {
-                    _logger.LogWarning("File validation failed: {Error}", error);
-                    continue;
-                }
-
-                //Call internal method instead of Func parameter
-                var safeName = SanitizeFileName(Path.GetFileNameWithoutExtension(file.FileName));
-                var fileName = $"{safeName}_{DateTime.UtcNow:yyyyMMddHHmmssfff}{Path.GetExtension(file.FileName)}";
-                var path = Path.Combine(_media.PhysicalPath, fileName);
-
-                await using var fs = new FileStream(path, FileMode.Create);
-                await file.CopyToAsync(fs);
-
-                uploaded.Add(new QCoreDisplayVideoInfoDto
-                {
-                    Filename = fileName,
-                    Size = new FileInfo(path).Length,
-                    UploadTime = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-                    WebPath = $"{_media.RequestPath}/{fileName}",
-                    FullUrl = _media.GetMediaUrl(fileName) // ✅ Use helper method
-                });
-            }
-
-            return new QCoreDisplayVideoUploadResultDto
-            {
-                Success = uploaded.Any(),
-                UploadedVideos = uploaded,
-                Message = $"{uploaded.Count} video(s) uploaded"
+                Success = true,
+                IsVideo = hasVideo,
+                IsImages = hasImages,
+                MediaList = mediaList
             };
         }
 
-        public Task<QCoreDisplayVideoListResultDto> ListVideosAsync()
+
+        public async Task AssignVideoAsync(Guid displayGuid, Guid videoGuid)
         {
-            if (!Directory.Exists(_media.PhysicalPath))
+            var display = await RetrieveDisplay(displayGuid, asTrackable: true);
+
+            var media = await _context.Medias.AsTracking().SingleOrDefaultAsync(m => m.Guid == videoGuid && m.MediaTypeId == (int)MediaTypeEnum.Video);
+
+            if (media == null)
             {
-                return Task.FromResult(new QCoreDisplayVideoListResultDto
-                {
-                    Success = true,
-                    MaxVideosAllowed = _media.MaxVideoFilesToKeep
-                });
+                var errorMsg = $"Unable to find video with guid {videoGuid}!";
+                throw new ArgumentException(errorMsg, nameof(videoGuid));
             }
 
-            var files = Directory.GetFiles(_media.PhysicalPath)
-                .Select(f => new FileInfo(f))
-                .OrderByDescending(f => f.CreationTimeUtc)
-                .Select(f => new QCoreDisplayVideoInfoDto
-                {
-                    Filename = f.Name,
-                    Size = f.Length,
-                    UploadTime = f.CreationTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
-                    WebPath = $"{_media.RequestPath}/{f.Name}",
-                    FullUrl = $"{_media.BaseUrl}{_media.RequestPath}/{f.Name}"
-                })
-                .ToList();
+            display.Medias.Clear();
+            display.Medias.Add(media);
 
-            return Task.FromResult(new QCoreDisplayVideoListResultDto
-            {
-                Success = true,
-                Files = files,
-                MaxVideosAllowed = _media.MaxVideoFilesToKeep,
-                IsAtLimit = files.Count >= _media.MaxVideoFilesToKeep
-            });
+            _context.Displays.Update(display);
+            await _context.SaveChangesAsync();
         }
 
-
-        public virtual async Task<QCoreDisplayVideoDeleteResultDto> DeleteVideoAsync(QCoreDisplayVideoDeleteDto data)
+        public async Task<bool> ClearMediaAsync(Guid displayGuid)
         {
-            if (string.IsNullOrEmpty(data.Filename))
-            {
-                return new QCoreDisplayVideoDeleteResultDto
-                {
-                    Success = false,
-                    Error = "Filename parameter required"
-                };
-            }
+            var display = await RetrieveDisplay(displayGuid, asTrackable: true);
 
-            // ✅ Use _media.PhysicalPath directly
-            var filePath = Path.Combine(_media.PhysicalPath, data.Filename);
 
-            if (!File.Exists(filePath))
-            {
-                return new QCoreDisplayVideoDeleteResultDto
-                {
-                    Success = false,
-                    Error = "File not found"
-                };
-            }
+            display.Medias.Clear();
 
-            File.Delete(filePath);
+            _context.Displays.Update(display);
+            await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Video deleted successfully: {FileName}", data.Filename);
-
-            return new QCoreDisplayVideoDeleteResultDto
-            {
-                Success = true,
-                Message = $"Video '{data.Filename}' deleted successfully from server"
-            };
+            return true;
         }
 
-        public Task<QCoreDisplayCurrentVideoDto> GetCurrentVideoAsync()
+        public async Task AssignImagesAsync(Guid displayGuid, List<Guid> imagesGuids)
         {
-            if (!Directory.Exists(_media.PhysicalPath))
+            var display = await RetrieveDisplay(displayGuid, asTrackable: true);
+            var medias = await _context.Medias.AsTracking().Where(m => imagesGuids.Contains(m.Guid) && m.MediaTypeId == (int)MediaTypeEnum.Image).ToListAsync();
+            if (medias.Count != imagesGuids.Count)
             {
-                return Task.FromResult(new QCoreDisplayCurrentVideoDto
-                {
-                    Success = true,
-                    HasVideo = false
-                });
+                var differenceSet = imagesGuids.ExceptBy(medias.Select(m => m.Guid), (guid) => guid);
+                var errorMsg = $"Unable to find images with guids {{{String.Join(",", differenceSet)}}}!";
+                throw new ArgumentException(errorMsg, nameof(imagesGuids));
             }
-
-            var latestFile = Directory.GetFiles(_media.PhysicalPath)
-                .Select(f => new FileInfo(f))
-                .OrderByDescending(f => f.CreationTimeUtc)
-                .FirstOrDefault();
-
-            if (latestFile == null)
+            display.Medias.Clear();
+            foreach (var media in medias)
             {
-                return Task.FromResult(new QCoreDisplayCurrentVideoDto
-                {
-                    Success = true,
-                    HasVideo = false
-                });
+                display.Medias.Add(media);
             }
-
-            return Task.FromResult(new QCoreDisplayCurrentVideoDto
-            {
-                Success = true,
-                HasVideo = true,
-                Filename = latestFile.Name,
-                UploadTime = latestFile.CreationTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
-                FullUrl = $"{_media.BaseUrl}{_media.RequestPath}/{latestFile.Name}"
-            });
+            _context.Displays.Update(display);
+            await _context.SaveChangesAsync();
         }
+
 
         protected virtual async Task<List<Database.ServicePoint>> RetrieveMappedServicePoints(List<Guid> mappedServicePointsGuidList)
         {
@@ -345,7 +303,7 @@ namespace QCore.QM.DAL.Implementation
 
         protected virtual async Task ValidateDisplayBeforeUpdateInsert(Display display)
         {
-            if(display.IsDeleted)
+            if (display.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted display of {display.Guid}!";
                 throw new ArgumentException(errorMsg, nameof(display));
@@ -399,6 +357,7 @@ namespace QCore.QM.DAL.Implementation
                                         .Include(d => d.ServicePoints.Where(s => !s.IsDeleted))
                                             .ThenInclude(s => s.Services.Where(s => !s.IsDeleted))
                                                 .ThenInclude(s => s.Queues)
+                                        .Include(d => d.Medias.Where(m => !m.IsDeleted))
                                         .AsQueryable();
 
             if (asTracking)
@@ -407,13 +366,13 @@ namespace QCore.QM.DAL.Implementation
             var display = await queryString.SingleOrDefaultAsync(s => s.Guid == guid || s.Id == id);
 
 
-            if(display == null)
+            if (display == null)
             {
                 var errorMsg = $"Unable to find display with {(id.HasValue ? "id of " + id : "guid of " + guid)}";
                 throw new ArgumentException(errorMsg, id.HasValue ? nameof(id) : nameof(guid));
             }
 
-            if(throwIfDeleted && display.IsDeleted)
+            if (throwIfDeleted && display.IsDeleted)
             {
                 var errorMsg = $"Attempting to access a deleted display of {(id.HasValue ? "id " + id : "guid " + guid)}";
                 throw new InvalidOperationException(errorMsg);
@@ -457,7 +416,7 @@ namespace QCore.QM.DAL.Implementation
                     continue;
 
                 //Combine all relevant queues under mapped services
-                int[] releventQueueStatusArr =[(int)QueueStatusEnum.Serving,
+                int[] releventQueueStatusArr = [(int)QueueStatusEnum.Serving,
                                               ];
 
                 queueSet.UnionWith(

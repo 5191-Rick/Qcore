@@ -28,7 +28,8 @@ import ServiceTable from "../pages/superAdminConfiguration/pages/ServiceConfig";
 import ServicePointTable from "../pages/superAdminConfiguration/pages/ServicePointConfig";
 import UserTable from "../pages/superAdminConfiguration/pages/UserConfig";
 import GreeterQueueTable from "../pages/Greeter/pages/GreeterQueueTable";
-
+import VideosMedia from "../pages/superAdminConfiguration/pages/VideosMedia";
+import ImagesMedia from "../pages/superAdminConfiguration/pages/ImagesMedia";
 const routes: RouteObject[] = [
     { path: '/', element: <Navigate to="/Login" /> },
     { path: '/Login', element: <LoginPage /> },
@@ -69,7 +70,16 @@ const routes: RouteObject[] = [
             {
                 path: "Appointment-Service",
                 element: <AppointmentServiceConfig/>
-            }
+            },
+            {
+                path: "videosmedia",
+                element: <VideosMedia />,
+            },
+
+            {
+                path: "imagesmedia",
+                element: <ImagesMedia />,
+            },
             
         ]
     },
