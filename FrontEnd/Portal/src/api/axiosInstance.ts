@@ -134,5 +134,12 @@ export const axiosInstanceMedia = axios.create({
 });
 axiosInstanceMedia.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
 
+export const axiosInstanceTimeZone= axios.create({
+  baseURL: `${config.apiUrl}/api/TimeZone/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+})
+axiosInstanceTimeZone.interceptors.response.use(response => { return response; }, error => handleErrorResponse(error));
+
 export default axiosInstance;
 

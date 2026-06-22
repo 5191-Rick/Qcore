@@ -185,9 +185,9 @@ const VideosMedia = () => {
                   <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                   Upload Time
                   </th>
-                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                  {/* <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                   Preview
-                  </th>
+                  </th> */}
                   <th className="table-header-cell px-2 py-3 text-middle text-sm border-r border-gray-200 w-20">
                   Actions</th>
                 </tr>
@@ -217,9 +217,9 @@ const VideosMedia = () => {
                       {video.uploadTime}
                     </td>
                     
-                    <td className="px-6 py-4 text-sm border-r border-gray-200 flex justify-center">
+                    {/* <td className="px-6 py-4 text-sm border-r border-gray-200 flex justify-center">
                       <video src={`${mediaApiUrl}${video.guid}`} className="w-64 h-32 object-cover" controls />
-                    </td>
+                    </td> */}
 
                     <td className="px-6 py-4">
                       <div className="p-0.5 flex items-center justify-center gap-x-0.5">
