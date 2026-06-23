@@ -220,8 +220,6 @@ ImagesPlayer.displayName = 'ImagesPlayer';
 
 const VideoPlayer: React.FC<{ updateTick: number }> = React.memo(({ updateTick }) => {
   const displayGuid = getGuidFromToken();
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
 
   const { data, isPending, error } = useQuery({
     queryKey: ['currentDisplayMedia', displayGuid, updateTick], 
@@ -239,16 +237,6 @@ const VideoPlayer: React.FC<{ updateTick: number }> = React.memo(({ updateTick }
   if (!mediaList || mediaList.length <= 1) return;
 
   const interval = setInterval(() => {
-    setVisible(false);
-
-    setTimeout(() => {
-      setCurrentIndex(prev => (prev + 1) % mediaList.length);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setVisible(true);
-        });
-      });
-    }, 1000);
 
   }, 6000);
 
@@ -288,8 +276,8 @@ const DisplayWithVideo: React.FC = () => {
   const [marqueeText, setMarqueeText] = useState("Loading...");
 
   // NEW VIDEO STATE - now stores local file path
-  const [localVideoPath, setLocalVideoPath] = useState<string>("");
-  const [isVideoEnabled, setIsVideoEnabled] = useState(false);
+  // const [localVideoPath, setLocalVideoPath] = useState<string>("");
+  // const [isVideoEnabled, setIsVideoEnabled] = useState(false);
   const [isImage, setIsImage] = useState(false);
   const [mediaUpdateTick, setMediaUpdateTick] = useState(0);
   // mediaKey forces full unmount+remount of the active player on media update
@@ -300,7 +288,7 @@ const DisplayWithVideo: React.FC = () => {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
-  const guid = getGuidFromToken();
+  // const guid = getGuidFromToken();
 
   useEffect(() => {
     initDoorbellAudio();
@@ -394,30 +382,30 @@ const DisplayWithVideo: React.FC = () => {
 
   // NEW VIDEO INITIALIZATION - uses VideoManager
   useEffect(() => {
-    const initializeVideo = async () => {
-      const manager = new VideoManager(
-        guid,
-        (localPath) => {
-          console.log('[DisplayTv] Video ready:', localPath);
-          setLocalVideoPath(localPath);
-          setIsVideoEnabled(true);
-        },
-        () => {
-          console.log('[DisplayTv] No video available');
-          setLocalVideoPath("");
-          setIsVideoEnabled(false);
-        },
-        (err) => {
-          console.error('[DisplayTv] Video error:', err);
-          setIsVideoEnabled(false);
-        }
-      );
+    // const initializeVideo = async () => {
+    //   const manager = new VideoManager(
+    //     guid,
+    //     (localPath) => {
+    //       console.log('[DisplayTv] Video ready:', localPath);
+    //       setLocalVideoPath(localPath);
+    //       setIsVideoEnabled(true);
+    //     },
+    //     () => {
+    //       console.log('[DisplayTv] No video available');
+    //       setLocalVideoPath("");
+    //       setIsVideoEnabled(false);
+    //     },
+    //     (err) => {
+    //       console.error('[DisplayTv] Video error:', err);
+    //       setIsVideoEnabled(false);
+    //     }
+    //   );
 
-      videoManagerRef.current = manager;
-      await manager.initialize();
-    };
+    //   videoManagerRef.current = manager;
+    //   await manager.initialize();
+    // };
 
-    initializeVideo();
+    // initializeVideo();
   }, []);
 
   const initializeMedia = useCallback(async () => {
@@ -431,8 +419,8 @@ const DisplayWithVideo: React.FC = () => {
       if (res.data.isImages) {
         console.log('[initializeMedia] Switching to image mode');
         setIsImage(true);
-        setIsVideoEnabled(false);
-        setLocalVideoPath("");
+        // setIsVideoEnabled(false);
+        // setLocalVideoPath("");
         setMediaUpdateTick(prev => prev + 1);
         setMediaKey(prev => prev + 1); 
       } else {
