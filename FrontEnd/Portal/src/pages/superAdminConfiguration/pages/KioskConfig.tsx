@@ -166,6 +166,17 @@ const KioskTable = () => {
         placeholder: "Enter kiosk code",
       },
       {
+        name: 'isEKiosk',
+        label: 'Is E-Kiosk',
+        type: 'select',
+        value: selectedKiosk.isEKiosk,
+        required: true,
+        options: [
+          { label: 'Yes', value: true },
+          { label: 'No', value: false }
+        ]
+      },
+      {
         name: "mappedServicesGuidList",
         label: "Mapped Services",
         type: "text",
@@ -377,6 +388,17 @@ const KioskTable = () => {
         defaultValue: "",
       },
       {
+        name: 'isEKiosk',
+        label: 'Is E-Kiosk',
+        type: 'select',
+        required: true,
+        defaultValue: false,
+        options: [
+          { label: 'Yes', value: true },
+          { label: 'No', value: false }
+        ]
+      },
+      {
         name: "mappedServicesGuidList",
         label: "Mapped Services",
         type: "text",
@@ -475,6 +497,9 @@ const KioskTable = () => {
                     Code
                   </th>
                   <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
+                    E-Kiosk
+                  </th>
+                  <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
                     Services
                   </th>
                   {/* <th className="table-header-cell px-6 py-3 text-middle text-sm border-r border-gray-200">
@@ -497,6 +522,15 @@ const KioskTable = () => {
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
                       {kiosk.code}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-800 border-r border-gray-200">
+                      <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
+                        kiosk.isEKiosk 
+                          ? 'bg-green-100 text-green-700' 
+                          : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {kiosk.isEKiosk ? 'Yes' : 'No'}
+                      </span>
                     </td>
                     <td className="px-6 py-4 border-r border-gray-200">
                       {kiosk.mappedServices && kiosk.mappedServices.length > 0 ? (

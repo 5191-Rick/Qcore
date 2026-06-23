@@ -271,7 +271,7 @@ const DisplayTv: React.FC = () => {
         </div>
       </div>
 
-      <div className="w-full text-white overflow-hidden h-20 flex items-center mt-auto bg-primary">
+      <div className="w-full text-white overflow-hidden h-32 flex items-center mt-auto bg-primary">
         <div className="marquee text-5xl font-bold">{marqueeText}</div>
       </div>
     </div>

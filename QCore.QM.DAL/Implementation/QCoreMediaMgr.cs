@@ -40,14 +40,6 @@ namespace QCore.QM.DAL.Implementation
             Directory.CreateDirectory(_media.PhysicalPath);
 
             var existingCount = Directory.GetFiles(_media.PhysicalPath).Length;
-            if ((existingCount + dto.Files.Count) > _media.MaxMediaAllowed)
-            {
-                return new QCoreMediaUploadResultDto
-                {
-                    Success = false,
-                    Error = $"Max {_media.MaxMediaAllowed} media files allowed"
-                };
-            }
 
             var uploaded = new List<QCoreMediaInfoDto>();
 
@@ -215,8 +207,6 @@ namespace QCore.QM.DAL.Implementation
             {
                 Success = true,
                 Files = files,
-                MaxMediaAllowed = _media.MaxMediaAllowed,
-                IsAtLimit = files.Count >= _media.MaxMediaAllowed
             };
         }
 
@@ -246,8 +236,6 @@ namespace QCore.QM.DAL.Implementation
             {
                 Success = true,
                 Files = files,
-                MaxMediaAllowed = _media.MaxMediaAllowed,
-                IsAtLimit = files.Count >= _media.MaxMediaAllowed
             };
         }
 

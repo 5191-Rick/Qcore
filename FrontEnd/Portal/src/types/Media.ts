@@ -28,7 +28,6 @@ export interface MediaFile {
 export interface ListMediaResponse {
   success: boolean;
   files: MediaFile[];
-  maxMediaAllowed: number;
   isAtLimit: boolean;
   error?: string;
 }

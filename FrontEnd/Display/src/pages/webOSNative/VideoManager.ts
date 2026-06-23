@@ -63,7 +63,7 @@ export class VideoManager {
         await axiosInstanceDisplay.get<CurrentMediaResponse>(
           `/GetCurrentDisplayMedia/${this.guid}`,
         );
-
+        
       if (!res.data.success || !res.data.isVideo) {
         console.log("[VideoManager] No video configured on backend");
         this.clearLocalVideo();
