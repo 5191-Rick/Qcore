@@ -83,4 +83,10 @@ export const axiosInstanceReport= axios.create({
   withCredentials: true,
 })
 
+export const axiosInstanceMedia = axios.create({
+  baseURL: `${config.apiUrl}/api/Media/`,
+  headers: defaultHeaders,
+  withCredentials: true,
+});
+
 export default axiosInstance;

@@ -218,8 +218,65 @@ const ImagesPlayer: React.FC<{ updateTick: number }> = React.memo(({ updateTick 
 
 ImagesPlayer.displayName = 'ImagesPlayer';
 
+const VideoPlayer: React.FC<{ updateTick: number }> = React.memo(({ updateTick }) => {
+  const displayGuid = getGuidFromToken();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
 
-        
+  const { data, isPending, error } = useQuery({
+    queryKey: ['currentDisplayMedia', displayGuid, updateTick], 
+    queryFn: async () => {
+      const res = await axiosInstanceDisplay.get<CurrentMediaResponse>(
+        `/GetCurrentDisplayMedia/${displayGuid}`,
+      );
+      return res.data;
+    },
+    enabled: !!displayGuid,
+  });
+
+  useEffect(() => {
+  const mediaList = data?.mediaList;
+  if (!mediaList || mediaList.length <= 1) return;
+
+  const interval = setInterval(() => {
+    setVisible(false);
+
+    setTimeout(() => {
+      setCurrentIndex(prev => (prev + 1) % mediaList.length);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    }, 1000);
+
+  }, 6000);
+
+  return () => clearInterval(interval);
+  }, [data?.mediaList]);
+
+  if (isPending) return <div>Loading...</div>;
+  if (error) return <div>Failed to load images</div>;
+
+  const mediaList = data?.mediaList ?? [];
+  const current = mediaList[0];
+
+  return (
+    <div className="video-aspect bg-white flex items-center justify-center max-h-[70vh]" >
+      <video
+        src={`${config.apiUrl}/api/Media/Media/${current?.guid}`}
+        autoPlay
+        loop
+        playsInline
+        // NO muted - webOS Signage supports AAC audio
+        className="w-full h-full"
+      />
+      <ClockDisplay className="absolute top-4 right-4 bg-black bg-opacity-60 text-white p-3 rounded-lg" />
+    </div>
+  );
+});
+
+VideoPlayer.displayName = 'VideoPlayer';
 
 const DisplayWithVideo: React.FC = () => {
   const navigate = useNavigate();
@@ -493,18 +550,20 @@ const DisplayWithVideo: React.FC = () => {
         </div>
 
         {/* Video / Welcome + Missed */}
-        <div className="w-full flex flex-col overflow-hidden border-l-4 border-theme">
+        <div className="w-full flex flex-col overflow-hidden border-theme">
           {/* mediaKey forces full unmount+remount whenever DisplayMediaUpdated fires */}
           {isImage ? (
             <ImagesPlayer key={mediaKey} updateTick={mediaUpdateTick} />
-          ) : isVideoEnabled && localVideoPath ? (
-            <LocalVideoPlayer
-              key={mediaKey}
-              localVideoPath={localVideoPath}
-              onError={() => setIsVideoEnabled(false)}
-            />
           ) : (
-            <DefaultWelcomeScreen key={mediaKey} />
+            <VideoPlayer key={mediaKey} updateTick={mediaUpdateTick} />
+            // <LocalVideoPlayer
+            //   key={mediaKey}
+            //   localVideoPath={localVideoPath}
+            //   onError={() => setIsVideoEnabled(false)}
+            // />
+          // ) : (
+          //   <DefaultWelcomeScreen key={mediaKey} />
+          // 
           )}
 
           {/* Missed Queue */}
@@ -523,7 +582,7 @@ const DisplayWithVideo: React.FC = () => {
 
       {/* Bottom Marquee */}
       <div className="fixed bottom-0 w-full text-white overflow-hidden h-20 flex items-center bg-primary">
-        <div className="marquee text-7xl font-bold">{marqueeText}&nbsp;&nbsp;&nbsp;</div>
+        <div className="marquee text-5xl font-bold">{marqueeText}&nbsp;&nbsp;&nbsp;</div>
       </div>
     </div>
   );

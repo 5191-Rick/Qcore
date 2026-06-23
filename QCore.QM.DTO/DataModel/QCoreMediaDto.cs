@@ -45,7 +45,6 @@ namespace QCore.QM.DTO.DataModel
     {
         public bool Success { get; set; }
         public List<QCoreMediaInfoDto> Files { get; set; } = new();
-        public int MaxMediaAllowed { get; set; }
         public bool IsAtLimit { get; set; }
         public string? Error { get; set; }
     }
