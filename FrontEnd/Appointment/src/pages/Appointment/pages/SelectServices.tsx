@@ -2,7 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentServiceListApi } from '../../../api/registerAppointment';
-import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+//import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+import AppointmentHeader from '../../../components/layout/AppointmentHeader';
 
 const SelectServices: React.FC = () => {
   const navigate = useNavigate();
@@ -23,15 +24,27 @@ const SelectServices: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white pt-1">
+    <div className="min-h-screen pt-1">
+      <AppointmentHeader showLogout />
       {/* top panel logo & logout */}
-      <TopPanelLayout />
+      {/* <TopPanelLayout /> */}
       {/* Header */}
-      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Select a Service for Appointment</h1>
+      <div className="pt-[80px]">
+        <h1 className="text-2xl font-bold text-center text-gray-500">Select a Service for Appointment</h1>
       </div>
-
-      <div className="p-6">
+      <div className="p-5">
+        <div className="mb-5">
+          <button
+            onClick={handleBack}
+            className="stn-secondary-btn flex items-center gap-2"
+          >
+            {/* <span>&lt;</span> */}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Back</span>
+          </button>
+        </div>
         {isLoadingServices && (
           <div className="text-center text-gray-600 py-8">
             Loading services...
@@ -50,13 +63,22 @@ const SelectServices: React.FC = () => {
               <button
                 key={service.guid}
                 onClick={() => handleServiceSelect(service.guid)}
-                className="w-full bg-white border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 text-left px-6 py-4 rounded-lg shadow-sm transition duration-200 flex items-center justify-between group"
+                className="w-full text-left px-6 py-4 rounded-xl bg-white border border-slate-200 hover:border-[#0034a2] hover:bg-blue-50/40 shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-between group cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-lg font-semibold text-gray-800">
-                    {service.name}
-                  </span>
-                </div>
+                <span className="text-lg font-bold text-slate-500 group-hover:text-[#0034a2] transition-colors duration-150">
+                  {service.name}
+                </span>
+                {/* <span className="text-2xl text-gray-400 group-hover:text-[#0034a2]">
+                  &gt;
+                </span> */}
+                <svg
+                  className="w-6 h-6 ml-2 text-slate-400 group-hover:text-[#0034a2] transition-colors duration-150"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             ))}
           </div>
@@ -67,13 +89,6 @@ const SelectServices: React.FC = () => {
             No services available at the moment.
           </div>
         )}
-
-        <button
-          onClick={handleBack}
-          className="w-full mt-6 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition duration-200"
-        >
-          Back
-        </button>
       </div>
     </div>
   );

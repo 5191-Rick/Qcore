@@ -3,9 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getAppointmentJwt, getAppointmentDetailsViaJwtApi, cancelAppointmentApi, checkInAppointmentApiViaJwtApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
-import { Copy } from 'lucide-react';
+import { Copy, XCircle, Pencil } from 'lucide-react';
 import { config } from '../../../config';
-import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+//import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+import AppointmentHeader from '../../../components/layout/AppointmentHeader';
 
 const ManageAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -112,8 +113,8 @@ const ManageAppointment: React.FC = () => {
     navigate('/Appointment/');
   };
 
-  // copy link
-  const handleCopyLink = () => {
+  // copy link . this method can only for https site.
+  /* const handleCopyLink = () => {
     const baseUrl = window.location.origin;
     const managementLink = `${baseUrl}/Appointment/Manage-Appointment?guid=${apptGuid}`;
 
@@ -124,17 +125,53 @@ const ManageAppointment: React.FC = () => {
       .catch(() => {
         toast.error('Failed to copy link. Please try again.');
       });
+  }; */
+
+  //new method also work for ip with http url & https
+  const handleCopyLink = async () => {
+    const baseUrl = window.location.origin;
+    const managementLink = `${baseUrl}/Appointment/Manage-Appointment?guid=${apptGuid}`;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(managementLink);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = managementLink;
+
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        const success = document.execCommand('copy');
+
+        document.body.removeChild(textarea);
+
+        if (!success) {
+          throw new Error('Copy command failed');
+        }
+      }
+
+      toast.success('Appointment link copied to clipboard!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to copy link.');
+    }
   };
 
   const isLoading = isLoadingJwt || isLoadingDetails;
 
   return (
-    <div className="min-h-screen bg-white pt-1">
+    <div className="min-h-screen pt-1">
+      <AppointmentHeader showLogout />
       {/* top panel logo & logout */}
-      <TopPanelLayout />
+      {/* <TopPanelLayout /> */}
       {/* Header */}
-      <div className="stn-bluebg-btn text-white py-6 px-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Manage Appointment</h1>
+      <div className="pt-[80px]">
+        <h1 className="text-2xl font-bold text-center text-gray-500">Manage Appointment</h1>
       </div>
 
       <div className="p-3">
@@ -150,6 +187,17 @@ const ManageAppointment: React.FC = () => {
 
         {!isLoading && appointmentDetails && (
           <>
+            <div className="mb-4">
+              <button
+                onClick={() => navigate('/Appointment/Dashboard')}
+                className="stn-secondary-btn flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
             <div className="bg-white rounded-lg shadow-md p-5 border border-gray-200 mb-4">
               <div className="space-y-3">
                 {/* Appointment Details */}
@@ -186,40 +234,51 @@ const ManageAppointment: React.FC = () => {
 
                 {!appointmentDetails.hasCheckedIn && (
                   <div className="mt-4 pt-4 border-t border-gray-200 space-y-3">
-                    <button
-                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
-                      onClick={handleCopyLink}
-                    >
-                      <Copy className="w-5 h-5" />
-                      Copy Appointment Link
-                    </button>
-                    <button
-                      className="w-full bg-white border-2 stn-blueborder-btn hover:bg-blue-50 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
-                      onClick={() => navigate('/Appointment/Dashboard')}
-                    >
-                      Back to Dashboard
-                    </button>
+
                     {appointmentDetails.canBeCanceled && (
-                      <div className="flex gap-3">
+                      <div className="grid grid-cols-3 gap-3 mt-4">
                         <button
-                          className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition"
                           onClick={handleCancel}
                           disabled={cancelMutation.isPending}
+                          className="h-11 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed px-4"
                         >
-                          {cancelMutation.isPending ? 'Canceling...' : 'Cancel'}
+                          {cancelMutation.isPending ? (
+                            '...'
+                          ) : (
+                            <div className="flex items-center gap-2 justify-center">
+                              <XCircle className="w-4 h-4 shrink-0" />
+                              <span className="whitespace-nowrap">Cancel</span>
+                            </div>
+                          )}
+
                         </button>
+
                         <button
-                          className="flex-1 bg-white border-2 stn-blueborder-btn text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition"
-                          onClick={handleEdit}
+                          onClick={handleCopyLink}
+                          className="h-11 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          Edit
+                          <div className="flex items-center gap-2 justify-center">
+                            <Copy className="w-4 h-4 shrink-0" />
+                            <span className="whitespace-nowrap">Copy Link</span>
+                          </div>
                         </button>
+
+                        <button
+                          onClick={handleEdit}
+                          className="h-11 bg-[#0034a2] hover:bg-[#002b85] text-white rounded-lg font-medium transition flex items-center justify-center gap-2 cursor-pointer px-4"
+                        >
+                          <div className="flex items-center gap-2 justify-center">
+                            <Pencil className="w-4 h-4 shrink-0" />
+                            <span className="whitespace-nowrap">Edit</span>
+                          </div>
+                        </button>
+
                       </div>
                     )}
 
                     {appointmentDetails.canCheckInNow && !appointmentDetails.isLateForAppointment && (
                       <button
-                        className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition"
                         onClick={handleCheckIn}
                         disabled={checkInMutation.isPending}
                       >

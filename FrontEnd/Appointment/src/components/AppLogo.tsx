@@ -1,4 +1,4 @@
-import logo from '../assets/corporate-logo.png';
+import logo from '../assets/evantek-logo.png';
 
 const AppLogo = () => {
   return (
@@ -6,7 +6,7 @@ const AppLogo = () => {
       <img
         src={logo}
         alt="Company Logo"
-        className="h-15 object-contain"
+        className="h-13 object-contain"
       />
     </div>
   );

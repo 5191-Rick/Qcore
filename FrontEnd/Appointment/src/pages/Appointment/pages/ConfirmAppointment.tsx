@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getReservationDetailsApi, confirmReservationApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
-import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+//import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+import AppointmentHeader from '../../../components/layout/AppointmentHeader';
 
 const ConfirmAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -80,12 +81,13 @@ const ConfirmAppointment: React.FC = () => {
   if (isLoading) {
     return (
 
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen pt-1">
+        <AppointmentHeader showLogout />
         {/* top panel logo & logout */}
-        <TopPanelLayout />
+        {/* <TopPanelLayout /> */}
         {/* Header */}
-        <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
-          <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
+        <div className="pt-[80px]">
+          <h1 className="text-2xl font-bold text-center text-gray-500">Confirm Appointment</h1>
         </div>
         <div className="p-6">
           <div className="text-center text-gray-600 py-4">
@@ -101,15 +103,26 @@ const ConfirmAppointment: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white pt-1">
+    <div className="min-h-screen pt-1">
       {/* top panel logo & logout */}
-      <TopPanelLayout />
+      {/* <TopPanelLayout /> */}
       {/* Header */}
-      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Confirm Appointment</h1>
+      <AppointmentHeader showLogout />
+      <div className="pt-[80px]">
+        <h1 className="text-2xl font-bold text-center text-gray-500">Confirm Appointment</h1>
       </div>
-
-      <div className="p-6">
+      <div className="p-5">
+        <div className="mb-5">
+          <button
+            onClick={handleBack}
+            className="stn-secondary-btn flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Back</span>
+          </button>
+        </div>
         <div className="bg-gray-50 rounded-lg p-6 mb-6 shadow-sm">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Appointment Details</h2>
 
@@ -162,13 +175,6 @@ const ConfirmAppointment: React.FC = () => {
           {confirmReservationMutation.isPending ? 'Confirming...' : 'Confirm Booking'}
         </button>
 
-        <button
-          onClick={handleBack}
-          disabled={confirmReservationMutation.isPending}
-          className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition disabled:opacity-50"
-        >
-          Back
-        </button>
       </div>
     </div>
   );

@@ -21,6 +21,14 @@
   }
 }
 
+body {
+  background-color: #dfeaef;
+}
+
+#root {
+  background-color: #dfeaef;
+  min-height: 100vh;
+}
 
 .stn-bluebg-btn{
   background-color: #0034a2;
@@ -34,4 +42,31 @@
 }
 .stn-bluebg-banner{
   background-color: #0034a2;
+}
+.stn-primary-btn {
+  background: #0034a2;
+  color: white;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.stn-primary-btn:hover {
+  background: #002b85;
+}
+
+.stn-secondary-btn {
+  background-color: #787c83;
+  color: white;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.stn-secondary-btn:hover {
+  background-color: #666a70;
 }

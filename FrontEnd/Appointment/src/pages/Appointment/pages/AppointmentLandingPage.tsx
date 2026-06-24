@@ -3,7 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { requestOtpApi, verifyOtpApi, resendOtpApi } from '../../../api/registerAppointment';
 import { RequestOtpResponse } from '../../../types/RegisterAppointment';
 import { useNavigate } from 'react-router-dom';
-import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+//import TopPanelLayout from '../../../components/layout/TopPanelLayout';
+import AppointmentHeader from '../../../components/layout/AppointmentHeader';
 
 type VerificationMethod = 'phone' | 'email';
 
@@ -174,11 +175,12 @@ const AppointmentLandingPage: React.FC = () => {
   const remainingAttempts = otpData ? Math.max(0, otpData.maxTries - otpData.tries) : 0;
 
   return (
-    <div className="bg-white flex items-center justify-center">
+    <div className="min-h-screen">
+      <AppointmentHeader />
       {!showOtpModal ? (
-        <div className="flex-1 flex flex-col items-center justify-center mb-3 mt-1">
+        <div className="flex-1 flex flex-col items-center justify-center pt-[90px]">
           {/* top panel logo & logout */}
-          <TopPanelLayout />
+          {/* <TopPanelLayout /> */}
           <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
               Select a method for verification
@@ -237,21 +239,21 @@ const AppointmentLandingPage: React.FC = () => {
 
       ) : (
         otpData && (
-          <div className="w-full h-screen flex flex-col bg-white mb-3 mt-1">
+          <div className="w-full h-screen flex flex-col pt-[90px]">
             <div className="flex-1 flex flex-col items-center justify-start md:justify-center pt-0 md:pt-0">
               {/* top panel logo & logout */}
-              <TopPanelLayout/>
+              {/* <TopPanelLayout/> */}
               <div className="w-full max-w-2xl bg-white rounded-lg shadow-md border border-gray-200 p-6">
                 <button
                   onClick={handleGoBack}
-                  className="flex items-center text-gray-600 hover:text-gray-800 mb-5"
+                  className="stn-secondary-btn flex items-center mb-3"
                 >
-                  <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                   <span className="text-base font-medium">Back</span>
                 </button>
-                <div className="flex justify-center mb-8">
+                <div className="flex justify-center mb-5">
                   <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center">
                     <div className="w-20 h-20 rounded-full border-4 border-blue-500 flex items-center justify-center">
                       <span className="text-blue-500 font-bold text-lg">OTP</span>
@@ -259,34 +261,40 @@ const AppointmentLandingPage: React.FC = () => {
                   </div>
                 </div>
 
-                <h2 className="text-3xl font-bold text-gray-800 text-center mb-3">
+                <h2 className="text-3xl font-bold text-gray-500 text-center mb-3">
                   Verify OTP
                 </h2>
-                <p className="text-gray-600 text-center mb-8 text-base">
+                <p className="text-gray-500 text-center mb-6 text-base">
                   Enter the 6-digit code sent to{' '}
                   <span className="font-semibold">{contact}</span>
                 </p>
 
-                <div className="flex flex-col items-center gap-4 mb-6">
-                  <div className="flex items-center flex-nowrap gap-1 sm:gap-2 px-1 py-1 rounded-lg overflow-x-auto">
-                    <span className="text-lg sm:text-2xl font-bold text-gray-700 whitespace-nowrap">
-                      {otpData.prefix}- {otp.map((digit, index) => (
-                        <input
-                          key={index}
-                          ref={(el) => { inputRefs.current[index] = el; }}
-                          type="text"
-                          inputMode="numeric"
-                          value={digit}
-                          onChange={(e) => handleOtpChange(index, e.target.value)}
-                          onKeyDown={(e) => handleKeyDown(index, e)}
-                          disabled={remainingAttempts === 0}
-                          className="w-10 h-12 sm:w-12 sm:h-14 text-center text-lg sm:text-xl font-semibold border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        />
-                      ))}</span>
+                {/* REDESIGNED INPUT LAYER */}
+                <div className="flex items-center justify-center gap-2 mb-6">
+                  {/* Fixed Prefix Label */}
+                  <span className="text-base text-lg sm:text-xl font-bold text-slate-800 shrink-0 whitespace-nowrap">
+                    {otpData.prefix} -
+                  </span>
+
+                  {/* Fixed Box Row */}
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-nowrap">
+                    {otp.map((digit, index) => (
+                      <input
+                        key={index}
+                        ref={(el) => { inputRefs.current[index] = el; }}
+                        type="text"
+                        inputMode="numeric"
+                        value={digit}
+                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(index, e)}
+                        disabled={remainingAttempts === 0}
+                        className="w-8 h-11 sm:w-10 sm:h-12 text-center text-base sm:text-lg font-bold border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-50 text-slate-800 disabled:bg-slate-100 disabled:cursor-not-allowed shrink-0"
+                      />
+                    ))}
                   </div>
                 </div>
 
-                <div className="text-center mb-4">
+                <div className="text-center mb-3">
                   <p className="text-base text-gray-600">
                     Attempts remaining:{' '}
                     <span className={`font-semibold ${remainingAttempts === 0 ? 'text-red-600' : 'text-gray-800'}`}>
@@ -301,7 +309,7 @@ const AppointmentLandingPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="text-center mb-6">
+                <div className="text-center mb-5">
                   <span className="text-gray-600 text-base">Didn't receive code? </span>
                   <button
                     onClick={handleResendOtp}
@@ -315,7 +323,7 @@ const AppointmentLandingPage: React.FC = () => {
                 <button
                   onClick={handleVerifyOtp}
                   disabled={isLoading || remainingAttempts === 0}
-                  className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base"
+                  className="w-full stn-bluebg-btn hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed text-base cursor-pointer"
                 >
                   {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify OTP'}
                 </button>

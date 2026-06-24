@@ -6,7 +6,8 @@ import 'react-calendar/dist/Calendar.css';
 import { getAppointmentServiceListApi, getOpenAppointmentListApi, createEditReservationApi } from '../../api/registerAppointment';
 import { OpenAppointmentListResponse } from '../../types/RegisterAppointment';
 import { toast } from 'react-toastify';
-import TopPanelLayout from '../../components/layout/TopPanelLayout';
+//import TopPanelLayout from '../../components/layout/TopPanelLayout';
+import AppointmentHeader from '../../components/layout/AppointmentHeader';
 
 const MakeEditAppointment: React.FC = () => {
   const navigate = useNavigate();
@@ -152,18 +153,30 @@ const MakeEditAppointment: React.FC = () => {
   const timeSlotsForSelectedDate = selectedDate ? getTimeSlotsForDate(selectedDate) : [];
 
   return (
-    <div className="min-h-screen bg-white pt-1">
+    <div className="min-h-screen pt-1">
+      <AppointmentHeader showLogout />
       {/* top panel logo & logout */}
-      <TopPanelLayout />
+      {/* <TopPanelLayout /> */}
       {/* Header */}
-      <div className="stn-bluebg-banner text-white py-6 px-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Edit an Appointment</h1>
+      <div className="pt-[80px]">
+        <h1 className="text-2xl font-bold text-center text-gray-500">Edit an Appointment</h1>
         {selectedService && (
-          <p className="text-center text-xl mt-2 opacity-90">{selectedService.name}</p>
+          <p className="text-center text-xl mt-2 text-gray-500">{selectedService.name}</p>
         )}
       </div>
 
       <div className="p-3 pb-48">
+        <div className="mb-5">
+          <button
+            onClick={handleBack}
+            className="stn-secondary-btn flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Back</span>
+          </button>
+        </div>
         <div className="mb-6">
           <div className="calendar-container">
             <Calendar
@@ -257,7 +270,7 @@ const MakeEditAppointment: React.FC = () => {
 
         {selectedDate && (
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-3">
+            <h3 className="text-lg font-semibold text-gray-500 mb-3">
               Available Time Slots - {selectedDate.toLocaleDateString('en-US', {
                 month: 'long',
                 day: 'numeric',
@@ -297,28 +310,35 @@ const MakeEditAppointment: React.FC = () => {
           </div>
         )}
 
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg max-w-md mx-auto">
+        <div className="flex justify-end mt-6">
           <button
             onClick={handleNext}
             disabled={!selectedDate || !selectedTimeSlot}
-            className={`w-full font-semibold py-4 rounded-lg transition mb-3 ${selectedDate && selectedTimeSlot
-                ? 'stn-bluebg-btn hover:bg-blue-600 text-white cursor-pointer'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            className={`stn-primary-btn flex items-center gap-2 ${!selectedDate || !selectedTimeSlot
+                ? 'opacity-50 cursor-not-allowed'
+                : ''
               }`}
           >
-            Next
-          </button>
+            <span>Next</span>
 
-          <button
-            onClick={handleBack}
-            className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition"
-          >
-            Back
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
           </button>
         </div>
 
         {getOpenSlotsMutation.isPending && (
-          <div className="text-center text-gray-600 py-4 mt-4">
+          <div className="text-center text-gray-500 py-4 mt-4">
             Loading available slots...
           </div>
         )}

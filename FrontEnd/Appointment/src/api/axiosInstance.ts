@@ -116,7 +116,7 @@ export const axiosInstance = axios.create({
 export const axiosInstanceAppointment= axios.create({
   baseURL: `${config.apiUrl}/api/Appointment/`,
   headers: defaultHeaders,
-  withCredentials: true,
+  withCredentials: false,
 })
 
 export const axiosInstanceEticket= axios.create({
