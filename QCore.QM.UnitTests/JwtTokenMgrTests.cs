@@ -73,7 +73,7 @@ namespace QCore.QM.UnitTests
         {
             var token = await _jwtTokenMgr.CreateJwtTokenAsync(
                 new[] { Tuple.Create("id", "1") },
-                Duration.FromSeconds(1));
+                Duration.FromSeconds(10));
 
             await Task.Delay(1500);
 
