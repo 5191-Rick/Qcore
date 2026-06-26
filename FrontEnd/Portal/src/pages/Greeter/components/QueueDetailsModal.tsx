@@ -6,6 +6,8 @@ import { GreeterQueueResponse } from "../../../types/greeter";
 import { GreeterEditQueueRemarksApi } from "../../../api/greeterApi";
 import { EditRemarksRequest } from "../../../types/greeter";
 import { config } from "../../../config";
+import { reactivateQueue } from "../../servicepoints/services/CoreServices";
+
 
 interface QueueDetailsModalProps {
   selectedQueue: GreeterQueueResponse | null;
@@ -50,6 +52,32 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       const updatedQueue = await GreeterEditQueueRemarksApi(request);
 
       toast.success(`Queue ${updatedQueue.queueNumber} remarks updated`, {
+        autoClose: 2000,
+      });
+
+      // Invalidate the queue list to refresh data
+      queryClient.invalidateQueries({ queryKey: ["queueList"] });
+
+      onClose();
+    } catch (error) {
+      console.error("Error updating remarks:", error);
+      toast.error("Failed to update remarks");
+    } finally {
+      setIsUpdatingRemarks(false);
+    }
+  };
+
+  const reactivateQueueGreeter = async () => {
+    const guid = localStorage.getItem("selectedModuleGuid");
+
+    if (!selectedQueue?.guid) {
+      toast.error("Please select a queue first");
+      return;
+    }
+
+    try {
+      reactivateQueue(guid,selectedQueue.guid)
+      toast.success(`Queue ${selectedQueue.queueNumber} remarks updated`, {
         autoClose: 2000,
       });
 
@@ -178,31 +206,48 @@ const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 border-t border-gray-200">
-          {mode === "edit" ? (
-            <>
+        <div className="flex items-center justify-between gap-3 px-6 py-4 bg-gray-50 border-t border-gray-200">
+          
+          {/* Left Side */}
+          <div>
+            {selectedQueue.statusName === "Missed" && (
+              <button
+                onClick={reactivateQueueGreeter}
+                className="px-4 py-2 text-white bg-red-600 rounded hover:bg-red-700 transition-colors cursor-pointer"
+              >
+                Reactivate Queue
+              </button>
+            )}
+          </div>
+
+          {/* Right Side */}
+          <div className="flex items-center justify-center gap-3">
+            {mode === "edit" ? (
+              <>
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={handleEditRemarks}
+                  disabled={isUpdatingRemarks}
+                  className="px-4 py-2 text-white bg-primary rounded hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  {isUpdatingRemarks ? "Updating..." : "Update Remarks"}
+                </button>
+              </>
+            ) : (
               <button
                 onClick={onClose}
-                className="px-4 py-2 text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors cursor-pointer"
+                className="px-4 py-2 text-white bg-primary rounded hover:bg-hover transition-colors cursor-pointer"
               >
-                Cancel
+                Close
               </button>
-              <button
-                onClick={handleEditRemarks}
-                disabled={isUpdatingRemarks}
-                className="px-4 py-2 text-white bg-primary rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                {isUpdatingRemarks ? "Updating..." : "Update Remarks"}
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={onClose}
-              className="px-4 py-2 text-white bg-primary rounded hover:bg-hover transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

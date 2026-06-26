@@ -47,6 +47,7 @@ namespace QCore
             services.AddScoped<IPhoneNumberMgr, PhoneNumberMgr>();
             services.AddScoped<IQCoreAppointmentMgr, QCoreAppointmentMgr>();
             services.AddScoped<IQCoreAppointmentSettingMgr, QCoreAppointmentSettingMgr>();
+            
 
             services.AddAutoMapper(typeof(QueueProfile));
             services.AddAutoMapper(typeof(DisplayProfile));

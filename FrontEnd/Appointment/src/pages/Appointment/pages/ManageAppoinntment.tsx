@@ -1,24 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom'; 
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getAppointmentJwt, getAppointmentDetailsViaJwtApi, cancelAppointmentApi, checkInAppointmentApiViaJwtApi } from '../../../api/registerAppointment';
 import { toast } from 'react-toastify';
-import {Copy} from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { config } from '../../../config';
+import TopPanelLayout from '../../../components/layout/TopPanelLayout';
 
 const ManageAppointment: React.FC = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams(); 
+  const [searchParams] = useSearchParams();
   const [jwtToken, setJwtToken] = useState<string>('');
   const [apptGuid, setApptGuid] = useState<string>('');
 
   useEffect(() => {
     const guidFromUrl = searchParams.get('guid');
-    
+
     if (guidFromUrl) {
       setApptGuid(guidFromUrl);
       sessionStorage.setItem('appointmentGuid', guidFromUrl);
-      
+
       window.history.replaceState({}, '', '/Appointment/Manage-Appointment');
     } else {
       const guidFromSession = sessionStorage.getItem('appointmentGuid');
@@ -66,13 +67,13 @@ const ManageAppointment: React.FC = () => {
     },
   });
 
-  const checkInMutation =useMutation({
+  const checkInMutation = useMutation({
     mutationFn: () => checkInAppointmentApiViaJwtApi(jwtToken),
-    onSuccess:(data)=>{
-        window.location.href = `${config.eKioskUrl}/eticketGreeter?queueGuid=${data.guid}`;
+    onSuccess: (data) => {
+      window.location.href = `${config.eKioskUrl}/eticketGreeter?queueGuid=${data.guid}`;
     },
-    onError:() =>{
-        toast.error('Failed to check in to appointment.')
+    onError: () => {
+      toast.error('Failed to check in to appointment.')
     },
   }
 
@@ -111,7 +112,7 @@ const ManageAppointment: React.FC = () => {
     navigate('/Appointment/');
   };
 
-   // copy link
+  // copy link
   const handleCopyLink = () => {
     const baseUrl = window.location.origin;
     const managementLink = `${baseUrl}/Appointment/Manage-Appointment?guid=${apptGuid}`;
@@ -128,8 +129,11 @@ const ManageAppointment: React.FC = () => {
   const isLoading = isLoadingJwt || isLoadingDetails;
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="bg-blue-600 text-white py-6 px-6 shadow-lg">
+    <div className="min-h-screen bg-white pt-1">
+      {/* top panel logo & logout */}
+      <TopPanelLayout />
+      {/* Header */}
+      <div className="stn-bluebg-btn text-white py-6 px-6 shadow-lg">
         <h1 className="text-2xl font-bold text-center">Manage Appointment</h1>
       </div>
 
@@ -168,7 +172,7 @@ const ManageAppointment: React.FC = () => {
                   </div>
                 </div>
 
-                 {/* <div className="mt-4">
+                {/* <div className="mt-4">
                   <p className="text-xs font-medium text-gray-600 mb-2">URL:</p>
                   <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-md p-3">
                     <input
@@ -182,14 +186,19 @@ const ManageAppointment: React.FC = () => {
 
                 {!appointmentDetails.hasCheckedIn && (
                   <div className="mt-4 pt-4 border-t border-gray-200 space-y-3">
-                   <button
-                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
-                        onClick={handleCopyLink}
-                        >
-                        <Copy className="w-5 h-5" />
-                        Copy Appointment Link
+                    <button
+                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                      onClick={handleCopyLink}
+                    >
+                      <Copy className="w-5 h-5" />
+                      Copy Appointment Link
                     </button>
-
+                    <button
+                      className="w-full bg-white border-2 stn-blueborder-btn hover:bg-blue-50 font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                      onClick={() => navigate('/Appointment/Dashboard')}
+                    >
+                      Back to Dashboard
+                    </button>
                     {appointmentDetails.canBeCanceled && (
                       <div className="flex gap-3">
                         <button
@@ -200,7 +209,7 @@ const ManageAppointment: React.FC = () => {
                           {cancelMutation.isPending ? 'Canceling...' : 'Cancel'}
                         </button>
                         <button
-                          className="flex-1 bg-white border-2 border-blue-500 text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition"
+                          className="flex-1 bg-white border-2 stn-blueborder-btn text-blue-500 hover:bg-blue-50 font-semibold py-3 rounded-lg transition"
                           onClick={handleEdit}
                         >
                           Edit
@@ -218,7 +227,7 @@ const ManageAppointment: React.FC = () => {
                       </button>
                     )}
 
-                     {appointmentDetails.isLateForAppointment && (
+                    {appointmentDetails.isLateForAppointment && (
                       <div className="bg-red-50 border-red-500 rounded-lg p-4">
                         <p className="text-sm font-semibold text-red-800 text-center">
                           You are late for your appointment. Please approach the staff for assistance.

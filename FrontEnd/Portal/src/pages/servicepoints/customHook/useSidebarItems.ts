@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { QueueItem } from '../../../types/Queue';
+import { QUEUE_STATUS_ENUM } from '../../../constants/enum';
 
 
 interface SidebarItem {
@@ -35,7 +36,7 @@ export const useSidebarItems = ({
     { 
       id: 'Active', 
       label: 'Active', 
-      count: queues.filter(q => q.statusId === 1 || q.statusId === 2).length, 
+      count: queues.filter(q => q.statusId === QUEUE_STATUS_ENUM.WAITING || q.statusId === QUEUE_STATUS_ENUM.SERVING).length, 
       path: '/servicePoint' 
     },
     { 

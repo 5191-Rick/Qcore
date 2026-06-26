@@ -138,7 +138,7 @@ function Eticket() {
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <h1 className="text-2xl font-bold text-gray-800">
-            Welcome to Singlife
+            Welcome to Evantek
           </h1>
          
         </div>
@@ -186,7 +186,7 @@ function Eticket() {
                     {ticket.statusName === 'Serving'
                         ? `Please proceed to counter ${ticket.servicePointName}`
                         : ticket.statusName === 'Ended'
-                        ? 'Thank you for using Singlife'
+                        ? 'Thank you for using Evantek'
                         : ticket.statusName === 'Stored'
                         ? 'Please approach the staff for more assistance'
                         : ticket.statusName === 'Missed'

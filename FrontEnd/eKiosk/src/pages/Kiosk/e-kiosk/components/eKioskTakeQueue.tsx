@@ -234,8 +234,8 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
                     key={service.guid}
                     className={`block border-2 rounded-xl p-4 cursor-pointer transition-all ${
                       selectedServiceGuid === service.guid
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-200 hover:border-red-300"
+                        ? "border-bg-primary bg-blue-50"
+                        : "border-gray-200 hover:border-blue-900"
                     }`}
                   >
                     <input
@@ -254,7 +254,7 @@ function EKioskTakeQueue({}: EKioskTakeQueueProps) {
                       </div>
                       {selectedServiceGuid === service.guid && (
                         <svg
-                          className="w-6 h-6 text-red-600"
+                          className="w-6 h-6 text-blue-600"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"

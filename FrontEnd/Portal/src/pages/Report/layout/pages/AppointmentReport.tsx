@@ -108,8 +108,9 @@ const AppointmentReport: React.FC = () => {
   /* const formatDateTime = (dateValue?: string | Date | null) => {
     if (!dateValue) return "-";
 
-    const date =
-      typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+    const date = typeof dateValue === "string"
+      ? new Date(dateValue)
+      : dateValue;
 
     return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
@@ -118,27 +119,26 @@ const AppointmentReport: React.FC = () => {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true,
+      hour12: true
     }).format(date);
   }; */
 
   /* const formatDateTimeParts = (dateValue?: string | Date | null) => {
     if (!dateValue) return { date: "-", time: "" };
 
-    const date =
-      typeof dateValue === "string" ? new Date(dateValue) : dateValue;
+    const date = typeof dateValue === "string" ? new Date(dateValue) : dateValue;
 
     const datePart = new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "numeric",
-      day: "numeric",
+      day: "numeric"
     }).format(date);
 
     const timePart = new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true,
+      hour12: true
     }).format(date);
 
     return { date: datePart, time: timePart };

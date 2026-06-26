@@ -63,7 +63,7 @@ function EKioskQRGenerator({
           </p>
           <button
             onClick={() => navigate('/kiosk/signin')}
-            className="px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-colors"
+            className="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-purple-700 transition-colors"
           >
             Back to Sign In
           </button>
@@ -73,7 +73,7 @@ function EKioskQRGenerator({
   }
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-red-600 to-indigo-700 p-8 text-white">
+    <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 p-8 text-white">
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-5xl font-bold mb-3 drop-shadow-lg">

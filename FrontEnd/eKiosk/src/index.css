@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #a50034;
-  --color-hover: #fd312e;
+  --color-primary: #1E4499;
+  --color-hover: #004585;
   --color-font-primary: #ffffff;
   --color-grey: #f0ece4;
 
@@ -17,16 +17,16 @@
 
 @layer components {
   .title {
-    font-family: "LGEIHeadline";
+    font-family: "Roboto", sans-serif;
     font-weight: 700;
   }
 
   body {
-    font-family: "LGEIText", sans-serif;
+    font-family: "Roboto", sans-serif;
   }
 
   .body-text {
-    font-family: "LGEIText";
+    font-family: "Roboto", sans-serif;
     font-weight: 400;
   }
 
@@ -81,58 +81,4 @@
     display: flex;
     flex-direction: row;
   }
-}
-
-@font-face {
-  font-family: "LGEIHeadline";
-  src: url("/font/LGEIHeadline-Thin.otf") format("opentype");
-  font-weight: 100;
-}
-
-@font-face {
-  font-family: "LGEIHeadline";
-  src: url("/font/LGEIHeadline-Light.otf") format("opentype");
-  font-weight: 300;
-}
-
-@font-face {
-  font-family: "LGEIHeadline";
-  src: url("/font/LGEIHeadline-Regular.otf") format("opentype");
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "LGEIHeadline";
-  src: url("/font/LGEIHeadline-Semibold.otf") format("opentype");
-  font-weight: 600;
-}
-
-@font-face {
-  font-family: "LGEIHeadline";
-  src: url("/font/LGEIHeadline-Bold.otf") format("opentype");
-  font-weight: 700;
-}
-
-@font-face {
-  font-family: "LGEIText";
-  src: url("/font/LGEIText-Light.otf") format("opentype");
-  font-weight: 300;
-}
-
-@font-face {
-  font-family: "LGEIText";
-  src: url("/font/LGEIText-Regular.otf") format("opentype");
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "LGEIText";
-  src: url("/font/LGEIText-SemiBold.otf") format("opentype");
-  font-weight: 600;
-}
-
-@font-face {
-  font-family: "LGEIText";
-  src: url("/font/LGEIText-Bold.otf") format("opentype");
-  font-weight: 700;
 }

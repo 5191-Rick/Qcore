@@ -150,20 +150,23 @@ namespace QCore.QM.DAL.Implementation
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
                 var dayAppointments = new Dictionary<DateTime, int>();
-                var timeslotLocal = _clock.ToLocal(_clock.ToInstant(timeslot))!.Value;
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
+                await CancelActiveReservationsForContactWithoutSaving(contact);
 
-                LocalDateTime localTimeSlot = LocalDateTime.FromDateTime(timeslot);
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = _clock.ToInstant(localTimeSlot).GetValueOrDefault(),
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
                     ClientContact = contact,
                     CreateTimestampUTC = _clock.Now,
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Create
                 };
 
@@ -177,37 +180,41 @@ namespace QCore.QM.DAL.Implementation
 
         }
 
-
-        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Guid reservationGuid, string contact)
+        public async Task<AppointmentReservation> CreateEditReservation(Guid apptGuid, Service service, DateTime timeslot)
         {
-            var existingReservation = await GetReservationAsync(reservationGuid);
-            var service = existingReservation.Service;
             var appointmentSetting = await _apptSettingMgr.RetrieveAppropriateSettingsAsync(service);
 
             using (var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead))
             {
-                var timeslotLocal = _clock.ToLocal(existingReservation.TimeslotUTC)!.Value;
+                var dayAppointments = new Dictionary<DateTime, int>();
+                var timeslotUtc = _clock.ToInstant(timeslot)!.Value;
+                var timeslotLocal = _clock.ToLocal(timeslotUtc)!.Value;
 
                 await ValidateReservation(service, appointmentSetting, timeslotLocal);
 
                 Appointment appt = await GetAsync(apptGuid);
+                await CancelActiveReservationsForContactWithoutSaving(appt.ClientContact);
 
                 var newAppointmentReservation = new AppointmentReservation
                 {
-                    TimeslotUTC = existingReservation.TimeslotUTC,
+                    TimeslotUTC = timeslotUtc,
                     ServiceId = service.Id,
-                    ClientContact = contact,
+                    ClientContact = appt.ClientContact,
                     CreateTimestampUTC = _clock.Now,
                     ExpiryTimestampUTC = _clock.Now.PlusMinutes(30),
                     IsConfirmed = false,
                     ConfirmedTimestampUTC = null,
+                    IsCanceled = false,
+                    CanceledTimestampUTC = null,
                     AppointmentId = appt.Id,
                     AppointmentReservationTypeId = (int)AppointmentReservationTypeEnum.Edit
                 };
 
                 var entity = await _context.AppointmentReservations.AddAsync(newAppointmentReservation);
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
+
                 return entity.Entity;
             }
         }
@@ -244,6 +251,11 @@ namespace QCore.QM.DAL.Implementation
                 if (reservation.IsConfirmed)
                 {
                     throw new ArgumentException("Reservation has already been confirmed", nameof(reservation));
+                }
+
+                if (reservation.IsCanceled)
+                {
+                    throw new ArgumentException("Reservation has been canceled due to a change in selection of timeslot or other factors.", nameof(reservation));
                 }
 
                 if (reservation.ExpiryTimestampUTC < now)
@@ -286,8 +298,6 @@ namespace QCore.QM.DAL.Implementation
             var dayAppointments = new Dictionary<DateTime, int>();
             var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
 
-            await ValidateReservation(service, appointmentSetting, timeslotLocal);
-
             var newAppointment = new Appointment
             {
                 TimeslotUTC = timeslotInstant,
@@ -312,7 +322,6 @@ namespace QCore.QM.DAL.Implementation
             var dayAppointments = new Dictionary<DateTime, int>();
             var timeslotLocal = _clock.ToLocal(timeslotInstant)!.Value;
 
-            await ValidateReservation(service, appointmentSetting, timeslotLocal);
             var appt = await RetrieveAppointmentAsync(apptGuid, asTracking: true);
 
             appt.ServiceId = service.Id;
@@ -368,9 +377,10 @@ namespace QCore.QM.DAL.Implementation
         {
             RegisterAppointmentOpenTimeslotsDto result = new RegisterAppointmentOpenTimeslotsDto();
 
-            var today = _clock.LocalNow.Date;
-            var startDate = today.PlusDays(setting.BlockOutDays!.Value);
-            var endDate = today.PlusDays(setting.AvailableDaysAhead!.Value - 1);
+            var todayDate = _clock.LocalNow.Date;
+            var todayTime = _clock.LocalNow;
+            var startDate = todayDate.PlusDays(setting.BlockOutDays!.Value);
+            var endDate = todayDate.PlusDays(setting.AvailableDaysAhead!.Value - 1);
 
             result.StartDateRange = startDate.ToDateOnly().ToDateTime(TimeOnly.MinValue);
             result.EndDateRange = endDate.ToDateOnly().ToDateTime(TimeOnly.MinValue);
@@ -394,6 +404,13 @@ namespace QCore.QM.DAL.Implementation
                     RegisterAppointmentTimeslotDto timeslot = new RegisterAppointmentTimeslotDto();
 
                     var calculatedTimeslot = startingTimeslot.PlusMinutes(setting.IntervalMins!.Value * i);
+
+                    if(calculatedTimeslot < todayTime)
+                    {
+                        //Timing for appointment has already passed
+                        //Ignore this timeslot
+                        continue;
+                    }
 
                     var existingApptCount = await CountNumberOfPreexistingAppointmentsAsync(service, calculatedTimeslot, setting);
                     var availableSlots = Math.Max(setting.AppointmentPerSlot.Value - existingApptCount, 0);
@@ -437,6 +454,35 @@ namespace QCore.QM.DAL.Implementation
 
             return validTimeslotFound;
         }
+
+        private async Task<List<AppointmentReservation>> GetActiveAppointmentReservationsForContact(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await _context.AppointmentReservations
+                                                .AsTracking()
+                                                .Where(a => a.ClientContact == contact &&
+                                                            !a.IsConfirmed &&
+                                                            !a.IsCanceled &&
+                                                            a.ExpiryTimestampUTC > now)
+                                                .ToListAsync();
+
+            return activeReservations;
+        }
+
+        private async Task<List<AppointmentReservation>> CancelActiveReservationsForContactWithoutSaving(string contact)
+        {
+            var now = _clock.Now;
+            var activeReservations = await GetActiveAppointmentReservationsForContact(contact);
+
+            foreach(var r in activeReservations)
+            {
+                r.IsCanceled = true;
+                r.CanceledTimestampUTC = now;
+            }
+
+            return activeReservations;
+        }
+
 
         private bool IsTimeslotDateValidForAppointmentCreation(LocalDate timeslotDate, AppointmentSetting setting)
         {
@@ -501,6 +547,7 @@ namespace QCore.QM.DAL.Implementation
             var reservationCount = await _context.AppointmentReservations
                                                 .Where(a => a.ServiceId == service.Id &&
                                                             !a.IsConfirmed && 
+                                                            !a.IsCanceled && 
                                                             a.ExpiryTimestampUTC > now && 
                                                             a.TimeslotUTC >= timeslotUtcStartInstant &&
                                                             a.TimeslotUTC < timeslotUtcEndInstant)
@@ -572,6 +619,11 @@ namespace QCore.QM.DAL.Implementation
         private async Task ValidateReservation(Service service, AppointmentSetting appointmentSetting, LocalDateTime timeslotLocal)
         {
             if (timeslotLocal == null)
+            {
+                throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
+            }
+
+            if (timeslotLocal < _clock.LocalNow)
             {
                 throw new ArgumentException("Invalid timeslot provided", nameof(timeslotLocal));
             }

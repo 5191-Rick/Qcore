@@ -2,6 +2,7 @@ import React from 'react';
 import { QueuesPerPageSOT } from '../../../constants/pagination';
 import { QueueItem } from '../../../types/Queue';
 import { useWaitTime } from '../customHook/useTimeDisplay';
+import { QUEUE_STATUS_ENUM } from '../../../constants/enum';
 
 interface QueueTableProps {
   queues: QueueItem[];
@@ -116,7 +117,9 @@ const QueueTable: React.FC<QueueTableProps> = ({
         ) : (
           <div className="space-y-2">
             {pagedQueues.map((q) => {
-              const isServing = tableType === 'waiting' && q.statusId === 2;
+              const isServing =
+                tableType === 'waiting' &&
+                q.statusId === QUEUE_STATUS_ENUM.SERVING;
               const isSelected = selectedQueue?.guid === q.guid;
               let className = 'grid grid-cols-5 gap-4 p-3 rounded-md cursor-pointer transition-colors ';
               
@@ -156,11 +159,11 @@ const QueueTable: React.FC<QueueTableProps> = ({
                 <div className="text-gray-600">{q.service?.name ?? '-'}</div>
                 <div className={
                   tableType === 'waiting' 
-                    ? (q.statusId === 2 ? 'text-gray-600 font-medium' : 'text-gray-600 font-medium')
+                    ? (q.statusId === QUEUE_STATUS_ENUM.SERVING ? 'text-gray-600 font-medium' : 'text-gray-600 font-medium')
                     : config.statusColor
                 }>
                   {tableType === 'waiting' 
-                    ? (q.statusId === 2 ? 'Serving' : q.statusId === 1 ? 'Waiting' : 'Other')
+                    ? (q.statusId === QUEUE_STATUS_ENUM.SERVING ? 'Serving' : q.statusId === QUEUE_STATUS_ENUM.WAITING ? 'Waiting' : 'Other')
                     : config.status
                   }
                 </div>

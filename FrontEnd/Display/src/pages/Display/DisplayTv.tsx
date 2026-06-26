@@ -174,6 +174,7 @@ const DisplayTv: React.FC = () => {
       QueueEnded: loadQueues,
       QueueTransferred: loadQueues,
       QueuesArchived: loadQueues,
+      QueueStored: loadQueues,
     };
 
     Object.entries(handlers).forEach(([event, handler]) =>
@@ -203,7 +204,7 @@ const DisplayTv: React.FC = () => {
   return (
     <div className="w-full h-full bg-white flex flex-col font-sans overflow-hidden">
       <div className="w-full flex py-4 bg-primary">
-        <img src="/images/lglogo.png" className="h-28 px-4" alt="Logo" />
+        <img src="/images/logo.svg" className="h-28 px-8 p-2" alt="Logo" />
       </div>
 
       <div className="w-full grid grid-cols-[1fr_1fr] items-center text-[4vw] font-bold bg-white px-[6vw]">
@@ -229,7 +230,7 @@ const DisplayTv: React.FC = () => {
                   }`}
                     style={{
                       backgroundColor: flash.includes(String(item.queueNumber))
-                        ? "#FD312E"
+                        ? "#F5333F"
                         : "#FFFFFF",
                     }}
                   />
@@ -255,14 +256,14 @@ const DisplayTv: React.FC = () => {
       </div>
 
       <div className="w-full bg-white px-8 py-1 border-t-4">
-        <h2 className="text-4xl font-bold mb-1 text-center">MISSED QUEUE</h2>
+        <h2 className="text-4xl font-bold mb-1 mt-2 text-center">MISSED QUEUE</h2>
         <div className="flex justify-center min-h-[120px] items-center">
           {visibleMissQueues.map((item) => (
             <div
               key={item.queueNumber}
               className="rounded-lg py-1 px-3 text-center mx-3 color-bg"
             >
-              <span className="text-6xl font-bold bg-primary">
+              <span className="text-6xl font-bold ">
                 {item.queueNumber}
               </span>
             </div>
@@ -270,8 +271,8 @@ const DisplayTv: React.FC = () => {
         </div>
       </div>
 
-      <div className="w-full text-white overflow-hidden h-16 flex items-center mt-auto bg-primary">
-        <div className="marquee text-4xl font-bold">{marqueeText}</div>
+      <div className="w-full text-white overflow-hidden h-20 flex items-center mt-auto bg-primary">
+        <div className="marquee text-5xl font-bold">{marqueeText}</div>
       </div>
     </div>
   );

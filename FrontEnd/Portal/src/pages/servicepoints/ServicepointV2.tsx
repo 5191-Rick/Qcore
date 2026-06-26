@@ -30,6 +30,7 @@ import { useUserContext } from "../hooks/useUserContext";
 import "primereact/resources/themes/lara-light-blue/theme.css";
 import "../../index.css";
 import { toast } from "react-toastify";
+import { QUEUE_STATUS_ENUM } from "../../constants/enum";
 
 // Form types for different actions
 type QueueActionFormData = {
@@ -225,9 +226,9 @@ const ServicePoint2: React.FC = () => {
   // Check if all critical connections/data are ready
 
   // Computed values for button states
-  const existingServingQueue = queues.find((q) => q.statusId === 2);
+  const existingServingQueue = queues.find((q) => q.statusId === QUEUE_STATUS_ENUM.SERVING);
   const waitingQueues = queues.filter(
-    (q) => q.statusId === 1 && q.guid !== existingServingQueue?.guid,
+    (q) => q.statusId === QUEUE_STATUS_ENUM.WAITING && q.guid !== existingServingQueue?.guid,
   );
   const isQueriesLoading = isFetchingQueues;
   const isAnyActionInProgress = isSubmitting || queueActionMutation.isPending;
@@ -236,7 +237,7 @@ const ServicePoint2: React.FC = () => {
   const isAppReady = isSignalRReady && isQueriesLoading;
 
   const isSelectedQueueServing = () => {
-    return selectedQueue?.statusId === 2;
+    return selectedQueue?.statusId === QUEUE_STATUS_ENUM.SERVING;
   };
 
   // Button state helpers
@@ -267,13 +268,13 @@ const ServicePoint2: React.FC = () => {
   const getFilteredQueues = () => {
     switch (activeTab) {
       case "Active":
-        const existingServingQueue = queues.find((q) => q.statusId === 2);
+        { const existingServingQueue = queues.find((q) => q.statusId === QUEUE_STATUS_ENUM.SERVING);
         const waitingQueues = queues.filter(
-          (q) => q.statusId === 1 && q.guid !== existingServingQueue?.guid,
+          (q) => q.statusId === QUEUE_STATUS_ENUM.WAITING && q.guid !== existingServingQueue?.guid,
         );
         return [existingServingQueue, ...waitingQueues].filter(
           Boolean,
-        ) as QueueItem[];
+        ) as QueueItem[]; }
       case "Missed":
         return missQueues;
       case "Stored":

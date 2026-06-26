@@ -10,11 +10,16 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
-      - ConnectionStrings__QCore=Server=host.docker.internal;Database=QCore;User Id=sa;Password=password!?!1;TrustServerCertificate=true;
+      - ForceUseAppsettingsConnectionString=true
+      - ConnectionStrings__QCore=Server=host.docker.internal;Port=${Ports};Database=QCore;Uid=${User};Pwd=${password};SslMode=DISABLED;AllowPublicKeyRetrieval=True;
+      - Media__PhysicalPath=/app/media
+      - Media__RequestPath=/media
+      - Media__BaseUrl=http://localhost:5000
+      - WebUI_IP=http://localhost:3000,http://localhost:5173,http://localhost:8080
 
   frontend:
     build:
-      context: D:/WorkQcore/Q-Template/vite
+      context: ./FrontEnd/Portal
       dockerfile: Dockerfile
     ports:
       - "3000:80"
